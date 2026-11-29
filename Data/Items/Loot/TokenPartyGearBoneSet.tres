@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" uid="uid://cv7c4r2x1kwut" path="res://ui/icons/loot/obsidian.png" id="1_rpo7d"]
+[ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="2_iyk27"]
+
+[resource]
+script = ExtResource("2_iyk27")
+item_id = "token_party_gear_bone_set"
+item_name = "Bone Armor Set (Party)"
+description = "Chest loot placeholder. Expands into a full Bone-tier armor set (head, body, arms, legs, feet) for every party member whose class has Bone gear (Spartan/Shade/Warden/Amazon/Crusader/Ghostblade)."
+icon_path = "res://ui/icons/loot/obsidian.png"
+icon = ExtResource("1_rpo7d")
+target_type = 4
+can_use_in_battle = false
+can_use_in_field = false
+max_durability = 1
+current_durability = 1
+effects = "PartyGear:bone:set"
+effect_stat = "armor"

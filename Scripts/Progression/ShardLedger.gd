@@ -25,6 +25,7 @@ const CATALOG: Array[Dictionary] = [
 	{"id": "feroshaw_dungeon", "area": "Fero Shaw", "place": "Fero Shaw Dungeon", "guardian": "Dungeon boss", "scene": "res://Scenes/Dungeons/FeroShawDungeon.tscn"},
 	{"id": "verowood_dungeon", "area": "Vero Woods", "place": "Vero Wood Dungeon", "guardian": "Dungeon boss", "scene": "res://Scenes/Dungeons/VeroWoodDungeon.tscn"},
 	{"id": "brokenbonemarsh_beast", "area": "Bone Marsh", "place": "Broken Bone Marsh", "guardian": "Beast King", "scene": "res://Scenes/BrokenBoneMarsh.tscn"},
+	{"id": "brokenbonemarsh_dungeon", "area": "Bone Marsh", "place": "Broken Bone Marsh Dungeon", "guardian": "Beast King", "scene": "res://Scenes/Dungeons/BrokenBoneMarshDungeon.tscn"},
 	{"id": "stonetrail_blob", "area": "Stone Trail", "place": "Stone Trail", "guardian": "Blob Monster", "scene": "res://Scenes/StoneTrail.tscn"},
 	{"id": "gloomreach_slimelord", "area": "Gloom Reach", "place": "Gloom Reach", "guardian": "Slime Lord", "scene": "res://Scenes/GloomReach.tscn"},
 	{"id": "gloomreach_dungeon", "area": "Gloom Reach", "place": "Gloom Reach Dungeon", "guardian": "Dungeon boss", "scene": "res://Scenes/Dungeons/GloomReachDungeon.tscn"},

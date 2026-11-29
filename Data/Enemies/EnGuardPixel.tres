@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/guard_pixel.glb" id="1_mesh"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/generated/corrupted_pilot.glb" id="1_mesh"]
 [ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_script"]
 
 [resource]
@@ -8,7 +8,7 @@ script = ExtResource("2_script")
 enemy_id = "en_zombie_guard"
 enemy_type = "zombie"
 enemy_name = "Corrupted Guard"
-model_path = "res://resources/Enemies/generated/guard_pixel.glb"
+model_path = "res://resources/Enemies/generated/corrupted_pilot.glb"
 model_scene = ExtResource("1_mesh")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4

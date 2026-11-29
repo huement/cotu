@@ -1,35 +1,34 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=16 format=3 uid="uid://y1la86d55gsb"]
 
-[ext_resource type="Script" path="res://Scripts/Environment/CaveLevel.gd" id="1_o0tqi"]
-[ext_resource type="Script" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_hxkwh"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="3_er8sl"]
-[ext_resource type="Script" path="res://Scripts/Triggers/level_title_trigger.gd" id="4_b84hq"]
-[ext_resource type="MeshLibrary" path="res://resources/mesh_library/cave_floor_mesh_library.tres" id="5_ofl1t"]
-[ext_resource type="MeshLibrary" path="res://resources/mesh_library/cave_wall_mesh_library.tres" id="6_0vkdl"]
-[ext_resource type="PackedScene" path="res://Scenes/Objects/Stairs.tscn" id="7_g61jg"]
-[ext_resource type="Script" path="res://Scripts/Objects/Stairs.gd" id="8_vu15w"]
-[ext_resource type="PackedScene" path="res://Scenes/Enemies/enemy.tscn" id="9_o156w"]
-[ext_resource type="Script" path="res://Scripts/Enemies/enemy.gd" id="10_u1ft1"]
-[ext_resource type="Resource" path="res://Data/Enemies/EnMarshCrab.tres" id="11_llm23"]
+[ext_resource type="Script" uid="uid://p07sjcuqjhw7" path="res://Scripts/Environment/CaveLevel.gd" id="1_o0tqi"]
+[ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_hxkwh"]
+[ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="3_er8sl"]
+[ext_resource type="MeshLibrary" uid="uid://ryvsx374wa7r" path="res://resources/mesh_library/cave_floor_mesh_library.tres" id="5_ofl1t"]
+[ext_resource type="MeshLibrary" uid="uid://du6r5md5opplr" path="res://resources/mesh_library/cave_wall_mesh_library.tres" id="6_0vkdl"]
+[ext_resource type="PackedScene" uid="uid://lkr5mvu3lf2y" path="res://Scenes/Objects/Stairs.tscn" id="7_g61jg"]
+[ext_resource type="PackedScene" uid="uid://0pd2daw71vxk" path="res://Scenes/Enemies/enemy.tscn" id="9_o156w"]
+[ext_resource type="Resource" uid="uid://di74m5dj1bk4s" path="res://Data/Enemies/EnMarshCrab.tres" id="11_llm23"]
 [ext_resource type="PackedScene" uid="uid://dbirlgdidvkiq" path="res://Scenes/Objects/chest.tscn" id="12_chest"]
 [ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="13_item"]
 [ext_resource type="Resource" uid="uid://bitt1s0menqci" path="res://Data/Items/Consumables/PotHp25.tres" id="14_hp"]
-[ext_resource type="Resource" path="res://Data/Items/Consumables/PotMana25.tres" id="15_mana"]
+[ext_resource type="Resource" uid="uid://dc5dglw40smg6" path="res://Data/Items/Consumables/PotMana25.tres" id="15_mana"]
 [ext_resource type="Resource" uid="uid://dtllye1aoin33" path="res://Data/Enemies/EnGhost.tres" id="16_ghost"]
 [ext_resource type="Script" uid="uid://cdkuyybx3dwf0" path="res://Scripts/Enemies/GhostAmbushComponent.gd" id="17_ambush"]
 
-[sub_resource type="Environment" id="Environment_3ee6l"]
+[sub_resource type="Environment" id="Environment_b84hq"]
 background_mode = 1
-background_color = Color(0.012, 0.01, 0.014, 1)
+background_color = Color(0.008, 0.01, 0.014, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.34, 0.27, 0.24, 1)
-ambient_light_energy = 0.9
+ambient_light_color = Color(0.18, 0.2, 0.22, 1)
+ambient_light_energy = 0.22
 fog_enabled = true
 fog_mode = 1
-fog_light_color = Color(0.015, 0.012, 0.016, 1)
+fog_light_color = Color(0.012, 0.015, 0.02, 1)
 fog_density = 1.0
-fog_depth_begin = 6.0
-fog_depth_end = 24.0
+fog_depth_begin = 2.5
+fog_depth_end = 15.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.03
 
 [node name="BrokenBoneMarshCave" type="Node3D"]
 script = ExtResource("1_o0tqi")
@@ -37,9 +36,11 @@ level_seed = 7103
 grid_size = Vector2i(130, 22)
 room_count = 24
 enemy_count = 10
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_3ee6l")
+environment = SubResource("Environment_b84hq")
 
 [node name="WorldSceneInitializer" type="Node3D" parent="."]
 script = ExtResource("2_hxkwh")
@@ -51,15 +52,11 @@ particle_color = Color(1, 0.88, 0.7, 0.35)
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, 15, 0, 35)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
-[node name="LevelTitle" type="Node3D" parent="." instance=ExtResource("3_er8sl")]
+[node name="LevelTitle" parent="." instance=ExtResource("3_er8sl")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 35)
-script = ExtResource("4_b84hq")
 level_title = "Marsh
 Undercroft"
-play_new_area_sound = true
 
 [node name="ExitArrival" type="Marker3D" parent="."]
 transform = Transform3D(1.3907092e-07, 0, 1, 0, 1, 0, -1, 0, 1.3907092e-07, 251, 0, 19)
@@ -80,9 +77,8 @@ data = {
 "cells": PackedInt32Array(13, 1, 0, 46, 1, 2, 47, 1, 2, 48, 1, 2, 49, 1, 2, 50, 1, 1, 51, 1, 0, 52, 1, 0, 53, 1, 0, 54, 1, 1, 55, 1, 0, 56, 1, 2, 57, 1, 2, 58, 1, 1, 62, 1, 1, 64, 1, 0, 65, 1, 0, 66, 1, 1, 86, 1, 2, 12, 2, 4, 14, 2, 1441796, 42, 2, 2, 45, 2, 1048577, 59, 2, 1441796, 60, 2, 0, 61, 2, 4, 63, 2, 5, 67, 2, 1441796, 68, 2, 1, 69, 2, 0, 70, 2, 0, 75, 2, 0, 76, 2, 1, 77, 2, 0, 78, 2, 0, 79, 2, 2, 80, 2, 2, 81, 2, 1, 82, 2, 0, 83, 2, 1, 84, 2, 1, 85, 2, 4, 87, 2, 1441796, 6, 3, 1, 7, 3, 2, 11, 3, 1048576, 15, 3, 1441794, 18, 3, 0, 19, 3, 1, 20, 3, 0, 22, 3, 0, 41, 3, 1048576, 43, 3, 1441796, 44, 3, 1, 45, 3, 4, 48, 3, 655364, 49, 3, 655361, 50, 3, 655361, 51, 3, 655362, 52, 3, 1048580, 56, 3, 6, 71, 3, 1441796, 72, 3, 2, 73, 3, 1, 74, 3, 4, 88, 3, 1441796, 89, 3, 1, 90, 3, 0, 91, 3, 1, 5, 4, 4, 8, 4, 1441796, 9, 4, 0, 11, 4, 4, 15, 4, 1441796, 16, 4, 0, 17, 4, 4, 21, 4, 5, 23, 4, 1441796, 24, 4, 1, 25, 4, 1, 26, 4, 1, 28, 4, 0, 29, 4, 0, 30, 4, 0, 31, 4, 0, 32, 4, 1, 33, 4, 2, 34, 4, 0, 35, 4, 0, 36, 4, 1, 37, 4, 2, 38, 4, 2, 39, 4, 1, 40, 4, 1, 41, 4, 4, 47, 4, 655364, 53, 4, 1048580, 66, 4, 6, 68, 4, 1441797, 69, 4, 1048581, 76, 4, 6, 80, 4, 1441797, 81, 4, 3, 82, 4, 655362, 83, 4, 655362, 84, 4, 1048580, 92, 4, 1441796, 93, 4, 0, 94, 4, 2, 95, 4, 1, 96, 4, 1, 97, 4, 1, 98, 4, 0, 99, 4, 0, 100, 4, 1, 101, 4, 0, 102, 4, 0, 103, 4, 2, 104, 4, 2, 105, 4, 2, 106, 4, 1, 4, 5, 1048578, 10, 5, 5, 19, 5, 6, 27, 5, 5, 44, 5, 655364, 45, 5, 655362, 46, 5, 655360, 53, 5, 1048576, 58, 5, 655364, 59, 5, 1048580, 62, 5, 6, 71, 5, 655364, 72, 5, 655360, 73, 5, 655362, 74, 5, 3, 75, 5, 1048580, 82, 5, 1441796, 83, 5, 1, 84, 5, 1, 85, 5, 3, 86, 5, 3, 87, 5, 3, 88, 5, 3, 89, 5, 655360, 90, 5, 1048580, 107, 5, 1441796, 108, 5, 0, 109, 5, 2, 112, 5, 0, 113, 5, 0, 114, 5, 1, 115, 5, 1, 116, 5, 1, 117, 5, 2, 4, 6, 1048576, 15, 6, 655364, 16, 6, 655361, 17, 6, 1048580, 24, 6, 6, 29, 6, 655364, 30, 6, 655361, 31, 6, 655360, 32, 6, 655361, 33, 6, 655360, 34, 6, 655360, 35, 6, 655362, 36, 6, 655361, 37, 6, 655361, 38, 6, 655362, 39, 6, 655361, 40, 6, 655360, 41, 6, 655361, 42, 6, 655360, 43, 6, 655360, 54, 6, 1048580, 58, 6, 1441792, 60, 6, 1048580, 67, 6, 655364, 68, 6, 1048580, 70, 6, 1441797, 71, 6, 1, 72, 6, 0, 73, 6, 4, 75, 6, 5, 89, 6, 1441796, 90, 6, 1, 91, 6, 3, 92, 6, 3, 93, 6, 3, 94, 6, 3, 95, 6, 1048581, 103, 6, 655364, 104, 6, 1048580, 110, 6, 1441796, 111, 6, 4, 118, 6, 1441794, 122, 6, 1, 123, 6, 0, 124, 6, 0, 4, 7, 1048576, 10, 7, 655364, 11, 7, 1048580, 15, 7, 1441792, 18, 7, 655360, 19, 7, 655362, 20, 7, 1048580, 28, 7, 655364, 32, 7, 0, 33, 7, 1, 34, 7, 0, 55, 7, 1048580, 58, 7, 1441792, 60, 7, 1048576, 62, 7, 655365, 66, 7, 655364, 68, 7, 1048578, 81, 7, 1441797, 82, 7, 1048581, 85, 7, 6, 97, 7, 6, 103, 7, 1441796, 104, 7, 2, 105, 7, 3, 106, 7, 1048580, 114, 7, 655364, 115, 7, 655360, 116, 7, 1048580, 118, 7, 1441796, 119, 7, 0, 121, 7, 1048577, 125, 7, 1441796, 4, 8, 1048576, 8, 8, 6, 10, 8, 1441796, 12, 8, 1048580, 15, 8, 1441793, 20, 8, 1048577, 28, 8, 1441792, 30, 8, 0, 31, 8, 4, 35, 8, 1441796, 36, 8, 2, 55, 8, 1048577, 57, 8, 655364, 61, 8, 655361, 63, 8, 1048580, 66, 8, 1441796, 69, 8, 655361, 70, 8, 655361, 71, 8, 655362, 72, 8, 655361, 73, 8, 655360, 74, 8, 655360, 75, 8, 1048580, 79, 8, 6, 88, 8, 1441797, 89, 8, 655360, 90, 8, 655361, 91, 8, 655362, 92, 8, 655360, 93, 8, 655361, 94, 8, 1048580, 106, 8, 5, 108, 8, 6, 111, 8, 1441797, 112, 8, 655361, 113, 8, 655360, 115, 8, 1, 116, 8, 4, 120, 8, 1441796, 121, 8, 4, 126, 8, 1441796, 4, 9, 1048576, 11, 9, 1441792, 13, 9, 655362, 14, 9, 655362, 21, 9, 655361, 22, 9, 1048580, 27, 9, 655364, 29, 9, 1048578, 33, 9, 6, 37, 9, 1441796, 38, 9, 0, 44, 9, 0, 46, 9, 1, 47, 9, 2, 54, 9, 0, 55, 9, 4, 57, 9, 1441796, 63, 9, 1048578, 67, 9, 1441796, 68, 9, 0, 76, 9, 1048580, 81, 9, 655364, 82, 9, 655362, 83, 9, 1048580, 89, 9, 1441796, 90, 9, 0, 91, 9, 0, 92, 9, 0, 93, 9, 1, 94, 9, 0, 95, 9, 3, 96, 9, 1048581, 112, 9, 1441793, 114, 9, 1048576, 117, 9, 655364, 118, 9, 1048580, 127, 9, 1441793, 5, 10, 1048580, 9, 10, 655365, 11, 10, 1441794, 22, 10, 4, 25, 10, 655364, 26, 10, 3, 27, 10, 1, 29, 10, 1048576, 39, 10, 1441796, 43, 10, 1048576, 45, 10, 5, 48, 10, 1441796, 51, 10, 0, 52, 10, 2, 53, 10, 4, 58, 10, 1441796, 59, 10, 1, 60, 10, 0, 61, 10, 1, 62, 10, 1, 63, 10, 4, 69, 10, 1441796, 70, 10, 1, 71, 10, 1, 72, 10, 0, 73, 10, 1, 74, 10, 0, 75, 10, 2, 77, 10, 655361, 78, 10, 655360, 79, 10, 655360, 80, 10, 655360, 83, 10, 4, 100, 10, 655364, 101, 10, 1048580, 104, 10, 1441797, 105, 10, 655360, 106, 10, 1048580, 112, 10, 1441792, 115, 10, 1048581, 117, 10, 1441796, 118, 10, 4, 120, 10, 6, 122, 10, 6, 126, 10, 655364, 6, 11, 1048580, 9, 11, 1048579, 11, 11, 1441796, 12, 11, 1, 13, 11, 1, 21, 11, 1048578, 24, 11, 1441797, 25, 11, 4, 28, 11, 1441796, 30, 11, 1048580, 37, 11, 655365, 40, 11, 1441796, 43, 11, 4, 49, 11, 1441796, 50, 11, 4, 76, 11, 1441792, 82, 11, 1048577, 88, 11, 655364, 89, 11, 655362, 90, 11, 655361, 91, 11, 655361, 92, 11, 655360, 93, 11, 655362, 94, 11, 655362, 95, 11, 655361, 96, 11, 655362, 97, 11, 1048580, 99, 11, 655364, 102, 11, 1048580, 105, 11, 1441796, 106, 11, 1, 107, 11, 1048581, 111, 11, 1441797, 112, 11, 1, 113, 11, 0, 114, 11, 4, 124, 11, 655364, 125, 11, 655361, 6, 12, 1048577, 9, 12, 1048579, 14, 12, 1441792, 15, 12, 1, 16, 12, 0, 17, 12, 1, 18, 12, 0, 19, 12, 1, 20, 12, 0, 22, 12, 1048580, 29, 12, 1441796, 30, 12, 0, 31, 12, 1048581, 36, 12, 1441797, 37, 12, 4, 41, 12, 1441796, 42, 12, 4, 53, 12, 1441797, 54, 12, 3, 55, 12, 1048581, 57, 12, 655364, 58, 12, 655362, 59, 12, 655360, 60, 12, 655361, 61, 12, 655362, 62, 12, 655360, 63, 12, 1048580, 71, 12, 655365, 74, 12, 655365, 76, 12, 1441792, 82, 12, 1048577, 84, 12, 1441797, 85, 12, 655360, 86, 12, 655361, 87, 12, 655361, 90, 12, 1, 91, 12, 2, 92, 12, 1, 93, 12, 0, 94, 12, 1, 98, 12, 655362, 103, 12, 1048580, 118, 12, 655364, 119, 12, 655360, 120, 12, 655361, 121, 12, 655361, 122, 12, 1048581, 124, 12, 1441792, 6, 13, 4, 8, 13, 655364, 10, 13, 655360, 11, 13, 655361, 12, 13, 1048580, 14, 13, 5, 21, 13, 1441796, 22, 13, 2, 23, 13, 1048581, 27, 13, 655365, 34, 13, 6, 44, 13, 6, 57, 13, 1441793, 64, 13, 655362, 65, 13, 655362, 66, 13, 655360, 67, 13, 655361, 68, 13, 655361, 69, 13, 655362, 70, 13, 655362, 72, 13, 655361, 73, 13, 655360, 74, 13, 1048576, 76, 13, 1441796, 82, 13, 4, 85, 13, 1441796, 89, 13, 4, 95, 13, 1441793, 104, 13, 655360, 105, 13, 655360, 106, 13, 655362, 107, 13, 655360, 108, 13, 1048580, 110, 13, 1441797, 111, 13, 3, 112, 13, 1048581, 118, 13, 1441792, 121, 13, 1048576, 124, 13, 1441796, 125, 13, 0, 5, 14, 4, 8, 14, 1441792, 12, 14, 1048576, 27, 14, 1441796, 28, 14, 3, 29, 14, 3, 30, 14, 1048581, 40, 14, 1441797, 41, 14, 1048581, 57, 14, 1441796, 58, 14, 1, 74, 14, 1048576, 77, 14, 1441796, 78, 14, 1, 79, 14, 2, 80, 14, 0, 81, 14, 4, 86, 14, 1441796, 87, 14, 1, 88, 14, 4, 95, 14, 1441796, 96, 14, 1, 97, 14, 2, 98, 14, 1, 99, 14, 1, 108, 14, 1048577, 114, 14, 655364, 115, 14, 1048580, 118, 14, 1441794, 122, 14, 1048580, 126, 14, 1441792, 4, 15, 1048577, 8, 15, 1441793, 13, 15, 655360, 14, 15, 1048580, 32, 15, 6, 36, 15, 1441797, 37, 15, 1048580, 49, 15, 655364, 50, 15, 655361, 51, 15, 1048580, 59, 15, 1441796, 60, 15, 1, 61, 15, 0, 62, 15, 2, 63, 15, 0, 64, 15, 1, 65, 15, 0, 66, 15, 1, 67, 15, 0, 68, 15, 0, 69, 15, 0, 70, 15, 2, 71, 15, 0, 72, 15, 1, 73, 15, 1, 74, 15, 4, 100, 15, 1441796, 101, 15, 1, 102, 15, 0, 103, 15, 2, 104, 15, 1, 105, 15, 0, 106, 15, 1, 107, 15, 2, 108, 15, 0, 109, 15, 1048581, 112, 15, 1441797, 113, 15, 655360, 115, 15, 1048578, 118, 15, 1441793, 123, 15, 655362, 124, 15, 1048580, 126, 15, 1441793, 4, 16, 1048576, 8, 16, 1441796, 14, 16, 1048577, 22, 16, 655364, 23, 16, 655360, 24, 16, 1048580, 30, 16, 6, 37, 16, 1441792, 38, 16, 655360, 39, 16, 655360, 40, 16, 655360, 41, 16, 1048580, 43, 16, 655365, 49, 16, 1441792, 52, 16, 1048580, 87, 16, 655364, 88, 16, 1048580, 95, 16, 655364, 96, 16, 655362, 97, 16, 655360, 98, 16, 1048580, 113, 16, 1441796, 116, 16, 655360, 117, 16, 655360, 123, 16, 0, 124, 16, 4, 126, 16, 1441796, 127, 16, 1, 4, 17, 1048577, 9, 17, 1441792, 15, 17, 655360, 16, 17, 1048580, 20, 17, 655364, 21, 17, 655360, 24, 17, 1048576, 37, 17, 1441792, 42, 17, 655361, 44, 17, 655360, 45, 17, 655361, 46, 17, 655362, 47, 17, 655362, 48, 17, 655361, 53, 17, 1048580, 56, 17, 655364, 57, 17, 655361, 58, 17, 655361, 59, 17, 655360, 60, 17, 655362, 61, 17, 655360, 62, 17, 655362, 63, 17, 655361, 64, 17, 655362, 65, 17, 655361, 66, 17, 655360, 67, 17, 655362, 68, 17, 655362, 69, 17, 655360, 70, 17, 655360, 71, 17, 655360, 72, 17, 655360, 73, 17, 655361, 74, 17, 1048580, 78, 17, 655364, 79, 17, 655360, 80, 17, 655361, 81, 17, 655360, 82, 17, 1048580, 86, 17, 655364, 89, 17, 655362, 90, 17, 1048580, 94, 17, 655364, 99, 17, 655361, 100, 17, 655360, 101, 17, 655360, 102, 17, 1048580, 104, 17, 655365, 106, 17, 655364, 107, 17, 655360, 108, 17, 1048580, 114, 17, 1441792, 115, 17, 1, 116, 17, 0, 117, 17, 1, 118, 17, 2, 119, 17, 1, 120, 17, 2, 121, 17, 0, 122, 17, 4, 128, 17, 1441792, 4, 18, 1048578, 8, 18, 655364, 17, 18, 655361, 18, 18, 655360, 19, 18, 655361, 24, 18, 1048576, 28, 18, 655364, 29, 18, 1048580, 36, 18, 655364, 54, 18, 655362, 55, 18, 655360, 75, 18, 1048580, 77, 18, 655364, 83, 18, 655360, 84, 18, 655362, 85, 18, 655360, 91, 18, 655361, 92, 18, 655362, 93, 18, 655361, 103, 18, 655361, 105, 18, 655360, 108, 18, 1048577, 111, 18, 655365, 114, 18, 5, 128, 18, 1441792, 4, 19, 1048577, 7, 19, 655364, 25, 19, 655361, 26, 19, 655361, 27, 19, 655360, 30, 19, 1048580, 36, 19, 1441792, 76, 19, 655360, 109, 19, 655360, 110, 19, 655362, 112, 19, 1048580, 116, 19, 655364, 117, 19, 655360, 118, 19, 655360, 119, 19, 655361, 120, 19, 655361, 121, 19, 655361, 122, 19, 655360, 123, 19, 1048580, 128, 19, 1441792, 5, 20, 655361, 6, 20, 655360, 31, 20, 655361, 32, 20, 655361, 33, 20, 655361, 34, 20, 655361, 35, 20, 655361, 113, 20, 655362, 114, 20, 655360, 115, 20, 655360, 124, 20, 655360, 125, 20, 655360, 126, 20, 655360, 127, 20, 655360, 33, 17, 7, 99, 6, 7, 13, 6, 7, 51, 13, 7, 78, 4, 655367, 109, 11, 1048583, 34, 15, 1441799, 83, 15, 655367, 46, 14, 1048583, 54, 14, 7, 16, 15, 655367, 92, 16, 1441799)
 }
 
-[node name="EntryStairs" type="Node3D" parent="." instance=ExtResource("7_g61jg")]
+[node name="EntryStairs" parent="." instance=ExtResource("7_g61jg")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 17, 0, 35)
-script = ExtResource("8_vu15w")
 prompt_message = "Climb back up to the west bank of the marsh?"
 target_scene = "res://Scenes/BrokenBoneMarsh.tscn"
 use_map_manager = true
@@ -90,9 +86,8 @@ arrival_point_name = "SpawnPoint_C_W"
 object_id = "broken_bone_marsh_cave_entry_stairs"
 snap_to_floor_center = false
 
-[node name="Exit" type="Node3D" parent="." instance=ExtResource("7_g61jg")]
+[node name="Exit" parent="." instance=ExtResource("7_g61jg")]
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 253, 0, 19)
-script = ExtResource("8_vu15w")
 prompt_message = "Grey daylight spills down a worn stair. Climb up to the east bank of the marsh?"
 target_scene = "res://Scenes/BrokenBoneMarsh.tscn"
 use_map_manager = true
@@ -188,89 +183,79 @@ omni_range = 6.0
 
 [node name="Enemies" type="Node3D" parent="."]
 
-[node name="Enemy1" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy1" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 65, 0, 33)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy2" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy2" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 245, 0, 23)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy3" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy3" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 207, 0, 19)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy4" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy4" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177, 0, 13)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy5" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy5" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105, 0, 31)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 4
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy6" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy6" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141, 0, 33)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy7" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy7" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 0, 7)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy8" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy8" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 233, 0, 23)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy9" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy9" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 227, 0, 35)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 pack_size = 4
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
 enemy_type = "crab"
 
-[node name="Enemy10" type="Node3D" parent="Enemies" instance=ExtResource("9_o156w")]
+[node name="Enemy10" parent="Enemies" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 0, 23)
-script = ExtResource("10_u1ft1")
 data = ExtResource("11_llm23")
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
@@ -294,7 +279,6 @@ object_id = "broken_bone_marsh_cave_chest_2"
 
 [node name="Ghost1" parent="Ghosts" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 0, 33)
-script = ExtResource("10_u1ft1")
 data = ExtResource("16_ghost")
 pack_size = 1
 model_scale = Vector3(1, 1, 1)
@@ -305,11 +289,9 @@ stat_multiplier = 0.9
 [node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost1"]
 script = ExtResource("17_ambush")
 ghost_level = 2
-haunt_radius_tiles = 15
 
 [node name="Ghost2" parent="Ghosts" instance=ExtResource("9_o156w")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 201, 0, 13)
-script = ExtResource("10_u1ft1")
 data = ExtResource("16_ghost")
 pack_size = 1
 model_scale = Vector3(1, 1, 1)
@@ -320,4 +302,3 @@ stat_multiplier = 0.9
 [node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost2"]
 script = ExtResource("17_ambush")
 ghost_level = 2
-haunt_radius_tiles = 15

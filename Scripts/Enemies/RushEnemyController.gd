@@ -41,6 +41,9 @@ const DEFAULT_RUN: AudioStream = preload("res://Audio/Enemies/gravel_run.mp3")
 @export var taunt_time: float = 1.2
 ## Raise/lower the model relative to this node.
 @export var model_y_offset: float = 0.0
+## Start solid black when emerging (like rising from mud/shadow) and fade to normal textures.
+@export var emerge_shadow_fade: bool = true
+@export_range(0.1, 3.0, 0.05) var emerge_shadow_fade_time: float = 1.15
 
 @export_group("Rush")
 @export var audio_mode: AudioMode = AudioMode.CAPTURE_CLIP
@@ -131,11 +134,21 @@ func _ready() -> void:
 # SETUP
 # ==============================================================================
 func _build_model() -> void:
-	if not is_instance_valid(enemy_data) or not is_instance_valid(enemy_data.model_scene):
-		push_warning("RushEnemyController '%s': enemy_data has no model_scene." % name)
+	if not is_instance_valid(enemy_data):
+		push_warning("RushEnemyController '%s': enemy_data is null." % name)
 		return
 
-	_model = enemy_data.model_scene.instantiate() as Node3D
+	if "battle_anim_dir" in enemy_data:
+		var anim_dir: String = str(enemy_data.get("battle_anim_dir")).strip_edges()
+		if not anim_dir.is_empty() and EnemyAnimPackLoader.has_pack(anim_dir):
+			_model = EnemyAnimPackLoader.instantiate_battle_model(anim_dir)
+
+	if not is_instance_valid(_model):
+		if not is_instance_valid(enemy_data.model_scene):
+			push_warning("RushEnemyController '%s': enemy_data has no model_scene." % name)
+			return
+		_model = enemy_data.model_scene.instantiate() as Node3D
+
 	_pivot.add_child(_model)
 	# Same size as the battle model so nothing pops when the fight starts
 	_model.scale = enemy_data.model_scale if enemy_data.model_scale != Vector3.ZERO else Vector3.ONE
@@ -243,6 +256,8 @@ func _start_ambush(player: Node3D) -> void:
 		_pivot.global_position = _home - out_dir * emerge_distance
 
 	_pivot.visible = true
+	if emerge_shadow_fade:
+		_play_emerge_shadow_fade()
 	_face_toward(_player.global_position)
 	_play_anim(&"idle", true)
 
@@ -534,11 +549,41 @@ func _stop_sound() -> void:
 
 
 const ANIM_ALIASES: Dictionary = {
-	&"idle": [&"idle", &"Idle", &"IDLE"],
-	&"taunt": [&"emote-yes", &"emote-no", &"Taunt", &"taunt", &"idle"],
-	&"sprint": [&"sprint", &"Sprint", &"run", &"Run", &"walk"],
-	&"attack": [&"attack-melee-right", &"attack-kick-right", &"Attack", &"attack"],
+	&"idle": [&"mixamo_pack/fight_idle", &"Fight_Idle", &"idle", &"Idle", &"IDLE"],
+	&"taunt": [&"mixamo_pack/battlecry", &"Battlecry", &"emote-yes", &"emote-no", &"Taunt", &"taunt", &"idle"],
+	&"sprint": [&"mixamo_pack/run", &"Run", &"run", &"sprint", &"Sprint", &"walk"],
+	&"attack": [&"mixamo_pack/attack", &"Attack", &"attack", &"attack-melee-right", &"attack-kick-right"],
 }
+
+
+func _play_emerge_shadow_fade() -> void:
+	if not is_instance_valid(_model):
+		return
+	var meshes: Array[GeometryInstance3D] = []
+	_collect_emerge_meshes(_model, meshes)
+	if meshes.is_empty():
+		return
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	for mi: GeometryInstance3D in meshes:
+		mi.material_overlay = mat
+	var tween: Tween = create_tween()
+	tween.tween_property(mat, "albedo_color:a", 0.0, maxf(0.1, emerge_shadow_fade_time)) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.finished.connect(func() -> void:
+		for mi: GeometryInstance3D in meshes:
+			if is_instance_valid(mi) and mi.material_overlay == mat:
+				mi.material_overlay = null
+	, CONNECT_ONE_SHOT)
+
+
+func _collect_emerge_meshes(node: Node, out: Array[GeometryInstance3D]) -> void:
+	if node is MeshInstance3D:
+		out.append(node as GeometryInstance3D)
+	for child: Node in node.get_children():
+		_collect_emerge_meshes(child, out)
 
 
 func _play_anim(key: StringName, loop: bool) -> void:

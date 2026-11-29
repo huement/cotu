@@ -8,6 +8,8 @@ extends Resource
 @export var enemy_name: String = "Corrupted Bio-Unit"
 @export var model_path: String = ""
 @export var texture_path: String = ""
+## Optional folder containing Mixamo battle GLB clips (Fight_Idle, Attack, Special_Attack, Damage, Death, Battlecry).
+@export var battle_anim_dir: String = ""
 @export var model_scene: PackedScene
 @export var custom_material: StandardMaterial3D
 @export var model_scale: Vector3 = Vector3(0.5, 0.5, 0.5)

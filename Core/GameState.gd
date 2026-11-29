@@ -624,3 +624,25 @@ func set_object_state_flag(map_id: String, object_id: String, flag_name: String,
 	var obj_dict: Dictionary = environment_states[map_id][object_id] as Dictionary
 	obj_dict[flag_name] = value
 	environment_states[map_id][object_id] = obj_dict
+
+
+## -------------------- TORCH / LANTERN STATE --------------------
+var has_lit_torch: bool = false
+
+
+func is_torch_lit() -> bool:
+	return has_lit_torch
+
+
+func set_torch_lit(lit: bool) -> void:
+	if has_lit_torch == lit:
+		return
+	has_lit_torch = lit
+	var sb: Node = SignalBus if is_instance_valid(SignalBus) else get_node_or_null("/root/SignalBus")
+	if is_instance_valid(sb) and sb.has_signal(&"torch_toggled"):
+		sb.torch_toggled.emit(has_lit_torch)
+
+
+func toggle_torch() -> bool:
+	set_torch_lit(not has_lit_torch)
+	return has_lit_torch

@@ -42,6 +42,7 @@ material = SubResource("StandardMaterial3D_ngwba")
 size = Vector2(6, 6)
 
 [node name="CastleHollow" type="Node3D"]
+metadata/eye_height = 1.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_mrm3k")
@@ -97,12 +98,10 @@ forest_chunk_scene = ExtResource("5_kfjfc")
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, 109)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_North" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 48, 0, -23)
-metadata/eye_height = 1.0
 
 [node name="StoneGate" parent="." instance=ExtResource("6_h1yc6")]
 transform = Transform3D(-1.3113416e-07, 0, -3, 0, 3, 0, 3, 0, -1.3113416e-07, 54.8759, 0, 113.46861)
@@ -136,7 +135,6 @@ object_id = "castlehollow_crypt"
 [node name="SunkenCastleAnchor" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 0, 14)
-metadata/eye_height = 1.0
 
 [node name="WoodPaths" type="Node3D" parent="."]
 

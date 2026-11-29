@@ -38,6 +38,7 @@ signal party_flee_attempted(success: bool)
 
 # 3D Visual Enemy Animations
 signal enemy_attack_started(enemy_id: String)
+signal enemy_special_attack_started(enemy_id: String)
 signal enemy_damaged_visual(enemy_id: String, damage: int)
 
 # Vitals & Visual FX
@@ -120,3 +121,5 @@ signal weather_clear_requested(duration_sec: float)
 signal lightning_flash_requested(intensity: float)
 ## Emitted by WeatherController whenever storm_amount updates so overlays and UI stay in sync.
 signal weather_changed(storm_amount: float)
+## Emitted when the player toggles their handheld torch / lantern on or off.
+signal torch_toggled(is_lit: bool)

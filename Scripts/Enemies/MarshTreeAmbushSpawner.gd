@@ -13,6 +13,8 @@ const MARSH_YELL: AudioStream = preload("res://Audio/Enemies/marsh_yell.mp3")
 @export var max_delay_seconds: float = 5.0
 @export var tree_cooldown_seconds: float = 25.0
 @export var poll_interval_seconds: float = 0.2
+## Meters in front of the tree (toward the player) where the rusher rises from the mud.
+@export_range(0.5, 4.0, 0.1) var emerge_front_offset: float = 1.8
 
 var _trees: Array[Node3D] = []
 var _pending_timers: Dictionary = {} # Node3D -> float remaining
@@ -123,6 +125,12 @@ func _spawn_rusher(tree: Node3D) -> void:
 	spawn_parent.add_child(controller)
 
 	var spawn_pos: Vector3 = tree.global_position
+	var to_player: Vector3 = _player.global_position - tree.global_position
+	to_player.y = 0.0
+	var dist_to_player: float = to_player.length()
+	if dist_to_player > 0.05:
+		var safe_offset: float = minf(emerge_front_offset, maxf(0.0, dist_to_player - 1.2))
+		spawn_pos += (to_player / dist_to_player) * safe_offset
 	spawn_pos.y = 0.0
 	controller.global_position = spawn_pos
 

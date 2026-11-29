@@ -55,6 +55,8 @@ fog_depth_end = 36.0
 script = ExtResource("1_dw3wi")
 level_seed = 47000
 room_count = 7
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_k5fg6")
@@ -72,8 +74,6 @@ particle_color = Color(0.85, 0.85, 1, 0.3)
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 5, 0, 3)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
 [node name="FloorMap" type="GridMap" parent="."]
 unique_name_in_owner = true

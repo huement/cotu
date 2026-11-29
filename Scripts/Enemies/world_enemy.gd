@@ -32,6 +32,33 @@ extends Node3D
 
 @export var is_active: bool = true
 
+@export_group("Horror Aggro")
+## When true, spotting the player triggers an alert yell and continuous sprint chase.
+@export var enable_horror_aggro: bool = true
+## Distance (meters) at which this enemy spots the player.
+@export_range(4.0, 35.0, 0.5) var aggro_range: float = 14.0
+## Extra detection distance (meters) when the player's torch is lit.
+@export_range(0.0, 12.0, 0.5) var torch_aggro_bonus: float = 4.0
+## Distance (meters) at which the enemy gives up the chase.
+@export_range(8.0, 50.0, 1.0) var lose_aggro_range: float = 22.0
+## Sprint speed (meters/sec) while chasing the player.
+@export_range(1.5, 12.0, 0.25) var chase_speed: float = 5.6
+## Seconds to keep chasing after losing line of sight.
+@export_range(1.0, 20.0, 0.5) var aggro_timeout: float = 7.0
+## Brief terror beat (snap-turn + roar) before sprinting.
+@export_range(0.0, 1.5, 0.05) var alert_stagger_seconds: float = 0.35
+## Optional custom alert sound. Auto-selected by enemy_type if empty.
+@export var alert_sound: AudioStream = null
+
+const ALERT_SFX_BY_TYPE: Dictionary = {
+	"minotaur": "res://Audio/Enemies/minotaur_growl.mp3",
+	"beast": "res://Audio/Enemies/beast_attack.mp3",
+	"azurian": "res://Audio/Enemies/azure_yell.mp3",
+	"marsh": "res://Audio/Enemies/marsh_yell.mp3",
+	"ghost": "res://Audio/Enemies/ghost_alert.mp3",
+}
+const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/marsh_yell.mp3"
+
 const ANIM_MAPPINGS: Dictionary = {
 	&"idle": [&"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
 	&"walk": [&"Armature|Walk", &"WALK", &"Walk", &"walk", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"]
@@ -53,6 +80,11 @@ var _move_timer: float = 0.0
 var _is_moving: bool = false
 var _patrol_index: int = 0
 var _is_in_active_combat: bool = false
+var _is_chasing: bool = false
+var _chase_memory_timer: float = 0.0
+var _alert_pause_timer: float = 0.0
+var _patrol_tween: Tween = null
+var _alert_audio: AudioStreamPlayer3D = null
 
 func _ready() -> void:
 	add_to_group(&"world_enemies")
@@ -125,7 +157,10 @@ func _evaluate_time_state(is_night: bool) -> void:
 		_burrow_into_ground()
 
 func _process(delta: float) -> void:
-	if not is_active or not visible or _is_moving or _is_in_active_combat:
+	if not is_active or not visible or _is_in_active_combat:
+		return
+
+	if is_instance_valid(GameState) and GameState.has_method("is_battle_in_progress") and GameState.is_battle_in_progress():
 		return
 
 	if not enemy_type.is_empty():
@@ -133,11 +168,146 @@ func _process(delta: float) -> void:
 
 	# Continuously check player distance every frame regardless of direction/angle
 	_check_player_distance()
+	if _is_in_active_combat:
+		return
+
+	if enable_horror_aggro:
+		if _process_horror_aggro(delta):
+			return
+
+	if _is_moving:
+		return
 
 	_move_timer += delta
 	if _move_timer >= movement_speed:
 		_move_timer = 0.0
 		_step_patrol()
+
+
+func _process_horror_aggro(delta: float) -> bool:
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if not is_instance_valid(player):
+		return false
+
+	var flat_player := Vector3(player.global_position.x, _origin_y, player.global_position.z)
+	var flat_self := Vector3(global_position.x, _origin_y, global_position.z)
+	var dist: float = flat_self.distance_to(flat_player)
+
+	var effective_aggro: float = aggro_range
+	if is_instance_valid(GameState) and GameState.has_method("is_torch_lit") and bool(GameState.call("is_torch_lit")):
+		effective_aggro += torch_aggro_bonus
+
+	if not _is_chasing:
+		if dist <= effective_aggro and _has_outdoor_los(player):
+			_enter_chase(flat_player)
+			return true
+		return false
+
+	# Already chasing
+	if dist > lose_aggro_range:
+		_exit_chase()
+		return false
+
+	if _has_outdoor_los(player):
+		_chase_memory_timer = aggro_timeout
+	else:
+		_chase_memory_timer -= delta
+		if _chase_memory_timer <= 0.0:
+			_exit_chase()
+			return false
+
+	_face_model_toward(flat_player)
+
+	if _alert_pause_timer > 0.0:
+		_alert_pause_timer -= delta
+		return true
+
+	global_position = flat_self.move_toward(flat_player, chase_speed * delta)
+	global_position.y = _origin_y
+	_play_animation(&"walk", true)
+	_set_anim_speed(1.45)
+
+	if global_position.distance_to(flat_player) <= encounter_radius:
+		trigger_combat_encounter()
+	return true
+
+
+func _enter_chase(target_pos: Vector3) -> void:
+	if _patrol_tween != null and _patrol_tween.is_running():
+		_patrol_tween.kill()
+	_is_moving = false
+	_is_chasing = true
+	_chase_memory_timer = aggro_timeout
+	_alert_pause_timer = alert_stagger_seconds
+	_face_model_toward(target_pos)
+	_play_alert_sound()
+	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"camera_shake_requested"):
+		SignalBus.camera_shake_requested.emit(0.2)
+
+
+func _exit_chase() -> void:
+	_is_chasing = false
+	_alert_pause_timer = 0.0
+	_set_anim_speed(1.0)
+	_play_animation(&"idle", true)
+
+
+func _face_model_toward(target_pos: Vector3) -> void:
+	var model_node: Node3D = find_child("Model", true, false) as Node3D
+	if is_instance_valid(model_node):
+		var look_target := Vector3(target_pos.x, model_node.global_position.y, target_pos.z)
+		if look_target.distance_squared_to(model_node.global_position) > 0.01:
+			model_node.look_at(look_target, Vector3.UP)
+			model_node.rotate_object_local(Vector3.UP, PI)
+
+
+func _has_outdoor_los(player: Node3D) -> bool:
+	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	if space_state == null:
+		return true
+	var from_pt: Vector3 = global_position + Vector3(0.0, 1.3, 0.0)
+	var to_pt: Vector3 = player.global_position + Vector3(0.0, 1.3, 0.0)
+	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from_pt, to_pt, 1)
+	if is_instance_valid(_static_body):
+		query.exclude = [_static_body.get_rid()]
+	var hit: Dictionary = space_state.intersect_ray(query)
+	if hit.is_empty():
+		return true
+	var collider: Object = hit.get("collider")
+	if collider == player or (collider is Node and (collider as Node).is_in_group(&"player")):
+		return true
+	return false
+
+
+func _play_alert_sound() -> void:
+	var stream: AudioStream = alert_sound
+	if stream == null:
+		var path: String = DEFAULT_ALERT_SFX
+		var key: String = enemy_type.to_lower()
+		for k in ALERT_SFX_BY_TYPE.keys():
+			if String(k) in key:
+				path = str(ALERT_SFX_BY_TYPE[k])
+				break
+		if ResourceLoader.exists(path):
+			stream = load(path) as AudioStream
+	if stream == null:
+		return
+
+	if not is_instance_valid(_alert_audio):
+		_alert_audio = AudioStreamPlayer3D.new()
+		_alert_audio.unit_size = 10.0
+		_alert_audio.max_db = 4.0
+		_alert_audio.bus = &"SFX" if AudioServer.get_bus_index("SFX") != -1 else &"Master"
+		add_child(_alert_audio)
+
+	_alert_audio.stream = stream
+	_alert_audio.play()
+
+
+func _set_anim_speed(scale_val: float) -> void:
+	var anim_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(anim_player):
+		anim_player.speed_scale = scale_val
 
 func _step_patrol() -> void:
 	# Weak starter drones idle most of the time.
@@ -179,6 +349,7 @@ func _step_patrol() -> void:
 	_play_animation(&"walk", true)
 
 	var tween: Tween = create_tween()
+	_patrol_tween = tween
 	tween.tween_property(self, "global_position", target_pos, 0.6) \
 		.set_trans(Tween.TRANS_SINE) \
 		.set_ease(Tween.EASE_IN_OUT)
@@ -302,6 +473,8 @@ func _on_combat_ended(victory: bool) -> void:
 func _burrow_into_ground() -> void:
 	if _current_tween and _current_tween.is_running():
 		_current_tween.kill()
+	if _is_chasing:
+		_exit_chase()
 
 	is_active = false
 	if is_in_group(&"world_enemies"):

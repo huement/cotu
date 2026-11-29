@@ -16,6 +16,7 @@ Dungeons are built from room **parts** (hand-made scenes) joined by Kenney corri
 | `Scripts/Utilities/GenerateFeroShawDungeon.gd` | Two-floor Fero Shaw dungeon (EditorScript → File → Run). |
 | `Scripts/Utilities/GenerateVeroWoodDungeon.gd` | Two-floor Vero Wood dungeon (EditorScript → File → Run). |
 | `Scripts/Utilities/GenerateGloomReachDungeon.gd` | Three-floor Gloom Reach dungeon with a boss shard (EditorScript → File → Run). |
+| `Scripts/Utilities/GenerateBrokenBoneMarshDungeon.gd` | One-floor Broken Bone Marsh dungeon ("Bone Den") with the Beast King and a boss shard (EditorScript → File → Run). |
 | `resources/mesh_library/nav_blocker_mesh_library.tres` | Invisible "nav-blocker" tile used on WallMap to mark corridor walls. |
 | `Scenes/Dungeons/DungeonLevel1.tscn` | The first dungeon (with `DungeonLevel1_Upper`). No longer linked from GloomReach; kept for reference and the debug menu. |
 
@@ -53,6 +54,23 @@ Each floor's entry stairs lead back UP (to GloomReach / the floor above's ExitAr
 - **Shard:** the generator's `inject` step adds `ArcanumShard` (`shard_id = "gloomreach_dungeon"`) to the boss floor, pointed at the boss. It appears where the boss falls. `ShardLedger.CATALOG` lists it under area "Gloom Reach", so Gloom Reach counts **2** shards (Slime Lord + dungeon).
 - **Settings:** per enemy type `"level"` (placement level, 0 = sheet). On `boss_enemy`: `"level"` (boss + minions) and `"boss_multiplier"` (boss only → `BossEnemy.boss_stat_multiplier`).
 - **Rebuild:** `GenerateGloomReachDungeon.gd` → File → Run (or headless `BuildGloomReachDungeon.gd`). Re-running overwrites all three floors and re-adds the shard, so hand edits to those scenes are lost.
+
+## Broken Bone Marsh dungeon (1 floor, "Bone Den")
+
+```
+BrokenBoneMarsh RockCave (west bank, cell -7,14; StoneGate.gd) ──▶ BrokenBoneMarshDungeon (SpawnPoint)
+      ▲  (arrive: DungeonExitArrival, cell -7,16, facing south)          boss chamber + shard │
+      └──────── entry stairs / boss chamber north gate (after the boss) ──────────────────────┘
+```
+
+| Scene | Seed | Rooms | Enemy groups | Enemies (pack, level) | Ghosts | Chests |
+|---|---|---|---|---|---|---|
+| `BrokenBoneMarshDungeon` | 157 | 8 + boss | 7 | Feral Beast 2 (4), Savage Corrupted 2 (3), Marsh Stalker 1 (4), Oculat Striker 2 (3), Corrupted Guard 2 (4) | 2 (×0.7, level 1) | 3 |
+
+- **Boss:** **Beast King** (`EnBeastKing.tres`, sheet level 7) with `boss_stat_multiplier` 1.2 → about 580 HP / 55 battle attack (the marsh-bridge Beast King is ~484 / 46), flanked by two level-4 **Feral Beasts**. `"level": 0` keeps every sheet level. `Bosses.csv` row **14** (reward wall west, exit → BrokenBoneMarsh `DungeonExitArrival`).
+- **Reward:** west chest 1 holds `TokenPartyGearBoneSet.tres` (`effects = "PartyGear:bone:set"`): a full Bone armor set (head/body/arms/legs/feet) for every party member whose class has Bone gear (Spartan, Shade, Warden, Amazon, Crusader, Ghostblade). Other classes get nothing from it. `LootPopup` leaves pieces that don't fit the 48-slot inventory in the chest (this session only).
+- **Shard:** `brokenbonemarsh_dungeon`, added by the generator's `inject` step, hidden until the Beast King falls. `ShardLedger.CATALOG` area "Bone Marsh" now counts **2** shards.
+- **Rebuild:** `GenerateBrokenBoneMarshDungeon.gd` → File → Run (or headless `BuildBrokenBoneMarshDungeon.gd`). Overwrites the floor and re-adds the shard.
 
 ## How a level is put together
 

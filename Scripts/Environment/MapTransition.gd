@@ -70,9 +70,8 @@ static func _travel(tree: SceneTree, scene_path: String, arrival_point_name: Str
 
 	var forward: Vector3 = -arrival.global_basis.z
 	player.teleport_to(arrival.global_position, arrival.global_position + forward)
-	# Arrival markers carry per-map eye_height (GreenGrove / FeroShaw use 1.0; dungeons 1.5).
-	# refresh_for_new_map() only sees a node literally named "SpawnPoint", so re-apply from arrival.
-	player.apply_eye_height_from(arrival)
+	# Re-apply per-map eye_height from the new map's root node metadata.
+	player.apply_eye_height_from()
 	return true
 
 

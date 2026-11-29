@@ -1,9 +1,8 @@
 @tool
 extends Node3D
-## Marsh tree with a swappable model (same idea as AllTimber).
-## Pick the model in the Inspector with `tree_type`; only that one is shown.
-## One shared collision cylinder (StaticBody3D) blocks the grid cell, like AllTimber.
-## To add a model: add an enum entry, instance the .glb as a child, add it to the map below.
+## Marsh tree with a swappable model (lightweight: only loads the 1 active tree .glb
+## instead of embedding 7 hidden .glb scenes per instance -> 7x fewer editor & runtime nodes).
+## One shared collision cylinder (StaticBody3D) blocks the grid cell.
 
 enum TreeType {
 	ELM_GREEN,
@@ -15,32 +14,64 @@ enum TreeType {
 	WINDSWEPT_DARK_GREEN,
 }
 
+const TREE_SCENES: Dictionary = {
+	TreeType.ELM_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Elm_green.glb",
+	TreeType.MAPLE_RED: "res://resources/tile_sets/marsh/Flat_Tree_Maple_red.glb",
+	TreeType.OAK_LARGE_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Oak_large_green.glb",
+	TreeType.OAK_MEDIUM_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Oak_medium_green.glb",
+	TreeType.PARK_LARGE_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Park_large_green.glb",
+	TreeType.SIMPLE_LARGE: "res://resources/tile_sets/marsh/Flat_Tree_Simple_large.glb",
+	TreeType.WINDSWEPT_DARK_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Windswept_dark_green.glb",
+}
+
+const MODEL_SCALE := Vector3(0.33, 0.33, 0.33)
+static var _scene_cache: Dictionary = {}
+
 @export var tree_type: TreeType = TreeType.ELM_GREEN:
 	set(value):
+		if tree_type == value and is_instance_valid(_active_model):
+			return
 		tree_type = value
-		if Engine.is_editor_hint():
-			_update_visibility()
+		if is_inside_tree():
+			_rebuild_model()
+
+var _active_model: Node3D = null
 
 
 func _ready() -> void:
-	_update_visibility()
+	_rebuild_model()
 
 
-func _update_visibility() -> void:
+func _rebuild_model() -> void:
 	if not is_inside_tree():
 		return
 
-	var model_nodes: Dictionary = {
-		TreeType.ELM_GREEN: get_node_or_null("TreeElm"),
-		TreeType.MAPLE_RED: get_node_or_null("TreeMaple"),
-		TreeType.OAK_LARGE_GREEN: get_node_or_null("TreeOakLarge"),
-		TreeType.OAK_MEDIUM_GREEN: get_node_or_null("TreeOakMedium"),
-		TreeType.PARK_LARGE_GREEN: get_node_or_null("TreePark"),
-		TreeType.SIMPLE_LARGE: get_node_or_null("TreeSimple"),
-		TreeType.WINDSWEPT_DARK_GREEN: get_node_or_null("TreeWindswept"),
-	}
+	if is_instance_valid(_active_model):
+		_active_model.queue_free()
+		_active_model = null
 
-	for type_key: TreeType in model_nodes:
-		var node: Node3D = model_nodes[type_key] as Node3D
-		if node:
-			node.visible = (type_key == tree_type)
+	# Clean up any leftover preview nodes if reloaded in editor
+	var old_holder: Node = get_node_or_null("_ActiveTreeVisual")
+	if is_instance_valid(old_holder):
+		old_holder.queue_free()
+
+	var path: String = str(TREE_SCENES.get(tree_type, ""))
+	if path.is_empty() or not ResourceLoader.exists(path):
+		return
+
+	var packed: PackedScene = _scene_cache.get(path) as PackedScene
+	if packed == null:
+		packed = load(path) as PackedScene
+		if packed != null:
+			_scene_cache[path] = packed
+	if packed == null:
+		return
+
+	var inst: Node3D = packed.instantiate() as Node3D
+	if not is_instance_valid(inst):
+		return
+	inst.name = "_ActiveTreeVisual"
+	inst.scale = MODEL_SCALE
+	# Do NOT set owner so the .glb isn't serialized into parent map .tscn files
+	add_child(inst)
+	_active_model = inst

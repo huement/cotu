@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://e4lg4ycrlmag"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/punk_pixel.glb" id="1_papoy"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_b1bn0"]
+[ext_resource type="PackedScene" uid="uid://83ros8u66oru" path="res://resources/Enemies/generated/punk_pixel.glb" id="1_papoy"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_b1bn0"]
 
 [resource]
 script = ExtResource("2_b1bn0")
