@@ -17,11 +17,17 @@ extends Node
 @export var mesh_roots: Array[Node3D] = []
 ## Key = original material resource_path (res://Materials/M_GrassGreen.tres) or resource_name ("dirt").
 @export var material_map: Dictionary[String, Material] = {}
+## Per-level additions / replacements merged over material_map (e.g. "grass" -> PG_KGrassWorn for
+## a marsh), so a level can restyle one surface without copying the whole map.
+@export var surface_overrides: Dictionary[String, Material] = {}
 ## Turn off to compare against the original look without removing the node.
 @export var enabled: bool = true
 
 
 func _ready() -> void:
+	if not surface_overrides.is_empty():
+		material_map = material_map.duplicate()
+		material_map.merge(surface_overrides, true)
 	if not enabled or material_map.is_empty():
 		return
 	var maps: Array[GridMap] = grid_maps.duplicate()

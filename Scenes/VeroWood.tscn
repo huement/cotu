@@ -14,7 +14,6 @@
 [ext_resource type="Script" uid="uid://c7mly1i66aig7" path="res://Scripts/Environment/day_night_cycle.gd" id="12_7nl5j"]
 [ext_resource type="PackedScene" uid="uid://buh6wg8d1ecdd" path="res://resources/OutdoorParts/moon.glb" id="13_eh3sp"]
 [ext_resource type="Script" uid="uid://l05eb00qic0y" path="res://Scripts/Environment/grass_scatter.gd" id="14_io4p2"]
-[ext_resource type="ArrayMesh" uid="uid://c7ybxyljir8sb" path="res://resources/meshes/grass_tuft.tres" id="15_q2udt"]
 [ext_resource type="PackedScene" uid="uid://dbirlgdidvkiq" path="res://Scenes/Objects/chest.tscn" id="16_ac8og"]
 [ext_resource type="PackedScene" uid="uid://dx4c3itu5r2ej" path="res://Scenes/Environment/StoneGate.tscn" id="17_orusf"]
 [ext_resource type="Script" uid="uid://co4g3bvthj4xk" path="res://Scripts/Environment/StoneGate.gd" id="18_f7xvt"]
@@ -28,6 +27,7 @@
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="25_p6bkk"]
 [ext_resource type="Material" uid="uid://bjbofmwkwtk0u" path="res://resources/Environment/pixel_sky_cloudy.tres" id="90_pixelsky"]
 [ext_resource type="PackedScene" uid="uid://dwuewtnrvx4qm" path="res://Scenes/Enemies/Malviathan.tscn" id="91_malvi"]
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
 
 [sub_resource type="Sky" id="Sky_f7xvt"]
 sky_material = ExtResource("90_pixelsky")
@@ -224,9 +224,10 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="GrassScatter" type="Node3D" parent="." node_paths=PackedStringArray("floor_map")]
 script = ExtResource("14_io4p2")
 floor_map = NodePath("../FloorMap")
-grass_mesh = ExtResource("15_q2udt")
 valid_floor_item_ids = Array[int]([1, 46])
-tufts_per_tile = 12
+tufts_per_tile = 7
+
+[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
 
 [node name="StoneGate" parent="." instance=ExtResource("17_orusf")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -32.340565, 0, -2.9686875)

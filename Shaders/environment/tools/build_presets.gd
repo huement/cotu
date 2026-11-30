@@ -13,6 +13,15 @@ const TEXELS_PER_TILE: float = 32.0
 const TILE_SIZE_M: float = 2.0
 const SNAP_UV: int = 0
 const SNAP_WORLD: int = 1
+## The grass textures are hand-made pixel art (tools/pixel_grass/paint_grass.py): 64 x 64 art
+## pixels stored x4 in a 256 px PNG, already on the forest_20 palette. Half a texture per tile =
+## exactly 32 art pixels per tile, so every painted pixel lands on one shader texel. They need no
+## contrast stretch or texel noise (the shader's defaults are tuned for the old blurry photos).
+const GRASS_TEXTURE_PARAMS: Dictionary = {
+	"texture_repeats_per_tile": 0.5,
+	"detail_contrast": 1.0,
+	"texel_noise": 0.0,
+}
 
 
 func _init() -> void:
@@ -29,19 +38,14 @@ func _init() -> void:
 		"PG_GrassGreen": {
 			"snap_space": SNAP_UV,
 			"albedo_texture": "res://resources/Textures/grass_green.png",
-			"detail_contrast": 2.0,
 		},
 		"PG_GrassMid": {
 			"snap_space": SNAP_UV,
 			"albedo_texture": "res://resources/Textures/grass_mid.png",
-			"detail_contrast": 2.0,
-			"saturation": 1.25,
 		},
 		"PG_GrassWorn": {
 			"snap_space": SNAP_UV,
 			"albedo_texture": "res://resources/Textures/grass_worn.png",
-			"detail_contrast": 2.5,
-			"saturation": 1.3,
 		},
 		# --- World XZ snapping: Kenney knature_mesh_library / path_wood*.glb surfaces. Their UVs are
 		# inch-scaled planar projections with a different scale per surface (grass/dirt ~39.4,
@@ -50,7 +54,16 @@ func _init() -> void:
 		"PG_KGrass": {
 			"snap_space": SNAP_WORLD,
 			"albedo_texture": "res://resources/Textures/grass_green.png",
-			"detail_contrast": 2.0,
+		},
+		# Same surface, mid / worn grass: per-level overrides (PixelGroundApplier.surface_overrides)
+		# for the gloomier maps (GloomReach, CastleHollow, BrokenBoneMarsh).
+		"PG_KGrassMid": {
+			"snap_space": SNAP_WORLD,
+			"albedo_texture": "res://resources/Textures/grass_mid.png",
+		},
+		"PG_KGrassWorn": {
+			"snap_space": SNAP_WORLD,
+			"albedo_texture": "res://resources/Textures/grass_worn.png",
 		},
 		# Kenney nature "dirt" surface (path centre, wood path planks): flat colour + texel noise.
 		"PG_Path": {
@@ -82,6 +95,8 @@ func _init() -> void:
 		mat.set_shader_parameter("palette_texture", palette)
 		mat.set_shader_parameter("palette_size", palette.get_width())
 		var params: Dictionary = presets[preset_name]
+		if params.has("albedo_texture"):
+			params.merge(GRASS_TEXTURE_PARAMS)
 		for key: Variant in params:
 			var value: Variant = params[key]
 			if key == "albedo_texture":

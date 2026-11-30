@@ -11,6 +11,8 @@ safe (GLSL ES 3.0 only, float-only Bayer math). Checked by rendering under `open
 | `pixel_ground_cutout.gdshader` | Same plus alpha scissor (texel-snapped alpha), for decal quads with transparent edges |
 | `pixel_ground.gdshaderinc` | Shared code; every uniform is documented there |
 | `presets/PG_GrassGreen.tres`, `PG_GrassMid.tres`, `PG_GrassWorn.tres` | **Mesh UV** snapping. Drop-in replacements for `Materials/M_GrassGreen/Mid/Worn.tres`, using the same `resources/Textures/grass_*.png` |
+| `presets/PG_KGrassMid.tres`, `PG_KGrassWorn.tres` | World XZ grass with the mid / worn textures, for per-level `surface_overrides` (GloomReach and CastleHollow use mid, BrokenBoneMarsh uses worn) |
+| `pixel_grass.gdshader` | Billboard pixel-art grass sprites for `GrassScatter` (see "Grass sprites" below) |
 | `presets/PG_KGrass.tres`, `PG_Path.tres`, `PG_PathDark.tres` | **World XZ** snapping. For the Kenney `grass` / `dirt` / `dirtDark` surfaces (live FloorMap tiles and `path_wood*.glb`). The README section on alignment explains why these cannot use UV snapping |
 | `palettes/forest_20.png` | 20 x 1 palette strip (greens, olives, browns, two neutrals). Imported lossless, no mipmaps, `detect_3d` off |
 | `pixel_ground_applier.gd`, `PixelGroundApplier.tscn` | Drop-in node that swaps the materials at runtime |
@@ -81,9 +83,41 @@ to the surface and never moves with the camera.
 32 per tile, which is 16 per metre. In World XZ mode they must also share `tile_size_m` and
 `world_anchor`. All values come from `tools/build_presets.gd`.
 
+## Hand-painted grass textures
+
+`resources/Textures/grass_green.png`, `grass_mid.png` and `grass_worn.png` are now real pixel art
+painted by `tools/pixel_grass/paint_grass.py` (seamless, 64 x 64 art pixels on the forest_20
+palette, stored x4 at 256 px, imported lossless). The grass presets use
+`texture_repeats_per_tile = 0.5`, so one texture spans 2 x 2 tiles and every painted pixel maps to
+exactly one of the 32 shader texels per tile; `detail_contrast = 1` and `texel_noise = 0` because
+the art no longer needs stretching. The old photo-like textures had a per-channel standard
+deviation of 3–6 / 255, which is why the shader originally needed the contrast boost.
+
+## Grass sprites (`pixel_grass.gdshader` + `Scripts/Environment/grass_scatter.gd`)
+
+`GrassScatter` (in every overworld level) used to repeat one low-poly tuft mesh everywhere. It now
+defaults to `style = PIXEL_SPRITES`: one MultiMesh of camera-facing QuadMesh sprites drawing from
+`resources/grass/pixel_grass_atlas.png` (8 cells of 32 x 32 px: short, medium and long grass,
+yellow-flower and white/violet-flower tufts, clover, dry grass, fern) through
+`resources/grass/M_PixelGrass.tres`.
+
+- Kinds are mixed by `kind_weights`; FastNoiseLite patches push long grass and ferns into clumps,
+  flowers into small meadows, and thin out some tiles (`patchiness`, `patch_size_m`,
+  `sparse_amount`). Layout is seeded from the scene path, so a level looks the same each visit.
+- The shader billboards around Y, lights with an up normal (shaded like the ground), sways in
+  whole pixels at `wind_fps` (stop-motion), and fades far sprites out with a Bayer dither.
+- 1 m per 32 px cell (`sprite_size_m`), i.e. 32 px/m, twice the ground's 16 px/m.
+- `style = LEGACY_MESH` + `grass_mesh` restores the old behaviour.
+- Regenerate the art: `python3 tools/pixel_grass/paint_grass.py` (Pillow). Render a level before /
+  after: `tools/pixel_grass/capture_level.gd` (usage in its header).
+
 ## Applying it
 
 ### A. Recommended: runtime swap, no library or scene data edited
+
+**Status:** instanced in GreenGrove, VeroWood, StoneTrail, FeroShaw, GloomReach, CastleHollow and
+BrokenBoneMarsh. Use `surface_overrides` on the instance to restyle one surface per level (e.g.
+`"grass"` → `PG_KGrassWorn`) without copying the whole `material_map`.
 
 Instance `res://Shaders/environment/PixelGroundApplier.tscn` as a child of the level root
 (GreenGrove.tscn, VeroWood.tscn, StoneTrail.tscn…).
