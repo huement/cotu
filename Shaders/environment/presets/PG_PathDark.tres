@@ -1,0 +1,21 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/environment/pixel_ground.gdshader" id="1_rcefl"]
+[ext_resource type="Texture2D" path="res://Shaders/environment/palettes/forest_20.png" id="2_rnu4g"]
+
+[resource]
+resource_name = "PG_PathDark"
+render_priority = 0
+shader = ExtResource("1_rcefl")
+shader_parameter/albedo_color = Color(0.36078432, 0.26666668, 0.18039216, 1)
+shader_parameter/use_albedo_texture = false
+shader_parameter/snap_space = 1
+shader_parameter/texels_per_tile = 32.0
+shader_parameter/tile_size_m = 2.0
+shader_parameter/prefilter = 1
+shader_parameter/texel_noise = 0.12
+shader_parameter/bayer_size = 0
+shader_parameter/dither_strength = 0.5
+shader_parameter/palette_mode = 1
+shader_parameter/palette_texture = ExtResource("2_rnu4g")
+shader_parameter/palette_size = 20
