@@ -46,9 +46,10 @@ shader layer on top of the SpriteFrames VFX:
 
 - `spell_vfx_requested(anim, element)` plays `charge_circle` at the caster, then the element burst
   on the enemy row, then a `screen_pulse`. Heals (LIFE) land on the party side and skip the pulse.
-- `weapon_swing_requested` followed by `weapon_impact_occurred` plays `slash_arc` with a hit-stop
-  for blades, `shockwave` with a hit-stop and pulse for blunt weapons, and a small `shockwave` for
-  ranged weapons.
+- `weapon_swing_requested`, then the hit landing (`enemy_damaged_visual`), plays `slash_arc` with a
+  hit-stop for blades (sword, katana, claws...), `shockwave` with a hit-stop and pulse for blunt
+  weapons, and a small `shockwave` for ranged weapons. Misses play nothing. Every enemy hit by one
+  ALL_ENEMY swing gets its own effect, spread across the row.
 - `combat_ended` clears every effect and ends any hit-stop.
 
 Switches: the `enabled` and `listen_to_signal_bus` exports, `set_enabled(false)`, the project setting

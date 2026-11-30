@@ -17,7 +17,7 @@ extends Node
 ## of the SpriteFrames VFX, which keep playing untouched:
 ##   spell_vfx_requested(anim, element) -> charge_circle (caster) then element burst (enemy row)
 ##   weapon_swing_requested(anim)       -> remembers the swing kind
-##   weapon_impact_occurred             -> slash_arc + hit-stop (blades) / shockwave (blunt, ranged)
+##   enemy_damaged_visual (hit lands)   -> slash_arc + hit-stop (blades) / shockwave (blunt, ranged)
 ##   vfx_requested(id, target, params)  -> play(id, target, params)
 ## Turn the whole thing off with the `enabled` export, set_enabled(false), or the project setting
 ## "shards/vfx/shader_vfx_enabled" = false.
@@ -54,6 +54,10 @@ const SETTING_DISTORTION: String = "shards/vfx/screen_distortion"
 @export_range(0.0, 0.3, 0.005) var hit_stop_sec: float = 0.06
 ## Engine.time_scale during a hit-stop.
 @export_range(0.0, 1.0, 0.01) var hit_stop_time_scale: float = 0.05
+## A weapon swing only counts for enemy hits landing within this many seconds of it.
+@export_range(0.2, 5.0, 0.05) var swing_window_sec: float = 2.0
+## Further enemy hits of the same swing (ALL_ENEMY skills) within this window also get an effect.
+@export_range(0.0, 2.0, 0.05) var multi_hit_window_sec: float = 0.4
 ## Full-screen chromatic aberration pulse when a spell burst lands / a blunt hit connects.
 @export var chromatic_pulse: bool = true
 
@@ -64,6 +68,9 @@ var _pool: Dictionary = {} # StringName effect id -> Array[Node] (screen space o
 var _scene_cache: Dictionary = {} # path -> PackedScene
 var _in_combat: bool = false
 var _pending_swing: String = ""
+var _pending_swing_msec: int = 0
+var _first_hit_msec: int = 0
+var _swing_hits: int = 0
 var _slash_flip: bool = false
 var _hit_stop_active: bool = false
 var _hit_stop_restore: float = 1.0
@@ -243,7 +250,7 @@ func _connect_signal_bus() -> void:
 	_safe_connect(sb, &"combat_ended", _on_combat_ended)
 	_safe_connect(sb, &"spell_vfx_requested", _on_spell_vfx_requested)
 	_safe_connect(sb, &"weapon_swing_requested", _on_weapon_swing_requested)
-	_safe_connect(sb, &"weapon_impact_occurred", _on_weapon_impact_occurred)
+	_safe_connect(sb, &"enemy_damaged_visual", _on_enemy_damaged_visual)
 	_safe_connect(sb, &"throw_requested", _on_throw_requested)
 	_safe_connect(sb, &"vfx_requested", _on_vfx_requested)
 
@@ -259,12 +266,12 @@ func _auto_allowed() -> bool:
 
 func _on_combat_started(_enemies: Variant, _party: Array, _facing: String) -> void:
 	_in_combat = true
-	_pending_swing = ""
+	_clear_swing()
 
 
 func _on_combat_ended(_victory: bool) -> void:
 	_in_combat = false
-	_pending_swing = ""
+	_clear_swing()
 	end_hit_stop()
 	clear_all()
 
@@ -291,33 +298,66 @@ func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
 
 func _on_weapon_swing_requested(anim_name: String) -> void:
 	_pending_swing = anim_name
+	_pending_swing_msec = Time.get_ticks_msec()
+	_swing_hits = 0
 
 
 func _on_throw_requested(_anim_name: String) -> void:
-	_pending_swing = ""
+	_clear_swing()
 
 
-func _on_weapon_impact_occurred() -> void:
-	var swing: String = _pending_swing
-	_pending_swing = ""
-	if not _auto_allowed() or swing.is_empty():
+## CombatManager emits enemy_damaged_visual the moment a hit lands (misses never emit it), so the
+## slash / shockwave lines up with the damage number and the existing screen slice. Every enemy
+## hit inside `multi_hit_window_sec` of the first one (ALL_ENEMY skills) gets its own effect.
+func _on_enemy_damaged_visual(_enemy_id: String, _damage: int) -> void:
+	if _pending_swing.is_empty():
 		return
+	var now: int = Time.get_ticks_msec()
+	if now - _pending_swing_msec > int(swing_window_sec * 1000.0):
+		_clear_swing()
+		return
+	if _swing_hits > 0 and now - _first_hit_msec > int(multi_hit_window_sec * 1000.0):
+		_clear_swing()
+		return
+	if _swing_hits == 0:
+		_first_hit_msec = now
+	var swing: String = _pending_swing
+	var hit_index: int = _swing_hits
+	_swing_hits += 1
+	if _auto_allowed():
+		play_swing_impact(swing, hit_index)
+
+
+## Plays the impact for a weapon swing clip name ("sword_swing", "katana_swing", "staff_bash"...).
+## hit_index spreads extra hits of one swing sideways across the enemy row.
+func play_swing_impact(swing: String, hit_index: int = 0) -> void:
 	var effect: StringName = VFXRegistry.impact_effect_for_swing(swing)
 	if effect == &"":
 		return
 	var params: Dictionary = VFXRegistry.impact_params_for_swing(swing)
+	var spread: float = 0.0
+	if hit_index > 0:
+		spread = (0.14 * float((hit_index + 1) / 2)) * (1.0 if hit_index % 2 == 1 else -1.0)
+	var at: Vector2 = enemy_anchor + Vector2(spread, 0.0)
 	if effect == VFXRegistry.SLASH_ARC:
 		_slash_flip = not _slash_flip
 		var sh: Dictionary = {"direction": -1.0 if _slash_flip else 1.0}
 		params["shader"] = sh
-	play_screen(effect, enemy_anchor, params)
+	play_screen(effect, at, params)
+	if hit_index > 0:
+		return
 	match VFXRegistry.swing_kind(swing):
 		"blade":
 			hit_stop()
 		"blunt":
 			hit_stop(hit_stop_sec * 1.5)
 			if chromatic_pulse:
-				pulse(0.6, enemy_anchor)
+				pulse(0.6, at)
+
+
+func _clear_swing() -> void:
+	_pending_swing = ""
+	_swing_hits = 0
 
 
 ## Handler for `SignalBus.vfx_requested(effect_id, target, params)`.
