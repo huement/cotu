@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://world/clues/InspectableProp.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Shape_prop"]
+size = Vector3(1.1, 1.2, 1.1)
+
+[node name="InspectableProp" type="Node3D"]
+script = ExtResource("1")
+clue_title = "Closer Look"
+
+[node name="Body" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape_prop")

@@ -1,0 +1,91 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://world/clues/examples/StubPuzzle.gd" id="1"]
+[ext_resource type="Script" path="res://world/clues/ClueDirector.gd" id="2"]
+[ext_resource type="PackedScene" path="res://world/clues/Plaque.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://world/clues/InspectableProp.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://world/clues/NotePickup.tscn" id="5"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(16, 0.2, 10)
+
+[sub_resource type="Environment" id="Env_demo"]
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.7, 0.8, 1)
+
+[node name="ClueDemo" type="Node3D"]
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.1, 3)
+mesh = SubResource("BoxMesh_floor")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_demo")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9, 0.43, 0, -0.43, 0.9, 7, 6, 8)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.7, 0.7, 0, -0.7, 0.7, 0, 5, 0)
+
+[node name="StubPin" type="Node" parent="."]
+script = ExtResource("1")
+puzzle_id = "demo_pin"
+solution = "4172"
+
+[node name="StubPetals" type="Node" parent="."]
+script = ExtResource("1")
+puzzle_id = "demo_petals"
+kind = &"petals_rose"
+solution = "4"
+stub_hints = Array[String](["Think of a flower."])
+
+[node name="PinPlaque1" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.4, 0)
+object_id = "demo_pin_plaque_1"
+clue_id = "demo_pin_plaque_1"
+puzzle_id = "demo_pin"
+
+[node name="PinPlaque2" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 1.4, 0)
+object_id = "demo_pin_plaque_2"
+clue_id = "demo_pin_plaque_2"
+puzzle_id = "demo_pin"
+
+[node name="PinNote" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 2)
+object_id = "demo_pin_note"
+clue_id = "demo_pin_note"
+puzzle_id = "demo_pin"
+
+[node name="HandWrittenPlaque" parent="." instance=ExtResource("3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.4, 0)
+object_id = "demo_handwritten"
+clue_id = "demo_handwritten"
+puzzle_id = "demo_pin"
+clue_title = "Warning"
+override_text = "Beware: the door remembers every wrong guess."
+
+[node name="DiceTable" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 2)
+object_id = "demo_dice_table"
+clue_id = "demo_dice_table"
+puzzle_id = "demo_petals"
+style = 2
+description = "Three dice rest on a dusty table."
+
+[node name="ScratchedCrate" parent="." instance=ExtResource("4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 2)
+object_id = "demo_crate"
+clue_id = "demo_crate"
+puzzle_id = "demo_petals"
+description = "Scratches cover the lid."
+
+[node name="MissingPuzzleNote" parent="." instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, 2)
+object_id = "demo_orphan"
+clue_id = "demo_orphan"
+puzzle_id = "no_such_puzzle"
+
+[node name="ClueDirector" type="Node" parent="."]
+script = ExtResource("2")
