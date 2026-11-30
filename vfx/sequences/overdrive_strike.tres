@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="VFXSequence" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_plplr"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_uw1mp"]
+
+[sub_resource type="Resource" id="Resource_y153f"]
+script = ExtResource("2_uw1mp")
+offset = Vector2(-50, -25)
+scale = 0.9
+rotation = -35.0
+hit_stop = 0.06
+
+[sub_resource type="Resource" id="Resource_rkwpi"]
+script = ExtResource("2_uw1mp")
+time = 0.08
+offset = Vector2(50, 15)
+scale = 0.9
+rotation = 30.0
+flip = true
+
+[sub_resource type="Resource" id="Resource_2oabg"]
+script = ExtResource("2_uw1mp")
+time = 0.16
+offset = Vector2(0, 35)
+rotation = 95.0
+
+[sub_resource type="Resource" id="Resource_5qq6c"]
+script = ExtResource("2_uw1mp")
+effect = &"fire_burst"
+time = 0.26
+offset = Vector2(-50, -25)
+scale = 0.45
+color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_jihae"]
+script = ExtResource("2_uw1mp")
+effect = &"fire_burst"
+time = 0.33
+offset = Vector2(50, 15)
+scale = 0.45
+color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_60mtn"]
+script = ExtResource("2_uw1mp")
+effect = &"fire_burst"
+time = 0.4
+offset = Vector2(0, 35)
+scale = 0.65
+color = Color(1, 0.45, 0.1, 1)
+pulse = 0.8
+
+[resource]
+script = ExtResource("1_plplr")
+id = &"overdrive_strike"
+steps = Array[ExtResource("2_uw1mp")]([SubResource("Resource_y153f"), SubResource("Resource_rkwpi"), SubResource("Resource_2oabg"), SubResource("Resource_5qq6c"), SubResource("Resource_jihae"), SubResource("Resource_60mtn")])

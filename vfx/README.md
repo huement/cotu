@@ -57,6 +57,41 @@ Switches: the `enabled` and `listen_to_signal_bus` exports, `set_enabled(false)`
 vignette instead of reading the screen). Tuning exports: `hit_stop_sec`, `hit_stop_time_scale`,
 `chromatic_pulse`, `spell_charge_time`, `enemy_anchor`, `caster_anchor`, `max_concurrent`.
 
+## Skill and spell templates (`VFXSequence`)
+
+A template is a `.tres` in `vfx/sequences/<id>.tres`: a list of timed `VFXStep`s. The `shader`
+column of `Data/Skills.csv` / `Data/Spells.csv` holds the template id (or `NONE`). The compilers load
+it with `VFXSequence.load_by_id(id)` and store it on `SkillData.vfx_sequence` /
+`SpellData.vfx_sequence`, so battles never parse anything.
+
+Each step sets:
+
+| Field | Meaning |
+|---|---|
+| `phase` | `CAST` when the ability is used, or `HIT` each time its damage lands on an enemy (misses play nothing; ALL_ENEMY plays it per enemy, spread across the row) |
+| `effect` | Any id from the table above |
+| `time` | Seconds after the phase starts |
+| `anchor` | `TARGET` (enemy row), `CASTER` (party side) or `SCREEN_CENTER` |
+| `offset`, `rotation`, `scale` | Pixels at 720p, degrees, size multiplier |
+| `color`, `intensity`, `duration`, `flip`, `shader` | Look overrides (alpha 0 colour = the effect's own) |
+| `hit_stop`, `pulse` | Real-time freeze and chromatic pulse when the step fires (first enemy only) |
+
+`replace_default = true` skips the ability's default shader effects (element burst, swing slash).
+Heals and buffs never hit an enemy, so put their steps on `CAST` with the `CASTER` anchor.
+
+Flow: CombatManager emits `SignalBus.ability_vfx_started(ability, caster_is_player, target_count)`
+right before the cast animation. VFXManager plays the CAST steps, then the HIT steps on every
+`enemy_damaged_visual` within `swing_window_sec`. Enemy casters are ignored. At combat start the
+manager prewarms one instance of every effect so the first cast does not hitch.
+
+Starter templates: `overdrive_strike` (three slashes, then three fire bursts on the cuts),
+`shadow_flurry`, `blade_storm`, `fire_bolt`, `static_nova`, `purr_heal`. Regenerate them with
+`godot --headless --path . -s res://vfx/tools/build_starter_sequences.gd`, or edit the `.tres` in
+the Inspector. Preview a template with the demo bench (keys Z-N), or render one with
+`vfx/tools/capture_template.gd -- <id> <seconds> <enemies>`.
+
+To add one: duplicate a `.tres` in `vfx/sequences/`, set `id` to the file name, and edit the steps.
+
 ## Adding an effect
 
 1. Put the shader in `Shaders/vfx/include/<id>.gdshaderinc` (a function of `uv` driven by
