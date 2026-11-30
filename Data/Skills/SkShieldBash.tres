@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_vbog8"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/shield_bash.png" id="1_7oaf3"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_2hmgi"]
+[ext_resource type="Resource" path="res://vfx/sequences/kinetic_slam.tres" id="3_a0k05"]
 
 [resource]
-script = ExtResource("1_vbog8")
+script = ExtResource("2_2hmgi")
 skill_id = "sk_shield_bash"
 skill_name = "Kinetic Slam"
 description = "Slams an opponent with a reinforced riot shield to deal blunt damage and stun."
 icon_path = "res://ui/icons/skills/shield_bash.png"
+icon = ExtResource("1_7oaf3")
+vfx_sequence = ExtResource("3_a0k05")
 energy_cost = 3
 effect_amount = 15
 element = 5

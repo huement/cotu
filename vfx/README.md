@@ -92,6 +92,27 @@ the Inspector. Preview a template with the demo bench (keys Z-N), or render one 
 
 To add one: duplicate a `.tres` in `vfx/sequences/`, set `id` to the file name, and edit the steps.
 
+### Skill templates (`Data/Skills.csv` `shader` column)
+
+| Skill | Template | Look |
+|---|---|---|
+| Overdrive Strike | `overdrive_strike` | Three slashes, then a fire burst on each cut |
+| Kinetic Slam | `kinetic_slam` | Heavy shockwave with a freeze, two gold bursts and a stun spark |
+| Shadow Flurry | `shadow_flurry` | Two crossing slashes, two violet bursts |
+| Blade Storm | `blade_storm` | An X of slashes and a ring on every enemy |
+| Seismic Palm | `seismic_palm` | Two palm shockwaves, then two ground bursts |
+| Targeting Lock | `targeting_lock` | A red reticle locks onto the enemy, then streak, sparks and a ring |
+| Plasma Spit | `plasma_spit` | Two acid splashes and a frost-fizz on every enemy |
+| Feral Pounce | `feral_pounce` | Three parallel claw rakes, then two bursts |
+| Purr Healing | `purr_heal` | Green casting circle and bloom over the party |
+| Deadly Throw | `deadly_throw` | Two crossing steel cuts, then two steel bursts |
+| Dual Flask | `dual_flask` | A fire flask and an alchemy flask shatter, then a ring |
+
+Non-combat skills (ENVIRONMENT / INVENTORY) never run in battle, so they use `NONE`. The non-starter
+templates are built by `vfx/tools/build_skill_sequences.gd`. After changing the CSV, recompile with
+`godot --headless --path . -s res://Scripts/Utilities/BuildSkills.gd`. SkillCompiler reads every
+column by its header name, so new columns can go anywhere.
+
 ## Adding an effect
 
 1. Put the shader in `Shaders/vfx/include/<id>.gdshaderinc` (a function of `uv` driven by

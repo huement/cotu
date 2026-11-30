@@ -1,13 +1,17 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_luydo"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/whirlwind.png" id="1_e074e"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_dkwg4"]
+[ext_resource type="Resource" path="res://vfx/sequences/blade_storm.tres" id="3_uhiwc"]
 
 [resource]
-script = ExtResource("1_luydo")
+script = ExtResource("2_dkwg4")
 skill_id = "sk_whirlwind"
 skill_name = "Blade Storm"
 description = "Executes a 360-degree rotational strike slicing all active hostiles in the front row."
 icon_path = "res://ui/icons/skills/whirlwind.png"
+icon = ExtResource("1_e074e")
+vfx_sequence = ExtResource("3_uhiwc")
 energy_cost = 8
 target_type = 1
 effect_amount = 18

@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_5dgun"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/alchemy.png" id="1_6hrp3"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_r143s"]
 
 [resource]
-script = ExtResource("1_5dgun")
+script = ExtResource("2_r143s")
 skill_id = "sk_flask_brew"
 skill_name = "Crush Gems"
 skill_type = 2
 description = "Crushes a battle gem into gunpowder and refills alchemy flasks."
 icon_path = "res://ui/icons/skills/alchemy.png"
+icon = ExtResource("1_6hrp3")
 target_type = 5
 effect_type = 5
 effect_amount = 5

@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_nifrp"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/stealth_search.png" id="1_fo0x0"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_gwtek"]
 
 [resource]
-script = ExtResource("1_nifrp")
+script = ExtResource("2_gwtek")
 skill_id = "sk_stealth_search"
 skill_name = "Silent Scan"
 skill_type = 1
 description = "Scans corridors silently while completely suppressing random battle triggers."
 icon_path = "res://ui/icons/skills/stealth_search.png"
+icon = ExtResource("1_fo0x0")
 target_type = 5
 effect_type = 3
 effect_amount = 100
