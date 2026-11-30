@@ -105,7 +105,7 @@ func _attach_player_torch(root: Node3D) -> void:
 					camera = child as Camera3D
 					break
 		
-		if camera and not camera.has_node("FelineTorch"):
+		if camera and not camera.has_node("FelineTorch") and not player.has_node("PlayerTorchController") and not camera.has_node("PlayerTorchBeam"):
 			var torch: OmniLight3D = OmniLight3D.new()
 			torch.name = "FelineTorch"
 			torch.light_energy = 0.85

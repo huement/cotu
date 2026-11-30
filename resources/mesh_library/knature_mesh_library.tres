@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=438 format=4 uid="uid://w6j6ksydupt"]
+[gd_resource type="MeshLibrary" format=4 uid="uid://w6j6ksydupt"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3g75h"]
 resource_name = "dirt"

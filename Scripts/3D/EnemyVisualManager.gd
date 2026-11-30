@@ -7,6 +7,7 @@ extends Node3D
 
 const _Formation = preload("res://Scripts/3D/CombatFormation.gd")
 const _HitReaction = preload("res://Scripts/3D/EnemyHitReaction.gd")
+const _AnimPack = preload("res://Scripts/3D/EnemyAnimPackLoader.gd")
 
 # ==============================================================================
 # 1. EXPORTED CONFIGURATION & POSITION TUNING
@@ -40,16 +41,25 @@ const _HitReaction = preload("res://Scripts/3D/EnemyHitReaction.gd")
 # ==============================================================================
 var _spawned_enemies: Dictionary = {}
 var _adopted_world_models: Dictionary = {}
+## Per-enemy battlecry state: enemy_id -> { "cooldown": int, "low_hp_done": bool, "hp": int, "max_hp": int }
+var _battlecry_state: Dictionary = {}
+## Number of enemy death animations currently playing (CombatManager waits until 0 before Victory popup).
+var _active_deaths: int = 0
+signal all_deaths_finished
 
-## Fallback animation candidate aliases for various 3D model formats (including Minotaur GLB)
+func has_active_deaths() -> bool:
+	return _active_deaths > 0
+
+## Fallback animation candidate aliases for various 3D model formats (including Mixamo battle packs)
 const ANIM_MAPPINGS: Dictionary = {
-	&"idle": [&"IDLE", &"Idle", &"idle", &"Armature|idle", &"idle_loop", &"Idle_Loop", &"ArmatureAction", &"Armature|ArmatureAction"],
+	&"idle": [&"mixamo_pack/fight_idle", &"Fight_Idle", &"fight_idle", &"IDLE", &"Idle", &"idle", &"Armature|idle", &"idle_loop", &"Idle_Loop", &"ArmatureAction", &"Armature|ArmatureAction"],
 	&"walk": [&"WALK", &"Walk", &"walk", &"Armature|Walk", &"walk_loop", &"Walk_Loop"],
-	&"attack": [&"ATTACK_1", &"Attack", &"attack", &"Armature|Attack", &"CastSpell", &"attack-melee-left", &"Cast", &"cast", &"ArmatureAction", &"Armature|ArmatureAction"],
-	&"attack_special": [&"ATTACK_SPECIAL", &"Armature|Attack Double", &"Attack Double", &"attack_double", &"SpecialAttack"],
+	&"attack": [&"mixamo_pack/attack", &"ATTACK_1", &"Attack", &"attack", &"Armature|Attack", &"CastSpell", &"attack-melee-left", &"Cast", &"cast", &"ArmatureAction", &"Armature|ArmatureAction"],
+	&"attack_special": [&"mixamo_pack/special_attack", &"Special_Attack", &"special_attack", &"ATTACK_SPECIAL", &"Armature|Attack Double", &"Attack Double", &"attack_double", &"SpecialAttack"],
 	&"attack_jump": [&"ATTACK_JUMP", &"Armature|Jump", &"Jump", &"jump", &"JumpAttack"],
-	&"damage": [&"TakeDamage", &"Hit", &"hit", &"Damage", &"damage", &"GetHit", &"hurt", &"Hurt", &"HURT"],
-	&"die": [&"DEATH", &"Die", &"die", &"Death", &"death", &"Armature|Death", &"Dead", &"dead"]
+	&"damage": [&"mixamo_pack/damage", &"Damage", &"damage", &"TakeDamage", &"Hit", &"hit", &"GetHit", &"hurt", &"Hurt", &"HURT"],
+	&"die": [&"mixamo_pack/death", &"Death", &"death", &"DEATH", &"Die", &"die", &"Armature|Death", &"Dead", &"dead"],
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt"]
 }
 
 var enemy_group: Array[Resource]
@@ -81,6 +91,8 @@ func _connect_to_signal_bus() -> void:
 		sb.combat_ended.connect(_on_combat_ended)
 	if not sb.enemy_attack_started.is_connected(_on_enemy_attack_started):
 		sb.enemy_attack_started.connect(_on_enemy_attack_started)
+	if sb.has_signal(&"enemy_special_attack_started") and not sb.enemy_special_attack_started.is_connected(_on_enemy_special_attack_started):
+		sb.enemy_special_attack_started.connect(_on_enemy_special_attack_started)
 	if not sb.enemy_damaged_visual.is_connected(_on_enemy_damaged):
 		sb.enemy_damaged_visual.connect(_on_enemy_damaged)
 	if not sb.enemy_health_changed.is_connected(_on_enemy_health_changed):
@@ -227,6 +239,11 @@ func _on_combat_started(enemy_payload: Variant, _player_party: Array, _enemy_fac
 		if not is_instance_valid(enemy_node):
 			continue
 		_spawned_enemies[enemy_id] = enemy_node
+		var init_max_hp: int = int(e_data.get("max_health")) if is_instance_valid(e_data) and "max_health" in e_data else 100
+		var init_hp: int = int(e_data.get("current_health")) if is_instance_valid(e_data) and "current_health" in e_data else init_max_hp
+		var init_type: String = str(e_data.get("enemy_type")).to_lower() if is_instance_valid(e_data) and "enemy_type" in e_data else ""
+		_battlecry_state[enemy_id] = {"cooldown": 0, "low_hp_done": false, "hp": init_hp, "max_hp": maxi(1, init_max_hp), "enemy_type": init_type}
+		enemy_node.set_meta(&"_enemy_id", enemy_id)
 		if "hit_reaction" in e_data:
 			enemy_node.set_meta(&"_hit_reaction", str(e_data.get("hit_reaction")))
 		play_animation(enemy_node, &"idle", true)
@@ -254,9 +271,8 @@ func _read_level_battle_offset() -> float:
 	var map_root: Node = map_mgr.get("active_map_instance") as Node
 	if not is_instance_valid(map_root):
 		return 0.0
-	var spawn: Node = map_root.get_node_or_null("SpawnPoint")
-	if is_instance_valid(spawn) and spawn.has_meta("battle_vertical_offset"):
-		return float(spawn.get_meta("battle_vertical_offset"))
+	if map_root.has_meta("battle_vertical_offset"):
+		return float(map_root.get_meta("battle_vertical_offset"))
 	return 0.0
 
 
@@ -269,16 +285,25 @@ func _uses_world_combat_node(e_data: Resource) -> bool:
 
 
 func _spawn_or_adopt_combat_model(e_data: Resource, _enemy_id: String) -> Node3D:
-	var model_scene: PackedScene = null
-	if is_instance_valid(e_data) and "model_scene" in e_data:
-		model_scene = e_data.get("model_scene") as PackedScene
+	var enemy_node: Node3D = null
+	# Prefer Mixamo battle animation pack when configured (uses 1 shared texture set + Fight_Idle base)
+	if is_instance_valid(e_data) and "battle_anim_dir" in e_data:
+		var anim_dir: String = str(e_data.get("battle_anim_dir")).strip_edges()
+		if not anim_dir.is_empty() and _AnimPack.has_pack(anim_dir):
+			enemy_node = _AnimPack.instantiate_battle_model(anim_dir)
+			if is_instance_valid(enemy_node):
+				_apply_material_to_model(enemy_node, e_data)
 
-	var enemy_node: Node3D
-	if is_instance_valid(model_scene):
-		enemy_node = model_scene.instantiate() as Node3D
-		_apply_material_to_model(enemy_node, e_data)
-	else:
-		enemy_node = _create_debug_mesh()
+	if not is_instance_valid(enemy_node):
+		var model_scene: PackedScene = null
+		if is_instance_valid(e_data) and "model_scene" in e_data:
+			model_scene = e_data.get("model_scene") as PackedScene
+
+		if is_instance_valid(model_scene):
+			enemy_node = model_scene.instantiate() as Node3D
+			_apply_material_to_model(enemy_node, e_data)
+		else:
+			enemy_node = _create_debug_mesh()
 
 	add_child(enemy_node)
 	return enemy_node
@@ -327,10 +352,6 @@ func _position_enemy(enemy_node: Node3D, form_slot: int, e_data: Resource = null
 	var v_offset: float = vertical_offset
 	if is_instance_valid(e_data) and "vertical_offset" in e_data:
 		v_offset = float(e_data.get("vertical_offset"))
-	# Ghost@Idle drops the pelvis about 0.3 m, so a small sheet nudge vanishes into the bob.
-	# Pin the battle height: with the map's -0.5 this puts the hem on the floor at the top of the bob.
-	if is_instance_valid(e_data) and str(e_data.get("enemy_id")) == "en_ghost":
-		v_offset = -1.6
 	v_offset += _level_battle_offset
 
 	if not is_world_model:
@@ -601,7 +622,7 @@ func _resolve_animation_name(anim_player: AnimationPlayer, action_key: StringNam
 	# A model with no hurt / hit clip must not fall back to a random one: the first clip is
 	# usually the attack (e.g. the Minotaur), which looked like the enemy striking back.
 	# Same for death: the slime's only clip is its looping idle, so it never "finished dying".
-	if action_key == &"damage" or action_key == &"die":
+	if action_key == &"damage" or action_key == &"die" or action_key == &"battlecry":
 		return &""
 
 	if available.size() > 0:
@@ -666,12 +687,76 @@ func _play_hit_reaction(enemy_node: Node3D) -> void:
 	if is_instance_valid(anim):
 		anim.loop_mode = Animation.LOOP_NONE
 	anim_player.play(clip)
+	var enemy_id: String = str(enemy_node.get_meta(&"_enemy_id", ""))
+	var should_battlecry: bool = _should_trigger_battlecry(enemy_node, enemy_id)
 	anim_player.animation_finished.connect(
 		func(_finished_anim: StringName) -> void:
-			if is_instance_valid(enemy_node):
+			if not is_instance_valid(enemy_node):
+				return
+			if should_battlecry and _is_enemy_still_alive(enemy_id):
+				_play_battlecry_sfx(enemy_id)
+				play_animation(enemy_node, &"battlecry", false)
+			else:
 				play_animation(enemy_node, &"idle", true),
 		CONNECT_ONE_SHOT
 	)
+
+
+func _is_enemy_still_alive(enemy_id: String) -> bool:
+	if not _battlecry_state.has(enemy_id):
+		return true
+	return int(_battlecry_state[enemy_id].get("hp", 1)) > 0
+
+
+func _should_trigger_battlecry(enemy_node: Node3D, enemy_id: String) -> bool:
+	if enemy_id.is_empty() or not _battlecry_state.has(enemy_id):
+		return false
+	var anim_player: AnimationPlayer = enemy_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if not is_instance_valid(anim_player) or _resolve_animation_name(anim_player, &"battlecry").is_empty():
+		return false
+
+	var st: Dictionary = _battlecry_state[enemy_id]
+	var hp: int = int(st.get("hp", 1))
+	var max_hp: int = maxi(1, int(st.get("max_hp", 1)))
+	if hp <= 0:
+		return false
+
+	var hp_ratio: float = float(hp) / float(max_hp)
+	# Guaranteed battlecry at <= 10% HP if not already triggered at low HP
+	if hp_ratio <= 0.10 and not bool(st.get("low_hp_done", false)):
+		st["low_hp_done"] = true
+		st["cooldown"] = 4
+		return true
+
+	# Occasional battlecry after taking damage, capped to at most once every 4 turns
+	if int(st.get("cooldown", 0)) <= 0 and randf() < 0.30:
+		st["cooldown"] = 4
+		return true
+
+	return false
+
+
+func _tick_battlecry_cooldown(enemy_id: String) -> void:
+	if _battlecry_state.has(enemy_id):
+		var st: Dictionary = _battlecry_state[enemy_id]
+		st["cooldown"] = maxi(0, int(st.get("cooldown", 0)) - 1)
+
+
+func _play_battlecry_sfx(enemy_id: String = "") -> void:
+	if not is_instance_valid(AudioManager) or not AudioManager.has_method("play_audio_path"):
+		return
+	var e_type: String = str(_battlecry_state.get(enemy_id, {}).get("enemy_type", "")).to_lower()
+	var sfx_path: String = "res://Audio/Enemies/marsh_yell.mp3"
+	if "minotaur" in e_type:
+		sfx_path = "res://Audio/Enemies/minotaur_growl.mp3"
+	elif "beast" in e_type:
+		sfx_path = "res://Audio/Enemies/beast_attack.mp3"
+	elif "ghost" in e_type:
+		sfx_path = "res://Audio/Enemies/ghost_scream.mp3"
+	elif "azurian" in e_type:
+		sfx_path = "res://Audio/Enemies/azure_yell.mp3"
+	if ResourceLoader.exists(sfx_path):
+		AudioManager.play_audio_path(sfx_path)
 
 
 ## Exact clip name, then a case-insensitive match. Does not accept a partial name.
@@ -696,6 +781,7 @@ func register_world_combat_model(enemy_id: String, node: Node3D) -> void:
 
 
 func _on_enemy_attack_started(enemy_id: String) -> void:
+	_tick_battlecry_cooldown(enemy_id)
 	if not _spawned_enemies.has(enemy_id):
 		return
 	var enemy_node: Node3D = _spawned_enemies[enemy_id] as Node3D
@@ -709,14 +795,49 @@ func _on_enemy_attack_started(enemy_id: String) -> void:
 	play_animation(enemy_node, &"attack", false)
 
 
-func _on_enemy_damaged(enemy_id: String, _damage: int) -> void:
+func _on_enemy_special_attack_started(enemy_id: String) -> void:
+	_tick_battlecry_cooldown(enemy_id)
+	if not _spawned_enemies.has(enemy_id):
+		return
+	var enemy_node: Node3D = _spawned_enemies[enemy_id] as Node3D
+	if not is_instance_valid(enemy_node):
+		return
+	var juice: Node = enemy_node.find_child("VisualJuice", true, false)
+	if is_instance_valid(juice) and juice.has_method("play_attack_animation"):
+		juice.call("play_attack_animation")
+		return
+	var anim_player: AnimationPlayer = enemy_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(anim_player) and not _resolve_animation_name(anim_player, &"attack_special").is_empty():
+		play_animation(enemy_node, &"attack_special", false)
+	else:
+		play_animation(enemy_node, &"attack", false)
+
+
+func _on_enemy_damaged(enemy_id: String, damage: int) -> void:
+	var lethal: bool = false
+	if _battlecry_state.has(enemy_id):
+		var cur: int = int(_battlecry_state[enemy_id].get("hp", 0))
+		var post_hp: int = maxi(0, cur - maxi(0, damage))
+		_battlecry_state[enemy_id]["hp"] = post_hp
+		lethal = post_hp <= 0
 	if _spawned_enemies.has(enemy_id):
+		if lethal:
+			# Lethal hit: flash white once, but don't start the hurt clip so it can't stomp the death animation.
+			_HitReaction.flash(_spawned_enemies[enemy_id])
+			return
 		play_animation(_spawned_enemies[enemy_id], &"damage", false)
 
 
-func _on_enemy_health_changed(enemy_id: String, current_hp: int, _max_hp: int) -> void:
+func _on_enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int) -> void:
+	if _battlecry_state.has(enemy_id):
+		_battlecry_state[enemy_id]["hp"] = current_hp
+		_battlecry_state[enemy_id]["max_hp"] = maxi(1, max_hp)
 	if current_hp <= 0 and _spawned_enemies.has(enemy_id):
 		var enemy_node: Node3D = _spawned_enemies[enemy_id]
+		if not is_instance_valid(enemy_node) or enemy_node.get_meta(&"_is_dying", false):
+			return
+		enemy_node.set_meta(&"_is_dying", true)
+		_active_deaths += 1
 		
 		# Check for procedural sink first
 		var juice: Node = enemy_node.find_child("VisualJuice", true, false)
@@ -738,6 +859,9 @@ func _on_enemy_health_changed(enemy_id: String, current_hp: int, _max_hp: int) -
 				enemy_node.queue_free()
 		_spawned_enemies.erase(enemy_id)
 		_adopted_world_models.erase(enemy_id)
+		_active_deaths = maxi(0, _active_deaths - 1)
+		if _active_deaths == 0:
+			all_deaths_finished.emit()
 
 
 func _create_debug_mesh() -> Node3D:
@@ -767,6 +891,8 @@ func _clear_all_enemies() -> void:
 			_spawned_enemies[enemy_id].queue_free()
 	_spawned_enemies.clear()
 	_adopted_world_models.clear()
+	_battlecry_state.clear()
+	_active_deaths = 0
 	_formation_slots = PackedInt32Array()
 	_logged_layout = false
 

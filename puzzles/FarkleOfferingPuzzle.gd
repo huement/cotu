@@ -23,6 +23,8 @@ extends DoorLockPuzzle
 ## the panel opens (handy for tutorials / testing).
 @export var roll_seed: int = 0
 @export var use_3d_dice: bool = true
+## Dice mesh: D666 (default) or ACO (hard mode glyphs).
+@export var dice_model: DiceLockPuzzle.DiceModel = DiceLockPuzzle.DiceModel.D666
 
 
 func _init() -> void:
@@ -54,7 +56,7 @@ func _open_panel() -> Node:
 	if required_combos.is_empty():
 		push_warning("FarkleOfferingPuzzle '%s': no required_combos." % puzzle_id)
 		return null
-	return FarklePanel.open(get_tree(), title, hint, dice_count, rerolls, required_combos, _make_rng(), allow_three_pairs, use_3d_dice)
+	return FarklePanel.open(get_tree(), title, hint, dice_count, rerolls, required_combos, _make_rng(), allow_three_pairs, use_3d_dice, DiceLockPuzzle.roll_model(dice_model))
 
 
 func _clue_kind() -> StringName:

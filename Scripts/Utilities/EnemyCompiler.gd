@@ -31,6 +31,7 @@ static func compile_enemies() -> int:
 		header[i] = header[i].strip_edges()
 	var col_magic_power: int = header.find("magic_power")
 	var col_pushback: int = header.find("combat_camera_pushback")
+	var col_battle_anim_dir: int = header.find("battle_anim_dir")
 	var count: int = 0
 
 	while not file.eof_reached():
@@ -99,6 +100,8 @@ static func compile_enemies() -> int:
 			enemy.magic_power = int(line[col_magic_power])
 		if col_pushback >= 0 and line.size() > col_pushback and not line[col_pushback].strip_edges().is_empty():
 			enemy.combat_camera_pushback = line[col_pushback].strip_edges().to_lower() == "true"
+		if col_battle_anim_dir >= 0 and line.size() > col_battle_anim_dir and not line[col_battle_anim_dir].strip_edges().is_empty():
+			enemy.battle_anim_dir = line[col_battle_anim_dir].strip_edges()
 
 		# Load 3D GLB mesh
 		if not enemy.model_path.is_empty() and ResourceLoader.exists(enemy.model_path):

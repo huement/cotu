@@ -276,6 +276,13 @@ func play_attack_sound(weapon_type: String) -> void:
 	_play_stream_from_path(full_path)
 
 
+## Plays miss.mp3 for regular physical misses or big_miss.mp3 for missed skills/special attacks.
+func play_miss_sound(is_special: bool = false) -> void:
+	var filename: String = "big_miss.mp3" if is_special else "miss.mp3"
+	var full_path: String = base_audio_dir.path_join("Attacks").path_join(filename)
+	_play_stream_from_path(full_path)
+
+
 func play_player_damage() -> void:
 	_play_from_folder("Player/", "damage")
 

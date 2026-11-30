@@ -7,6 +7,7 @@ extends CanvasLayer
 ## Empty minion paths mean that slot is unused. Max pack size is 5.
 
 signal fight_confirmed(config: Dictionary)
+signal ghost_ambush_requested
 signal cancelled
 
 const ENEMY_DIR: String = "res://Data/Enemies/"
@@ -85,8 +86,8 @@ func _build() -> void:
 	panel.anchor_bottom = 0.5
 	panel.offset_left = -260.0
 	panel.offset_right = 260.0
-	panel.offset_top = -240.0
-	panel.offset_bottom = 240.0
+	panel.offset_top = -265.0
+	panel.offset_bottom = 265.0
 	_root.add_child(panel)
 
 	var col := VBoxContainer.new()
@@ -134,6 +135,12 @@ func _build() -> void:
 	_confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_confirm_btn.pressed.connect(_on_confirm)
 	row.add_child(_confirm_btn)
+
+	var ghost_btn: Button = CreationUI.action_button("GHOST AMBUSH", CreationUI.YELLOW, false, 15)
+	ghost_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ghost_btn.tooltip_text = "Trigger a real ghost ambush sequence (warning, jump scare, and ghost battle)."
+	ghost_btn.pressed.connect(_on_ghost_ambush)
+	col.add_child(ghost_btn)
 
 
 func _section(text: String) -> Label:
@@ -229,6 +236,11 @@ func _update_summary() -> void:
 func _on_cancel() -> void:
 	close()
 	cancelled.emit()
+
+
+func _on_ghost_ambush() -> void:
+	close()
+	ghost_ambush_requested.emit()
 
 
 func _on_confirm() -> void:

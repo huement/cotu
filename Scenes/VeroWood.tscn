@@ -53,6 +53,7 @@ material = SubResource("StandardMaterial3D_gnjea")
 size = Vector2(6, 6)
 
 [node name="VeroWood" type="Node3D"]
+metadata/eye_height = 1.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_v8io7")
@@ -63,22 +64,18 @@ transform = Transform3D(0.87758255, 0.34391883, -0.33401898, 0, 0.6967067, 0.717
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.32332, 0, -3.5042887)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_Boss" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.971596, 0, -1.584369)
-metadata/eye_height = 1.0
 
 [node name="SpawnPointWest" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.68242, 0, -11.403218)
-metadata/eye_height = 1.0
 
 [node name="SpawnPointDungeon" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.246426, 0, -72.01263)
-metadata/eye_height = 1.0
 
 [node name="FloorMap" type="GridMap" parent="."]
 unique_name_in_owner = true

@@ -47,7 +47,8 @@ static func normalize_tier(tier: String) -> String:
 
 ## Expands a party-gear token into real equipment for the live party.
 ## effects: "PartyGear" | "PartyGear:bone" | "PartyGear:advanced" (default tier regular).
-## effect_stat: "" / "both" | "armor" | "weapons". quantity = piece count (min 1).
+## Add ":set" (e.g. "PartyGear:bone:set") for a full set per party member instead of random pieces.
+## effect_stat: "" / "both" | "armor" | "weapons". quantity = piece count (min 1, ignored for sets).
 static func resolve_token(item: ItemData, party: DungeonParty = null) -> Array[ItemData]:
 	var empty: Array[ItemData] = []
 	if not is_party_gear_token(item):
@@ -70,8 +71,31 @@ static func resolve_token(item: ItemData, party: DungeonParty = null) -> Array[I
 		_:
 			pass
 
+	if parts.size() >= 3 and parts[2].strip_edges().to_lower() == "set":
+		return full_sets_for_party(tier, include_armor, include_weapons, party)
+
 	var count: int = maxi(1, item.quantity)
 	return roll_for_party(count, tier, include_armor, include_weapons, party, false)
+
+
+## One of every matching piece of the tier for each filled party slot (a full set per member;
+## two members of the same class each get their own set). Classes without gear at the tier get nothing.
+static func full_sets_for_party(
+	tier: String = "regular",
+	include_armor: bool = true,
+	include_weapons: bool = false,
+	party: DungeonParty = null
+) -> Array[ItemData]:
+	var results: Array[ItemData] = []
+	var clean_tier: String = normalize_tier(tier)
+	for prof_name: String in get_active_party_classes(party):
+		for path: String in get_gear_paths_for_class(prof_name, clean_tier, include_armor, include_weapons):
+			var piece: ItemData = load(path) as ItemData
+			if piece != null:
+				results.append(piece.duplicate() as ItemData)
+	if results.is_empty():
+		push_warning("PartyGearLoot: no party classes have a '%s' set" % clean_tier)
+	return results
 
 
 ## Rolls `count` random gear pieces for the active party at the given tier.

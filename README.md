@@ -34,3 +34,10 @@ It aims to provide a `Blobber` Style RPG with a Retro feel. Using traditional D&
 
 There is a markdown file [WORLD.md](_extra/WORLD.md) that contains a rough outline of the world and the characters that will be a part of the game.
 
+## VIDEO
+
+Check out this YouTube video that showcases the general idea and feel: [youtu.be/00PKcoCrUz4](https://youtu.be/00PKcoCrUz4)
+
+## PLAY IT
+
+You can play a version of it online here: [huement.itch.io/shards-of-arcanum](https://huement.itch.io/shards-of-arcanum)

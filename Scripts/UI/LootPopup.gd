@@ -170,11 +170,23 @@ func _on_collect_all_pressed() -> void:
 	if _gold_amount > 0 and is_instance_valid(gs) and gs.has_method("add_gold"):
 		gs.add_gold(_gold_amount)
 
-	# 2. Transfer items into inventory
+	# 2. Transfer items into inventory (whatever doesn't fit stays in the chest)
+	var left_behind: Array[ItemData] = []
 	if is_instance_valid(gs) and "inventory" in gs and gs.inventory != null:
 		for item in _loot_items:
 			if is_instance_valid(item) and gs.inventory.has_method("add_item"):
-				gs.inventory.add_item(item)
+				if not bool(gs.inventory.add_item(item)):
+					left_behind.append(item)
+
+	if not left_behind.is_empty():
+		# Inventory full: keep the rest in the chest (gold is already taken) and don't mark it looted.
+		if is_instance_valid(_chest_ref) and "stored_loot" in _chest_ref:
+			_chest_ref.set("stored_loot", left_behind)
+			if "gold_amount" in _chest_ref:
+				_chest_ref.set("gold_amount", 0)
+		SignalBus.show_toast.emit("Inventory full! %d item(s) left in the chest." % left_behind.size(), false)
+		closed.emit()
+		return
 
 	# 3. Mark chest as looted & save
 	if is_instance_valid(_chest_ref) and _chest_ref.has_method("mark_as_looted"):

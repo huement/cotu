@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3 uid="uid://crp5ee6utnm6w"]
+
+[ext_resource type="PackedScene" uid="uid://3738o1qtn7vt" path="res://resources/Enemies/marsh_stalker/Fight_Idle.glb" id="1_2er8l"]
+[ext_resource type="PackedScene" uid="uid://d4kyr36dh7mwr" path="res://resources/Enemies/generated/marsh_stalker_pixel.glb" id="2_21uet"]
+
+[node name="TmpInspect" type="Node3D"]
+
+[node name="FightIdle" parent="." instance=ExtResource("1_2er8l")]
+
+[node name="PixelModel" parent="." instance=ExtResource("2_21uet")]
+visible = false

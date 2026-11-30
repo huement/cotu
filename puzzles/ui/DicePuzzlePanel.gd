@@ -30,6 +30,8 @@ class Spec:
 	var look: DiceFaceView.Look = DiceFaceView.Look.CLASSIC
 	## Flat dice use the game's 3D d6 (DiceRoll3D, forced results). False = drawn DiceFaceView.
 	var use_3d_dice: bool = true
+	## Mesh for the 3D dice (d666 by default; ACO = hard-to-read glyph dice).
+	var dice_model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666
 	var field_labels: Array[String] = ["ANSWER"]
 	var answers: Array[int] = [0]
 	var max_value: int = 99
@@ -214,6 +216,7 @@ func _show_dice(dice: Array[int], fronts: Array[int]) -> void:
 ## The game's 3D d6 (DiceRoll3D), rolled with a forced result so it lands on [param face].
 func _add_rolled_die(face: int, index: int) -> Control:
 	var die := DiceRoll3D.new()
+	die.model = spec.dice_model
 	die.custom_minimum_size = Vector2(124.0, 124.0)
 	die.die_scale = 0.85
 	die.roll_duration = 1.0 + 0.12 * index

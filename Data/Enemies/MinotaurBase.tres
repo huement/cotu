@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://p8o4h2oud4v6"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/minotaur_pixel.glb" id="1_qdcu6"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_o5s7o"]
+[ext_resource type="PackedScene" uid="uid://ibhe863mm30m" path="res://resources/Enemies/generated/minotaur_pixel.glb" id="1_qdcu6"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_o5s7o"]
 
 [resource]
 script = ExtResource("2_o5s7o")
@@ -9,6 +9,7 @@ enemy_id = "minotaur_base"
 enemy_type = "minotaur"
 enemy_name = "Minotaur"
 model_path = "res://resources/Enemies/generated/minotaur_pixel.glb"
+battle_anim_dir = "res://resources/Enemies/minotaur"
 model_scene = ExtResource("1_qdcu6")
 model_scale = Vector3(1.3, 1.3, 1.3)
 combat_forward_distance = 3.2
@@ -20,8 +21,11 @@ defense = 8
 speed = 9.8
 initiative_speed = 3
 weakness_element = 1
-attack_element = 0
-max_group_size = 2
+can_cast_spells = true
+spell_ids = Array[String](["sk_super_strike"])
+max_mana = 12
+occurs_in_groups = false
+max_group_size = 1
 movement_speed = 2.0
 aggro_range_tiles = 4
 can_surprise_player = true

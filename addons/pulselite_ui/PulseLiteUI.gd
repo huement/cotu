@@ -21,7 +21,7 @@ extends Node
 ## Folder that holds <category>/<file>.<extension>. Set before the first play().
 var base_path: String = "res://addons/pulselite_ui/sounds/"
 ## "ogg" (smaller, good for web/mobile) or "wav".
-var extension: String = "ogg"  # the free sample ships WAV; the full pack adds OGG
+var extension: String = "wav"  # the free sample ships WAV; the full pack adds OGG
 ## Pick a random file from the event's list (false = always the recommended one).
 var random_variation: bool = true
 ## Never play the same file twice in a row for one event (needs 2+ files).

@@ -31,6 +31,26 @@ extends Node3D
 
 @export var hasSpottedPlayer: bool = false
 
+@export_group("Horror Aggro")
+## When true, spotting the player triggers an alert yell and high-speed sprint chase.
+@export var enable_horror_aggro: bool = true
+## Minimum grid vision range (tiles) when looking toward the player.
+@export_range(2, 14) var spot_vision_range: int = 6
+## Extra tiles of vision range when the player's torch is lit.
+@export_range(0, 8) var torch_vision_bonus: int = 2
+## Close-range hearing radius (tiles, 360 degrees with line of sight).
+@export_range(1, 5) var hearing_radius_tiles: int = 2
+## Multiplier on movement_speed interval while chasing (lower = faster sprint).
+@export_range(0.15, 1.0, 0.05) var chase_speed_multiplier: float = 0.35
+## Fastest allowed seconds between tiles during a sprint chase.
+@export_range(0.18, 0.8, 0.02) var min_chase_step_interval: float = 0.30
+## Seconds to keep chasing after losing line of sight before returning to patrol.
+@export_range(1.0, 20.0, 0.5) var aggro_memory_seconds: float = 6.0
+## Brief terror beat (snap-turn + yell) before charging at the player.
+@export_range(0.0, 1.5, 0.05) var alert_stagger_seconds: float = 0.32
+## Optional custom alert/spot sound. Auto-selected by enemy_type if left empty.
+@export var alert_sound: AudioStream = null
+
 ## Difficulty dial for THIS enemy only (the shared .tres data is never changed).
 ## 1.0 = as authored. 0.6 = a softer version for early areas, 1.8 = a tougher "boss" version.
 ## Scales health, attack, magic power, mana and XP/gold rewards. Defense only moves a quarter
@@ -48,9 +68,21 @@ extends Node3D
 @onready var activation_area: Area3D = $ActivationArea as Area3D
 
 const ANIM_MAPPINGS: Dictionary = {
-	&"idle": [&"Idle", &"idle", &"IDLE", &"idle_loop", &"Idle_Loop"],
-	&"walk": [&"Walk", &"walk", &"WALK", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"]
+	&"idle": [&"mixamo_pack/fight_idle", &"Idle", &"idle", &"IDLE", &"idle_loop", &"Idle_Loop"],
+	&"walk": [&"Walk", &"walk", &"WALK", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"mixamo_pack/run", &"Run", &"run"],
+	&"sprint": [&"mixamo_pack/run", &"Sprint", &"sprint", &"Run", &"run", &"Walk", &"walk", &"WALK", &"walk_loop", &"Walk_Loop"]
 }
+
+const ALERT_SFX_BY_TYPE: Dictionary = {
+	"ghost": "res://Audio/Enemies/ghost_alert.mp3",
+	"minotaur": "res://Audio/Enemies/minotaur_growl.mp3",
+	"beast": "res://Audio/Enemies/beast_attack.mp3",
+	"azurian": "res://Audio/Enemies/azure_yell.mp3",
+	"marsh": "res://Audio/Enemies/marsh_yell.mp3",
+	"stalker": "res://Audio/Enemies/marsh_yell.mp3",
+	"crab": "res://Audio/Enemies/marsh_yell.mp3",
+}
+const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/zombie_scream.mp3"
 
 const PATROL_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, -1), # North
@@ -68,6 +100,10 @@ var _is_initialized: bool = false
 var _saved_editor_pos: Vector3 = Vector3.ZERO
 var _patrol_index: int = 0
 var _current_facing: Facing = Facing.SOUTH
+var _sense_timer: float = 0.0
+var _aggro_memory_timer: float = 0.0
+var _alert_pause_timer: float = 0.0
+var _alert_audio: AudioStreamPlayer3D = null
 
 
 # Cardinal direction state tracking for retro grid exploration.
@@ -230,12 +266,20 @@ func _instantiate_world_model() -> void:
 	if not is_instance_valid(lead_resource) and not enemy_group.is_empty() and is_instance_valid(enemy_group[0]):
 		lead_resource = enemy_group[0]
 
-	var model_scene: PackedScene = null
-	if is_instance_valid(lead_resource) and "model_scene" in lead_resource:
-		model_scene = lead_resource.get("model_scene") as PackedScene
+	var model_inst: Node3D = null
+	if is_instance_valid(lead_resource) and "battle_anim_dir" in lead_resource:
+		var anim_dir: String = str(lead_resource.get("battle_anim_dir")).strip_edges()
+		if not anim_dir.is_empty() and EnemyAnimPackLoader.has_pack(anim_dir):
+			model_inst = EnemyAnimPackLoader.instantiate_battle_model(anim_dir)
 
-	if is_instance_valid(model_scene):
-		var model_inst: Node3D = model_scene.instantiate() as Node3D
+	if not is_instance_valid(model_inst):
+		var model_scene: PackedScene = null
+		if is_instance_valid(lead_resource) and "model_scene" in lead_resource:
+			model_scene = lead_resource.get("model_scene") as PackedScene
+		if is_instance_valid(model_scene):
+			model_inst = model_scene.instantiate() as Node3D
+
+	if is_instance_valid(model_inst):
 		model_inst.scale = model_scale
 		_apply_material_to_model(model_inst, lead_resource)
 		model_holder.add_child(model_inst)
@@ -294,12 +338,96 @@ func _process(delta: float) -> void:
 	if is_instance_valid(GameState) and GameState.has_method("is_battle_in_progress") and GameState.is_battle_in_progress():
 		return
 
-	var step_interval: float = maxf(0.5, enemy_data.movement_speed)
+	var base_interval: float = maxf(0.5, enemy_data.movement_speed)
+	if enable_horror_aggro:
+		# Fast detection polling so enemies react the instant you step into view.
+		_sense_timer += delta
+		if _sense_timer >= 0.18:
+			_sense_timer = 0.0
+			_poll_player_detection()
+
+		if _alert_pause_timer > 0.0:
+			_alert_pause_timer -= delta
+			return
+
+		if hasSpottedPlayer:
+			_aggro_memory_timer -= delta
+			if _aggro_memory_timer <= 0.0:
+				hasSpottedPlayer = false
+				_set_anim_speed(1.0)
+
+	var step_interval: float = base_interval
+	if enable_horror_aggro and hasSpottedPlayer:
+		step_interval = maxf(min_chase_step_interval, base_interval * chase_speed_multiplier)
+
 	_move_timer += delta
 
 	if _move_timer >= step_interval:
 		_move_timer = 0.0
 		_check_pursuit_range()
+
+
+func _poll_player_detection() -> void:
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if not is_instance_valid(player) or not ("current_grid_pos" in player):
+		return
+	var player_cell: Vector2i = player.current_grid_pos
+	var dist_to_player: int = absi(_grid_position.x - player_cell.x) + absi(_grid_position.y - player_cell.y)
+	if dist_to_player <= 1:
+		trigger_combat_encounter()
+		return
+	if _can_see_player(player_cell):
+		_aggro_memory_timer = aggro_memory_seconds
+		if not hasSpottedPlayer:
+			_on_player_spotted(player_cell)
+
+
+func _on_player_spotted(player_cell: Vector2i) -> void:
+	hasSpottedPlayer = true
+	_aggro_memory_timer = aggro_memory_seconds
+	_alert_pause_timer = alert_stagger_seconds
+	_move_timer = 0.0
+
+	var face_dir: Vector2i = _ai.get_step_vector(_grid_position, player_cell)
+	if face_dir != Vector2i.ZERO:
+		_turn_to_facing(_vec_to_facing(face_dir))
+
+	_play_alert_sound()
+	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"camera_shake_requested"):
+		SignalBus.camera_shake_requested.emit(0.18)
+
+
+func _play_alert_sound() -> void:
+	var stream: AudioStream = alert_sound
+	if stream == null:
+		var path: String = DEFAULT_ALERT_SFX
+		var key: String = enemy_type.to_lower()
+		for k in ALERT_SFX_BY_TYPE.keys():
+			if String(k) in key:
+				path = str(ALERT_SFX_BY_TYPE[k])
+				break
+		if ResourceLoader.exists(path):
+			stream = load(path) as AudioStream
+	if stream == null:
+		return
+
+	if not is_instance_valid(_alert_audio):
+		_alert_audio = AudioStreamPlayer3D.new()
+		_alert_audio.unit_size = 8.0
+		_alert_audio.max_db = 4.0
+		_alert_audio.bus = &"SFX" if AudioServer.get_bus_index("SFX") != -1 else &"Master"
+		add_child(_alert_audio)
+
+	_alert_audio.stream = stream
+	_alert_audio.play()
+
+
+func _set_anim_speed(scale_val: float) -> void:
+	if not is_instance_valid(model_holder):
+		return
+	var anim_player: AnimationPlayer = model_holder.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(anim_player):
+		anim_player.speed_scale = scale_val
 
 
 func _check_pursuit_range() -> void:
@@ -313,9 +441,15 @@ func _check_pursuit_range() -> void:
 		return
 
 	if not hasSpottedPlayer and _can_see_player(player_cell):
-		hasSpottedPlayer = true
+		if enable_horror_aggro:
+			_on_player_spotted(player_cell)
+			return
+		else:
+			hasSpottedPlayer = true
 
 	if hasSpottedPlayer:
+		if enable_horror_aggro and _can_see_player(player_cell):
+			_aggro_memory_timer = aggro_memory_seconds
 		_step_toward_target(player_cell)
 	elif _grid_position != initial_cell:
 		_step_toward_target(initial_cell)
@@ -378,21 +512,29 @@ func _move_to_cell(target_grid_pos: Vector2i) -> void:
 	var target_rot_y: float = _facing_to_angle(_current_facing)
 
 	_is_moving = true
-	_play_animation(&"walk", true)
+	var is_sprinting: bool = enable_horror_aggro and hasSpottedPlayer
+	_play_animation(&"sprint" if is_sprinting else &"walk", true)
+	_set_anim_speed(1.45 if is_sprinting else 1.0)
 
+	var move_dur: float = 0.16 if is_sprinting else 0.25
+	var turn_dur: float = 0.12 if is_sprinting else 0.2
 	var tween: Tween = create_tween().set_parallel()
-	tween.tween_property(self, "global_position", target_world_pos, 0.25) \
+	tween.tween_property(self, "global_position", target_world_pos, move_dur) \
 		.set_trans(Tween.TRANS_SINE) \
 		.set_ease(Tween.EASE_IN_OUT)
 	
-	tween.tween_property(model_holder, "rotation_degrees:y", target_rot_y, 0.2) \
+	tween.tween_property(model_holder, "rotation_degrees:y", target_rot_y, turn_dur) \
 		.set_trans(Tween.TRANS_SINE) \
 		.set_ease(Tween.EASE_OUT)
 
 	tween.finished.connect(func() -> void:
 		_grid_position = target_grid_pos
 		_is_moving = false
-		_play_animation(&"idle", true)
+		_set_anim_speed(1.0)
+		if not (enable_horror_aggro and hasSpottedPlayer):
+			_play_animation(&"idle", true)
+		if _is_player_adjacent():
+			trigger_combat_encounter()
 	, CONNECT_ONE_SHOT)
 
 
@@ -602,22 +744,54 @@ func _resolve_animation_name(anim_player: AnimationPlayer, action_key: StringNam
 func _can_see_player(player_cell: Vector2i) -> bool:
 	var delta: Vector2i = player_cell - _grid_position
 	var dist: int = absi(delta.x) + absi(delta.y)
-	var vision_range: int = enemy_data.aggro_range_tiles if is_instance_valid(enemy_data) else 4
+	var base_range: int = enemy_data.aggro_range_tiles if is_instance_valid(enemy_data) else 4
+	var vision_range: int = maxi(base_range, spot_vision_range) if enable_horror_aggro else base_range
+	if enable_horror_aggro and is_instance_valid(GameState) and GameState.has_method("is_torch_lit") and bool(GameState.call("is_torch_lit")):
+		vision_range += torch_vision_bonus
 
 	if dist <= 0 or dist > vision_range:
 		return false
 
+	var in_cone: bool = false
 	match _current_facing:
 		Facing.NORTH:
-			return delta.y < 0 and absi(delta.x) <= absi(delta.y)
+			in_cone = delta.y < 0 and absi(delta.x) <= absi(delta.y)
 		Facing.SOUTH:
-			return delta.y > 0 and absi(delta.x) <= absi(delta.y)
+			in_cone = delta.y > 0 and absi(delta.x) <= absi(delta.y)
 		Facing.EAST:
-			return delta.x > 0 and absi(delta.y) <= absi(delta.x)
+			in_cone = delta.x > 0 and absi(delta.y) <= absi(delta.x)
 		Facing.WEST:
-			return delta.x < 0 and absi(delta.y) <= absi(delta.x)
+			in_cone = delta.x < 0 and absi(delta.y) <= absi(delta.x)
 
-	return false
+	var can_hear: bool = enable_horror_aggro and dist <= hearing_radius_tiles
+	if not in_cone and not can_hear:
+		return false
+
+	return _has_grid_line_of_sight(_grid_position, player_cell)
+
+
+func _has_grid_line_of_sight(from_cell: Vector2i, to_cell: Vector2i) -> bool:
+	var dx: int = absi(to_cell.x - from_cell.x)
+	var dy: int = absi(to_cell.y - from_cell.y)
+	var sx: int = 1 if from_cell.x < to_cell.x else -1
+	var sy: int = 1 if from_cell.y < to_cell.y else -1
+	var err: int = dx - dy
+	var cx: int = from_cell.x
+	var cy: int = from_cell.y
+
+	while cx != to_cell.x or cy != to_cell.y:
+		var e2: int = err * 2
+		if e2 > -dy:
+			err -= dy
+			cx += sx
+		if e2 < dx:
+			err += dx
+			cy += sy
+		if cx == to_cell.x and cy == to_cell.y:
+			break
+		if _is_cell_blocked(Vector2i(cx, cy)):
+			return false
+	return true
 
 
 func _turn_to_facing(new_facing: Facing) -> void:

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PixelFogConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/PixelFogConfig.gd" id="1_fog"]
+
+[resource]
+script = ExtResource("1_fog")
+enabled = true
+fog_color = Color(0.035, 0.03, 0.05, 1)
+fog_far_color = Color(0.008, 0.007, 0.012, 1)
+fog_start = 1.8
+fog_end = 14.5
+fog_density = 1.15
+affect_sky = 1.0
+ground_mist_strength = 0.68
+ground_mist_height = 1.1
+ground_mist_falloff = 1.0
+mist_color = Color(0.13, 0.12, 0.18, 1)
+mist_noise_scale = 0.32
+mist_scroll_speed = 0.18
+pixel_rows = 180.0
+fog_steps = 7.0
+dither_strength = 0.65
+torch_cut_range = 15.5
+torch_cut_strength = 0.82
+torch_cone_cos = 0.5
+torch_warm_tint = Color(1, 0.72, 0.4, 1)
+darken_at_night = false

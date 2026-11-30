@@ -74,6 +74,7 @@ var _rain_audio_active: bool = false
 var _ambient_timer_sec: float = 240.0
 var _hold_timer_sec: float = -1.0
 var _scripted_storm_pending: bool = false
+var _map_storm_override: Dictionary = {}
 
 func _ready() -> void:
 	# Execute after DayNightCycle (priority 0) so storm lighting layers cleanly on top
@@ -125,6 +126,7 @@ func bind_map_context(env_node: WorldEnvironment, cycle_node: DayNightCycle) -> 
 	_echo_timer = -1.0
 	_hold_timer_sec = -1.0
 	_scripted_storm_pending = false
+	_map_storm_override.clear()
 
 	_refresh_outdoor_state()
 	if _is_outdoor_active:
@@ -248,9 +250,29 @@ func _refresh_outdoor_state() -> void:
 		_scripted_storm_pending = false
 		_notify_weather(0.0)
 
+## Lets an outdoor map (e.g. BrokenBoneMarsh via MapFogProfile) override storm frequency.
+func set_map_storm_override(cfg: Dictionary) -> void:
+	_map_storm_override = cfg.duplicate()
+	if not _is_outdoor_active:
+		return
+	var arr_min: float = float(_map_storm_override.get("arrival_min", 0.0))
+	var arr_max: float = float(_map_storm_override.get("arrival_max", 0.0))
+	if arr_max > 0.0 and not _is_storm_busy():
+		_ambient_timer_sec = _rng.randf_range(minf(arr_min, arr_max), maxf(arr_min, arr_max))
+	else:
+		_reset_ambient_timer()
+
+
+func clear_map_storm_override() -> void:
+	_map_storm_override.clear()
+	_reset_ambient_timer()
+
+
 func _reset_ambient_timer() -> void:
-	var lo: float = minf(ambient_min_interval_sec, ambient_max_interval_sec)
-	var hi: float = maxf(ambient_min_interval_sec, ambient_max_interval_sec)
+	var min_i: float = float(_map_storm_override.get("min_interval", ambient_min_interval_sec))
+	var max_i: float = float(_map_storm_override.get("max_interval", ambient_max_interval_sec))
+	var lo: float = minf(min_i, max_i)
+	var hi: float = maxf(min_i, max_i)
 	_ambient_timer_sec = _rng.randf_range(lo, hi)
 
 func _pick_random_storm_front() -> void:
@@ -313,11 +335,12 @@ func _update_ambient_weather(delta: float) -> void:
 		_hold_timer_sec -= delta
 		if _hold_timer_sec <= 0.0:
 			_hold_timer_sec = -1.0
-			clear_weather(ambient_clear_sec)
+			var clear_s: float = float(_map_storm_override.get("clear", ambient_clear_sec))
+			clear_weather(clear_s)
 			_reset_ambient_timer()
 		return
 
-	if not ambient_storms_enabled:
+	if not ambient_storms_enabled and _map_storm_override.is_empty():
 		return
 	if _is_storm_busy():
 		return
@@ -327,7 +350,9 @@ func _update_ambient_weather(delta: float) -> void:
 		return
 
 	var intensity: float = _rng.randf_range(0.75, 1.0)
-	_begin_timed_storm(intensity, ambient_roll_in_sec, ambient_hold_sec)
+	var roll_s: float = float(_map_storm_override.get("roll_in", ambient_roll_in_sec))
+	var hold_s: float = float(_map_storm_override.get("hold", ambient_hold_sec))
+	_begin_timed_storm(intensity, roll_s, hold_s)
 
 func _update_lightning(delta: float) -> void:
 	# Decay active flash sharply for crisp retro lightning frames

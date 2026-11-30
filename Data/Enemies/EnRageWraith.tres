@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://dw31h77gy0ytl"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/rage_wraith_pixel.glb" id="1_lg4da"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_cgoab"]
+[ext_resource type="PackedScene" uid="uid://cjtrme13afj2v" path="res://resources/Enemies/generated/rage_wraith_pixel.glb" id="1_lg4da"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_cgoab"]
 
 [resource]
 script = ExtResource("2_cgoab")

@@ -141,9 +141,10 @@ func _key_digit(key: InputEventKey) -> int:
 
 
 ## A die widget: the game's 3D d6 (DiceRoll3D) or the drawn fallback (DiceFaceView).
-static func make_die(face: int, use_3d: bool, side: float, look: DiceFaceView.Look = DiceFaceView.Look.CLASSIC) -> Control:
+static func make_die(face: int, use_3d: bool, side: float, look: DiceFaceView.Look = DiceFaceView.Look.CLASSIC, model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666) -> Control:
 	if use_3d:
 		var die := DiceRoll3D.new()
+		die.model = model
 		die.custom_minimum_size = Vector2(side, side)
 		die.die_scale = 0.85
 		die.roll_duration = 0.9

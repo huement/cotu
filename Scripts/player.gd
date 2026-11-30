@@ -147,37 +147,26 @@ func _initialize_player() -> void:
 	_eye_height_setup(spawn_point, world_root)
 
 
-# Determine eye height dynamically per map (checking metadata AND script properties)
-func _eye_height_setup(spawn_point: Node3D, world_root: Node3D) -> void:
-	var active_height: float = _resolve_eye_height(spawn_point, world_root)
-	GameLogger.info("Player: SpawnPoint eye_height: %s" % active_height)
+# Determine eye height dynamically from the active map's root node metadata
+func _eye_height_setup(_spawn_point: Node3D, world_root: Node3D) -> void:
+	var active_height: float = _resolve_eye_height(world_root)
+	GameLogger.info("Player: Map eye_height: %s" % active_height)
 	_apply_eye_height(active_height)
 
 
-## Reads eye height from an arrival / spawn marker (used after MapTransition.teleport).
-func apply_eye_height_from(marker: Node3D) -> void:
-	if not is_instance_valid(marker):
-		return
-	var height: float = _resolve_eye_height(marker, null)
+## Applies eye height from the active map root (kept for MapTransition callers).
+func apply_eye_height_from(_marker: Node3D = null) -> void:
+	var height: float = _resolve_eye_height(null)
 	_apply_eye_height(height)
 
 
-func _resolve_eye_height(spawn_point: Node3D, world_root: Node3D) -> float:
-	if is_instance_valid(spawn_point):
-		if spawn_point.has_meta("eye_height"):
-			return float(spawn_point.get_meta("eye_height"))
-		if "eye_height" in spawn_point:
-			return float(spawn_point.get("eye_height"))
+func _resolve_eye_height(world_root: Node3D) -> float:
 	if map_manager and is_instance_valid(map_manager.active_map_instance):
 		var active_map: Node3D = map_manager.active_map_instance
 		if active_map.has_meta("eye_height"):
 			return float(active_map.get_meta("eye_height"))
 		if "eye_height" in active_map:
 			return float(active_map.get("eye_height"))
-		# Maps like FeroShaw only had SpawnPoint_* arrivals — pick any marker meta.
-		for child: Node in active_map.get_children():
-			if child is Marker3D and child.has_meta("eye_height"):
-				return float(child.get_meta("eye_height"))
 	if is_instance_valid(world_root) and world_root.has_meta("eye_height"):
 		return float(world_root.get_meta("eye_height"))
 	return eye_height
