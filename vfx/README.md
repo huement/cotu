@@ -92,6 +92,22 @@ the Inspector. Preview a template with the demo bench (keys Z-N), or render one 
 
 To add one: duplicate a `.tres` in `vfx/sequences/`, set `id` to the file name, and edit the steps.
 
+### Spell templates
+
+Every row of `Data/Spells.csv` has its own template, named after the spell (`plasma_dart`,
+`cryo_explosion`, `revive_protocol`...; Static Nova uses the starter `static_nova`). They are built
+by `vfx/tools/build_spell_sequences.gd` and follow these rules:
+
+- Enemy damage: a charge circle at the caster on `CAST` (fills during CombatManager's 0.35 s
+  `spell_windup`), then the bursts on `HIT`, once per enemy hit.
+- Heals and buffs: everything on `CAST` at the `CASTER` anchor (they never hit an enemy).
+- Debuffs (Feedback Glitch, Neural Distortion) apply no damage, so no `HIT` fires either: their
+  bursts are `CAST` steps at the `TARGET` anchor, timed about 0.32 s in to land with the windup.
+
+`tests/vfx/test_spell_vfx.gd` checks that each `shader` cell names a template that exists, that the
+compiled `Data/Spells/*.tres` carry it, and that each template's phases fit its spell. After editing
+the CSV, rerun `SpellCompiler.gd` (File > Run in the script editor).
+
 ## Adding an effect
 
 1. Put the shader in `Shaders/vfx/include/<id>.gdshaderinc` (a function of `uv` driven by

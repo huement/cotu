@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://cegwnxllpgn6y"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://cegwnxllpgn6y"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_xjt2e"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/nano_repair.png" id="1_clxwj"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_2h0sk"]
+[ext_resource type="Resource" path="res://vfx/sequences/nano_repair.tres" id="3_i3vth"]
 
 [resource]
-script = ExtResource("1_xjt2e")
+script = ExtResource("2_2h0sk")
 spell_id = "sp_nano_repair"
 spell_name = "Nano Repair"
 spellbook = 1
 description = "Deploys medical nanites to rapidly repair organic or mechanical tissue."
 icon_path = "res://ui/icons/spells/nano_repair.png"
+icon = ExtResource("1_clxwj")
 target_type = 2
 element = 5
 requirement = 1
@@ -18,3 +21,4 @@ var_multiplier = 0.4
 stat_scaling = "PIE"
 duration = 2
 animation = "LIFE"
+vfx_sequence = ExtResource("3_i3vth")

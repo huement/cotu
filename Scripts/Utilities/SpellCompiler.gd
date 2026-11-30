@@ -24,41 +24,53 @@ func compile_spells() -> void:
 		printerr("Spell Compiler Error: Failed to open CSV file at ", csv_path)
 		return
 
-	var _header: PackedStringArray = file.get_csv_line()
+	var header: PackedStringArray = file.get_csv_line()
+	var cols: Dictionary = _column_index(header)
+	for required: String in ["spell_id", "spell_name"]:
+		if not cols.has(required):
+			printerr("Spell Compiler Error: Spells.csv has no '%s' column" % required)
+			return
 	var count: int = 0
 
 	while not file.eof_reached():
 		var line: PackedStringArray = file.get_csv_line()
-		if line.size() < 17 or line[0].strip_edges().is_empty():
+		var spell_id: String = _cell(line, cols, "spell_id")
+		if spell_id.is_empty():
 			continue
 
 		var spell := SpellData.new()
-		spell.spell_id = line[0].strip_edges()
-		spell.spell_name = line[1].strip_edges()
-		spell.spellbook = _parse_spellbook(line[2].strip_edges())
-		spell.tier = int(line[3])
-		spell.energy_cost = int(line[4])
-		spell.element = _parse_element(line[5].strip_edges())
-		spell.target_type = _parse_target_type(line[6].strip_edges())
-		spell.effect_type = _parse_effect_type(line[7].strip_edges())
-		spell.base_amount = int(line[8])
-		spell.var_multiplier = float(line[9])
-		spell.stat_scaling = line[10].strip_edges()
-		spell.status_effect = _parse_status_effect(line[11].strip_edges(), spell.tier)
-		spell.duration = int(line[12])
-		spell.requirement = int(line[13])
-		var class_locked_str: String = line[14].strip_edges().to_upper()
+		spell.spell_id = spell_id
+		spell.spell_name = _cell(line, cols, "spell_name")
+		spell.spellbook = _parse_spellbook(_cell(line, cols, "spellbook"))
+		spell.tier = int(_cell(line, cols, "tier", "1"))
+		spell.energy_cost = int(_cell(line, cols, "energy_cost", "4"))
+		spell.element = _parse_element(_cell(line, cols, "element"))
+		spell.target_type = _parse_target_type(_cell(line, cols, "target_type"))
+		spell.effect_type = _parse_effect_type(_cell(line, cols, "effect_type"))
+		spell.base_amount = int(_cell(line, cols, "base_amount", "15"))
+		spell.var_multiplier = float(_cell(line, cols, "var_multiplier", "0.5"))
+		spell.stat_scaling = _cell(line, cols, "stat_scaling", "INT")
+		spell.status_effect = _parse_status_effect(_cell(line, cols, "status_effect"), spell.tier)
+		spell.duration = int(_cell(line, cols, "duration", "1"))
+		spell.requirement = int(_cell(line, cols, "requirement", "0"))
+		var class_locked_str: String = _cell(line, cols, "class_locked").to_upper()
 		spell.class_locked = (class_locked_str == "TRUE" or class_locked_str == "1")
-		spell.description = line[15].strip_edges()
-		spell.icon_path = line[16].strip_edges()
-		spell.animation = line[17].strip_edges()
+		spell.description = _cell(line, cols, "description")
+		spell.icon_path = _cell(line, cols, "icon_path")
+		spell.animation = _cell(line, cols, "animation", "NONE")
+		# Shader VFX template id (res://vfx/sequences/<id>.tres), or NONE for the default effects.
+		spell.vfx_sequence = VFXSequence.load_by_id(_cell(line, cols, "shader"))
 
 		if not spell.icon_path.is_empty() and ResourceLoader.exists(spell.icon_path):
 			spell.icon = load(spell.icon_path) as Texture2D
 
 		var save_path: String = OUTPUT_DIR + spell.spell_id.to_pascal_case() + ".tres"
 
+		# Keep the existing file's uid so uid:// references survive a recompile.
+		var old_uid: int = ResourceLoader.get_resource_uid(save_path) if ResourceLoader.exists(save_path) else ResourceUID.INVALID_ID
 		var err := ResourceSaver.save(spell, save_path)
+		if err == OK and old_uid != ResourceUID.INVALID_ID:
+			ResourceSaver.set_uid(save_path, old_uid)
 		if err == OK:
 			count += 1
 		else:
@@ -72,6 +84,22 @@ func _find_valid_csv_path() -> String:
 		if FileAccess.file_exists(path):
 			return path
 	return ""
+
+
+## Lower-cased header name -> column index, so columns can be added or reordered.
+func _column_index(header: PackedStringArray) -> Dictionary:
+	var cols: Dictionary = {}
+	for i: int in header.size():
+		cols[header[i].strip_edges().to_lower()] = i
+	return cols
+
+
+func _cell(line: PackedStringArray, cols: Dictionary, column: String, fallback: String = "") -> String:
+	var i: int = int(cols.get(column, -1))
+	if i < 0 or i >= line.size():
+		return fallback
+	var v: String = line[i].strip_edges()
+	return fallback if v.is_empty() else v
 
 
 func _parse_spellbook(s: String) -> SpellData.SpellbookType:

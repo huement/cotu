@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://bn831ajspvksv"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://bn831ajspvksv"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_rpqaw"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/cryo_explosion.png" id="1_i7ova"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_wur1q"]
+[ext_resource type="Resource" path="res://vfx/sequences/cryo_explosion.tres" id="3_gq48w"]
 
 [resource]
-script = ExtResource("1_rpqaw")
+script = ExtResource("2_wur1q")
 spell_id = "sp_cryo_explosion"
 spell_name = "Cryo Explosion"
 tier = 3
 description = "Flash-freezes ALL targets dealing high damage and slowing their action speed."
 icon_path = "res://ui/icons/spells/cryo_explosion.png"
+icon = ExtResource("1_i7ova")
 energy_cost = 16
 target_type = 1
 element = 3
@@ -19,3 +22,4 @@ var_multiplier = 0.65
 status_effect = "eff_speed_down_3"
 duration = 3
 animation = "WATER"
+vfx_sequence = ExtResource("3_gq48w")

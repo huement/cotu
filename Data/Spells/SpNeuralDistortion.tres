@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://ciod2c62qxe3u"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://ciod2c62qxe3u"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_as3m5"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/neural_distortion.png" id="1_ewdpp"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_jao72"]
+[ext_resource type="Resource" path="res://vfx/sequences/neural_distortion.tres" id="3_lgg6s"]
 
 [resource]
-script = ExtResource("1_as3m5")
+script = ExtResource("2_jao72")
 spell_id = "sp_neural_distortion"
 spell_name = "Neural Distortion"
 spellbook = 3
 tier = 3
 description = "Scrambles enemy sensors reducing their attack accuracy."
 icon_path = "res://ui/icons/spells/neural_distortion.png"
+icon = ExtResource("1_ewdpp")
 energy_cost = 9
 target_type = 1
 element = 6
@@ -20,3 +23,4 @@ var_multiplier = 0.3
 stat_scaling = "PER"
 duration = 3
 animation = "DARK"
+vfx_sequence = ExtResource("3_lgg6s")

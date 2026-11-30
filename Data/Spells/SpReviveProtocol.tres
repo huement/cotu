@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://dudhxw2mwa8yi"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://dudhxw2mwa8yi"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_grvpk"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/revive_protocol.png" id="1_hqcfp"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_xyewy"]
+[ext_resource type="Resource" path="res://vfx/sequences/revive_protocol.tres" id="3_eg4m3"]
 
 [resource]
-script = ExtResource("1_grvpk")
+script = ExtResource("2_xyewy")
 spell_id = "sp_revive_protocol"
 spell_name = "Revive Protocol"
 spellbook = 1
 tier = 3
 description = "Restores a fallen or severely damaged party member back to peak vitals."
 icon_path = "res://ui/icons/spells/revive_protocol.png"
+icon = ExtResource("1_hqcfp")
 energy_cost = 12
 target_type = 2
 element = 5
@@ -20,3 +23,4 @@ base_amount = 50
 var_multiplier = 0.2
 stat_scaling = "PIE"
 animation = "LIFE"
+vfx_sequence = ExtResource("3_eg4m3")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_c4078"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_3v0q3"]
+
+[sub_resource type="Resource" id="Resource_4qnyp"]
+script = ExtResource("2_3v0q3")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+color = Color(1, 0.95, 0.7, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_mjfjs"]
+script = ExtResource("2_3v0q3")
+effect = &"lightning_burst"
+scale = 0.9
+color = Color(1, 0.95, 0.7, 1)
+hit_stop = 0.05
+pulse = 0.8
+
+[sub_resource type="Resource" id="Resource_8lllb"]
+script = ExtResource("2_3v0q3")
+effect = &"arcane_burst"
+time = 0.08
+scale = 0.7
+color = Color(1, 0.85, 0.3, 1)
+
+[resource]
+script = ExtResource("1_c4078")
+id = &"radiant_smite"
+steps = Array[ExtResource("2_3v0q3")]([SubResource("Resource_4qnyp"), SubResource("Resource_mjfjs"), SubResource("Resource_8lllb")])
