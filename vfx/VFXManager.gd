@@ -1,0 +1,368 @@
+# res://vfx/VFXManager.gd
+extends Node
+## Shader VFX dispatcher. Designed as an autoload named `VFXManager` (no class_name on purpose:
+## a class_name equal to the autoload name is a parse error).
+##
+##   VFXManager.play(&"fire_burst", Vector2(640, 300))                 # screen px on the VFX layer
+##   VFXManager.play(&"ice_burst", enemy_node_3d, {"color": Color.CYAN}) # world, at a Node3D
+##   VFXManager.play(&"shockwave", Vector3(0, 1, -3), {"scale": 1.5})   # world position
+##   VFXManager.play(&"charge_circle", null, {"duration": 1.2})          # screen anchor (centre)
+##
+## It listens (never emits) to the existing SignalBus combat signals and adds shader bursts on top
+## of the SpriteFrames VFX, which keep playing untouched:
+##   spell_vfx_requested(anim, element) -> charge_circle (caster) then element burst (enemy row)
+##   weapon_swing_requested(anim)       -> remembers the swing kind
+##   weapon_impact_occurred             -> slash_arc (blades) / shockwave (blunt, ranged)
+## Turn the whole thing off with the `enabled` export, set_enabled(false), or the project setting
+## "shards/vfx/shader_vfx_enabled" = false.
+
+signal effect_started(effect_id: StringName, node: Node)
+signal effect_finished(effect_id: StringName)
+
+const SETTING_ENABLED: String = "shards/vfx/shader_vfx_enabled"
+const SETTING_DISTORTION: String = "shards/vfx/screen_distortion"
+
+## Master switch (AND-ed with the project setting at startup).
+@export var enabled: bool = true
+## Connect to SignalBus combat signals on _ready.
+@export var listen_to_signal_bus: bool = true
+## Only react to SignalBus signals between combat_started and combat_ended.
+@export var combat_only: bool = true
+## Hard cap on simultaneously playing effects; the oldest is stopped to make room.
+@export_range(1, 64) var max_concurrent: int = 12
+## Finished screen-space instances kept per effect id for reuse.
+@export_range(0, 16) var pool_per_effect: int = 3
+## CanvasLayer for screen effects: above the HUD (1), below BattleAbilityPopup (10).
+@export var canvas_layer: int = 5
+## Shockwave refracts the screen (hint_screen_texture). Off = additive ring fallback.
+@export var use_screen_distortion: bool = true
+## Seconds of charge-up before a spell burst (CombatManager.spell_windup default is 0.35).
+@export_range(0.05, 3.0, 0.01) var spell_charge_time: float = 0.35
+## Normalised viewport point where enemy-side bursts / impacts appear (enemy row in the FP view).
+@export var enemy_anchor: Vector2 = Vector2(0.5, 0.42)
+## Normalised viewport point for the caster's charge circle.
+@export var caster_anchor: Vector2 = Vector2(0.5, 0.62)
+## World offset applied when playing at a Node3D (roughly chest height of a battle model).
+@export var node_world_offset: Vector3 = Vector3(0.0, 0.8, 0.0)
+
+var _registry: Dictionary = VFXRegistry.EFFECTS.duplicate(true)
+var _layer: CanvasLayer = null
+var _active: Array[Node] = []
+var _pool: Dictionary = {} # StringName effect id -> Array[Node] (screen space only)
+var _scene_cache: Dictionary = {} # path -> PackedScene
+var _in_combat: bool = false
+var _pending_swing: String = ""
+var _slash_flip: bool = false
+
+
+func _ready() -> void:
+	enabled = enabled and bool(ProjectSettings.get_setting(SETTING_ENABLED, true))
+	use_screen_distortion = use_screen_distortion and bool(ProjectSettings.get_setting(SETTING_DISTORTION, true))
+	_layer = CanvasLayer.new()
+	_layer.name = "VFXLayer"
+	_layer.layer = canvas_layer
+	add_child(_layer)
+	if listen_to_signal_bus:
+		_connect_signal_bus()
+
+
+# ==============================================================================
+# Public API
+# ==============================================================================
+
+## Plays `effect` at `at`:
+##   Vector2 -> screen pixels on the VFX layer (params "normalized": true = 0..1 viewport coords)
+##   CanvasItem -> its on-screen centre
+##   Vector3 / Node3D -> world space billboard (params "attach": true parents it to the node)
+##   String -> enemy id (resolved via a node in group &"enemy_visual_manager" exposing
+##             get_enemy_node(id) -> Node3D); falls back to the screen enemy anchor
+##   null -> screen enemy anchor
+## params: see VFXParams (duration, delay, color, secondary_color, intensity, scale, size, seed,
+## shader{}) plus "space" (&"screen"/&"world" override), "offset" (Vector2 px or Vector3 m),
+## "parent" (Node for world effects), "attach", "normalized".
+## Returns the effect node, or null when disabled / unknown / unplaceable.
+func play(effect: StringName, at: Variant = null, params: Dictionary = {}) -> Node:
+	if not enabled or not VFXRegistry.has_effect(effect, _registry):
+		return null
+	var target: Variant = at
+	if at is String or at is StringName:
+		var enemy: Node3D = _resolve_enemy_node(str(at))
+		target = enemy if enemy != null else null
+	var space: StringName = VFXRegistry.resolve_space(target, params)
+	if space == VFXRegistry.SPACE_WORLD and target == null:
+		space = VFXRegistry.SPACE_SCREEN
+	_enforce_cap()
+	var node: Node = _acquire(effect, space)
+	if node == null:
+		return null
+
+	var merged: Dictionary = {"duration": VFXRegistry.default_duration(effect, _registry)}
+	merged.merge(params, true)
+	if effect == VFXRegistry.SHOCKWAVE and space == VFXRegistry.SPACE_SCREEN and not use_screen_distortion:
+		var sh: Dictionary = VFXParams.get_dict(merged, "shader").duplicate()
+		sh["use_distortion"] = false
+		merged["shader"] = sh
+
+	if space == VFXRegistry.SPACE_SCREEN:
+		if not _place_screen(node, target, merged):
+			node.queue_free()
+			return null
+	else:
+		_place_world(node, target, merged)
+
+	node.call(&"configure", merged)
+	var cb: Callable = _on_effect_finished.bind(node, effect, space)
+	if not node.is_connected(&"finished", cb):
+		node.connect(&"finished", cb, CONNECT_ONE_SHOT)
+	_active.append(node)
+	node.call(&"play")
+	effect_started.emit(effect, node)
+	return node
+
+
+## Convenience for screen effects in normalised viewport coordinates (0..1).
+func play_screen(effect: StringName, normalized_pos: Vector2, params: Dictionary = {}) -> Node:
+	var p: Dictionary = params.duplicate()
+	p["normalized"] = true
+	p["space"] = VFXRegistry.SPACE_SCREEN
+	return play(effect, normalized_pos, p)
+
+
+## Registers (or replaces) an effect id at runtime.
+func register_effect(effect_id: StringName, screen_scene: String, world_scene: String = "", duration: float = 0.6) -> void:
+	_registry[effect_id] = {"screen": screen_scene, "world": world_scene, "duration": duration}
+	_pool.erase(effect_id)
+
+
+func get_effect_ids() -> Array[StringName]:
+	return VFXRegistry.effect_ids(_registry)
+
+
+func active_count() -> int:
+	_prune_active()
+	return _active.size()
+
+
+func set_enabled(value: bool) -> void:
+	enabled = value
+	if not enabled:
+		clear_all()
+
+
+## Stops every playing effect (combat end, map change).
+func clear_all() -> void:
+	var snapshot: Array[Node] = _active.duplicate()
+	for n: Node in snapshot:
+		if is_instance_valid(n) and n.has_method(&"stop"):
+			n.call(&"stop")
+	_prune_active()
+
+
+func get_layer() -> CanvasLayer:
+	return _layer
+
+
+# ==============================================================================
+# SignalBus listeners (listen only)
+# ==============================================================================
+
+func _connect_signal_bus() -> void:
+	var sb: Node = get_node_or_null(^"/root/SignalBus")
+	if sb == null:
+		push_warning("VFXManager: SignalBus autoload not found; shader VFX only via play().")
+		return
+	_safe_connect(sb, &"combat_started", _on_combat_started)
+	_safe_connect(sb, &"combat_ended", _on_combat_ended)
+	_safe_connect(sb, &"spell_vfx_requested", _on_spell_vfx_requested)
+	_safe_connect(sb, &"weapon_swing_requested", _on_weapon_swing_requested)
+	_safe_connect(sb, &"weapon_impact_occurred", _on_weapon_impact_occurred)
+	_safe_connect(sb, &"throw_requested", _on_throw_requested)
+	# Proposed new signal; picked up automatically once SignalBus declares it.
+	_safe_connect(sb, &"vfx_requested", _on_vfx_requested)
+
+
+func _safe_connect(sb: Node, sig: StringName, cb: Callable) -> void:
+	if sb.has_signal(sig) and not sb.is_connected(sig, cb):
+		sb.connect(sig, cb)
+
+
+func _auto_allowed() -> bool:
+	return enabled and (_in_combat or not combat_only)
+
+
+func _on_combat_started(_enemies: Variant, _party: Array, _facing: String) -> void:
+	_in_combat = true
+	_pending_swing = ""
+
+
+func _on_combat_ended(_victory: bool) -> void:
+	_in_combat = false
+	_pending_swing = ""
+	clear_all()
+
+
+func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
+	if not _auto_allowed():
+		return
+	var effect: StringName = VFXRegistry.spell_effect(anim_name, element)
+	var base: Dictionary = VFXRegistry.spell_params(anim_name, element)
+	var charge: Dictionary = base.duplicate()
+	charge["duration"] = spell_charge_time
+	play_screen(VFXRegistry.CHARGE_CIRCLE, caster_anchor, charge)
+	var burst: Dictionary = base.duplicate()
+	burst["delay"] = spell_charge_time * 0.85
+	play_screen(effect, enemy_anchor, burst)
+
+
+func _on_weapon_swing_requested(anim_name: String) -> void:
+	_pending_swing = anim_name
+
+
+func _on_throw_requested(_anim_name: String) -> void:
+	_pending_swing = ""
+
+
+func _on_weapon_impact_occurred() -> void:
+	var swing: String = _pending_swing
+	_pending_swing = ""
+	if not _auto_allowed() or swing.is_empty():
+		return
+	var effect: StringName = VFXRegistry.impact_effect_for_swing(swing)
+	if effect == &"":
+		return
+	var params: Dictionary = VFXRegistry.impact_params_for_swing(swing)
+	if effect == VFXRegistry.SLASH_ARC:
+		_slash_flip = not _slash_flip
+		var sh: Dictionary = {"direction": -1.0 if _slash_flip else 1.0}
+		params["shader"] = sh
+	play_screen(effect, enemy_anchor, params)
+
+
+## Handler for the proposed `SignalBus.vfx_requested(effect_id, target, params)`.
+func _on_vfx_requested(effect_id: StringName, target: Variant, params: Dictionary) -> void:
+	play(effect_id, target, params)
+
+
+# ==============================================================================
+# Placement / pooling
+# ==============================================================================
+
+func _place_screen(node: Node, target: Variant, params: Dictionary) -> bool:
+	var n2d: Node2D = node as Node2D
+	if n2d == null:
+		push_warning("VFXManager: screen effect root must be a Node2D")
+		return false
+	if n2d.get_parent() != _layer:
+		if n2d.get_parent() != null:
+			n2d.get_parent().remove_child(n2d)
+		_layer.add_child(n2d)
+	n2d.position = screen_position_for(target, params)
+	return true
+
+
+func _place_world(node: Node, target: Variant, params: Dictionary) -> void:
+	var n3d: Node3D = node as Node3D
+	if n3d == null:
+		return
+	var anchor: Node3D = target as Node3D if target is Node3D else null
+	var parent: Node = params.get("parent") as Node if params.get("parent") is Node else null
+	if parent == null and anchor != null and VFXParams.get_bool(params, "attach", false):
+		parent = anchor
+	if parent == null:
+		parent = get_tree().current_scene if get_tree().current_scene != null else self
+	parent.add_child(n3d)
+	var offset: Vector3 = params["offset"] as Vector3 if params.get("offset") is Vector3 else node_world_offset
+	if anchor != null:
+		n3d.global_position = anchor.global_position + offset
+	elif target is Vector3:
+		var off: Vector3 = params["offset"] as Vector3 if params.get("offset") is Vector3 else Vector3.ZERO
+		n3d.global_position = (target as Vector3) + off
+
+
+## Screen (canvas) position for any supported `at`.
+func screen_position_for(target: Variant, params: Dictionary = {}) -> Vector2:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var pos: Vector2 = view * enemy_anchor
+	if target is Vector2:
+		var v: Vector2 = target as Vector2
+		pos = v * view if VFXParams.get_bool(params, "normalized", false) else v
+	elif target is Control:
+		pos = (target as Control).get_global_rect().get_center()
+	elif target is Node2D:
+		pos = (target as Node2D).get_global_transform_with_canvas().origin
+	elif target is Vector3 or target is Node3D:
+		var world: Vector3 = (target as Node3D).global_position + node_world_offset if target is Node3D else target as Vector3
+		var cam: Camera3D = get_viewport().get_camera_3d()
+		if cam != null and not cam.is_position_behind(world):
+			pos = cam.unproject_position(world)
+	if params.get("offset") is Vector2:
+		pos += params["offset"] as Vector2
+	return pos
+
+
+func _acquire(effect: StringName, space: StringName) -> Node:
+	if space == VFXRegistry.SPACE_SCREEN and _pool.has(effect):
+		var free_list: Array = _pool[effect] as Array
+		while not free_list.is_empty():
+			var reused: Node = free_list.pop_back() as Node
+			if is_instance_valid(reused):
+				return reused
+	var path: String = VFXRegistry.scene_path(effect, space, _registry)
+	if path.is_empty():
+		return null
+	var packed: PackedScene = _scene_cache.get(path) as PackedScene
+	if packed == null:
+		packed = load(path) as PackedScene
+		if packed == null:
+			push_warning("VFXManager: cannot load %s" % path)
+			return null
+		_scene_cache[path] = packed
+	var node: Node = packed.instantiate()
+	if not (node.has_method(&"configure") and node.has_method(&"play") and node.has_signal(&"finished")):
+		push_warning("VFXManager: %s does not implement configure/play/finished" % path)
+		node.queue_free()
+		return null
+	node.set(&"auto_play", false)
+	# Screen effects are pooled; world effects free themselves (their parent may be a map).
+	node.set(&"free_on_finish", space != VFXRegistry.SPACE_SCREEN or pool_per_effect <= 0)
+	return node
+
+
+func _on_effect_finished(node: Node, effect: StringName, space: StringName) -> void:
+	_active.erase(node)
+	effect_finished.emit(effect)
+	if not is_instance_valid(node) or node.is_queued_for_deletion():
+		return
+	if space != VFXRegistry.SPACE_SCREEN:
+		return
+	var free_list: Array = _pool.get(effect, []) as Array
+	if free_list.size() < pool_per_effect and bool(node.get(&"free_on_finish")) == false:
+		free_list.append(node)
+		_pool[effect] = free_list
+	else:
+		node.queue_free()
+
+
+func _enforce_cap() -> void:
+	_prune_active()
+	while _active.size() >= max_concurrent and not _active.is_empty():
+		var oldest: Node = _active[0]
+		if is_instance_valid(oldest) and oldest.has_method(&"stop"):
+			oldest.call(&"stop")
+		# stop() emits finished -> _on_effect_finished erases it; make sure it is gone either way.
+		_active.erase(oldest)
+
+
+func _prune_active() -> void:
+	var keep: Array[Node] = []
+	for n: Node in _active:
+		if is_instance_valid(n) and not n.is_queued_for_deletion():
+			keep.append(n)
+	_active = keep
+
+
+func _resolve_enemy_node(enemy_id: String) -> Node3D:
+	var mgr: Node = get_tree().get_first_node_in_group(&"enemy_visual_manager")
+	if mgr != null and mgr.has_method(&"get_enemy_node"):
+		return mgr.call(&"get_enemy_node", enemy_id) as Node3D
+	return null

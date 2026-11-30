@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXEffect2D.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://Shaders/vfx/fire_burst.gdshader" id="2_fx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fx"]
+shader = ExtResource("2_fx")
+shader_parameter/progress = 0.0
+
+[node name="FireBurst" type="Node2D"]
+script = ExtResource("1_fx")
+effect_id = &"fire_burst"
+duration = 0.75
+size_px = 320.0
+
+[node name="Quad" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_fx")
+offset_left = -160.0
+offset_top = -160.0
+offset_right = 160.0
+offset_bottom = 160.0
+mouse_filter = 2
