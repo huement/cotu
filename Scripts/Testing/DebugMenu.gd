@@ -408,6 +408,23 @@ func _test_nine_voice() -> void:
 	_set_status("Nine voice: cant-sleep-here")
 
 
+## Spawns a real GhostAmbushComponent ghost and triggers the full warning -> jump scare -> battle flow.
+func _trigger_ghost_ambush() -> void:
+	var problem: String = _jump_blocker()
+	if not problem.is_empty():
+		_set_status(problem, true)
+		return
+	close()
+	if is_instance_valid(GameState) and GameState.has_method("clear_encounter_lock"):
+		GameState.clear_encounter_lock()
+	var ghost: Node3D = GhostAmbushComponent.spawn_debug_ambush(get_tree(), 1)
+	if ghost == null:
+		_set_status("Could not spawn ghost ambush.", true)
+		open()
+		return
+	SignalBus.show_toast.emit("DEBUG: Ghost ambush triggered (stand still for jump scare, or spin 180° to dodge)", false)
+
+
 # ==============================================================================
 # UI
 # ==============================================================================
@@ -566,6 +583,9 @@ func _build() -> void:
 	battle_box.add_child(fights)
 	fights.add_child(_tool_button("END BATTLE", CreationUI.RED, _end_battle))
 	fights.add_child(_tool_button("NINE VOICE TEST", CreationUI.GREY, _test_nine_voice))
+	var ghost_btn: Button = _tool_button("GHOST AMBUSH", CreationUI.YELLOW, _trigger_ghost_ambush)
+	ghost_btn.tooltip_text = "Triggers a real ghost ambush (warning, reaction window, jump scare, and ghost battle)."
+	battle_box.add_child(ghost_btn)
 	var one_kill := CheckButton.new()
 	one_kill.text = "Lake boss rises after 1 tentacle (Vero Wood)"
 	one_kill.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)

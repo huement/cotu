@@ -1,4 +1,4 @@
-[gd_resource type="ArrayMesh" load_steps=3 format=4 uid="uid://c7ybxyljir8sb"]
+[gd_resource type="ArrayMesh" format=4 uid="uid://c7ybxyljir8sb"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qy2vw"]
 resource_name = "grass"

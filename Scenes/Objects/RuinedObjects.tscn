@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bejw2lta25cua"]
+
+[ext_resource type="PackedScene" uid="uid://c8a3wtangbhds" path="res://resources/tile_sets/nature/statue_block.glb" id="1_oddun"]
+[ext_resource type="PackedScene" uid="uid://536wrroe8qd1" path="res://resources/tile_sets/nature/statue_column.glb" id="2_7a6pn"]
+[ext_resource type="PackedScene" uid="uid://c0ld04qlchvlq" path="res://resources/tile_sets/nature/statue_obelisk.glb" id="3_k00c7"]
+[ext_resource type="PackedScene" uid="uid://demr70juh0cua" path="res://resources/tile_sets/nature/statue_ring.glb" id="4_tek8d"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lfon0"]
+size = Vector3(0.8815918, 1.4608154, 0.782959)
+
+[node name="RuinedObjects" type="Node3D" unique_id=1347279413]
+
+[node name="statue_block_model" parent="." unique_id=537203825 instance=ExtResource("1_oddun")]
+visible = false
+
+[node name="statue_column_model" parent="." unique_id=1134955199 instance=ExtResource("2_7a6pn")]
+visible = false
+
+[node name="statue_obelisk_model" parent="." unique_id=662832993 instance=ExtResource("3_k00c7")]
+visible = false
+
+[node name="statue_ring_model" parent="." unique_id=1489410437 instance=ExtResource("4_tek8d")]
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=789211017]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1820829402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0020751953, 0.23040771, -0.020141602)
+shape = SubResource("BoxShape3D_lfon0")
