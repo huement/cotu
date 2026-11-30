@@ -74,6 +74,10 @@ signal edge_pulse_requested(color: Color, period: float)
 signal audio_effect_requested(effect_name: StringName)
 signal target_vfx_requested(enemy_id: String, vfx_frames: SpriteFrames, trauma_amount: float)
 signal screen_slice_requested()
+## Shader VFX (VFXManager autoload, res://vfx/). effect_id: VFXRegistry.EFFECTS key such as
+## &"fire_burst". target: Vector2 screen px, Vector3, Node2D/Node3D/Control, enemy id String, or null
+## (enemy row). params: see VFXParams (duration, delay, color, intensity, scale, shader{}...).
+signal vfx_requested(effect_id: StringName, target: Variant, params: Dictionary)
 ## One big slash on the exploration HUD (environmental hazards)
 signal hazard_slash_requested()
 # Weapon Animation & Impact Synchronization

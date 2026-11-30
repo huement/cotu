@@ -30,6 +30,7 @@ This file is the shared briefing for every agent. Deep system docs live in `_doc
 | `TargetSelectionManager` | `Scripts/Managers/TargetSelectionManager.gd` | Pending item/ability between popup → combat |
 | `GameLogger` | `Core/GameLogger.gd` | Log plumbing |
 | `AudioManager` | `Core/AudioManager.gd` | BGM / SFX / voice |
+| `VFXManager` | `vfx/VFXManager.gd` | Shader attack/magic VFX, hit-stop, chromatic pulse (`vfx/README.md`) |
 | `LoreManager` | `Scripts/Singletons/LoreManager.gd` | Lore unlocks |
 | Menu / settings addons | `addons/...` | MenuKit, PulseLiteUI, SettingsManager |
 
@@ -55,6 +56,7 @@ Scripts/
   Utilities/          Generators, compilers (CSV → .tres), loot helpers
 resources/            CatCharacter, DungeonParty, breeds, professions, mesh libs
 Data/                 CSV sources + compiled .tres (Items, Enemies, Spells, Skills…)
+vfx/                  Shader VFX: VFXManager autoload, effect scenes, demo bench (shaders in Shaders/vfx/)
 Scenes/               world.tscn, maps, UI, dungeons, caves, menus
 ui/                   Shared UI scenes / frames
   icons/              ALL game icons, one subfolder per kind: items/, loot/, spells/, skills/, status/, menu/ (SVG)

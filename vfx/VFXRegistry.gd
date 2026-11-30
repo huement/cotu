@@ -11,6 +11,9 @@ const ARCANE_BURST: StringName = &"arcane_burst"
 const SLASH_ARC: StringName = &"slash_arc"
 const CHARGE_CIRCLE: StringName = &"charge_circle"
 const SHOCKWAVE: StringName = &"shockwave"
+const LIGHTNING_BURST: StringName = &"lightning_burst"
+## Full-screen chromatic aberration + punch pulse (screen space only).
+const SCREEN_PULSE: StringName = &"screen_pulse"
 
 ## Screen space = canvas_item scene on VFXManager's CanvasLayer; world space = spatial billboard.
 const SPACE_SCREEN: StringName = &"screen"
@@ -24,6 +27,8 @@ const EFFECTS: Dictionary = {
 	&"slash_arc": {"screen": "res://vfx/effects/slash_arc.tscn", "world": "res://vfx/effects/slash_arc_3d.tscn", "duration": 0.4},
 	&"charge_circle": {"screen": "res://vfx/effects/charge_circle.tscn", "world": "res://vfx/effects/charge_circle_3d.tscn", "duration": 0.9},
 	&"shockwave": {"screen": "res://vfx/effects/shockwave.tscn", "world": "res://vfx/effects/shockwave_3d.tscn", "duration": 0.55},
+	&"lightning_burst": {"screen": "res://vfx/effects/lightning_burst.tscn", "world": "res://vfx/effects/lightning_burst_3d.tscn", "duration": 0.6},
+	&"screen_pulse": {"screen": "res://vfx/effects/screen_pulse.tscn", "world": "", "duration": 0.35},
 }
 
 ## Spell `animation` column (Data/Spells.csv) -> effect. Checked before the element.
@@ -39,7 +44,10 @@ const SPELL_ANIM_EFFECTS: Dictionary = {
 	"EARTH": &"shockwave",
 	"QUAKE": &"shockwave",
 	"AIR": &"arcane_burst",
-	"BOLT": &"arcane_burst",
+	"BOLT": &"lightning_burst",
+	"LIGHTNING": &"lightning_burst",
+	"THUNDER": &"lightning_burst",
+	"SHOCK": &"lightning_burst",
 	"DARK": &"arcane_burst",
 	"LIFE": &"arcane_burst",
 	"SMOKE": &"arcane_burst",
@@ -118,6 +126,8 @@ static func effect_for_element(element: int) -> StringName:
 			return ICE_BURST
 		ItemData.ElementalBase.EARTH:
 			return SHOCKWAVE
+		ItemData.ElementalBase.BOLT:
+			return LIGHTNING_BURST
 		_:
 			return ARCANE_BURST
 
@@ -170,6 +180,28 @@ static func spell_params(anim_name: String, element: int) -> Dictionary:
 	if c.a > 0.0:
 		params["color"] = c
 	return params
+
+
+## Spells that land on the party (heals / buffs): the burst plays over the party, not the enemies.
+static func spell_lands_on_party(anim_name: String, element: int) -> bool:
+	var key: String = anim_name.strip_edges().to_upper()
+	return key == "LIFE" or (key.is_empty() and element == ItemData.ElementalBase.LIFE)
+
+
+## Strength (0 = none) of the full-screen chromatic pulse that accompanies a spell burst.
+## Heavy elements punch the screen; heals and smoke do not.
+static func spell_pulse_strength(anim_name: String, element: int) -> float:
+	if spell_lands_on_party(anim_name, element):
+		return 0.0
+	match spell_effect(anim_name, element):
+		LIGHTNING_BURST:
+			return 1.0
+		SHOCKWAVE, FIRE_BURST:
+			return 0.7
+		ICE_BURST:
+			return 0.5
+		_:
+			return 0.0 if anim_name.strip_edges().to_upper() == "SMOKE" else 0.45
 
 
 # ------------------------------------------------------------------------------

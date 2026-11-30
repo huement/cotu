@@ -7,12 +7,18 @@ extends Node
 ##   VFXManager.play(&"ice_burst", enemy_node_3d, {"color": Color.CYAN}) # world, at a Node3D
 ##   VFXManager.play(&"shockwave", Vector3(0, 1, -3), {"scale": 1.5})   # world position
 ##   VFXManager.play(&"charge_circle", null, {"duration": 1.2})          # screen anchor (centre)
+##   VFXManager.pulse(0.8)                                               # chromatic aberration pulse
+##   VFXManager.hit_stop(0.06)                                           # brief real-time freeze
+##   SignalBus.vfx_requested.emit(&"lightning_burst", "enemy_2", {})     # decoupled, from any system
 ##
+## Effect ids: fire_burst, ice_burst, arcane_burst, lightning_burst, slash_arc, charge_circle,
+## shockwave, screen_pulse (VFXRegistry.EFFECTS).
 ## It listens (never emits) to the existing SignalBus combat signals and adds shader bursts on top
 ## of the SpriteFrames VFX, which keep playing untouched:
 ##   spell_vfx_requested(anim, element) -> charge_circle (caster) then element burst (enemy row)
 ##   weapon_swing_requested(anim)       -> remembers the swing kind
-##   weapon_impact_occurred             -> slash_arc (blades) / shockwave (blunt, ranged)
+##   weapon_impact_occurred             -> slash_arc + hit-stop (blades) / shockwave (blunt, ranged)
+##   vfx_requested(id, target, params)  -> play(id, target, params)
 ## Turn the whole thing off with the `enabled` export, set_enabled(false), or the project setting
 ## "shards/vfx/shader_vfx_enabled" = false.
 
@@ -44,6 +50,12 @@ const SETTING_DISTORTION: String = "shards/vfx/screen_distortion"
 @export var caster_anchor: Vector2 = Vector2(0.5, 0.62)
 ## World offset applied when playing at a Node3D (roughly chest height of a battle model).
 @export var node_world_offset: Vector3 = Vector3(0.0, 0.8, 0.0)
+## Hit-stop: real-time seconds the game is slowed when a blade connects (0 = off).
+@export_range(0.0, 0.3, 0.005) var hit_stop_sec: float = 0.06
+## Engine.time_scale during a hit-stop.
+@export_range(0.0, 1.0, 0.01) var hit_stop_time_scale: float = 0.05
+## Full-screen chromatic aberration pulse when a spell burst lands / a blunt hit connects.
+@export var chromatic_pulse: bool = true
 
 var _registry: Dictionary = VFXRegistry.EFFECTS.duplicate(true)
 var _layer: CanvasLayer = null
@@ -53,6 +65,9 @@ var _scene_cache: Dictionary = {} # path -> PackedScene
 var _in_combat: bool = false
 var _pending_swing: String = ""
 var _slash_flip: bool = false
+var _hit_stop_active: bool = false
+var _hit_stop_restore: float = 1.0
+var _hit_stop_until_msec: int = 0
 
 
 func _ready() -> void:
@@ -64,6 +79,10 @@ func _ready() -> void:
 	add_child(_layer)
 	if listen_to_signal_bus:
 		_connect_signal_bus()
+
+
+func _exit_tree() -> void:
+	end_hit_stop()
 
 
 # ==============================================================================
@@ -146,6 +165,7 @@ func active_count() -> int:
 func set_enabled(value: bool) -> void:
 	enabled = value
 	if not enabled:
+		end_hit_stop()
 		clear_all()
 
 
@@ -160,6 +180,54 @@ func clear_all() -> void:
 
 func get_layer() -> CanvasLayer:
 	return _layer
+
+
+## Full-screen chromatic aberration + barrel punch centred on `normalized_center` (0..1).
+## strength scales the aberration (1.0 = default). Needs use_screen_distortion for the RGB split;
+## without it only the tinted vignette plays.
+func pulse(strength: float = 1.0, normalized_center: Vector2 = Vector2(0.5, 0.5), params: Dictionary = {}) -> Node:
+	if strength <= 0.0:
+		return null
+	var p: Dictionary = {"intensity": clampf(strength, 0.0, 4.0)}
+	p.merge(params, true)
+	var sh: Dictionary = VFXParams.get_dict(p, "shader").duplicate()
+	if not use_screen_distortion:
+		sh["use_distortion"] = false
+	p["shader"] = sh
+	return play_screen(VFXRegistry.SCREEN_PULSE, normalized_center, p)
+
+
+## Freezes (slows) the game for `seconds` of real time, then restores Engine.time_scale.
+## Overlapping calls extend the current stop instead of stacking. 0 or less does nothing.
+func hit_stop(seconds: float = -1.0) -> void:
+	var dur: float = hit_stop_sec if seconds < 0.0 else seconds
+	if not enabled or dur <= 0.0 or not is_inside_tree():
+		return
+	var until: int = Time.get_ticks_msec() + int(dur * 1000.0)
+	_hit_stop_until_msec = maxi(_hit_stop_until_msec, until)
+	if _hit_stop_active:
+		return
+	_hit_stop_active = true
+	_hit_stop_restore = Engine.time_scale
+	Engine.time_scale = minf(Engine.time_scale, hit_stop_time_scale)
+	while Time.get_ticks_msec() < _hit_stop_until_msec:
+		var left: float = float(_hit_stop_until_msec - Time.get_ticks_msec()) / 1000.0
+		# ignore_time_scale = true: the timer runs in real time while the game is slowed.
+		await get_tree().create_timer(maxf(left, 0.001), true, false, true).timeout
+	end_hit_stop()
+
+
+## Ends a running hit-stop now (also called on combat end / disable).
+func end_hit_stop() -> void:
+	if not _hit_stop_active:
+		return
+	_hit_stop_active = false
+	_hit_stop_until_msec = 0
+	Engine.time_scale = _hit_stop_restore
+
+
+func is_hit_stopped() -> bool:
+	return _hit_stop_active
 
 
 # ==============================================================================
@@ -177,7 +245,6 @@ func _connect_signal_bus() -> void:
 	_safe_connect(sb, &"weapon_swing_requested", _on_weapon_swing_requested)
 	_safe_connect(sb, &"weapon_impact_occurred", _on_weapon_impact_occurred)
 	_safe_connect(sb, &"throw_requested", _on_throw_requested)
-	# Proposed new signal; picked up automatically once SignalBus declares it.
 	_safe_connect(sb, &"vfx_requested", _on_vfx_requested)
 
 
@@ -198,6 +265,7 @@ func _on_combat_started(_enemies: Variant, _party: Array, _facing: String) -> vo
 func _on_combat_ended(_victory: bool) -> void:
 	_in_combat = false
 	_pending_swing = ""
+	end_hit_stop()
 	clear_all()
 
 
@@ -211,7 +279,14 @@ func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
 	play_screen(VFXRegistry.CHARGE_CIRCLE, caster_anchor, charge)
 	var burst: Dictionary = base.duplicate()
 	burst["delay"] = spell_charge_time * 0.85
-	play_screen(effect, enemy_anchor, burst)
+	var land_at: Vector2 = caster_anchor if VFXRegistry.spell_lands_on_party(anim_name, element) else enemy_anchor
+	play_screen(effect, land_at, burst)
+	var strength: float = VFXRegistry.spell_pulse_strength(anim_name, element)
+	if chromatic_pulse and strength > 0.0:
+		var pulse_params: Dictionary = {"delay": spell_charge_time * 0.85}
+		if base.has("color"):
+			pulse_params["color"] = base["color"]
+		pulse(strength, land_at, pulse_params)
 
 
 func _on_weapon_swing_requested(anim_name: String) -> void:
@@ -236,9 +311,16 @@ func _on_weapon_impact_occurred() -> void:
 		var sh: Dictionary = {"direction": -1.0 if _slash_flip else 1.0}
 		params["shader"] = sh
 	play_screen(effect, enemy_anchor, params)
+	match VFXRegistry.swing_kind(swing):
+		"blade":
+			hit_stop()
+		"blunt":
+			hit_stop(hit_stop_sec * 1.5)
+			if chromatic_pulse:
+				pulse(0.6, enemy_anchor)
 
 
-## Handler for the proposed `SignalBus.vfx_requested(effect_id, target, params)`.
+## Handler for `SignalBus.vfx_requested(effect_id, target, params)`.
 func _on_vfx_requested(effect_id: StringName, target: Variant, params: Dictionary) -> void:
 	play(effect_id, target, params)
 
