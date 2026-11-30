@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://puzzles/DoorLockPuzzle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://puzzles/PetalsRosePuzzle.gd" id="2_script"]
+
+[node name="PetalsRosePuzzle" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+dice_count = 5
+fixed_roll = Array[int]([3, 5, 2, 1, 6])
+roll_seed = 1
+practice_rolls = 5
+puzzle_id = "petals_rose_example"
+object_id = "petals_rose_example"
+title = "THE ROSE DOOR"
+hint = "Five dice are set into the door, beneath a carved rose. An inscription: 'The name of the game is Petals Around the Rose. How many petals do you see?'"
+solved_text = "The rose's petals glow, then fade. The door stands open."
