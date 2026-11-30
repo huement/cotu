@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://puzzles/DoorLockPuzzle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://puzzles/OppositeSumPuzzle.gd" id="2_script"]
+
+[node name="OppositeSumPuzzle" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+variant = 0
+dice_count = 4
+fixed_roll = Array[int]([1, 6, 3, 4])
+roll_seed = 1
+practice_rolls = 3
+puzzle_id = "opposite_sum_example"
+object_id = "opposite_sum_example"
+title = "THE SEVENFOLD SEAL"
+hint = "Four rune-dice rest in hollows on the seal, their bottoms pressed into the stone. Carved around the rim: 'What touches the stone opens the stone. Every pair makes seven.'"
+solved_text = "The seal turns, grinding, and the way is clear."
