@@ -1,0 +1,162 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="MeshLibrary" path="res://resources/mesh_library/knature_mesh_library.tres" id="1_58nsb"]
+[ext_resource type="MeshLibrary" path="res://resources/mesh_library/forest_mesh_tiles.tres" id="2_jke5j"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/WoodPath.tscn" id="3_f4iy6"]
+[ext_resource type="Script" path="res://Scripts/Environment/wood_path.gd" id="4_t5x03"]
+[ext_resource type="Shader" path="res://Shaders/environment/pixel_ground_cutout.gdshader" id="5_yywr8"]
+[ext_resource type="Texture2D" path="res://Shaders/environment/palettes/forest_20.png" id="6_ijbqq"]
+[ext_resource type="Script" path="res://Shaders/environment/pixel_ground_applier.gd" id="7_un2yk"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrass.tres" id="8_suik3"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_Path.tres" id="9_efvf6"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_PathDark.tres" id="10_ki2ok"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassGreen.tres" id="11_m166b"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassMid.tres" id="12_w0wch"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassWorn.tres" id="13_dkruh"]
+
+[sub_resource type="Environment" id="Environment_hlcic"]
+background_mode = 1
+background_color = Color(0.47058824, 0.5882353, 0.74509805, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.74509805, 0.78431374, 0.8627451, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="Gradient" id="Gradient_ouq80"]
+colors = PackedColorArray(0.55, 0.42, 0.28, 1, 0.55, 0.42, 0.28, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_irnh1"]
+gradient = SubResource("Gradient_ouq80")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pvysf"]
+render_priority = 0
+shader = ExtResource("5_yywr8")
+shader_parameter/albedo_color = null
+shader_parameter/albedo_texture = SubResource("GradientTexture2D_irnh1")
+shader_parameter/use_albedo_texture = null
+shader_parameter/texture_repeats_per_tile = null
+shader_parameter/snap_space = null
+shader_parameter/texels_per_tile = null
+shader_parameter/tile_size_m = null
+shader_parameter/world_anchor = null
+shader_parameter/uv_scale = null
+shader_parameter/uv_offset = null
+shader_parameter/side_projection = null
+shader_parameter/prefilter = null
+shader_parameter/supersample_taps = null
+shader_parameter/detail_contrast = 1.0
+shader_parameter/texel_noise = 0.14
+shader_parameter/brightness = null
+shader_parameter/saturation = null
+shader_parameter/bayer_size = null
+shader_parameter/dither_strength = null
+shader_parameter/dither_scale = null
+shader_parameter/palette_mode = null
+shader_parameter/color_steps = null
+shader_parameter/palette_texture = ExtResource("6_ijbqq")
+shader_parameter/palette_size = null
+shader_parameter/palette_colors = null
+shader_parameter/palette_color_count = null
+shader_parameter/palette_blend = null
+shader_parameter/roughness = null
+shader_parameter/metallic = null
+shader_parameter/specular = null
+shader_parameter/alpha_scissor_threshold = 0.5
+
+[sub_resource type="QuadMesh" id="QuadMesh_p1flj"]
+material = SubResource("ShaderMaterial_pvysf")
+size = Vector2(2, 2)
+orientation = 1
+
+[node name="PixelGroundPreview" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_hlcic")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.45198438, -0.35312894, 0, 0.6156615, 0.7880107, 0.57357645, -0.6455006, 0.5043204, 0, 0, 0)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="OverviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.72335553, 0.69047576, 0, -0.69047576, 0.72335553, 0, 10.5, 12.5)
+current = true
+fov = 50.0
+
+[node name="FirstPersonCamera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99837136, 0.057049792, 0, -0.057049792, 0.99837136, 3, 1, 7)
+
+[node name="OriginalFloorMap" type="GridMap" parent="."]
+mesh_library = ExtResource("1_58nsb")
+cell_center_y = false
+cell_scale = 2.0
+data = {
+"cells": PackedInt32Array(65535, 65534, 1, 65532, 65535, 1, 65533, 65535, 6, 65534, 65535, 1, 65535, 65535, 1, 65532, 0, 1, 65533, 0, 13, 65534, 0, 0, 65535, 0, 1, 65532, 1, 14, 65533, 1, 13, 65534, 1, 1, 65535, 1, 1, 65532, 2, 1, 65533, 2, 3, 65534, 2, 1048589, 65535, 2, 1)
+}
+
+[node name="OriginalForestTiles" type="GridMap" parent="."]
+mesh_library = ExtResource("2_jke5j")
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(65532, 65534, 0, 65533, 65534, 1, 65534, 65534, 2)
+}
+
+[node name="OriginalWoodPaths" type="Node3D" parent="."]
+
+[node name="WoodPath0" type="Node3D" parent="OriginalWoodPaths" instance=ExtResource("3_f4iy6")]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -1, 0, -1)
+script = ExtResource("4_t5x03")
+
+[node name="WoodPath1" type="Node3D" parent="OriginalWoodPaths" instance=ExtResource("3_f4iy6")]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, -1, 0, 1)
+script = ExtResource("4_t5x03")
+
+[node name="PixelFloorMap" type="GridMap" parent="."]
+mesh_library = ExtResource("1_58nsb")
+cell_center_y = false
+cell_scale = 2.0
+data = {
+"cells": PackedInt32Array(3, 65534, 1, 0, 65535, 1, 1, 65535, 6, 2, 65535, 1, 3, 65535, 1, 0, 0, 1, 1, 0, 13, 2, 0, 0, 3, 0, 1, 0, 1, 14, 1, 1, 13, 2, 1, 1, 3, 1, 1, 0, 2, 1, 1, 2, 3, 2, 2, 1048589, 3, 2, 1)
+}
+
+[node name="PixelForestTiles" type="GridMap" parent="."]
+mesh_library = ExtResource("2_jke5j")
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(0, 65534, 0, 1, 65534, 1, 2, 65534, 2)
+}
+
+[node name="PixelWoodPaths" type="Node3D" parent="."]
+
+[node name="WoodPath0" type="Node3D" parent="PixelWoodPaths" instance=ExtResource("3_f4iy6")]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 7, 0, -1)
+script = ExtResource("4_t5x03")
+
+[node name="WoodPath1" type="Node3D" parent="PixelWoodPaths" instance=ExtResource("3_f4iy6")]
+transform = Transform3D(-8.742278e-08, 0, 2, 0, 2, 0, -2, 0, -8.742278e-08, 7, 0, 1)
+script = ExtResource("4_t5x03")
+
+[node name="CutoutDecal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.01, -1)
+mesh = SubResource("QuadMesh_p1flj")
+
+[node name="PixelGroundApplier" type="Node" parent="." node_paths=PackedStringArray("grid_maps", "mesh_roots")]
+script = ExtResource("7_un2yk")
+grid_maps = [NodePath("../PixelFloorMap"), NodePath("../PixelForestTiles")]
+mesh_roots = [NodePath("../PixelWoodPaths")]
+material_map = Dictionary[String, Material]({
+"dirt": ExtResource("9_efvf6"),
+"dirtDark": ExtResource("10_ki2ok"),
+"grass": ExtResource("8_suik3"),
+"res://Materials/M_GrassGreen.tres": ExtResource("11_m166b"),
+"res://Materials/M_GrassMid.tres": ExtResource("12_w0wch"),
+"res://Materials/M_GrassWorn.tres": ExtResource("13_dkruh")
+})
+
+[node name="Caption" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.49999997, 0.86602545, 0, -0.86602545, 0.49999997, 0, 0.1, -5)
+pixel_size = 0.01
+text = "original  |  pixel_ground"
+font_size = 64
