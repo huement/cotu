@@ -31,7 +31,6 @@ func test_real_puzzles_feed_clues() -> void:
 	d.auto_fill = false
 	root.add_child(d)
 	var n: int = d.fill()
-	for c: Node in clues:
 	assert_gt(n, 0)
 	for c: Node in clues:
 		assert_true(c.call("has_resolved_text"), str(c.get("puzzle_id")))
