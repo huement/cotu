@@ -1,0 +1,17 @@
+[gd_resource type="NoiseTexture2D" load_steps=2 format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_vfx"]
+noise_type = 1
+seed = 7
+frequency = 0.03
+fractal_type = 1
+fractal_octaves = 4
+fractal_lacunarity = 2.0
+fractal_gain = 0.5
+
+[resource]
+width = 128
+height = 128
+seamless = true
+seamless_blend_skirt = 0.15
+noise = SubResource("FastNoiseLite_vfx")

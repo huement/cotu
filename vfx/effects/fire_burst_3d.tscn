@@ -1,0 +1,25 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXEffect3D.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://Shaders/vfx/fire_burst_3d.gdshader" id="2_fx"]
+[ext_resource type="Texture2D" path="res://vfx/noise/vfx_noise.tres" id="3_fx"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_fx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fx"]
+render_priority = 10
+shader = ExtResource("2_fx")
+shader_parameter/progress = 0.0
+shader_parameter/noise_tex = ExtResource("3_fx")
+shader_parameter/noise_tex_mix = 0.6
+
+[node name="FireBurst3D" type="Node3D"]
+script = ExtResource("1_fx")
+effect_id = &"fire_burst"
+duration = 0.75
+world_size = 1.6
+
+[node name="Quad" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_fx")
+material_override = SubResource("ShaderMaterial_fx")
