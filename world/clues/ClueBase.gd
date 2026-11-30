@@ -29,6 +29,8 @@ const FLAG_DISCOVERED: String = "discovered"
 ## Shown while no text has been generated (puzzle missing, no director).
 @export_multiline var fallback_text: String = "The markings are too worn to make out."
 @export var button_text: String = "OK"
+## True = ClueDirector never writes to this clue (something else, e.g. RuinCountClue, supplies its text).
+@export var skip_director: bool = false
 
 var generated_text: String = ""
 var discovered: bool = false
@@ -58,6 +60,12 @@ func _resolve_identity() -> void:
 ## Hook for subclasses that need to react to a discovered state restored from a save.
 func _on_loaded_discovered() -> void:
 	pass
+
+
+## How the ClueDirector should word this clue: &"default" (plaque-style fragments), &"carved"
+## (consecutive digits per stone) or &"riddle" (whole-PIN riddle). Subclasses override.
+func get_text_style() -> StringName:
+	return &"default"
 
 
 ## Text this clue currently shows.
@@ -134,5 +142,7 @@ static func reread(entry_clue_id: String) -> bool:
 
 func _record_in_journal() -> void:
 	if clue_id.is_empty():
+		clue_id = object_id
+	if clue_id.is_empty():
 		return
-	ClueJournal.session().record(clue_id, puzzle_id, clue_title, get_clue_text())
+	ClueJournal.session().record(clue_id,puzzle_id, clue_title, get_clue_text())

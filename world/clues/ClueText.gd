@@ -136,6 +136,140 @@ static func dice_hints(kind: StringName, facts: Dictionary, base_hints: Array, s
 	return merged
 
 
+const NUMBER_WORDS: PackedStringArray = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+
+## Wordplay answers per digit (cat / dungeon flavoured). Each reads "<phrase>" and means the digit.
+const DIGIT_WORDPLAY: Array = [
+	["the hollow inside a ring", "what a bottomless pit holds of floor"],
+	["the sun in the sky, or the moon", "the number of tails on a cat"],
+	["a cat's ears", "the eyes of a cat"],
+	["the sides of a triangle", "the blind mice"],
+	["a cat's paws", "the legs of a chair"],
+	["the toes on a cat's forepaw", "the points of a star"],
+	["the faces of a die", "the legs of an insect"],
+	["the days of the week", "the seas of the old maps"],
+	["the legs of a spider", "a die's corners"],
+	["the lives of a cat", "a cat's lives, all told"],
+]
+
+const RUIN_ALIASES: Dictionary = {
+	"block": &"cube", "cube": &"cube", "column": &"column", "pillar": &"column",
+	"obelisk": &"obelisk", "ring": &"ring",
+}
+
+
+## "block" / "cube" -> &"cube", "pillar" -> &"column"... Returns &"" for unknown names.
+static func normalize_ruin_kind(kind_name: String) -> StringName:
+	return RUIN_ALIASES.get(kind_name.strip_edges().to_lower(), &"") as StringName
+
+
+## How many stones of each kind a PIN asks for: digit i applies to kind_order[i]; digit 0 = none.
+## Returns {StringName kind: int count}. Unknown kind names are skipped.
+static func ruin_counts(digits: Array, kind_order: PackedStringArray) -> Dictionary:
+	var out: Dictionary = {}
+	for i: int in mini(digits.size(), kind_order.size()):
+		var kind: StringName = normalize_ruin_kind(kind_order[i])
+		if kind != &"":
+			out[kind] = int(digits[i])
+	return out
+
+
+## Inscription for the counting plaque.
+static func ruin_inscription(kind_order: PackedStringArray) -> String:
+	var plural: PackedStringArray = []
+	for k: String in kind_order:
+		var kind: StringName = normalize_ruin_kind(k)
+		plural.append(String(kind) + "s")
+	return "Count what remains in stone.\nSet them down in this order: %s." % ", ".join(plural)
+
+
+## Splits `count` items into `parts` consecutive chunks (sizes differ by at most one, larger first).
+static func split_contiguous(count: int, parts: int) -> Array[PackedInt32Array]:
+	var out: Array[PackedInt32Array] = []
+	if count <= 0:
+		return out
+	var n: int = clampi(parts, 1, count)
+	var base: int = floori(float(count) / n)
+	var extra: int = count % n
+	var cursor: int = 0
+	for i: int in n:
+		var size: int = base + (1 if i < extra else 0)
+		var chunk := PackedInt32Array()
+		for j: int in size:
+			chunk.append(cursor + j)
+		cursor += size
+		out.append(chunk)
+	return out
+
+
+## Carved-stone phrasing: consecutive digits per stone, e.g. "Carved into the stone: the first two runes: 42."
+static func fragment_pin_carved(digits: Array, parts: int, seed_value: int, noun: String = "rune") -> Array[String]:
+	var out: Array[String] = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value ^ 0x1234ABCD
+	var prefixes: PackedStringArray = ["Carved into the stone:", "Scratched on the underside:", "Worn letters read:"]
+	for chunk: PackedInt32Array in split_contiguous(digits.size(), parts):
+		var prefix: String = prefixes[rng.randi_range(0, prefixes.size() - 1)]
+		var shown: String = ""
+		for idx: int in chunk:
+			shown += str(digits[idx])
+		var what: String
+		if chunk.size() == 1:
+			what = "the %s %s" % [ordinal(chunk[0]), noun]
+		elif chunk[0] == 0:
+			what = "the first %s %ss" % [NUMBER_WORDS[chunk.size()] if chunk.size() < NUMBER_WORDS.size() else str(chunk.size()), noun]
+		else:
+			what = "the %s through %s %ss" % [ordinal(chunk[0]), ordinal(chunk[chunk.size() - 1]), noun]
+		out.append("%s %s: %s" % [prefix, what, shown])
+	return out
+
+
+## One riddle whose answer is `digit`. Returns {"text": String, "value": int, "kind": "arithmetic"|"wordplay"}.
+## For arithmetic riddles "operands" ([a, b]) and "op" ("+", "-", "*") are included so callers can verify.
+static func digit_riddle(digit: int, seed_value: int) -> Dictionary:
+	var d: int = clampi(digit, 0, 9)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	if rng.randi_range(0, 2) == 0:
+		var options: Array = DIGIT_WORDPLAY[d] as Array
+		var phrase: String = str(options[rng.randi_range(0, options.size() - 1)])
+		return {"text": "Count %s." % phrase, "value": d, "kind": "wordplay"}
+	var ops: Array[String] = ["+", "-"]
+	if d > 0:
+		ops.append("*")
+	var op: String = ops[rng.randi_range(0, ops.size() - 1)]
+	var a: int
+	var b: int
+	var text: String
+	match op:
+		"+":
+			a = rng.randi_range(0, d)
+			b = d - a
+			text = "%s and %s together" % [NUMBER_WORDS[a], NUMBER_WORDS[b]]
+		"-":
+			b = rng.randi_range(1, 9)
+			a = d + b
+			text = "%s, with %s taken away" % [NUMBER_WORDS[a] if a < NUMBER_WORDS.size() else str(a), NUMBER_WORDS[b]]
+		_:
+			var factors: Array[int] = []
+			for f: int in range(1, d + 1):
+				if d % f == 0:
+					factors.append(f)
+			a = factors[rng.randi_range(0, factors.size() - 1)]
+			b = floori(float(d) / a)
+			text = "%s times %s" % [NUMBER_WORDS[a], NUMBER_WORDS[b]]
+	return {"text": "What is %s?" % text, "value": d, "kind": "arithmetic", "operands": [a, b], "op": op}
+
+
+## Riddle block for a whole PIN: one line per digit, in order, seeded. The answers read out the PIN.
+static func pin_riddle(digits: Array, seed_value: int, noun: String = "rune") -> String:
+	var lines: PackedStringArray = ["Speak the answers in order, and the door will hear you."]
+	for i: int in digits.size():
+		var r: Dictionary = digit_riddle(int(digits[i]), seed_value + i * 7919)
+		lines.append("The %s %s: %s" % [ordinal(i), noun, str(r["text"])])
+	return "\n".join(lines)
+
+
 ## Stable per-puzzle seed. String.hash() is deterministic across runs and platforms.
 static func seed_for(puzzle_id: String, salt: String = "") -> int:
 	return ("%s|%s" % [salt, puzzle_id]).hash()

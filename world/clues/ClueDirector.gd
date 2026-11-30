@@ -39,7 +39,7 @@ func fill() -> int:
 	_collect_clues(root, clues)
 	var by_puzzle: Dictionary = {}
 	for clue: ClueBase in clues:
-		if clue.puzzle_id.is_empty() or not clue.override_text.strip_edges().is_empty():
+		if clue.puzzle_id.is_empty() or clue.skip_director or not clue.override_text.strip_edges().is_empty():
 			continue
 		if not puzzle_ids.is_empty() and not puzzle_ids.has(clue.puzzle_id):
 			continue
@@ -62,7 +62,7 @@ func fill() -> int:
 
 
 ## Pure-ish helper: text for each slot 0..slot_count-1 of one puzzle's clue data.
-func generate_slot_texts(data: Dictionary, slot_count: int) -> Array[String]:
+func generate_slot_texts(data: Dictionary, slot_count: int, style: StringName = &"default") -> Array[String]:
 	var pid: String = str(data.get("puzzle_id", ""))
 	var kind: StringName = StringName(str(data.get("kind", "")))
 	var facts: Dictionary = data.get("facts", {}) as Dictionary
@@ -71,11 +71,29 @@ func generate_slot_texts(data: Dictionary, slot_count: int) -> Array[String]:
 		var digits: Array = facts.get("digits", []) as Array
 		if digits.is_empty():
 			digits = ClueText.digits_from_string(str(data.get("solution", "")))
+		if style == &"carved":
+			return ClueText.fragment_pin_carved(digits, slot_count, seed_value, pin_noun)
+		if style == &"riddle":
+			return [ClueText.pin_riddle(digits, seed_value, pin_noun)]
 		return ClueText.fragment_pin(digits, slot_count, seed_value, pin_noun)
 	return ClueText.dice_hints(kind, facts, data.get("hints", []) as Array, seed_value)
 
 
+## Clues of one puzzle are filled separately per text style, each style slotting independently.
 func _fill_puzzle(group: Array[ClueBase], data: Dictionary) -> int:
+	var by_style: Dictionary = {}
+	for clue: ClueBase in group:
+		var style: StringName = clue.get_text_style()
+		if not by_style.has(style):
+			by_style[style] = [] as Array[ClueBase]
+		(by_style[style] as Array[ClueBase]).append(clue)
+	var total: int = 0
+	for style: StringName in by_style:
+		total += _fill_style_group(by_style[style] as Array[ClueBase], data, style)
+	return total
+
+
+func _fill_style_group(group: Array[ClueBase], data: Dictionary, style: StringName) -> int:
 	# Slots: explicit slot_index wins; the rest take the lowest free slot in tree order.
 	var used: Dictionary = {}
 	for clue: ClueBase in group:
@@ -93,7 +111,7 @@ func _fill_puzzle(group: Array[ClueBase], data: Dictionary) -> int:
 			used[slot] = true
 		slots.append(slot)
 		max_slot = maxi(max_slot, slot)
-	var texts: Array[String] = generate_slot_texts(data, max_slot + 1)
+	var texts: Array[String] = generate_slot_texts(data, max_slot + 1, style)
 	if texts.is_empty():
 		return 0
 	var count: int = 0
