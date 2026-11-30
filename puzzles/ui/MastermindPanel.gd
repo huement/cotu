@@ -15,6 +15,7 @@ const HISTORY_ROWS: int = 6
 var code: Array[int] = []
 var max_attempts: int = 0
 var use_3d_dice: bool = true
+var dice_model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666
 
 var _values: Array[int] = []
 var _selected: int = 0
@@ -26,11 +27,12 @@ var _attempts_label: Label
 var _history: VBoxContainer
 
 
-static func open(tree: SceneTree, p_code: Array[int], title: String, hint: String, p_max_attempts: int = 0, p_use_3d: bool = true) -> MastermindPanel:
+static func open(tree: SceneTree, p_code: Array[int], title: String, hint: String, p_max_attempts: int = 0, p_use_3d: bool = true, p_model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666) -> MastermindPanel:
 	var panel := MastermindPanel.new()
 	panel.code = p_code
 	panel.max_attempts = p_max_attempts
 	panel.use_3d_dice = p_use_3d
+	panel.dice_model = p_model
 	tree.root.add_child(panel)
 	panel._build(title, hint)
 	return panel
@@ -88,7 +90,7 @@ func _build_dial(index: int) -> Control:
 	tile.gui_input.connect(_on_dial_input.bind(index))
 	column.add_child(tile)
 	_dial_tiles.append(tile)
-	var die: Control = LockPanelBase.make_die(_values[index], use_3d_dice, DIAL_SIDE - 16.0, DiceFaceView.Look.RUNE)
+	var die: Control = LockPanelBase.make_die(_values[index], use_3d_dice, DIAL_SIDE - 16.0, DiceFaceView.Look.RUNE, dice_model)
 	die.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_child(die)
 	_dial_dice.append(die)

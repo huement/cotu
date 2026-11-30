@@ -33,7 +33,35 @@ const D6_FACE_UP: Dictionary = {
 }
 const SIDES: int = 6
 
+## Which die mesh to show. D6 (default) = resources/Objects/d6.glb + the tables above, exactly
+## as before. Set it before the node enters the tree (the view is built in _ready).
+enum DieModel { D6, D666, ACO }
+
+## Per-model data, measured from axis-aligned xvfb/opengl3 renders (see res://puzzles/preview/).
+## normals/ups: local face normal + local "up on screen" per value. scale: multiplier so the cube
+## is 2 m like d6.glb. offset: model-local translation that centres the cube on its pivot.
+## D666 (resources/Objects/d666.glb): classic pips, opposite faces sum to 7.
+## ACO (resources/Objects/dice_aco.glb): tally-bar glyphs (1 bar .. 6 bars), opposite faces sum to 7.
+const MODEL_SPECS: Dictionary = {
+	DieModel.D666: {
+		"scene": "res://resources/Objects/d666.glb",
+		"normals": {1: Vector3.UP, 2: Vector3.BACK, 3: Vector3.LEFT, 4: Vector3.RIGHT, 5: Vector3.FORWARD, 6: Vector3.DOWN},
+		"ups": {1: Vector3.FORWARD, 2: Vector3.UP, 3: Vector3.UP, 4: Vector3.UP, 5: Vector3.UP, 6: Vector3.BACK},
+		"scale": 1.0762,
+		"offset": Vector3(-0.1327, 0.0, -0.3982),
+	},
+	DieModel.ACO: {
+		"scene": "res://resources/Objects/dice_aco.glb",
+		"normals": {1: Vector3.FORWARD, 2: Vector3.RIGHT, 3: Vector3.UP, 4: Vector3.DOWN, 5: Vector3.LEFT, 6: Vector3.BACK},
+		"ups": {1: Vector3.UP, 2: Vector3.UP, 3: Vector3.RIGHT, 4: Vector3.BACK, 5: Vector3.UP, 6: Vector3.UP},
+		"scale": 1.0,
+		"offset": Vector3.ZERO,
+	},
+}
+
 @export_group("Look")
+## D6 keeps die_model below (old behaviour); D666 / ACO load their own mesh + face tables.
+@export var model: DieModel = DieModel.D6
 @export var die_model: PackedScene = D6_MODEL
 ## Size of the die in the view (1.0 = the model's 2 m cube).
 @export var die_scale: float = 0.55
@@ -177,12 +205,28 @@ func _on_impact(strength: float) -> void:
 # ------------------------------------------------------------------------------
 # Faces
 # ------------------------------------------------------------------------------
+## Local normal of face [param value] on [param die_model_id] (D6 = the d6.glb tables).
+static func face_normal(die_model_id: DieModel, value: int) -> Vector3:
+	var spec: Dictionary = MODEL_SPECS.get(die_model_id, {}) as Dictionary
+	if spec.is_empty():
+		return D6_FACE_NORMALS[value]
+	return (spec["normals"] as Dictionary)[value]
+
+
+## Local direction that is "up on screen" when face [param value] is shown.
+static func face_up(die_model_id: DieModel, value: int) -> Vector3:
+	var spec: Dictionary = MODEL_SPECS.get(die_model_id, {}) as Dictionary
+	if spec.is_empty():
+		return D6_FACE_UP[value]
+	return (spec["ups"] as Dictionary)[value]
+
+
 ## Final orientation: face `value` points at the camera, its "up" direction points up on screen.
 func _set_shown_face(value: int) -> void:
 	var to_cam: Vector3 = _camera.position.normalized()
 	var screen_up: Vector3 = (Vector3.UP - to_cam * Vector3.UP.dot(to_cam)).normalized()
-	var n: Vector3 = D6_FACE_NORMALS[value]
-	var u: Vector3 = D6_FACE_UP[value]
+	var n: Vector3 = face_normal(model, value)
+	var u: Vector3 = face_up(model, value)
 	var local: Basis = Basis(n, u, n.cross(u))
 	var world: Basis = Basis(to_cam, screen_up, to_cam.cross(screen_up))
 	_final_basis = world * local.inverse()
@@ -235,8 +279,12 @@ func _build_view() -> void:
 	_die_pivot = Node3D.new()
 	_die_pivot.name = "DiePivot"
 	_viewport.add_child(_die_pivot)
-	_die = die_model.instantiate() as Node3D
-	_die.scale = Vector3.ONE * die_scale
+	var spec: Dictionary = MODEL_SPECS.get(model, {}) as Dictionary
+	var scene: PackedScene = die_model if spec.is_empty() else load(str(spec["scene"])) as PackedScene
+	var fit: float = float(spec.get("scale", 1.0))
+	_die = scene.instantiate() as Node3D
+	_die.scale = Vector3.ONE * die_scale * fit
+	_die.position = (spec.get("offset", Vector3.ZERO) as Vector3) * die_scale * fit
 	_die_pivot.add_child(_die)
 
 	if show_shadow:

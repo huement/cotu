@@ -64,7 +64,8 @@ func _make_opposite_away() -> DoorLockPuzzle:
 func _make_random_petals() -> DoorLockPuzzle:
 	var p := PetalsRosePuzzle.new()
 	p.object_id = "demo_petals_seeded"
-	p.title = "ROSE DOOR (SEED 99, 6 DICE)"
+	p.title = "ROSE DOOR (HARD: ACO DICE)"
+	p.dice_model = DiceLockPuzzle.DiceModel.ACO
 	p.hint = "Petals around the rose."
 	p.dice_count = 6
 	p.roll_seed = 99

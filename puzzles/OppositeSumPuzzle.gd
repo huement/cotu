@@ -6,8 +6,9 @@ extends DiceLockPuzzle
 ##     answer = sum of the hidden bottom faces = sum(7 - top).
 ##   variant AWAY: dice drawn as little cubes (DiceFaceView) showing top + front faces;
 ##     answer = sum of the faces facing away from you = sum(7 - front).
-## Note: resources/Objects/d6.glb itself pairs 1/2, 3/4, 5/6 on opposite sides, but only the
-## top face is ever on screen, so the riddle's "every pair makes seven" rule is the lore rule.
+## The puzzle dice (d666 / dice_aco, see DiceLockPuzzle.dice_model) are measured to follow the
+## 7-rule physically (puzzles/preview/axes_*.png), so the hints are literally true. Only the old
+## d6.glb rune die (level-up / DiceRollPopup) pairs 1/2, 3/4, 5/6 - puzzles never use it.
 ## The player enters one number (the sum), or with per_die_entry one hidden face per die
 ## (solution text then "6,1,4,3"; facts "answer" stays the sum). Default 4 dice (3-4 suits a door).
 ##
