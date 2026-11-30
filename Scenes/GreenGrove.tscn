@@ -58,6 +58,7 @@ size = Vector2(6, 6)
 size = Vector3(8, 4, 3)
 
 [node name="GreenGrove" type="Node3D"]
+metadata/eye_height = 1.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_p8j3p")
@@ -71,12 +72,10 @@ shadow_enabled = true
 [node name="SpawnPointNewGame" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.77679, 0, -54.702644)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0748024, 0, 4.840519)
-metadata/eye_height = 1.0
 
 [node name="FloorMap" type="GridMap" parent="."]
 unique_name_in_owner = true

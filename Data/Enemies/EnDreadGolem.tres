@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=4 format=3 uid="uid://dy5po1awugp0h"]
 
-[ext_resource type="Material" path="res://resources/Enemies/Kenny/Materials/en_dread_golem_mat.tres" id="1_kb8sp"]
-[ext_resource type="PackedScene" path="res://resources/Enemies/Kenny/character-q.glb" id="2_hqre6"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="3_bfgou"]
+[ext_resource type="Material" uid="uid://q5mfvxkludj7" path="res://resources/Enemies/Kenny/Materials/en_dread_golem_mat.tres" id="1_kb8sp"]
+[ext_resource type="PackedScene" uid="uid://botxyxge2vrye" path="res://resources/Enemies/Kenny/character-q.glb" id="2_hqre6"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="3_bfgou"]
 
 [resource]
 script = ExtResource("3_bfgou")

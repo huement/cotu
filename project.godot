@@ -8,15 +8,23 @@
 
 config_version=5
 
+[animation]
+
+compatibility/default_parent_skeleton_in_mesh_instance_3d=true
+
 [application]
 
 config/name="Shards Of Arcanum"
 config/version="0.1.1"
 run/main_scene="res://Scenes/Boot.tscn"
-config/features=PackedStringArray("4.5", "GL Compatibility")
+config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/image="uid://dj1476a6hb1e"
 config/icon="uid://dem6rrpb323ok"
+
+[audio]
+
+buses/default_bus_layout="uid://dqqq4w8uisfl6"
 
 [autoload]
 
@@ -32,6 +40,7 @@ MenuKit="*res://addons/game_menu_kit/menu_kit.gd"
 PulseLiteUI="*res://addons/pulselite_ui/PulseLiteUI.gd"
 SettingsManager="*res://addons/settings_menu/SettingsManager.gd"
 DebugMenu="*res://Scripts/Testing/DebugMenu.gd"
+_mcp_game_helper="*res://addons/godot_ai/runtime/game_helper.gd"
 
 [display]
 
@@ -40,7 +49,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dice_roller/plugin.cfg", "res://addons/game_menu_kit/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/pulselite_ui/plugin.cfg", "res://addons/settings_menu/plugin.cfg")
+enabled=PackedStringArray("res://addons/dice_roller/plugin.cfg", "res://addons/game_menu_kit/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/pulselite_ui/plugin.cfg", "res://addons/settings_menu/plugin.cfg")
 
 [input]
 
@@ -123,6 +132,11 @@ party_slot_6={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":54,"key_label":0,"unicode":54,"location":0,"echo":false,"script":null)
 ]
 }
+toggle_torch={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":70,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]
+}
 
 [menu_kit]
 
@@ -131,11 +145,10 @@ camera/apply_fov=false
 
 [rendering]
 
-environment/defaults/default_clear_color=Color(0, 0, 0, 1)
-
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 
 [settings_menu]
 

@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://dhvb1rt0k3ohv"]
+[gd_scene load_steps=11 format=3 uid="uid://dhvb1rt0k3ohv"]
 
 [ext_resource type="Script" uid="uid://onlnsh8w2iiv" path="res://Scripts/player.gd" id="1_dewec"]
 [ext_resource type="PackedScene" uid="uid://d1rfhycwotsyq" path="res://Scenes/3D/weapon_animatior.tscn" id="2_5ixxa"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://b8qk035c6nrth" path="res://Scripts/3D/CameraShake.gd" id="3_nn08x"]
 [ext_resource type="Script" uid="uid://lp1gjanmumd3" path="res://Scripts/Components/GridMovementComponent.gd" id="4_52ee3"]
 [ext_resource type="Script" uid="uid://d0mrci8mwhb23" path="res://Scripts/UI/level_hud_label.gd" id="4_bhhdu"]
+[ext_resource type="Script" path="res://Scripts/Environment/PixelFogController.gd" id="5_pixelfog"]
+[ext_resource type="Script" path="res://Scripts/Components/PlayerTorchController.gd" id="6_playertorch"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_pl8yv"]
 height = 1.8
@@ -54,3 +56,9 @@ script = ExtResource("4_52ee3")
 unique_name_in_owner = true
 target_position = Vector3(0, -1, -2)
 collision_mask = 5
+
+[node name="PixelFogController" type="Node" parent="."]
+script = ExtResource("5_pixelfog")
+
+[node name="PlayerTorchController" type="Node" parent="."]
+script = ExtResource("6_playertorch")

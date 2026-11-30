@@ -84,6 +84,7 @@ shader_parameter/surge = 0.0
 shader_parameter/surge_boost = 3.0
 
 [node name="StoneTrail" type="Node3D"]
+metadata/eye_height = 1.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_4kg3n")
@@ -94,17 +95,14 @@ transform = Transform3D(0.87758255, 0.34391883, -0.33401898, 0, 0.6967067, 0.717
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5848522, 0, -39.924286)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_GloomReach" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.53733, 0, 109.85342)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_StoneTrailCave" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 69, 0, 123)
-metadata/eye_height = 1.0
 
 [node name="FloorMap" type="GridMap" parent="."]
 unique_name_in_owner = true

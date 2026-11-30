@@ -32,6 +32,8 @@ fog_depth_end = 24.0
 [node name="CaveLevel1" type="Node3D"]
 script = ExtResource("1_script")
 level_seed = 1101
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_cave")
@@ -49,8 +51,6 @@ particle_color = Color(1, 0.88, 0.7, 0.35)
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 25)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
 [node name="LevelTitle" parent="." instance=ExtResource("99_leveltitle")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 25)

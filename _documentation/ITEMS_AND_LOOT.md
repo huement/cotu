@@ -51,6 +51,7 @@ Drag these into any `DungeonChest.guaranteed_items` (or put them in a chest `Loo
 |---|---|---|
 | `Data/Items/Loot/TokenPartyGear.tres` | `PartyGear` | 1 regular armor or weapon for the live party |
 | `Data/Items/Loot/TokenPartyGearBone.tres` | `PartyGear:bone` (`effect_stat=armor`) | 1 Bone-tier armor piece (mid stats + Defense Up I) |
+| `Data/Items/Loot/TokenPartyGearBoneSet.tres` | `PartyGear:bone:set` (`effect_stat=armor`) | A full Bone armor set (5 pieces) for every party member whose class has Bone gear (Broken Bone Marsh dungeon reward) |
 | `Data/Items/Loot/TokenPartyGearAdv.tres` | `PartyGear:advanced` | 1 advanced armor or weapon |
 
 Bone armor sets exist for Spartan, Shade, Warden, Amazon, Crusader, and Ghostblade (`armor_{class}_bone_{slot}`). Each piece grants `eff_defense_up_1` (2% DEF); a full five-piece set stacks to +10% DEF in combat. Armor is not class-locked on equip — class tags are loot targeting only.

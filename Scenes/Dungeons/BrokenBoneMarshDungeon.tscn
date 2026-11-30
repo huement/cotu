@@ -1,0 +1,390 @@
+[gd_scene load_steps=43 format=3 uid="uid://c0g6na20stpii"]
+
+[ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_c756n"]
+[ext_resource type="Script" uid="uid://co7xlukyxktxc" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_2ybyc"]
+[ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="3_7hx6t"]
+[ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="4_2sdo0"]
+[ext_resource type="MeshLibrary" uid="uid://wkj1vx74cd3c" path="res://resources/mesh_library/nav_blocker_mesh_library.tres" id="6_1lrxp"]
+[ext_resource type="PackedScene" uid="uid://bpcdn1khhuu8r" path="res://Scenes/Dungeons/Parts/WideRoom.tscn" id="7_2k8dk"]
+[ext_resource type="PackedScene" uid="uid://78xhgif81bl8" path="res://Scenes/Dungeons/Parts/CornerRoom.tscn" id="9_c36vq"]
+[ext_resource type="PackedScene" uid="uid://d057a05vypqup" path="res://Scenes/Dungeons/Parts/LargeRoom.tscn" id="10_1bscp"]
+[ext_resource type="PackedScene" uid="uid://dnbdrcp6aris0" path="res://Scenes/Dungeons/Parts/SmallRoom.tscn" id="11_ho3xn"]
+[ext_resource type="PackedScene" uid="uid://6r0ruk82bxhi" path="res://Scenes/Dungeons/Parts/BossChamber.tscn" id="12_50qhk"]
+[ext_resource type="AudioStream" uid="uid://bnf78ibe2s7wp" path="res://Audio/Enemies/gravel_run.mp3" id="14_7nhhk"]
+[ext_resource type="PackedScene" uid="uid://0pd2daw71vxk" path="res://Scenes/Enemies/enemy.tscn" id="14_54oqk"]
+[ext_resource type="Script" uid="uid://biejn7cqkavs6" path="res://Scripts/Enemies/BossEnemy.gd" id="15_umt2u"]
+[ext_resource type="Resource" uid="uid://bsbmvkbhqeycv" path="res://Data/Enemies/EnBeast.tres" id="16_h4y6m"]
+[ext_resource type="Resource" uid="uid://88e45r3hqxfl" path="res://Data/Enemies/EnBeastKing.tres" id="17_opv3i"]
+[ext_resource type="PackedScene" uid="uid://dlrcqecsdj6uy" path="res://resources/tile_sets/dungeon/corridor-end.glb" id="18_yritt"]
+[ext_resource type="PackedScene" uid="uid://bw676kt4vufsx" path="res://resources/tile_sets/dungeon/corridor.glb" id="19_mt6ep"]
+[ext_resource type="PackedScene" uid="uid://d4lle5jgv2d57" path="res://resources/tile_sets/dungeon/corridor-corner-square.glb" id="20_fiix5"]
+[ext_resource type="PackedScene" uid="uid://lkr5mvu3lf2y" path="res://Scenes/Objects/Stairs.tscn" id="21_nn17g"]
+[ext_resource type="PackedScene" uid="uid://dbirlgdidvkiq" path="res://Scenes/Objects/chest.tscn" id="23_kk32j"]
+[ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="25_cgx22"]
+[ext_resource type="Resource" uid="uid://17ikk27f56us" path="res://Data/Items/Consumables/PotHp50.tres" id="26_wyifq"]
+[ext_resource type="Resource" uid="uid://bitt1s0menqci" path="res://Data/Items/Consumables/PotHp25.tres" id="27_qah3l"]
+[ext_resource type="Resource" uid="uid://dc5dglw40smg6" path="res://Data/Items/Consumables/PotMana25.tres" id="28_8oatl"]
+[ext_resource type="Resource" uid="uid://duy2murjnrk0h" path="res://Data/Items/Loot/TokenPartyGear.tres" id="29_bal8v"]
+[ext_resource type="Resource" uid="uid://dxm74d7ewhg0f" path="res://Data/Items/Consumables/PotCatnip.tres" id="30_kl4i3"]
+[ext_resource type="Resource" uid="uid://hkuygmxotjkf" path="res://Data/Items/Consumables/PotRevive.tres" id="31_qpv5q"]
+[ext_resource type="Resource" uid="uid://86aheb5j05d0" path="res://Data/Items/Consumables/PotGroupHp25.tres" id="32_bts5f"]
+[ext_resource type="Resource" uid="uid://c65flv8cb4nx5" path="res://Data/Items/Consumables/PotMana50.tres" id="33_xocc0"]
+[ext_resource type="Resource" uid="uid://dtllye1aoin33" path="res://Data/Enemies/EnGhost.tres" id="35_e72o7"]
+[ext_resource type="Script" uid="uid://cdkuyybx3dwf0" path="res://Scripts/Enemies/GhostAmbushComponent.gd" id="36_fwyhm"]
+[ext_resource type="Resource" uid="uid://ych5aq6i31pi" path="res://Data/Enemies/EnZombieSavage.tres" id="37_q8ykh"]
+[ext_resource type="Resource" uid="uid://bpd3qp6ued54v" path="res://Data/Enemies/EnMarshStalker.tres" id="38_sywpk"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="39_6dw8h"]
+[ext_resource type="Resource" uid="uid://daarphegoqmpq" path="res://Data/Enemies/EnOculatStriker.tres" id="39_juay7"]
+[ext_resource type="Resource" uid="uid://bb7x20wwbb0ou" path="res://Data/Enemies/EnZombieGuard.tres" id="40_3qanv"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="40_ube7o"]
+[ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="41_x485n"]
+[ext_resource type="Shader" uid="uid://cfdeopc8skgfy" path="res://Shaders/arcanum_shard.gdshader" id="43_qod4j"]
+[ext_resource type="Texture2D" uid="uid://bk2a038orhc24" path="res://resources/Lore/arcanum_shard_arcanum_texture.png" id="44_u4net"]
+
+[sub_resource type="Environment" id="Environment_lnqu4"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.015, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.19, 0.18, 0.24, 1)
+ambient_light_energy = 0.18
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.016, 0.014, 0.022, 1)
+fog_density = 1.0
+fog_depth_begin = 2.5
+fog_depth_end = 16.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.03
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hb7ax"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("43_qod4j")
+shader_parameter/albedo_texture = ExtResource("44_u4net")
+shader_parameter/albedo_tint = Color(0.75, 0.8, 0.75, 1)
+shader_parameter/roughness = 0.35
+shader_parameter/metallic = 0.25
+shader_parameter/energy_color = Color(0.25, 1, 0.3, 1)
+shader_parameter/hot_color = Color(0.9, 1, 0.75, 1)
+shader_parameter/painted_glow = 2.5
+shader_parameter/vein_glow = 2.0
+shader_parameter/vein_scale = 1.4
+shader_parameter/vein_sharpness = 7.0
+shader_parameter/flow_speed = 0.6
+shader_parameter/pulse_speed = 2.2
+shader_parameter/rim_color = Color(0.45, 1, 0.35, 1)
+shader_parameter/rim_power = 2.5
+shader_parameter/rim_strength = 1.2
+shader_parameter/wobble = 0.03
+shader_parameter/surge = 0.0
+shader_parameter/surge_boost = 3.0
+
+[node name="BrokenBoneMarshDungeon" type="Node3D"]
+script = ExtResource("1_c756n")
+level_seed = 157000
+room_count = 8
+enemy_count = 7
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lnqu4")
+
+[node name="EditorWorkLight" type="Node3D" parent="."]
+script = ExtResource("2_2ybyc")
+
+[node name="WorldSceneInitializer" type="Node3D" parent="."]
+script = ExtResource("3_7hx6t")
+create_floor = false
+create_ceiling = false
+setup_dark_retro_environment = false
+particle_color = Color(0.85, 0.85, 1, 0.3)
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 5, 0, 3)
+
+[node name="LevelTitle" parent="." instance=ExtResource("4_2sdo0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 3)
+level_title = "Broken Bone
+Den"
+
+[node name="FloorMap" type="GridMap" parent="."]
+unique_name_in_owner = true
+cell_center_y = false
+
+[node name="WallMap" type="GridMap" parent="."]
+unique_name_in_owner = true
+visible = false
+mesh_library = ExtResource("6_1lrxp")
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(0, 0, 0, 0, 1, 0, 0, 2, 0, 1, 0, 0, 1, 2, 0, 2, 0, 0, 2, 2, 0, 3, 0, 0, 3, 2, 0, 4, 0, 0, 4, 2, 0, 14, 0, 0, 14, 2, 0, 15, 0, 0, 15, 2, 0, 16, 0, 0, 16, 2, 0, 17, 2, 0, 18, 0, 0, 18, 1, 0, 18, 2, 0, 16, 65534, 0, 16, 65535, 0, 18, 65534, 0, 18, 65535, 0, 22, 65530, 0, 22, 65532, 0, 23, 65530, 0, 23, 65532, 0, 24, 65530, 0, 24, 65532, 0, 25, 65532, 0, 26, 65530, 0, 26, 65531, 0, 26, 65532, 0, 24, 65528, 0, 24, 65529, 0, 26, 65528, 0, 26, 65529, 0, 8, 4, 0, 8, 5, 0, 8, 6, 0, 10, 4, 0, 10, 5, 0, 10, 6, 0, 8, 7, 0, 8, 8, 0, 9, 8, 0, 10, 8, 0, 11, 6, 0, 11, 8, 0, 12, 6, 0, 12, 8, 0, 24, 65516, 0, 24, 65518, 0, 25, 65516, 0, 26, 65516, 0, 26, 65517, 0, 26, 65518, 0, 22, 65516, 0, 22, 65518, 0, 23, 65516, 0, 23, 65518, 0, 20, 65516, 0, 20, 65518, 0, 21, 65516, 0, 21, 65518, 0, 16, 65520, 0, 16, 65522, 0, 17, 65522, 0, 18, 65520, 0, 18, 65521, 0, 18, 65522, 0, 14, 65520, 0, 14, 65522, 0, 15, 65520, 0, 15, 65522, 0, 10, 65516, 0, 10, 65517, 0, 10, 65518, 0, 12, 65516, 0, 12, 65517, 0, 12, 65518, 0, 10, 65514, 0, 10, 65515, 0, 12, 65514, 0, 12, 65515, 0, 6, 65510, 0, 6, 65511, 0, 6, 65512, 0, 7, 65512, 0, 8, 65510, 0, 8, 65512, 0, 6, 65508, 0, 6, 65509, 0, 8, 65508, 0, 8, 65509, 0)
+}
+
+[node name="Rooms" type="Node3D" parent="."]
+
+[node name="Room1_WideRoom" parent="Rooms" instance=ExtResource("7_2k8dk")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19, 0, 3)
+removed_nodes = PackedStringArray("Environment/Stones4", "Environment/WallArt2")
+id_prefix = "brokenbonemarshdungeon_room1_wideroom"
+
+[node name="Room2_CornerRoom" parent="Rooms" instance=ExtResource("9_c36vq")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19, 0, -9)
+open_doors = 1
+removed_nodes = PackedStringArray("Banner1")
+id_prefix = "brokenbonemarshdungeon_room2_cornerroom"
+
+[node name="Room3_WideRoom" parent="Rooms" instance=ExtResource("7_2k8dk")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 35, 0, -9)
+open_doors = 9
+removed_nodes = PackedStringArray("Environment/Stones3", "Environment/Banner1", "Environment/WallArt1")
+id_prefix = "brokenbonemarshdungeon_room3_wideroom"
+
+[node name="Room4_LargeRoom" parent="Rooms" instance=ExtResource("10_1bscp")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 51, 0, -25)
+open_doors = 10
+removed_nodes = PackedStringArray("Environment/Barrel1", "Environment/Barrel4", "Environment/Barrel3", "Environment/Barrel5")
+id_prefix = "brokenbonemarshdungeon_room4_largeroom"
+
+[node name="Room5_CornerRoom" parent="Rooms" instance=ExtResource("9_c36vq")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 31, 0, 15)
+open_doors = 1
+removed_nodes = PackedStringArray("Banner1", "Stones1")
+id_prefix = "brokenbonemarshdungeon_room5_cornerroom"
+
+[node name="Room6_SmallRoom" parent="Rooms" instance=ExtResource("11_ho3xn")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 35, 0, -37)
+open_doors = 3
+removed_nodes = PackedStringArray("Rug1")
+id_prefix = "brokenbonemarshdungeon_room6_smallroom"
+
+[node name="Room7_CornerRoom" parent="Rooms" instance=ExtResource("9_c36vq")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 23, 0, -29)
+open_doors = 9
+removed_nodes = PackedStringArray("Banner1")
+id_prefix = "brokenbonemarshdungeon_room7_cornerroom"
+
+[node name="Room8_SmallRoom" parent="Rooms" instance=ExtResource("11_ho3xn")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 23, 0, -49)
+open_doors = 3
+removed_nodes = PackedStringArray()
+id_prefix = "brokenbonemarshdungeon_room8_smallroom"
+
+[node name="BossChamber" parent="Rooms" instance=ExtResource("12_50qhk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -65)
+boss_id = 14
+removed_nodes = PackedStringArray()
+id_prefix = "brokenbonemarshdungeon_bosschamber"
+
+[node name="Boss" parent="Rooms/BossChamber" instance=ExtResource("14_54oqk")]
+script = ExtResource("15_umt2u")
+default_facing = 2
+model_scale_multiplier = 1.6
+minion_data = ExtResource("16_h4y6m")
+minion_count = 2
+boss_stat_multiplier = 1.2
+reward_spell_books = 1
+reward_skill_crystals = 1
+rush_on_room_enter = false
+rush_trigger_tiles = 5
+rush_yell_path = "res://Audio/Enemies/azure_yell.mp3"
+rush_run_sound = ExtResource("14_7nhhk")
+rush_taunt_time = 1.0
+rush_speed = 9.0
+rush_stop_distance = 2.5
+rush_impact_shake = 0.6
+data = ExtResource("17_opv3i")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+
+[node name="Corridors" type="Node3D" parent="."]
+
+[node name="Corridor1" parent="Corridors" instance=ExtResource("18_yritt")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 3)
+
+[node name="Corridor2" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 3)
+
+[node name="Corridor3" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 15, 0, -53)
+
+[node name="Corridor4" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 15, 0, -49)
+
+[node name="Corridor5" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 19, 0, 11)
+
+[node name="Corridor6" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(1.1924881e-08, 0, -1, 0, 1, 0, 1, 0, 1.1924881e-08, 19, 0, 15)
+
+[node name="Corridor7" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 23, 0, -41)
+
+[node name="Corridor8" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 23, 0, -37)
+
+[node name="Corridor9" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 15)
+
+[node name="Corridor10" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, -29)
+
+[node name="Corridor11" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 3)
+
+[node name="Corridor12" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, -29)
+
+[node name="Corridor13" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 35, 0, -1)
+
+[node name="Corridor14" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 3)
+
+[node name="Corridor15" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, -37)
+
+[node name="Corridor16" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, -37)
+
+[node name="Corridor17" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, -9)
+
+[node name="Corridor18" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 51, 0, -37)
+
+[node name="Corridor19" parent="Corridors" instance=ExtResource("19_mt6ep")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 51, 0, -13)
+
+[node name="Corridor20" parent="Corridors" instance=ExtResource("20_fiix5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51, 0, -9)
+
+[node name="EntryStairs" parent="." instance=ExtResource("21_nn17g")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 3, 0, 3)
+prompt_message = "Climb back up into the marsh?"
+target_scene = "res://Scenes/BrokenBoneMarsh.tscn"
+use_map_manager = true
+arrival_point_name = "DungeonExitArrival"
+object_id = "brokenbonemarshdungeon_entry_stairs"
+snap_to_floor_center = false
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="EntryLight" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3.2, 3)
+light_color = Color(1, 0.8, 0.55, 1)
+light_energy = 1.4
+omni_range = 8.0
+
+[node name="BossSpawn" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -65)
+
+[node name="Chests" type="Node3D" parent="."]
+
+[node name="Chest1" parent="Chests" instance=ExtResource("23_kk32j")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 45, 0, -31)
+guaranteed_items = Array[ExtResource("25_cgx22")]([ExtResource("26_wyifq"), ExtResource("27_qah3l"), ExtResource("28_8oatl")])
+gold_amount = 120
+object_id = "brokenbonemarshdungeon_chest_1"
+
+[node name="Chest2" parent="Chests" instance=ExtResource("23_kk32j")]
+transform = Transform3D(-2.1855694e-08, 0, 0.5, 0, 0.5, 0, -0.5, 0, -2.1855694e-08, 33, 0, -9)
+guaranteed_items = Array[ExtResource("25_cgx22")]([ExtResource("29_bal8v"), ExtResource("30_kl4i3")])
+gold_amount = 150
+object_id = "brokenbonemarshdungeon_chest_2"
+
+[node name="Chest3" parent="Chests" instance=ExtResource("23_kk32j")]
+transform = Transform3D(-0.5, 0, -4.371139e-08, 0, 0.5, 0, 4.371139e-08, 0, -0.5, 51, 0, -25)
+guaranteed_items = Array[ExtResource("25_cgx22")]([ExtResource("31_qpv5q"), ExtResource("32_bts5f"), ExtResource("33_xocc0")])
+gold_amount = 180
+object_id = "brokenbonemarshdungeon_chest_3"
+
+[node name="Ghosts" type="Node3D" parent="."]
+
+[node name="Ghost1" parent="Ghosts" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, 17)
+data = ExtResource("35_e72o7")
+pack_size = 1
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+enemy_type = "ghost"
+stat_multiplier = 0.7
+
+[node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost1"]
+script = ExtResource("36_fwyhm")
+
+[node name="Ghost2" parent="Ghosts" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 0, -39)
+data = ExtResource("35_e72o7")
+pack_size = 1
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+enemy_type = "ghost"
+stat_multiplier = 0.7
+
+[node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost2"]
+script = ExtResource("36_fwyhm")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Enemy1" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 37, 0, -5)
+data = ExtResource("16_h4y6m")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 4
+
+[node name="Enemy2" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 1)
+data = ExtResource("37_q8ykh")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 3
+
+[node name="Enemy3" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21, 0, -25)
+data = ExtResource("38_sywpk")
+pack_size = 1
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 4
+
+[node name="Enemy4" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -47)
+data = ExtResource("39_juay7")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 3
+
+[node name="Enemy5" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -9)
+data = ExtResource("40_3qanv")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 4
+
+[node name="Enemy6" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 5)
+data = ExtResource("16_h4y6m")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 4
+
+[node name="Enemy7" parent="Enemies" instance=ExtResource("14_54oqk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -27)
+data = ExtResource("37_q8ykh")
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+level = 3
+
+[node name="ArcanumShard" parent="." instance=ExtResource("41_x485n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -65)
+shard_id = "brokenbonemarsh_dungeon"
+level_name = "Broken Bone Marsh Dungeon"
+boss = NodePath("../Rooms/BossChamber/Boss")
+shard_material = SubResource("ShaderMaterial_hb7ax")
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("39_6dw8h")
+fog_config = ExtResource("40_ube7o")

@@ -131,6 +131,18 @@ Not built yet.
 
 
 ## Dungeons
+### BrokenBoneMarshDungeon
+- **Boss chamber:** Beast King (sheet level 7, boss ×1.2: ~580 HP / 55 battle ATK) + 2 Feral Beasts (level 4). Bosses.csv row 14.
+
+| Enemy | Level | Pack | Placed | Notes |
+|---|---|---|---|---|
+| Feral Beast | 4 | 2 | 2 | `EnBeast.tres` |
+| Savage Corrupted | 3 | 2 | 2 | `EnZombieSavage.tres` |
+| Marsh Stalker | 4 | 1 | 1 | `EnMarshStalker.tres` |
+| Oculat Striker | 3 | 2 | 1 | `EnOculatStriker.tres` |
+| Corrupted Guard | 4 | 2 | 1 | `EnZombieGuard.tres` |
+| Ghost | 1 (ghost_level) | 1 | 2 | stat_multiplier x0.7 |
+
 ### DungeonLevel1_Upper
 
 | Enemy | Level | HP | Speed | Attack | Battle ATK | Pack | Placed | Notes |

@@ -30,6 +30,13 @@ _backup**/*
 # Personal Claude overrides can live outside the repo.
 _export_tmp.tar.gz
 
+# Dumps that bloated .git. Enemy textures are already inside the .glb files.
+_extra/claude_project_snapshot.tgz
+_extra/character_menu_mockup.png
+assets/*.psd
+Mobile_FIX/
+resources/Enemies/generated/*_Material_*
+
 .cursor/plans/**.md
 .cursor/plans/*.plan.md
 

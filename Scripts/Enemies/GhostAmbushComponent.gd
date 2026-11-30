@@ -55,6 +55,14 @@ extends Node
 ## Inverted-screen pulse when the ghost appears and again when the battle starts.
 @export var scare_screen_pulse: bool = true
 
+## When true, triggers an ambush warning immediately after setup (used by debug / arena tests).
+var trigger_immediately: bool = false
+## When true, frees the parent ghost after the ambush ends (dodged, fled, or finished).
+var cleanup_after_ambush: bool = false
+
+const ENEMY_SCENE_PATH: String = "res://Scenes/Enemies/enemy.tscn"
+const DEFAULT_GHOST_DATA_PATH: String = "res://Data/Enemies/EnGhost.tres"
+
 # ==============================================================================
 # 2. RUNTIME STATE
 # ==============================================================================
@@ -104,6 +112,75 @@ func _ready() -> void:
 		await get_tree().process_frame
 
 	_setup_ghost_overrides()
+
+	if trigger_immediately:
+		await get_tree().process_frame
+		if is_instance_valid(self) and is_instance_valid(_parent_enemy):
+			force_trigger_ambush()
+
+
+## Triggers an ambush warning immediately on the player's current cell (skips cooldown wait).
+func force_trigger_ambush() -> void:
+	_find_player()
+	if not is_instance_valid(_player_ref):
+		return
+	if "current_grid_pos" in _player_ref:
+		_haunt_center_cell = _player_ref.get("current_grid_pos") as Vector2i
+	_is_player_in_zone = true
+	_trigger_ambush()
+
+
+## Spawns a real ghost (enemy.tscn + EnGhost + GhostAmbushComponent) on the active map and
+## immediately triggers the full haunt warning -> reaction window -> jump scare -> battle flow.
+static func spawn_debug_ambush(
+	tree: SceneTree,
+	ghost_level_override: int = 1,
+	ghost_data_path: String = DEFAULT_GHOST_DATA_PATH
+) -> Node3D:
+	if tree == null:
+		return null
+	var player: Node3D = tree.get_first_node_in_group(&"player") as Node3D
+	if not is_instance_valid(player):
+		return null
+	var map_mgr: Node = tree.root.find_child("MapManager", true, false)
+	var active_map: Node3D = null
+	if is_instance_valid(map_mgr) and "active_map_instance" in map_mgr:
+		active_map = map_mgr.get("active_map_instance") as Node3D
+	if not is_instance_valid(active_map):
+		active_map = tree.current_scene as Node3D
+	if not is_instance_valid(active_map):
+		return null
+	if not ResourceLoader.exists(ENEMY_SCENE_PATH) or not ResourceLoader.exists(ghost_data_path):
+		return null
+
+	var enemy_scene: PackedScene = load(ENEMY_SCENE_PATH) as PackedScene
+	var ghost_data: Resource = load(ghost_data_path)
+	if enemy_scene == null or ghost_data == null:
+		return null
+
+	var ghost: Node3D = enemy_scene.instantiate() as Node3D
+	ghost.name = "DebugGhostAmbush"
+	ghost.position = Vector3(player.global_position.x, 0.0, player.global_position.z)
+	ghost.set("data", ghost_data)
+	ghost.set("pack_size", 1)
+	ghost.set("stat_multiplier", 1.0)
+	ghost.set("model_scale", Vector3.ONE)
+	ghost.set("vertical_offset", float(active_map.get_meta("battle_vertical_offset", -0.5)))
+	ghost.set("enemy_type", "ghost")
+
+	var ambush := GhostAmbushComponent.new()
+	ambush.name = "GhostAmbushComponent"
+	ambush.ghost_level = ghost_level_override
+	ambush.haunt_radius_tiles = DEFAULT_HAUNT_RADIUS
+	ambush.trigger_immediately = true
+	ambush.cleanup_after_ambush = true
+	ghost.add_child(ambush)
+
+	var parent_container: Node = active_map.get_node_or_null("Ghosts")
+	if not is_instance_valid(parent_container):
+		parent_container = active_map
+	parent_container.add_child(ghost)
+	return ghost
 	
 
 func _setup_ghost_overrides() -> void:
@@ -290,6 +367,9 @@ func _reset_ambush_state() -> void:
 		_parent_enemy.model_holder.hide()
 	# Back into hiding (matters after a lost / fled battle, when the ghost was revealed).
 	if is_instance_valid(_parent_enemy) and _parent_enemy.get("_is_in_active_combat") != true:
+		if cleanup_after_ambush:
+			_parent_enemy.queue_free()
+			return
 		_park_off_grid()
 
 

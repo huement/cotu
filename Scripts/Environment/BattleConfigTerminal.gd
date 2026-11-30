@@ -50,6 +50,7 @@ func _ensure_menu() -> void:
 	_menu.name = "BattleConfigMenu"
 	add_child(_menu)
 	_menu.connect("fight_confirmed", _on_fight_confirmed)
+	_menu.connect("ghost_ambush_requested", _on_ghost_ambush_requested)
 	_menu.connect("cancelled", _on_menu_cancelled)
 
 
@@ -61,6 +62,43 @@ func _on_menu_cancelled() -> void:
 
 func _on_fight_confirmed(config: Dictionary) -> void:
 	_run_battle_sequence(config)
+
+
+func _on_ghost_ambush_requested() -> void:
+	_run_ghost_ambush_sequence()
+
+
+func _run_ghost_ambush_sequence() -> void:
+	if _sequence_running:
+		return
+	if not is_instance_valid(fight_start) or not is_instance_valid(enemy_spawn):
+		push_warning("BattleConfigTerminal '%s': fight_start and enemy_spawn must both be set." % name)
+		_on_menu_cancelled()
+		return
+
+	_sequence_running = true
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if is_instance_valid(player) and player.has_method("set_movement_locked"):
+		player.call("set_movement_locked", true)
+	if GameState.has_method("lock_encounters"):
+		GameState.lock_encounters(60.0)
+
+	GameLogger.combat("BattleConfigTerminal: fading into arena for real ghost ambush...")
+	await _fade_to(1.0)
+
+	if is_instance_valid(player) and player.has_method("teleport_to"):
+		player.call("teleport_to", fight_start.global_position, enemy_spawn.global_position)
+	await _fade_to(0.0)
+	await get_tree().create_timer(maxf(0.01, pause_before_fight)).timeout
+
+	# Unlock movement so the player can either stand still for the jump scare or turn 135° to dodge.
+	if is_instance_valid(player) and player.has_method("set_movement_locked"):
+		player.call("set_movement_locked", false)
+	if GameState.has_method("clear_encounter_lock"):
+		GameState.clear_encounter_lock()
+
+	_sequence_running = false
+	GhostAmbushComponent.spawn_debug_ambush(get_tree(), 1)
 
 
 func _run_battle_sequence(config: Dictionary) -> void:

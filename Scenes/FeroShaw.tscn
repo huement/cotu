@@ -88,42 +88,34 @@ transform = Transform3D(0.70710677, -0.49999997, 0.49999997, 0, 0.70710677, 0.70
 [node name="SpawnPoint_VeroWood" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 81.06974, 0, -2.664609)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_Dungeon" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53.11177, 0, -42.738636)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_StoneTrail" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.700901, 0, -53.32283)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_LesserWilds" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.547268, 0, -179.81104)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_BrokenBoneMarsh" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -43.856274, 0, -4.820627)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_Windmill" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -25, 0, -93)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.725582, 0, 30.715643)
-metadata/eye_height = 1.0
 
 [node name="SpawnPoint_GreenGrove" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.725582, 0, 30.715643)
-metadata/eye_height = 1.0
 
 [node name="WoodPaths" type="Node3D" parent="."]
 

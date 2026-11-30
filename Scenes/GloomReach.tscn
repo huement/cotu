@@ -101,6 +101,8 @@ shader_parameter/surge = 0.0
 shader_parameter/surge_boost = 3.0
 
 [node name="GloomReach" type="Node3D"]
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_bwc4a")
@@ -111,8 +113,6 @@ transform = Transform3D(0.87758255, 0.34391883, -0.334019, 0, 0.6967067, 0.71735
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -17.621572, 0, 58.080368)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
 [node name="CaveExitArrival" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -54.73957, 0, -203)

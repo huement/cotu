@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://7xmxai1ohq28"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/azurian_pixel.glb" id="1_uw8id"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_i1qkt"]
+[ext_resource type="PackedScene" uid="uid://k4c0omg48c3v" path="res://resources/Enemies/generated/azurian_pixel.glb" id="1_uw8id"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_i1qkt"]
 
 [resource]
 script = ExtResource("2_i1qkt")

@@ -47,6 +47,8 @@ level_seed = 811
 grid_size = Vector2i(30, 30)
 room_count = 8
 enemy_count = 5
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_acbmu")
@@ -61,8 +63,6 @@ particle_color = Color(1, 0.88, 0.7, 0.35)
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 15, 0, 55)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
 [node name="LevelTitle" type="Node3D" parent="." instance=ExtResource("3_x24na")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 55)

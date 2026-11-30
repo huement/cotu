@@ -347,7 +347,9 @@ func _build_enemy_combatant(raw_e_data: Resource, e_idx: int, pack_size: int) ->
 		e_name = "%s %c" % [e_name, 65 + e_idx]
 	var e_is_front: bool = bool(e_data.get("is_front_row")) if "is_front_row" in e_data else true
 
-	var c: Combatant = Combatant.new("enemy_%d" % e_idx, e_name, e_speed, false, e_idx, e_hp, e_max_hp, 0, 0, e_atk, e_def, e_data, e_is_front)
+	var e_max_mp: int = maxi(0, int(e_data.get("max_mana"))) if "max_mana" in e_data else 0
+	var e_mp: int = e_max_mp
+	var c: Combatant = Combatant.new("enemy_%d" % e_idx, e_name, e_speed, false, e_idx, e_hp, e_max_hp, e_mp, e_max_mp, e_atk, e_def, e_data, e_is_front)
 	c.weakness = int(e_data.get("weakness_element")) if "weakness_element" in e_data else 0
 	if "magic_resist" in e_data:
 		c.element_resists[ItemData.EffectElement.MAGIC] = float(e_data.get("magic_resist"))
@@ -551,7 +553,21 @@ func _execute_physical_attack(attacker: Combatant, target_index: int, serial: in
 		if target == null:
 			return
 
+	var acc_mult: float = attacker.get_stat_multiplier(&"accuracy")
+	if acc_mult < 1.0 and randf() > acc_mult:
+		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
+			AudioManager.play_miss_sound(false)
+		GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
+		_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
+		return
+
 	var damage: int = _calculate_physical_damage(attacker, target, attack_type)
+	if damage <= 0:
+		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
+			AudioManager.play_miss_sound(false)
+		GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
+		_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
+		return
 	GameLogger.combat("%s attacked %s (%s) for %d damage" % [attacker.name, target.name, attack_type, damage])
 	_apply_damage_to_combatant(target, damage, attacker, _get_weapon_resource(attacker, attack_type), false, attack_type)
 
@@ -612,10 +628,14 @@ func execute_run_action(caster_speed: int, enemy_avg_speed: int) -> void:
 func _run_enemy_turn(enemy: Combatant, serial: int) -> void:
 	_is_resolving_action = true
 
-	var spell: Resource = _choose_enemy_spell(enemy)
-	if is_instance_valid(spell):
-		SignalBus.enemy_attack_started.emit(enemy.id)
-		await _execute_ability(enemy, spell, &"SPELL", -1, serial)
+	var ability: Resource = _choose_enemy_spell(enemy)
+	if is_instance_valid(ability):
+		if SignalBus.has_signal(&"enemy_special_attack_started"):
+			SignalBus.enemy_special_attack_started.emit(enemy.id)
+		else:
+			SignalBus.enemy_attack_started.emit(enemy.id)
+		var kind: StringName = &"SKILL" if ability is SkillData else &"SPELL"
+		await _execute_ability(enemy, ability, kind, -1, serial)
 	else:
 		await _execute_physical_attack(enemy, -1, serial)
 
@@ -627,11 +647,22 @@ func _run_enemy_turn(enemy: Combatant, serial: int) -> void:
 func _choose_enemy_spell(enemy: Combatant) -> Resource:
 	if not enemy.can_cast_spells or enemy.spells.is_empty():
 		return null
-	if enemy.has_effect_type(&"LOCK_MAGIC"):
-		return null
 	if randf() > enemy_spell_chance:
 		return null
-	return enemy.spells.pick_random()
+	var locked_magic: bool = enemy.has_effect_type(&"LOCK_MAGIC")
+	var affordable: Array[Resource] = []
+	for ab: Resource in enemy.spells:
+		if not is_instance_valid(ab):
+			continue
+		if locked_magic and ab is SpellData:
+			continue
+		var cost: int = int(ab.get("energy_cost")) if "energy_cost" in ab else 0
+		if cost > 0 and enemy.max_mp > 0 and enemy.current_mp < cost:
+			continue
+		affordable.append(ab)
+	if affordable.is_empty():
+		return null
+	return affordable.pick_random()
 
 
 ## Resolves EnemyData.spell_ids (or other spell properties) into SpellData resources, once per battle.
@@ -658,7 +689,10 @@ func _load_spell_by_id(spell_id: String) -> Resource:
 	if spell_id.begins_with("res://"):
 		return load(spell_id) as Resource if ResourceLoader.exists(spell_id) else null
 
-	return AbilityLibrary.spell_by_id(spell_id)
+	var sp: Resource = AbilityLibrary.spell_by_id(spell_id)
+	if is_instance_valid(sp):
+		return sp
+	return AbilityLibrary.skill_by_id(spell_id)
 
 
 # ==============================================================================
@@ -692,23 +726,29 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 
 	# Mana is spent ONLY here (the ability popup no longer subtracts it)
 	var cost: int = int(ability.get("energy_cost")) if "energy_cost" in ability else 0
-	if caster.is_player and cost > 0:
+	if cost > 0 and (caster.is_player or caster.max_mp > 0):
 		if caster.current_mp < cost:
-			_toast("%s doesn't have enough MANA to cast %s!" % [caster.name, ability_name], true)
+			if caster.is_player:
+				_toast("%s doesn't have enough MANA to cast %s!" % [caster.name, ability_name], true)
 			return
 		caster.current_mp -= cost
 		_sync_mp_to_ref(caster)
-		SignalBus.character_mana_changed.emit(caster.slot_index, caster.current_mp, caster.max_mp)
+		if caster.is_player:
+			SignalBus.character_mana_changed.emit(caster.slot_index, caster.current_mp, caster.max_mp)
+		else:
+			GameLogger.combat("%s spent %d MP on %s (%d/%d MP left)." % [caster.name, cost, ability_name, caster.current_mp, caster.max_mp])
 
 	if kind == &"SKILL":
-		if is_instance_valid(AudioManager):
-			AudioManager.play_skill_sound(ability_name)
 		var accuracy: float = float(ability.get("accuracy")) if "accuracy" in ability else 100.0
 		accuracy *= caster.get_stat_multiplier(&"accuracy")
 		if randf() * 100.0 > accuracy:
+			if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
+				AudioManager.play_miss_sound(true)
 			GameLogger.combat("%s used %s, but it MISSED!" % [caster.name, ability_name])
 			_toast("%s's %s missed!" % [caster.name, ability_name], caster.is_player)
 			return
+		if is_instance_valid(AudioManager):
+			AudioManager.play_skill_sound(ability_name)
 
 	if kind == &"SKILL" and skill_id == "sk_deadly_throw":
 		var thrown: ItemData = _consume_throw_blade_or_star(caster)
@@ -1375,7 +1415,10 @@ func _finish_battle(victory: bool) -> void:
 	var victory_data: Dictionary = {}
 	if victory:
 		victory_data = _collect_victory_rewards()
-		await _wait(victory_linger)
+		await _wait_for_enemy_deaths(serial)
+		if serial != _battle_serial:
+			return
+		await _wait(maxf(0.35, minf(victory_linger, 0.6)))
 		if serial != _battle_serial:
 			return
 
@@ -1403,6 +1446,24 @@ func _on_combat_ended(_victory: bool) -> void:
 	if is_combat_active:
 		_battle_serial += 1
 		_reset_battle_state()
+
+
+## Waits for any in-progress enemy death animations (e.g. Mixamo death clips) to finish
+## before showing the Victory popup, even when there is only 1 enemy.
+func _wait_for_enemy_deaths(serial: int) -> void:
+	# Give EnemyVisualManager one frame to receive enemy_health_changed(0) and start _play_death.
+	await get_tree().process_frame
+	if serial != _battle_serial:
+		return
+	var evm: Node = get_tree().root.find_child("EnemyVisualManager", true, false)
+	if not is_instance_valid(evm) or not evm.has_method("has_active_deaths"):
+		await _wait(victory_linger)
+		return
+	var waited: float = 0.0
+	var max_wait: float = 8.5
+	while bool(evm.call("has_active_deaths")) and waited < max_wait and serial == _battle_serial:
+		await get_tree().process_frame
+		waited += get_process_delta_time()
 
 
 func _collect_victory_rewards() -> Dictionary:
