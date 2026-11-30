@@ -20,6 +20,7 @@ var rerolls: int = 6
 var requirements: Array[StringName] = []
 var allow_three_pairs: bool = true
 var use_3d_dice: bool = true
+var dice_model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _faces: Array[int] = []
@@ -36,7 +37,7 @@ var _reroll_button: Button
 var _offer_button: Button
 
 
-static func open(tree: SceneTree, p_title: String, p_hint: String, p_dice: int, p_rerolls: int, p_requirements: Array[StringName], p_rng: RandomNumberGenerator, p_three_pairs: bool = true, p_use_3d: bool = true) -> FarklePanel:
+static func open(tree: SceneTree, p_title: String, p_hint: String, p_dice: int, p_rerolls: int, p_requirements: Array[StringName], p_rng: RandomNumberGenerator, p_three_pairs: bool = true, p_use_3d: bool = true, p_model: DiceRoll3D.DieModel = DiceRoll3D.DieModel.D666) -> FarklePanel:
 	var panel := FarklePanel.new()
 	panel.dice_count = clampi(p_dice, 1, 6)
 	panel.rerolls = maxi(p_rerolls, 0)
@@ -44,6 +45,7 @@ static func open(tree: SceneTree, p_title: String, p_hint: String, p_dice: int, 
 	panel.rng = p_rng
 	panel.allow_three_pairs = p_three_pairs
 	panel.use_3d_dice = p_use_3d
+	panel.dice_model = p_model
 	tree.root.add_child(panel)
 	panel._build(p_title, p_hint)
 	return panel
@@ -81,7 +83,7 @@ func _build(title: String, hint: String) -> void:
 		tile.custom_minimum_size = Vector2(DIE_SIDE, DIE_SIDE)
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		tile.gui_input.connect(_on_die_input.bind(i))
-		var die: Control = LockPanelBase.make_die(1, use_3d_dice, DIE_SIDE - 14.0)
+		var die: Control = LockPanelBase.make_die(1, use_3d_dice, DIE_SIDE - 14.0, DiceFaceView.Look.CLASSIC, dice_model)
 		die.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(die)
 		dice_row.add_child(tile)

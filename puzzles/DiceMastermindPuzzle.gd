@@ -18,6 +18,8 @@ extends DoorLockPuzzle
 @export_range(0, 30) var max_attempts: int = 8
 ## Dials use the game's 3D d6 (DiceRoll3D). Off = drawn dice.
 @export var use_3d_dice: bool = true
+## Dial dice mesh: D666 (default) or ACO (hard mode glyphs).
+@export var dice_model: DiceLockPuzzle.DiceModel = DiceLockPuzzle.DiceModel.D666
 
 
 func _init() -> void:
@@ -43,7 +45,7 @@ func check_answer(answer: String) -> bool:
 
 
 func _open_panel() -> Node:
-	return MastermindPanel.open(get_tree(), get_code(), title, hint, max_attempts, use_3d_dice)
+	return MastermindPanel.open(get_tree(), get_code(), title, hint, max_attempts, use_3d_dice, DiceLockPuzzle.roll_model(dice_model))
 
 
 func _clue_kind() -> StringName:

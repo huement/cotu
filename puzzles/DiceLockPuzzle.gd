@@ -9,6 +9,9 @@ extends DoorLockPuzzle
 ##   fixed_roll set  -> exactly those faces (dice_count is ignored)
 ##   fixed_roll empty -> DicePuzzleMath.roll(dice_count, roll_seed)
 
+## Puzzle dice meshes (the old d6.glb rune die stays for level-up / DiceRollPopup only).
+enum DiceModel { D666, ACO }
+
 @export_group("Dice")
 @export_range(1, 8) var dice_count: int = 5
 ## Author an exact roll, e.g. [3, 5, 2, 1, 6]. Empty = rolled from roll_seed.
@@ -19,6 +22,14 @@ extends DoorLockPuzzle
 ## Show the game's 3D d6 (Scripts/UI/Dice/DiceRoll3D, rolled to the forced faces).
 ## Off = flat procedural dice (DiceFaceView). Two-face cube views always use DiceFaceView.
 @export var use_3d_dice: bool = true
+## D666 (default): classic pip die, opposite faces sum to 7. ACO: tally-bar glyph die -
+## same values / 7-rule but much harder to read at a glance (use it for hard-mode doors).
+@export var dice_model: DiceModel = DiceModel.D666
+
+
+## DiceRoll3D model id for a puzzle DiceModel.
+static func roll_model(m: DiceModel) -> DiceRoll3D.DieModel:
+	return DiceRoll3D.DieModel.ACO if m == DiceModel.ACO else DiceRoll3D.DieModel.D666
 
 
 ## The lock's dice (top faces).
@@ -89,6 +100,7 @@ func _open_panel() -> Node:
 	spec.practice_count = practice_rolls
 	spec.practice_roller = _practice_roll
 	spec.use_3d_dice = use_3d_dice
+	spec.dice_model = roll_model(dice_model)
 	return DicePuzzlePanel.open(get_tree(), spec)
 
 
