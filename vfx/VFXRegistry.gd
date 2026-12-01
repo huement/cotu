@@ -52,11 +52,29 @@ const SPELL_ANIM_EFFECTS: Dictionary = {
 	"LIFE": &"arcane_burst",
 	"SMOKE": &"arcane_burst",
 	"ARCANE": &"arcane_burst",
+	"OVERDRIVE": &"slash_arc",
+	"KINETIC_SLAM": &"shockwave",
+	"SHADOW_STEP": &"arcane_burst",
+	"BLADE_STORM": &"slash_arc",
+	"SEISMIC_PALM": &"lightning_burst",
+	"TARGET_LOCK": &"lightning_burst",
+	"ACID_SPIT": &"fire_burst",
+	"FERAL_POUNCE": &"slash_arc",
+	"PURR_HEAL": &"arcane_burst",
 }
 
-## Spell anim names with their own palette (no element colour available, e.g. SMOKE is NONE).
+## Spell/skill anim names with their own palette (or overriding element colour).
 const SPELL_ANIM_COLORS: Dictionary = {
 	"SMOKE": Color(0.62, 0.6, 0.66),
+	"OVERDRIVE": Color(1.0, 0.78, 0.2),
+	"KINETIC_SLAM": Color(1.0, 0.58, 0.18),
+	"SHADOW_STEP": Color(0.62, 0.16, 0.92),
+	"BLADE_STORM": Color(0.35, 0.92, 1.0),
+	"SEISMIC_PALM": Color(0.45, 0.9, 1.0),
+	"TARGET_LOCK": Color(1.0, 0.28, 0.22),
+	"ACID_SPIT": Color(0.45, 1.0, 0.18),
+	"FERAL_POUNCE": Color(1.0, 0.24, 0.18),
+	"PURR_HEAL": Color(0.32, 0.98, 0.55),
 }
 
 ## Weapon swing clip keywords (CombatManager._emit_weapon_swing / ItemData.swing_anim).
@@ -175,17 +193,22 @@ static func spell_params(anim_name: String, element: int) -> Dictionary:
 	var params: Dictionary = {}
 	var key: String = anim_name.strip_edges().to_upper()
 	var c: Color = color_for_element(element)
-	if c.a <= 0.0 and SPELL_ANIM_COLORS.has(key):
+	if SPELL_ANIM_COLORS.has(key):
 		c = SPELL_ANIM_COLORS[key] as Color
 	if c.a > 0.0:
 		params["color"] = c
+	if effect_for_spell_anim(key) == SLASH_ARC:
+		params["scale"] = 1.65
+		params["duration"] = 0.5
+	elif key in ["KINETIC_SLAM", "SEISMIC_PALM"]:
+		params["scale"] = 1.45
 	return params
 
 
-## Spells that land on the party (heals / buffs): the burst plays over the party, not the enemies.
+## Spells and skills that land on the party (heals / buffs): the burst plays over the party, not the enemies.
 static func spell_lands_on_party(anim_name: String, element: int) -> bool:
 	var key: String = anim_name.strip_edges().to_upper()
-	return key == "LIFE" or (key.is_empty() and element == ItemData.ElementalBase.LIFE)
+	return key in ["LIFE", "PURR_HEAL"] or (key.is_empty() and element == ItemData.ElementalBase.LIFE)
 
 
 ## Strength (0 = none) of the full-screen chromatic pulse that accompanies a spell burst.
@@ -193,6 +216,9 @@ static func spell_lands_on_party(anim_name: String, element: int) -> bool:
 static func spell_pulse_strength(anim_name: String, element: int) -> float:
 	if spell_lands_on_party(anim_name, element):
 		return 0.0
+	var key: String = anim_name.strip_edges().to_upper()
+	if key in ["OVERDRIVE", "KINETIC_SLAM", "SEISMIC_PALM", "BLADE_STORM"]:
+		return 0.85
 	match spell_effect(anim_name, element):
 		LIGHTNING_BURST:
 			return 1.0
@@ -201,7 +227,7 @@ static func spell_pulse_strength(anim_name: String, element: int) -> float:
 		ICE_BURST:
 			return 0.5
 		_:
-			return 0.0 if anim_name.strip_edges().to_upper() == "SMOKE" else 0.45
+			return 0.0 if key == "SMOKE" else 0.45
 
 
 # ------------------------------------------------------------------------------

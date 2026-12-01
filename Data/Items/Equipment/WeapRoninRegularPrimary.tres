@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://dcahvhm0hqald"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dcahvhm0hqald"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_830ub"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_l06s8"]
 
 [resource]
 script = ExtResource("1_830ub")
@@ -8,6 +9,7 @@ item_id = "weap_ronin_regular_primary"
 item_name = "Uchigatana"
 description = "Regular primary weapon for the Ronin."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_l06s8")
 item_type = 1
 equipment_slot = 8
 weapon_type = 1

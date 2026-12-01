@@ -1,0 +1,34 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/forest_wall_generator.gd" id="1_gen"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_spore_cypress.res" id="2_cypress"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_lantern_oak.res" id="3_oak"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_windswept_mire.res" id="4_mire"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_fungal_elm.res" id="5_elm"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_thick"]
+resource_local_to_scene = true
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("2_cypress")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(2, 2, 3)
+
+[node name="MarshWallChunkThick" type="Node3D"]
+
+[node name="MultiMeshInstance3D" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_thick")
+script = ExtResource("1_gen")
+tree_mesh_pool = Array[Mesh]([ExtResource("2_cypress"), ExtResource("3_oak"), ExtResource("4_mire"), ExtResource("5_elm")])
+tree_count = 3
+grid_size = 2.0
+tree_scale_min = 0.30
+tree_scale_max = 0.44
+generate = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+shape = SubResource("BoxShape3D_wall")

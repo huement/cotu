@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://ql1e7unkfq2c"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ql1e7unkfq2c"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/shield.png" id="1_8i8r5"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_6101e"]

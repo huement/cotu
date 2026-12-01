@@ -38,9 +38,12 @@ extends Control
 ## The character this slot shows (set in setup_slot) and whether the downed portrait is showing.
 var _character: CatCharacter = null
 var _shown_down: bool = false
+var _last_hp: int = -1
+var _explicit_flash_frame: int = -1
 
 var _shine_material: ShaderMaterial = null
 var _shine_tween: Tween = null
+var _damage_flash_tween: Tween = null
 
 
 func _ready() -> void:
@@ -97,6 +100,23 @@ func _play_shine_sweep(duration: float = 0.35) -> void:
 	_shine_material.set_shader_parameter("shine_progress", -0.5)
 	_shine_tween = create_tween()
 	_shine_tween.tween_property(_shine_material, "shader_parameter/shine_progress", 1.5, duration) \
+			.set_trans(Tween.TRANS_QUAD) \
+			.set_ease(Tween.EASE_OUT)
+
+
+## Flashes this portrait red via the portrait shader when the character takes damage.
+func flash_damage(intensity: float = 1.0, duration: float = 0.35) -> void:
+	if not is_instance_valid(_shine_material):
+		_setup_shine_shader()
+	if not is_instance_valid(_shine_material):
+		return
+
+	if _damage_flash_tween and _damage_flash_tween.is_running():
+		_damage_flash_tween.kill()
+
+	_shine_material.set_shader_parameter(&"damage_flash", clampf(intensity, 0.0, 1.0))
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(_shine_material, "shader_parameter/damage_flash", 0.0, maxf(0.08, duration)) \
 			.set_trans(Tween.TRANS_QUAD) \
 			.set_ease(Tween.EASE_OUT)
 
@@ -168,16 +188,22 @@ func _connect_signal_listeners() -> void:
 			sb.character_health_changed.connect(_on_character_health_changed)
 		if sb.has_signal("character_mana_changed") and not sb.character_mana_changed.is_connected(_on_character_mana_changed):
 			sb.character_mana_changed.connect(_on_character_mana_changed)
+		if sb.has_signal("character_damage_flash_requested") and not sb.character_damage_flash_requested.is_connected(_on_damage_flash_requested):
+			sb.character_damage_flash_requested.connect(_on_damage_flash_requested)
 
 
 func setup_slot(character: CatCharacter) -> void:
 	_character = character
 	if character == null:
+		_last_hp = -1
 		hide()
 		return
 
 	show()
-	_shown_down = int(character.get("current_hp")) <= 0 if "current_hp" in character else false
+	_last_hp = int(character.get("current_hp")) if "current_hp" in character else 0
+	_shown_down = _last_hp <= 0
+	if is_instance_valid(_shine_material):
+		_shine_material.set_shader_parameter(&"damage_flash", 0.0)
 	_update_portrait_image(character)
 	_refresh_stats(character)
 
@@ -239,7 +265,20 @@ func set_active(is_active: bool) -> void:
 		h_rect.visible = is_active
 
 
+func _on_damage_flash_requested(target_slot: int, intensity: float = 1.0, duration: float = 0.35) -> void:
+	if _character == null:
+		return
+	if target_slot == slot_index or target_slot < 0:
+		_explicit_flash_frame = Engine.get_process_frames()
+		flash_damage(intensity, duration)
+
+
 func _on_character_health_changed(target_slot: int, current_hp: int, max_hp: int = -1) -> void:
+	if target_slot == slot_index:
+		var took_damage: bool = _last_hp >= 0 and current_hp < _last_hp
+		_last_hp = current_hp
+		if took_damage and _explicit_flash_frame != Engine.get_process_frames():
+			flash_damage()
 	var h_bar: ProgressBar = hp_bar if hp_bar else get_node_or_null("%HPBar") as ProgressBar
 	if target_slot == slot_index and is_instance_valid(h_bar):
 		if max_hp > 0:

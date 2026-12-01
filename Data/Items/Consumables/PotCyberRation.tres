@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://gtdyx13ndtoa"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://gtdyx13ndtoa"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/cyber_ration.png" id="1_ot88w"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_qover"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "pot_cyber_ration"
 item_name = "Cyber-Ration"
 description = "Tasteless protein block enriched with healing magic."
 icon_path = "res://ui/icons/items/cyber_ration.png"
+icon = ExtResource("1_ot88w")
 item_type = 4
 credit_value = 25
 is_consumable = true

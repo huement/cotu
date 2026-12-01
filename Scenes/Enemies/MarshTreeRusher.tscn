@@ -19,7 +19,11 @@ rearm_after_retreat = false
 lock_player_movement = false
 emerge_from_ground = true
 retarget_while_rushing = true
-max_chase_time = 5.0
+max_chase_time = 6.0
 sink_on_chase_timeout = true
+emerge_freeze_chance = 0.35
+torch_freeze_reduction = 0.25
+freeze_duration = 2.6
+max_escape_tiles = 7
 
 [node name="ModelPivot" type="Node3D" parent="."]

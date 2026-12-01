@@ -772,6 +772,9 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 	var anim_name: String = throw_anim_override
 	if anim_name.is_empty():
 		anim_name = str(ability.get("animation")) if "animation" in ability else "NONE"
+	if kind == &"SKILL" and (anim_name == "NONE" or anim_name.is_empty()):
+		anim_name = _default_skill_anim(ability, category)
+
 	if ThrowAnimator.has_clip(anim_name):
 		SignalBus.throw_requested.emit(anim_name)
 	elif anim_name == "potion_throw" or ability_name == "Alchemy Bomb":
@@ -782,6 +785,8 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 			vfx_element = (ability as SpellData).element
 		SignalBus.spell_vfx_requested.emit(anim_name, vfx_element)
 		SignalBus.camera_shake_requested.emit(0.6)
+		if kind == &"SKILL" and caster.is_player and category == "DAMAGE":
+			_emit_skill_weapon_swing(caster, anim_name)
 	elif kind == &"SKILL" and caster.is_player and category == "DAMAGE":
 		_emit_weapon_swing(caster, caster.attack_type)
 
@@ -1295,6 +1300,34 @@ func _has_weapon_equipped(attacker: Combatant) -> bool:
 	return false
 
 
+func _default_skill_anim(ability: Resource, category: String) -> String:
+	if category == "HEAL":
+		return "PURR_HEAL"
+	if "element" in ability:
+		match int(ability.get("element")):
+			ItemData.EffectElement.BASH:
+				return "KINETIC_SLAM"
+			ItemData.EffectElement.RANGED:
+				return "TARGET_LOCK"
+			ItemData.EffectElement.LIFE:
+				return "PURR_HEAL"
+	return "OVERDRIVE"
+
+
+func _emit_skill_weapon_swing(caster: Combatant, anim_name: String) -> void:
+	match anim_name.strip_edges().to_upper():
+		"ACID_SPIT":
+			return # breath/spit racial skill — shader burst only, no weapon swing
+		"SEISMIC_PALM":
+			SignalBus.weapon_swing_requested.emit("unarmed_swing")
+		"TARGET_LOCK":
+			SignalBus.weapon_swing_requested.emit("bow_shot")
+		"FERAL_POUNCE":
+			SignalBus.weapon_swing_requested.emit("claw_swing")
+		_:
+			_emit_weapon_swing(caster, caster.attack_type)
+
+
 func _emit_weapon_swing(attacker: Combatant, attack_type: String) -> void:
 	# Unarmed (or nothing in hand) always shows the fist, whatever they used to fight with.
 	if attack_type == "UNARMED" or (attacker.is_player and not _has_weapon_equipped(attacker)):
@@ -1321,6 +1354,8 @@ func _emit_weapon_swing(attacker: Combatant, attack_type: String) -> void:
 func _emit_hit_feedback(target: Combatant, damage: int, source: Resource, is_magic: bool, hit_kind: String) -> void:
 	if target.is_player:
 		SignalBus.character_health_changed.emit(target.slot_index, target.current_hp)
+		if damage > 0 and is_instance_valid(GameState) and GameState.has_method(&"flash_character_portrait"):
+			GameState.flash_character_portrait(target.slot_index)
 		SignalBus.chevron_flash_requested.emit(true)
 		if hit_kind == "DOT":
 			return

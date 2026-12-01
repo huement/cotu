@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://bkqsq2vbh3gl6"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bkqsq2vbh3gl6"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/aero_boots.png" id="1_twfor"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_ut6sg"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "armor_aero_boots"
 item_name = "Aero-Boots"
 description = "Magically enchanted thruster boots for superior agility."
 icon_path = "res://ui/icons/items/aero_boots.png"
+icon = ExtResource("1_twfor")
 item_type = 2
 equipment_slot = 4
 defense_bonus = 10

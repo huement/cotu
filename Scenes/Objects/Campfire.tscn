@@ -34,7 +34,7 @@ radius = 0.7
 height = 1.2
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_heat"]
-radius = 2.4
+radius = 1.1
 
 [node name="Campfire" type="Node3D"]
 script = ExtResource("1_rdsyc")

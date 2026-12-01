@@ -57,7 +57,10 @@ func _process(delta: float) -> void:
 
 	# GameState.world_time is the master clock: anything (resting, scripts, loading) can set it.
 	if is_instance_valid(GameState) and "world_time" in GameState:
-		GameState.world_time = fmod(GameState.world_time + delta / day_duration, 1.0)
+		var dt_day: float = delta / day_duration
+		GameState.world_time = fmod(GameState.world_time + dt_day, 1.0)
+		if "total_world_hours" in GameState:
+			GameState.total_world_hours += dt_day * 24.0
 		time_of_day = GameState.world_time
 	else:
 		time_of_day += delta / day_duration

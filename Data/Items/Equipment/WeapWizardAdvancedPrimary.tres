@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://ip4ewqfi2wrg"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ip4ewqfi2wrg"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_5wlvb"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_mioe4"]
 
 [resource]
 script = ExtResource("1_5wlvb")
@@ -8,6 +9,7 @@ item_id = "weap_wizard_advanced_primary"
 item_name = "Quantum Staff"
 description = "Advanced primary weapon for the Wizard."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_mioe4")
 item_type = 1
 equipment_slot = 8
 weapon_type = 2

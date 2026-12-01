@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://bxnjx8v42g6so"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bxnjx8v42g6so"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/plasma_katana.png" id="1_8lus1"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_ka0kd"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_plasma_katana"
 item_name = "Plasma Katana"
 description = "A masterwork blade of folded steel and magnetic super-heated gas."
 icon_path = "res://ui/icons/items/plasma_katana.png"
+icon = ExtResource("1_8lus1")
 item_type = 1
 target_type = 2
 equipment_slot = 6

@@ -47,6 +47,14 @@ extends Node3D
 @export_range(1.0, 20.0, 0.5) var aggro_timeout: float = 7.0
 ## Brief terror beat (snap-turn + roar) before sprinting.
 @export_range(0.0, 1.5, 0.05) var alert_stagger_seconds: float = 0.35
+## Probability (0.0-1.0) to play a battlecry animation first on aggro, giving the player a head start.
+@export_range(0.0, 1.0, 0.05) var battlecry_chance: float = 0.45
+## Seconds to pause during battlecry roar before sprinting at the player.
+@export_range(0.0, 4.0, 0.1) var battlecry_duration: float = 1.6
+## Grid squares away from player before breaking off chase and returning to spawn.
+@export_range(4, 30, 1) var lose_aggro_tiles: int = 10
+## Speed (meters/sec) when walking back to starting position after losing aggro.
+@export_range(1.0, 10.0, 0.25) var return_home_speed: float = 3.8
 ## Optional custom alert sound. Auto-selected by enemy_type if empty.
 @export var alert_sound: AudioStream = null
 
@@ -60,8 +68,10 @@ const ALERT_SFX_BY_TYPE: Dictionary = {
 const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/marsh_yell.mp3"
 
 const ANIM_MAPPINGS: Dictionary = {
-	&"idle": [&"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
-	&"walk": [&"Armature|Walk", &"WALK", &"Walk", &"walk", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"]
+	&"idle": [&"mixamo_pack/fight_idle", &"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
+	&"walk": [&"mixamo_pack/run", &"Armature|Walk", &"WALK", &"Walk", &"walk", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"],
+	&"sprint": [&"mixamo_pack/run", &"Run", &"run", &"Sprint", &"sprint", &"Armature|Walk", &"Walk", &"walk"],
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt", &"Roar", &"roar"],
 }
 
 const PATROL_OFFSETS: Array[Vector2i] = [
@@ -73,6 +83,7 @@ const PATROL_OFFSETS: Array[Vector2i] = [
 
 var _origin_y: float = 0.0
 var _spawn_grid: Vector2i = Vector2i.ZERO
+var _spawn_world_pos: Vector3 = Vector3.ZERO
 var _current_tween: Tween = null
 var _interaction_area: Area3D = null
 var _static_body: StaticBody3D = null
@@ -81,6 +92,8 @@ var _is_moving: bool = false
 var _patrol_index: int = 0
 var _is_in_active_combat: bool = false
 var _is_chasing: bool = false
+var _is_returning_home: bool = false
+var _is_doing_battlecry: bool = false
 var _chase_memory_timer: float = 0.0
 var _alert_pause_timer: float = 0.0
 var _patrol_tween: Tween = null
@@ -90,20 +103,19 @@ func _ready() -> void:
 	add_to_group(&"world_enemies")
 	_origin_y = global_position.y
 	_spawn_grid = get_grid_pos()
+	_spawn_world_pos = global_position
 	_interaction_area = find_child("Area3D", true, false) as Area3D
 	_static_body = find_child("StaticBody3D", true, false) as StaticBody3D
-	
-	var model_node: Node3D = find_child("Model", true, false) as Node3D
-	if is_instance_valid(model_node):
-		model_node.scale = model_scale
 
-	# Duplicate template resource so this instance has an independent HP pool
+	# Duplicate template resource first so battle_anim_dir & HP pool are isolated
 	if is_instance_valid(enemy_data):
 		enemy_data = enemy_data.duplicate(true)
 		if "current_hp" in enemy_data and "max_hp" in enemy_data:
 			enemy_data.set("current_hp", enemy_data.get("max_hp"))
 		elif "current_health" in enemy_data and "max_health" in enemy_data:
 			enemy_data.set("current_health", enemy_data.get("max_health"))
+
+	_setup_world_model()
 
 	if enemy_group.is_empty() and is_instance_valid(enemy_data):
 		enemy_group.append(enemy_data)
@@ -115,10 +127,32 @@ func _ready() -> void:
 	_evaluate_time_state(_check_initial_is_night())
 	_play_animation(&"idle", true)
 
+
+func _setup_world_model() -> void:
+	if is_instance_valid(enemy_data) and "battle_anim_dir" in enemy_data:
+		var anim_dir: String = str(enemy_data.get("battle_anim_dir")).strip_edges()
+		if not anim_dir.is_empty() and EnemyAnimPackLoader.has_pack(anim_dir):
+			var pack_model: Node3D = EnemyAnimPackLoader.instantiate_battle_model(anim_dir)
+			if is_instance_valid(pack_model):
+				var old_model: Node3D = find_child("Model", true, false) as Node3D
+				var target_tf: Transform3D = old_model.transform if is_instance_valid(old_model) else Transform3D.IDENTITY
+				if is_instance_valid(old_model):
+					remove_child(old_model)
+					old_model.queue_free()
+				pack_model.name = "Model"
+				pack_model.transform = target_tf
+				add_child(pack_model)
+
+	var model_node: Node3D = find_child("Model", true, false) as Node3D
+	if is_instance_valid(model_node):
+		model_node.scale = model_scale
+
+
 func set_spawn_position(pos: Vector3) -> void:
 	global_position = pos
 	_origin_y = pos.y
 	_spawn_grid = get_grid_pos()
+	_spawn_world_pos = pos
 	_evaluate_time_state(_check_initial_is_night())
 
 func get_grid_pos() -> Vector2i:
@@ -175,6 +209,20 @@ func _process(delta: float) -> void:
 		if _process_horror_aggro(delta):
 			return
 
+	if _is_returning_home:
+		var flat_home := Vector3(_spawn_world_pos.x, _origin_y, _spawn_world_pos.z)
+		var flat_self := Vector3(global_position.x, _origin_y, global_position.z)
+		_face_model_toward(flat_home)
+		global_position = flat_self.move_toward(flat_home, return_home_speed * delta)
+		global_position.y = _origin_y
+		_play_animation(&"walk", true)
+		_set_anim_speed(1.0)
+		if global_position.distance_to(flat_home) <= 0.25:
+			global_position = flat_home
+			_is_returning_home = false
+			_play_animation(&"idle", true)
+		return
+
 	if _is_moving:
 		return
 
@@ -197,14 +245,21 @@ func _process_horror_aggro(delta: float) -> bool:
 	if is_instance_valid(GameState) and GameState.has_method("is_torch_lit") and bool(GameState.call("is_torch_lit")):
 		effective_aggro += torch_aggro_bonus
 
+	var gs: Node = get_node_or_null("/root/GameState")
+	var player_safe: bool = is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone") and bool(gs.call(&"is_position_in_campfire_safe_zone", player.global_position))
+
 	if not _is_chasing:
+		if player_safe:
+			return false
 		if dist <= effective_aggro and _has_outdoor_los(player):
+			_is_returning_home = false
 			_enter_chase(flat_player)
 			return true
 		return false
 
 	# Already chasing
-	if dist > lose_aggro_range:
+	var max_leash: float = maxf(lose_aggro_range, float(lose_aggro_tiles) * 2.0) if lose_aggro_tiles > 0 else lose_aggro_range
+	if player_safe or dist > max_leash:
 		_exit_chase()
 		return false
 
@@ -220,12 +275,19 @@ func _process_horror_aggro(delta: float) -> bool:
 
 	if _alert_pause_timer > 0.0:
 		_alert_pause_timer -= delta
+		if _alert_pause_timer <= 0.0:
+			_is_doing_battlecry = false
 		return true
 
-	global_position = flat_self.move_toward(flat_player, chase_speed * delta)
+	var next_pos: Vector3 = flat_self.move_toward(flat_player, chase_speed * delta)
+	if is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone") and bool(gs.call(&"is_position_in_campfire_safe_zone", next_pos, 0.5)):
+		_exit_chase()
+		return false
+
+	global_position = next_pos
 	global_position.y = _origin_y
-	_play_animation(&"walk", true)
-	_set_anim_speed(1.45)
+	_play_animation(&"sprint", true)
+	_set_anim_speed(1.15)
 
 	if global_position.distance_to(flat_player) <= encounter_radius:
 		trigger_combat_encounter()
@@ -236,20 +298,40 @@ func _enter_chase(target_pos: Vector3) -> void:
 	if _patrol_tween != null and _patrol_tween.is_running():
 		_patrol_tween.kill()
 	_is_moving = false
+	_is_returning_home = false
 	_is_chasing = true
 	_chase_memory_timer = aggro_timeout
-	_alert_pause_timer = alert_stagger_seconds
 	_face_model_toward(target_pos)
 	_play_alert_sound()
 	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"camera_shake_requested"):
 		SignalBus.camera_shake_requested.emit(0.2)
 
+	var anim_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var can_battlecry: bool = is_instance_valid(anim_player) and not _resolve_animation_name(anim_player, &"battlecry").is_empty()
+	if can_battlecry and battlecry_chance > 0.0 and randf() < battlecry_chance:
+		_is_doing_battlecry = true
+		_alert_pause_timer = maxf(battlecry_duration, alert_stagger_seconds)
+		_set_anim_speed(1.0)
+		_play_animation(&"battlecry", false)
+	else:
+		_is_doing_battlecry = false
+		_alert_pause_timer = alert_stagger_seconds
+
 
 func _exit_chase() -> void:
 	_is_chasing = false
+	_is_doing_battlecry = false
 	_alert_pause_timer = 0.0
 	_set_anim_speed(1.0)
-	_play_animation(&"idle", true)
+	var flat_home := Vector3(_spawn_world_pos.x, _origin_y, _spawn_world_pos.z)
+	var flat_self := Vector3(global_position.x, _origin_y, global_position.z)
+	if flat_self.distance_to(flat_home) > 0.4:
+		_is_returning_home = true
+		_face_model_toward(flat_home)
+		_play_animation(&"walk", true)
+	else:
+		_is_returning_home = false
+		_play_animation(&"idle", true)
 
 
 func _face_model_toward(target_pos: Vector3) -> void:

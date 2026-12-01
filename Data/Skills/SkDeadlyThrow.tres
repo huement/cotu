@@ -1,13 +1,15 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_bg6fa"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/craft_throwable.png" id="1_11w81"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_x811n"]
 
 [resource]
-script = ExtResource("1_bg6fa")
+script = ExtResource("2_x811n")
 skill_id = "sk_deadly_throw"
 skill_name = "Deadly Throw"
 description = "Hurls a throwing knife or star with lethal force. Consumes one from the pack."
 icon_path = "res://ui/icons/skills/craft_throwable.png"
+icon = ExtResource("1_11w81")
 animation = "knife_throw"
 energy_cost = 5
 effect_amount = 45

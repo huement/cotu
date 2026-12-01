@@ -46,6 +46,7 @@ signal character_health_changed(target_slot: int, current_hp: int)
 signal character_mana_changed(target_slot: int, current_mana: int, max_mana: int)
 signal enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int)
 signal chevron_flash_requested(is_player_hit: bool)
+signal character_damage_flash_requested(target_slot: int, intensity: float, duration: float)
 
 # 🎯 Progression & XP Signals
 signal character_xp_changed(slot_index: int, current_xp: int, max_xp: int)
@@ -127,3 +128,5 @@ signal lightning_flash_requested(intensity: float)
 signal weather_changed(storm_amount: float)
 ## Emitted when the player toggles their handheld torch / lantern on or off.
 signal torch_toggled(is_lit: bool)
+## Emitted when resting advances the world clock (used by dungeon respawn checks).
+signal world_hours_advanced(new_total_hours: float, delta_hours: float)

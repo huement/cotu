@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://dxqy8d3kfq38l"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dxqy8d3kfq38l"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/katana.png" id="1_eii5j"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_h6ede"]

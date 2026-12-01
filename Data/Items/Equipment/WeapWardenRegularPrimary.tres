@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://q4ce0pmjrq81"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://q4ce0pmjrq81"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_6llvd"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_ed02f"]
 
 [resource]
 script = ExtResource("1_6llvd")
@@ -8,6 +9,7 @@ item_id = "weap_warden_regular_primary"
 item_name = "Crossbow"
 description = "Regular primary weapon for the Warden."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_ed02f")
 item_type = 1
 equipment_slot = 6
 weapon_type = 3

@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_kuas6"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/purr_renewal.png" id="1_tmash"]
 
 [resource]
 script = ExtResource("1_kuas6")
@@ -8,6 +9,8 @@ skill_id = "sk_purr_renewal"
 skill_name = "Purr Healing"
 description = "Racial Skill (Sphynx): Emits a resonant harmonic purr that restores health to an ally."
 icon_path = "res://ui/icons/skills/purr_renewal.png"
+icon = ExtResource("1_tmash")
+animation = "PURR_HEAL"
 energy_cost = 6
 target_type = 2
 effect_type = 1

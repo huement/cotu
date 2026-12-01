@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://vncaeperu36p"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://vncaeperu36p"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_khoua"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_kjwts"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_maester_advanced_primary"
 item_name = "Plasma Caster"
 description = "Advanced primary weapon for the Maester."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_khoua")
 item_type = 1
 equipment_slot = 6
 weapon_type = 3

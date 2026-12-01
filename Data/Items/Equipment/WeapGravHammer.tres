@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://c3r8ox5865sv1"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://c3r8ox5865sv1"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/grav_hammer.png" id="1_ed6tv"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_jaagl"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_grav_hammer"
 item_name = "Grav-Hammer of the Ancients"
 description = "A massive concrete hammer fitted with a gravity distortion core."
 icon_path = "res://ui/icons/items/grav_hammer.png"
+icon = ExtResource("1_ed6tv")
 item_type = 1
 target_type = 2
 equipment_slot = 8

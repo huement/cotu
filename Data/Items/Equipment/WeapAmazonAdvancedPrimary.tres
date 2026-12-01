@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://8i5vdr22rjvj"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://8i5vdr22rjvj"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_bw5ms"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_fuk4a"]
 
 [resource]
 script = ExtResource("1_bw5ms")
@@ -8,6 +9,7 @@ item_id = "weap_amazon_advanced_primary"
 item_name = "Turbo Lance"
 description = "Advanced primary weapon for the Amazon."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_fuk4a")
 item_type = 1
 equipment_slot = 8
 weapon_type = 1

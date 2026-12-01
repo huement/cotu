@@ -272,6 +272,7 @@ func _on_combat_ended(_victory: bool) -> void:
 func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
 	if not _auto_allowed():
 		return
+	var key: String = anim_name.strip_edges().to_upper()
 	var effect: StringName = VFXRegistry.spell_effect(anim_name, element)
 	var base: Dictionary = VFXRegistry.spell_params(anim_name, element)
 	var charge: Dictionary = base.duplicate()
@@ -280,7 +281,28 @@ func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
 	var burst: Dictionary = base.duplicate()
 	burst["delay"] = spell_charge_time * 0.85
 	var land_at: Vector2 = caster_anchor if VFXRegistry.spell_lands_on_party(anim_name, element) else enemy_anchor
+	if effect == VFXRegistry.SLASH_ARC:
+		_slash_flip = not _slash_flip
+		burst["shader"] = {"direction": -1.0 if _slash_flip else 1.0}
 	play_screen(effect, land_at, burst)
+
+	# Combo follow-up shader burst for multi-hit / heavy signature skills
+	if key in ["OVERDRIVE", "SHADOW_STEP", "BLADE_STORM", "FERAL_POUNCE"]:
+		var follow := base.duplicate()
+		follow["delay"] = spell_charge_time * 0.85 + 0.12
+		if key == "OVERDRIVE":
+			follow["scale"] = 1.3
+			play_screen(VFXRegistry.SHOCKWAVE, land_at, follow)
+		else:
+			follow["shader"] = {"direction": 1.0 if _slash_flip else -1.0}
+			follow["scale"] = 1.55
+			play_screen(VFXRegistry.SLASH_ARC, land_at, follow)
+	elif key in ["SEISMIC_PALM", "ACID_SPIT"]:
+		var wave := base.duplicate()
+		wave["delay"] = spell_charge_time * 0.85 + 0.08
+		wave["scale"] = 1.25
+		play_screen(VFXRegistry.SHOCKWAVE, land_at, wave)
+
 	var strength: float = VFXRegistry.spell_pulse_strength(anim_name, element)
 	if chromatic_pulse and strength > 0.0:
 		var pulse_params: Dictionary = {"delay": spell_charge_time * 0.85}

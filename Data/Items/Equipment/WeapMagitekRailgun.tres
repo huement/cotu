@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://dp4a7lkui2ts4"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dp4a7lkui2ts4"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_n54qg"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/magitek_railgun.png" id="1_tput7"]
 
 [resource]
 script = ExtResource("1_n54qg")
@@ -8,6 +9,7 @@ item_id = "weap_magitek_railgun"
 item_name = "Magitek Railgun"
 description = "Fires solid tungsten slugs propelled by electromagic fields."
 icon_path = "res://ui/icons/items/magitek_railgun.png"
+icon = ExtResource("1_tput7")
 item_type = 1
 target_type = 2
 equipment_slot = 8

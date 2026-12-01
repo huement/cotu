@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://6nkqklawakw8"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://6nkqklawakw8"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/synth_elixir.png" id="1_e21t1"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_uppsd"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "pot_synth_elixir"
 item_name = "Synthetic Elixir"
 description = "A powerful cocktail of magic and science."
 icon_path = "res://ui/icons/items/synth_elixir.png"
+icon = ExtResource("1_e21t1")
 item_type = 3
 credit_value = 200
 is_consumable = true

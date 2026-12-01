@@ -227,6 +227,12 @@ func take_damage(amount: int) -> void:
 	if stats:
 		stats.take_damage(amount)
 		current_hp = stats.health
+	if amount > 0:
+		var tree: SceneTree = Engine.get_main_loop() as SceneTree
+		if is_instance_valid(tree) and is_instance_valid(tree.root):
+			var gs: Node = tree.root.get_node_or_null("GameState")
+			if is_instance_valid(gs) and gs.has_method(&"flash_character_portrait"):
+				gs.call(&"flash_character_portrait", self)
 
 
 func heal(amount: int) -> void:

@@ -249,3 +249,4 @@ weap_cryo_vibro,Cryo-Vibroblade,WEAPON,RIGHT_HAND,48,0,12,0,0,2000,High-frequenc
 weap_arcane_staff,Arcane Staff,WEAPON,RIGHT_HAND,42,0,6,0,0,200,Magic Staff made of an ancient ivory wrapped in thorns,res://ui/icons/items/arcane_staff.png,,,,,BASH,FALSE,,SINGLE_ENEMY,,,
 weap_basic_bow,Basic Bow,WEAPON,RIGHT_HAND,8,0,0,0,0,80,A simple wooden bow. Needs arrows in the other hand.,res://ui/icons/items/weapon.png,,,,,RANGED,FALSE,,,,,
 weap_throwing_knife,Throwing Knife,WEAPON,NONE,6,0,0,0,0,12,A balanced steel knife made for throwing.,res://ui/icons/items/ammo.png,,,,,RANGED,TRUE,,SINGLE_ENEMY,TRUE,,knife_throw
+item_camp_kit,Campfire Kit,CONSUMABLE,NONE,0,0,0,0,0,120,Portable firewood and flint. Creates a safe campfire zone for one rest even in dungeons.,res://ui/icons/items/fire.png,SpawnCampfire,,,,,TRUE,,NONE,FALSE,,

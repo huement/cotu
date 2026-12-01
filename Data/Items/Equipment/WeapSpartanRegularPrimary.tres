@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://b3qryfscsj4fl"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b3qryfscsj4fl"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_5e4a2"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_pkohk"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_spartan_regular_primary"
 item_name = "Broadsword"
 description = "Regular primary weapon for the Spartan."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_5e4a2")
 item_type = 1
 equipment_slot = 8
 weapon_type = 1

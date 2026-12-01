@@ -18,6 +18,14 @@ enemy_type = "minotaur"
 model_scale = Vector3(0.9, 0.9, 0.9)
 encounter_radius = 2.8
 is_night_only = true
+enable_horror_aggro = true
+aggro_range = 15.0
+lose_aggro_range = 20.0
+chase_speed = 6.0
+battlecry_chance = 0.45
+battlecry_duration = 1.6
+lose_aggro_tiles = 10
+return_home_speed = 3.8
 
 [node name="Model" parent="." instance=ExtResource("3_mesh")]
 

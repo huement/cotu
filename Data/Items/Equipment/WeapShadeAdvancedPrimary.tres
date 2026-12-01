@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://bo8lhscqtos6i"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bo8lhscqtos6i"]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_qqxay"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_yp38g"]
 
 [resource]
 script = ExtResource("1_qqxay")
@@ -8,6 +9,7 @@ item_id = "weap_shade_advanced_primary"
 item_name = "Vibro-Dagger"
 description = "Advanced primary weapon for the Shade."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_yp38g")
 item_type = 1
 equipment_slot = 6
 weapon_type = 1
