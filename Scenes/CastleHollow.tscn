@@ -128,9 +128,6 @@ script = ExtResource("7_a45n5")
 prompt_text = "A crypt mouth sinks into the bank. Climb down?"
 locked_message = "The caves under Castle Hollow are not open yet."
 locked_title = "Not In The Demo"
-required_level = 0
-underleveled_message = ""
-underleveled_title = "Sealed Gate"
 object_id = "castlehollow_crypt"
 
 [node name="SunkenCastleAnchor" type="Marker3D" parent="."]
