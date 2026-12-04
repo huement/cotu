@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_mcnxe"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_sbi13"]
+
+[sub_resource type="Resource" id="Resource_pdtr4"]
+script = ExtResource("2_sbi13")
+offset = Vector2(-35, -10)
+scale = 0.75
+rotation = -60.0
+hit_stop = 0.05
+
+[sub_resource type="Resource" id="Resource_guj0k"]
+script = ExtResource("2_sbi13")
+time = 0.04
+scale = 0.75
+rotation = -60.0
+
+[sub_resource type="Resource" id="Resource_vd4ja"]
+script = ExtResource("2_sbi13")
+time = 0.08
+offset = Vector2(35, 10)
+scale = 0.75
+rotation = -60.0
+
+[sub_resource type="Resource" id="Resource_euvfk"]
+script = ExtResource("2_sbi13")
+effect = &"fire_burst"
+time = 0.18
+offset = Vector2(-20, -5)
+scale = 0.45
+color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_gsdlm"]
+script = ExtResource("2_sbi13")
+effect = &"fire_burst"
+time = 0.25
+offset = Vector2(20, 5)
+scale = 0.45
+color = Color(1, 0.45, 0.1, 1)
+pulse = 0.5
+
+[resource]
+script = ExtResource("1_mcnxe")
+id = &"feral_pounce"
+steps = Array[ExtResource("2_sbi13")]([SubResource("Resource_pdtr4"), SubResource("Resource_guj0k"), SubResource("Resource_vd4ja"), SubResource("Resource_euvfk"), SubResource("Resource_gsdlm")])

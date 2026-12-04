@@ -237,8 +237,8 @@ transform = Transform3D(-2, 0, -1.7484555e-07, 0, 2, 0, 1.7484555e-07, 0, -2, 59
 script = ExtResource("18_f7xvt")
 target_dungeon_scene = "res://Scenes/CastleHollow.tscn"
 prompt_text = "Walk through the dark gate and head into the CASTLE HOLLOW?"
-required_level = 4
-underleveled_message = "Castle Hollow is still under construction... "
+required_shards = 4
+shards_needed_message = "Castle Hollow is still under construction... "
 
 [node name="Enemies" type="Node3D" parent="."]
 

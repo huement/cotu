@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://b36ke14ahd8va"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://b36ke14ahd8va"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_rvuf4"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/aegis_grid.png" id="1_82t1c"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_we80x"]
+[ext_resource type="Resource" path="res://vfx/sequences/aegis_grid.tres" id="3_k2m20"]
 
 [resource]
-script = ExtResource("1_rvuf4")
+script = ExtResource("2_we80x")
 spell_id = "sp_aegis_grid"
 spell_name = "Aegis Grid"
 spellbook = 1
 tier = 2
 description = "Erects a consecrated defensive matrix protecting the whole party."
 icon_path = "res://ui/icons/spells/aegis_grid.png"
+icon = ExtResource("1_82t1c")
 energy_cost = 7
 target_type = 3
 element = 5
@@ -21,3 +24,4 @@ stat_scaling = "PIE"
 status_effect = "eff_shield_2"
 duration = 3
 animation = "LIFE"
+vfx_sequence = ExtResource("3_k2m20")

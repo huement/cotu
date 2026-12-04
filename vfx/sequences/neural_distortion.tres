@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_7t4e2"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_e4duu"]
+
+[sub_resource type="Resource" id="Resource_fqjli"]
+script = ExtResource("2_e4duu")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+color = Color(0.6, 0.25, 0.95, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_uwjg4"]
+script = ExtResource("2_e4duu")
+phase = 0
+effect = &"shockwave"
+time = 0.32
+scale = 1.4
+color = Color(0.6, 0.25, 0.95, 1)
+pulse = 1.0
+
+[sub_resource type="Resource" id="Resource_fyisd"]
+script = ExtResource("2_e4duu")
+phase = 0
+effect = &"arcane_burst"
+time = 0.38
+scale = 0.9
+color = Color(1, 0.4, 0.85, 1)
+
+[sub_resource type="Resource" id="Resource_rpr5p"]
+script = ExtResource("2_e4duu")
+phase = 0
+effect = &"arcane_burst"
+time = 0.44
+offset = Vector2(-180, 0)
+scale = 0.55
+color = Color(0.6, 0.25, 0.95, 1)
+
+[sub_resource type="Resource" id="Resource_0ayty"]
+script = ExtResource("2_e4duu")
+phase = 0
+effect = &"arcane_burst"
+time = 0.48
+offset = Vector2(180, 0)
+scale = 0.55
+color = Color(0.6, 0.25, 0.95, 1)
+
+[resource]
+script = ExtResource("1_7t4e2")
+id = &"neural_distortion"
+steps = Array[ExtResource("2_e4duu")]([SubResource("Resource_fqjli"), SubResource("Resource_uwjg4"), SubResource("Resource_fyisd"), SubResource("Resource_rpr5p"), SubResource("Resource_0ayty")])

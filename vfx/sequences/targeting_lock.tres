@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_b8o35"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_w6r6q"]
+
+[sub_resource type="Resource" id="Resource_4h1yo"]
+script = ExtResource("2_w6r6q")
+phase = 0
+effect = &"charge_circle"
+scale = 0.55
+color = Color(1, 0.2, 0.2, 1)
+duration = 0.4
+
+[sub_resource type="Resource" id="Resource_pi2fp"]
+script = ExtResource("2_w6r6q")
+scale = 0.6
+rotation = -5.0
+color = Color(1, 0.2, 0.2, 1)
+hit_stop = 0.05
+
+[sub_resource type="Resource" id="Resource_r0md8"]
+script = ExtResource("2_w6r6q")
+effect = &"lightning_burst"
+time = 0.04
+scale = 0.5
+color = Color(1, 0.2, 0.2, 1)
+duration = 0.4
+
+[sub_resource type="Resource" id="Resource_jqbis"]
+script = ExtResource("2_w6r6q")
+effect = &"shockwave"
+time = 0.1
+scale = 0.55
+pulse = 0.5
+
+[resource]
+script = ExtResource("1_b8o35")
+id = &"targeting_lock"
+steps = Array[ExtResource("2_w6r6q")]([SubResource("Resource_4h1yo"), SubResource("Resource_pi2fp"), SubResource("Resource_r0md8"), SubResource("Resource_jqbis")])

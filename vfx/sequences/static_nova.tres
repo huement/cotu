@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VFXSequence" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_4pdkj"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_wfn43"]
+
+[sub_resource type="Resource" id="Resource_5fo53"]
+script = ExtResource("2_wfn43")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+scale = 0.9
+color = Color(1, 0.85, 0.3, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_binsv"]
+script = ExtResource("2_wfn43")
+effect = &"lightning_burst"
+scale = 0.8
+color = Color(1, 0.85, 0.3, 1)
+pulse = 1.0
+
+[sub_resource type="Resource" id="Resource_4wfgp"]
+script = ExtResource("2_wfn43")
+effect = &"shockwave"
+time = 0.1
+scale = 0.6
+
+[resource]
+script = ExtResource("1_4pdkj")
+id = &"static_nova"
+steps = Array[ExtResource("2_wfn43")]([SubResource("Resource_5fo53"), SubResource("Resource_binsv"), SubResource("Resource_4wfgp")])

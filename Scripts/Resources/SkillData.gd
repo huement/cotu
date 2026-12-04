@@ -37,6 +37,9 @@ enum EffectType {
 @export var attack_vfx: SpriteFrames
 ## Optional battle animation name (ThrowAnimator clip, WeaponAnimator clip, or spell VFX).
 @export var animation: String = "NONE"
+## Shader VFX template (res://vfx/sequences/<id>.tres) from the CSV `shader` column. null = the
+## default shader effects for this ability.
+@export var vfx_sequence: VFXSequence
 
 @export_group("Cost & Targeting")
 @export var energy_cost: int = 0

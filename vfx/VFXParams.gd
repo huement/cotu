@@ -12,6 +12,7 @@ extends RefCounted
 ##   "intensity": float     -> shader `intensity`
 ##   "scale": float         uniform node scale multiplier
 ##   "size": float          quad side (px for screen effects, metres for world effects)
+##   "rotation": float      degrees, clockwise (screen effects only)
 ##   "seed": float          -> shader `seed` (randomised per play when absent)
 ##   "shader": Dictionary   raw uniform overrides {uniform_name: value}
 ##   "free_on_finish": bool

@@ -421,7 +421,7 @@ transform = Transform3D(-2.6, 0, -3.9258907e-07, 0, 2.6, 0, 3.9258907e-07, 0, -2
 script = ExtResource("16_o6h75")
 target_dungeon_scene = "uid://bwdxpphry601f"
 prompt_text = "Pass through the Gate into the VEROWOOD ?"
-required_level = 5
+required_shards = 3
 
 [node name="StoneGate_GreenGrove" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(0.055459723, 0, -1.9992309, 0, 2, 0, 1.9992309, 0, 0.055459723, 7.0478134, 0, 33.180702)
@@ -441,7 +441,7 @@ transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 31.6
 script = ExtResource("16_o6h75")
 target_dungeon_scene = "uid://dyftx0kemcc88"
 prompt_text = "Pass through the Gate and onto the STONE ARK TRAIL ?"
-required_level = 3
+required_shards = 2
 
 [node name="StoneGate3" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -42.838867, 0, -179.31586)
@@ -449,7 +449,6 @@ script = ExtResource("16_o6h75")
 prompt_text = "Exit Deep Woods for the LESSER WILDS ?"
 locked_message = "This area is not part of the current demo."
 locked_title = "Not In The Demo"
-required_level = 10
 
 [node name="StoneGate4" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(2.3, 0, 0, 0, 2.3, 0, 0, 0, 2.3, -51.992897, 0, -5.0835824)
@@ -457,7 +456,7 @@ script = ExtResource("16_o6h75")
 target_dungeon_scene = "res://Scenes/BrokenBoneMarsh.tscn"
 arrival_point_name = "SpawnPoint_BrokenBoneMarsh"
 prompt_text = "Wetlands ahead. Head to the BROKEN BONE MARSH?"
-required_level = 2
+required_shards = 1
 
 [node name="GroundMist" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.78273, 0.4, 16.88937)

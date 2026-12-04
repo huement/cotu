@@ -769,6 +769,7 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 		return
 
 	# Cast VFX once, then wind up
+	SignalBus.ability_vfx_started.emit(ability, caster.is_player, targets.size())
 	var anim_name: String = throw_anim_override
 	if anim_name.is_empty():
 		anim_name = str(ability.get("animation")) if "animation" in ability else "NONE"

@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://bwdvnttgws0wt"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://bwdvnttgws0wt"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_cnv51"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/radiant_smite.png" id="1_75a3f"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_5nx16"]
+[ext_resource type="Resource" path="res://vfx/sequences/radiant_smite.tres" id="3_r52uy"]
 
 [resource]
-script = ExtResource("1_cnv51")
+script = ExtResource("2_5nx16")
 spell_id = "sp_radiant_smite"
 spell_name = "Radiant Smite"
 spellbook = 1
 tier = 3
 description = "Smites hostiles with a burst of holy solar energy."
 icon_path = "res://ui/icons/spells/radiant_smite.png"
+icon = ExtResource("1_75a3f")
 energy_cost = 10
 target_type = 1
 element = 4
@@ -18,3 +21,4 @@ class_locked = true
 base_amount = 22
 stat_scaling = "PIE"
 animation = "AIR"
+vfx_sequence = ExtResource("3_r52uy")

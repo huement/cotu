@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://be000qvbfu5ny"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://be000qvbfu5ny"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_4x5yq"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/psychic_wave.png" id="1_tpdkm"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_aukto"]
+[ext_resource type="Resource" path="res://vfx/sequences/psychic_wave.tres" id="3_066hr"]
 
 [resource]
-script = ExtResource("1_4x5yq")
+script = ExtResource("2_aukto")
 spell_id = "sp_psychic_wave"
 spell_name = "Psychic Wave"
 spellbook = 3
 tier = 2
 description = "Emits a mental concussive pulse that can stun all hostiles."
 icon_path = "res://ui/icons/spells/psychic_wave.png"
+icon = ExtResource("1_tpdkm")
 energy_cost = 8
 target_type = 1
 element = 7
@@ -19,3 +22,4 @@ var_multiplier = 0.4
 stat_scaling = "PER"
 status_effect = "eff_stun_2"
 animation = "BOLT"
+vfx_sequence = ExtResource("3_066hr")

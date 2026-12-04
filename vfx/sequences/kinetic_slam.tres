@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_h35fy"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_xlyrg"]
+
+[sub_resource type="Resource" id="Resource_o1lbe"]
+script = ExtResource("2_xlyrg")
+effect = &"shockwave"
+offset = Vector2(0, 10)
+scale = 1.1
+hit_stop = 0.08
+pulse = 0.7
+
+[sub_resource type="Resource" id="Resource_geas7"]
+script = ExtResource("2_xlyrg")
+effect = &"fire_burst"
+time = 0.12
+offset = Vector2(-45, -10)
+scale = 0.45
+color = Color(1, 0.85, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_0jxoq"]
+script = ExtResource("2_xlyrg")
+effect = &"fire_burst"
+time = 0.2
+offset = Vector2(45, 15)
+scale = 0.45
+color = Color(1, 0.85, 0.3, 1)
+
+[sub_resource type="Resource" id="Resource_qbfnc"]
+script = ExtResource("2_xlyrg")
+effect = &"lightning_burst"
+time = 0.24
+offset = Vector2(0, -40)
+scale = 0.4
+color = Color(1, 0.85, 0.3, 1)
+duration = 0.45
+
+[resource]
+script = ExtResource("1_h35fy")
+id = &"kinetic_slam"
+steps = Array[ExtResource("2_xlyrg")]([SubResource("Resource_o1lbe"), SubResource("Resource_geas7"), SubResource("Resource_0jxoq"), SubResource("Resource_qbfnc")])

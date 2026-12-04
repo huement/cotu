@@ -11,24 +11,25 @@ extends DungeonInteractable
 @export var locked_title: String = "Coming Soon"
 
 @export_group("Zone Unlock")
-## Party must reach this level before the gate opens. 0 = no level requirement.
-## Checked against GameState.get_party_level() (highest living member).
-@export_range(0, 99) var required_level: int = 0
-## Shown when the party is underleveled. Empty = a default "need level X" message.
-@export_multiline var underleveled_message: String = ""
-@export var underleveled_title: String = "Sealed Gate"
+## Total Arcanum Shards the party must have collected before the gate opens. 0 = no requirement.
+## Checked against ShardLedger.collected_count() (every shard picked up so far, saved with the game).
+@export_range(0, 99) var required_shards: int = 0
+## Shown when the party has too few shards. Empty = a default "need X shards" message.
+## Either way the party's shard count is added underneath.
+@export_multiline var shards_needed_message: String = ""
+@export var shards_needed_title: String = "Sealed Gate"
 
 
 func interact(_player: Node3D) -> void:
 	_open_confirmation_ui()
 
 
-## True when the gate will offer travel (not hard-locked and level requirement met).
+## True when the gate will offer travel (not hard-locked and shard requirement met).
 ## Extend later for named zone unlocks / quest flags.
 func is_unlocked() -> bool:
 	if not locked_message.is_empty():
 		return false
-	if required_level > 0 and _get_party_level() < required_level:
+	if not _has_enough_shards():
 		return false
 	return true
 
@@ -37,8 +38,8 @@ func _open_confirmation_ui() -> void:
 	if not locked_message.is_empty():
 		_show_message(locked_title, locked_message)
 		return
-	if required_level > 0 and _get_party_level() < required_level:
-		_show_message(underleveled_title, _underleveled_text())
+	if not _has_enough_shards():
+		_show_message(shards_needed_title, _shards_needed_text())
 		return
 	if is_instance_valid(SignalBus):
 		SignalBus.popup_requested.emit(&"CONFIRMATION", {
@@ -59,24 +60,27 @@ func _show_message(title: String, message: String) -> void:
 		})
 
 
-func _underleveled_text() -> String:
-	if not underleveled_message.is_empty():
-		return underleveled_message
-	var party_level: int = _get_party_level()
-	return "An old ward seals this gate. Your party must reach level %d before it will open.\n(Party level: %d)" % [
-		required_level, party_level
+func _has_enough_shards() -> bool:
+	return required_shards <= 0 or _get_shards_collected() >= required_shards
+
+
+func _shards_needed_text() -> String:
+	var collected: int = _get_shards_collected()
+	var count_line: String = "(Shards collected: %d / %d)" % [collected, required_shards]
+	if not shards_needed_message.is_empty():
+		return "%s\n%s" % [shards_needed_message, count_line]
+	var noun: String = "Arcanum Shard" if required_shards == 1 else "Arcanum Shards"
+	return "An old ward seals this gate. It will only yield to a party carrying %d %s.\n%s" % [
+		required_shards, noun, count_line
 	]
 
 
-func _get_party_level() -> int:
-	var gs: Node = get_tree().root.get_node_or_null("GameState")
-	if is_instance_valid(gs) and gs.has_method("get_party_level"):
-		return int(gs.call("get_party_level"))
-	return 0
+func _get_shards_collected() -> int:
+	return ShardLedger.collected_count()
 
 
 func _on_descend_confirmed() -> void:
-	# Re-check in case level/state changed while the popup was open.
+	# Re-check in case shards/state changed while the popup was open.
 	if not is_unlocked():
 		return
 	var am: Node = get_tree().root.get_node_or_null("AudioManager")

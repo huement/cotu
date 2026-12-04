@@ -81,7 +81,7 @@ const SPELL_ANIM_COLORS: Dictionary = {
 ## Order matters: blunt / ranged / thrown are checked before the blade words, because
 ## e.g. "unarmed_swing" contains "swing".
 const THROW_WORDS: PackedStringArray = ["throw", "potion", "flask", "bomb"]
-const BLUNT_WORDS: PackedStringArray = ["unarmed", "punch", "fist", "kick", "bash", "staff", "hammer", "mace", "club", "maul"]
+const BLUNT_WORDS: PackedStringArray = ["unarmed", "punch", "fist", "kick", "bash", "staff", "hammer", "mace", "club", "maul", "lute"]
 const RANGED_WORDS: PackedStringArray = ["bow", "shot", "arrow", "gun", "sling"]
 const BLADE_WORDS: PackedStringArray = ["sword", "slash", "katana", "blade", "dagger", "knife", "axe", "claw", "scythe", "spear", "swing", "cut"]
 
