@@ -46,6 +46,9 @@ enum EffectType {
 @export var status_effect: String = "NONE" # Replaced enum with String ID
 @export var duration: int = 1
 @export var animation: String = "NONE"
+## Shader VFX template (res://vfx/sequences/<id>.tres) from the CSV `shader` column. null = the
+## default shader effects for this ability.
+@export var vfx_sequence: VFXSequence
 
 ## Calculates spell potency using Base + Random Variance + Caster Stat Bonus
 func calculate_potency(caster_stat_value: int) -> int:

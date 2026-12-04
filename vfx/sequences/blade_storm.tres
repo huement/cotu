@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VFXSequence" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_efirp"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_gmutb"]
+
+[sub_resource type="Resource" id="Resource_mog6s"]
+script = ExtResource("2_gmutb")
+scale = 0.6
+rotation = -40.0
+hit_stop = 0.05
+
+[sub_resource type="Resource" id="Resource_xie6c"]
+script = ExtResource("2_gmutb")
+time = 0.06
+offset = Vector2(0, 20)
+scale = 0.6
+rotation = 115.0
+
+[sub_resource type="Resource" id="Resource_xehe2"]
+script = ExtResource("2_gmutb")
+effect = &"shockwave"
+time = 0.14
+scale = 0.5
+
+[resource]
+script = ExtResource("1_efirp")
+id = &"blade_storm"
+steps = Array[ExtResource("2_gmutb")]([SubResource("Resource_mog6s"), SubResource("Resource_xie6c"), SubResource("Resource_xehe2")])
