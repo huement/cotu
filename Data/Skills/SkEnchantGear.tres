@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
 [ext_resource type="Texture2D" path="res://ui/icons/skills/enchant_gear.png" id="1_d60ms"]
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_w15mn"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_r1yq1"]
 
 [resource]
-script = ExtResource("1_w15mn")
+script = ExtResource("2_r1yq1")
 skill_id = "sk_enchant_gear"
 skill_name = "Rune Imbuement"
 skill_type = 2

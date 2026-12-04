@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Texture2D" path="res://ui/icons/skills/super_strike.png" id="1_aaqmb"]
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_h4v3f"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/super_strike.png" id="1_m4sos"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_tv0yy"]
+[ext_resource type="Resource" path="res://vfx/sequences/overdrive_strike.tres" id="3_3cki1"]
 
 [resource]
-script = ExtResource("1_h4v3f")
+script = ExtResource("2_tv0yy")
 skill_id = "sk_super_strike"
 skill_name = "Overdrive Strike"
 description = "Channels kinetic energy into a devastating melee blow that pierces heavy armor."
 icon_path = "res://ui/icons/skills/super_strike.png"
-icon = ExtResource("1_aaqmb")
+icon = ExtResource("1_m4sos")
 animation = "OVERDRIVE"
+vfx_sequence = ExtResource("3_3cki1")
 energy_cost = 4
 effect_amount = 25
 element = 2

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_7l6by"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_814h8"]
+
+[sub_resource type="Resource" id="Resource_qd73j"]
+script = ExtResource("2_814h8")
+effect = &"shockwave"
+offset = Vector2(-30, 0)
+scale = 0.8
+hit_stop = 0.06
+
+[sub_resource type="Resource" id="Resource_t68d0"]
+script = ExtResource("2_814h8")
+effect = &"shockwave"
+time = 0.12
+offset = Vector2(30, 20)
+pulse = 0.9
+
+[sub_resource type="Resource" id="Resource_vawqa"]
+script = ExtResource("2_814h8")
+effect = &"fire_burst"
+time = 0.22
+offset = Vector2(-30, 0)
+scale = 0.5
+color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_1jqsl"]
+script = ExtResource("2_814h8")
+effect = &"fire_burst"
+time = 0.3
+offset = Vector2(30, 20)
+scale = 0.55
+color = Color(1, 0.45, 0.1, 1)
+
+[resource]
+script = ExtResource("1_7l6by")
+id = &"seismic_palm"
+steps = Array[ExtResource("2_814h8")]([SubResource("Resource_qd73j"), SubResource("Resource_t68d0"), SubResource("Resource_vawqa"), SubResource("Resource_1jqsl")])

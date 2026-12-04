@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_kq27x"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_vkmqc"]
+
+[sub_resource type="Resource" id="Resource_14hew"]
+script = ExtResource("2_vkmqc")
+offset = Vector2(-15, 0)
+scale = 0.65
+rotation = -40.0
+color = Color(0.55, 0.8, 1, 1)
+hit_stop = 0.05
+
+[sub_resource type="Resource" id="Resource_gphvv"]
+script = ExtResource("2_vkmqc")
+time = 0.06
+offset = Vector2(15, 10)
+scale = 0.65
+rotation = 40.0
+color = Color(0.55, 0.8, 1, 1)
+flip = true
+
+[sub_resource type="Resource" id="Resource_0bp36"]
+script = ExtResource("2_vkmqc")
+effect = &"ice_burst"
+time = 0.14
+offset = Vector2(-15, 0)
+scale = 0.4
+color = Color(0.55, 0.8, 1, 1)
+
+[sub_resource type="Resource" id="Resource_1jsl6"]
+script = ExtResource("2_vkmqc")
+effect = &"ice_burst"
+time = 0.2
+offset = Vector2(15, 10)
+scale = 0.4
+color = Color(0.55, 0.8, 1, 1)
+pulse = 0.5
+
+[resource]
+script = ExtResource("1_kq27x")
+id = &"deadly_throw"
+steps = Array[ExtResource("2_vkmqc")]([SubResource("Resource_14hew"), SubResource("Resource_gphvv"), SubResource("Resource_0bp36"), SubResource("Resource_1jsl6")])
