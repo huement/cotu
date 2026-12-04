@@ -13,13 +13,33 @@ enum TreeType {
 	CONE
 }
 
+const VISUAL_NODE_NAME: String = "_ActiveTreeVisual"
+const MODEL_SCALE: Vector3 = Vector3(2.8, 2.8, 2.8)
+
+const TREE_SCENES: Dictionary = {
+	TreeType.TALL_DARK: "res://resources/Environment/Trees/pixel/pixel_tree_tall_dark.glb",
+	TreeType.PLATEAU_DARK: "res://resources/Environment/Trees/pixel/pixel_tree_plateau_dark.glb",
+	TreeType.PINE_TALL: "res://resources/Environment/Trees/pixel/pixel_tree_pine_tall.glb",
+	TreeType.PINE_ROUND: "res://resources/Environment/Trees/pixel/pixel_tree_pine_round.glb",
+	TreeType.PINE_GROUND: "res://resources/Environment/Trees/pixel/pixel_tree_pine_ground.glb",
+	TreeType.OAK_FALL: "res://resources/Environment/Trees/pixel/pixel_tree_oak_fall.glb",
+	TreeType.OAK_DARK: "res://resources/Environment/Trees/pixel/pixel_tree_oak_dark.glb",
+	TreeType.DETAILED_DARK: "res://resources/Environment/Trees/pixel/pixel_tree_detailed_dark.glb",
+	TreeType.CONE: "res://resources/Environment/Trees/pixel/pixel_tree_cone.glb",
+}
+
+static var _scene_cache: Dictionary = {}
+
 ## World-space trunk radius used for movement blocking (ignores visual scale).
 @export var collision_radius: float = 0.7
 
 @export var tree_type: TreeType = TreeType.TALL_DARK:
 	set(value):
 		tree_type = value
-		_update_visibility()
+		if is_inside_tree():
+			_update_visibility()
+
+var _loaded_scene_path: String = ""
 
 func _ready() -> void:
 	_update_visibility()
@@ -48,21 +68,40 @@ func _normalize_collision_scale() -> void:
 		shape_node.shape = unique_shape
 
 func _update_visibility() -> void:
-	# The old nine Kenney shapes collapse onto three pixel meshes. The enum
-	# values stay so maps that already picked a tree_type do not move.
-	var mesh_for_type: Dictionary = {
-		TreeType.TALL_DARK: "tree_pine",
-		TreeType.PINE_TALL: "tree_pine",
-		TreeType.DETAILED_DARK: "tree_pine",
-		TreeType.CONE: "tree_pine",
-		TreeType.PLATEAU_DARK: "tree_oak",
-		TreeType.PINE_ROUND: "tree_oak",
-		TreeType.OAK_FALL: "tree_oak",
-		TreeType.OAK_DARK: "tree_oak",
-		TreeType.PINE_GROUND: "tree_bush",
-	}
-	var shown: String = str(mesh_for_type.get(tree_type, "tree_pine"))
-	for node_name: String in ["tree_pine", "tree_oak", "tree_bush"]:
-		var node: Node3D = get_node_or_null(node_name) as Node3D
-		if node:
-			node.visible = node.name == shown
+	var scene_path: String = str(TREE_SCENES.get(tree_type, TREE_SCENES[TreeType.TALL_DARK]))
+	var existing: Node = get_node_or_null(VISUAL_NODE_NAME)
+	if existing != null and _loaded_scene_path == scene_path:
+		return
+	if existing != null:
+		existing.queue_free()
+
+	var packed: PackedScene = _scene_cache.get(scene_path) as PackedScene
+	if packed == null:
+		packed = load(scene_path) as PackedScene
+		if packed != null:
+			_scene_cache[scene_path] = packed
+	if packed == null:
+		return
+
+	var visual: Node3D = packed.instantiate() as Node3D
+	if visual == null:
+		return
+	visual.name = VISUAL_NODE_NAME
+	visual.scale = MODEL_SCALE
+	_enforce_pixel_filter(visual)
+	add_child(visual)
+	visual.owner = null
+	_loaded_scene_path = scene_path
+
+func _enforce_pixel_filter(root: Node) -> void:
+	if root is MeshInstance3D:
+		var mi := root as MeshInstance3D
+		if mi.material_override is BaseMaterial3D:
+			(mi.material_override as BaseMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		if mi.mesh != null:
+			for i: int in range(mi.mesh.get_surface_count()):
+				var mat := mi.mesh.surface_get_material(i)
+				if mat is BaseMaterial3D:
+					(mat as BaseMaterial3D).texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	for child in root.get_children():
+		_enforce_pixel_filter(child)

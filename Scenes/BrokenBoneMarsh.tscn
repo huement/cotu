@@ -22,6 +22,7 @@
 [ext_resource type="Script" uid="uid://co4g3bvthj4xk" path="res://Scripts/Environment/StoneGate.gd" id="20_mj1w0"]
 [ext_resource type="Resource" uid="uid://bitt1s0menqci" path="res://Data/Items/Consumables/PotHp25.tres" id="21_cxvml"]
 [ext_resource type="PackedScene" uid="uid://cltube2ajn7vj" path="res://Scenes/Environment/CryptHole.tscn" id="21_mj1w0"]
+[ext_resource type="PackedScene" path="res://puzzles/scenes/PetalsRosePuzzle.tscn" id="22_petals"]
 [ext_resource type="PackedScene" uid="uid://2888qpfm161f" path="res://Scenes/Environment/SignPost.tscn" id="22_be6jw"]
 [ext_resource type="Resource" uid="uid://cuketg4iwfcf0" path="res://Data/Items/Consumables/PotGroupHp50.tres" id="22_xlp46"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="23_sywan"]
@@ -477,6 +478,10 @@ transform = Transform3D(-0.12909953, 0, -0.15275246, 0, 0.2, 0, 0.15275246, 0, -
 target_dungeon_scene = "res://Scenes/Caves/BrokenBoneMarshCave.tscn"
 arrival_point_name = "ExitArrival"
 prompt_text = "The broken bridge is impassable. A crypt here leads into the caves beneath the river. Climb down and cross underground?"
+is_locked = true
+lock_puzzle_scene = ExtResource("22_petals")
+puzzle_title = "THE ROSE CRYPT"
+puzzle_hint = "Five stone dice are carved into the sealed crypt slab beneath a thorny rose. How many petals around the rose?"
 object_id = "brokenbonemarsh_crypt_east"
 snap_to_floor_center = false
 
