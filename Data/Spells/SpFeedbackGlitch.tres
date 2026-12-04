@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://cncaxhjrfd0ab"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://cncaxhjrfd0ab"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_fo08p"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/feedback_glitch.png" id="1_hrhbd"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_227hd"]
+[ext_resource type="Resource" path="res://vfx/sequences/feedback_glitch.tres" id="3_rtjac"]
 
 [resource]
-script = ExtResource("1_fo08p")
+script = ExtResource("2_227hd")
 spell_id = "sp_feedback_glitch"
 spell_name = "Feedback Glitch"
 spellbook = 3
 tier = 2
 description = "Drains energy from an opponent and disrupts their spellcasting."
 icon_path = "res://ui/icons/spells/feedback_glitch.png"
+icon = ExtResource("1_hrhbd")
 energy_cost = 6
 element = 7
 requirement = 1
@@ -19,3 +22,4 @@ var_multiplier = 0.3
 stat_scaling = "PER"
 duration = 3
 animation = "BOLT"
+vfx_sequence = ExtResource("3_rtjac")
