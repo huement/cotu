@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_2t08w"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_03fug"]
+
+[sub_resource type="Resource" id="Resource_3djs7"]
+script = ExtResource("2_03fug")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+scale = 1.3
+color = Color(0.6, 0.25, 0.95, 1)
+duration = 0.4
+
+[sub_resource type="Resource" id="Resource_41ado"]
+script = ExtResource("2_03fug")
+phase = 0
+effect = &"arcane_burst"
+time = 0.18
+anchor = 2
+scale = 1.6
+color = Color(0.6, 0.25, 0.95, 1)
+intensity = 0.6
+
+[sub_resource type="Resource" id="Resource_a8fbx"]
+script = ExtResource("2_03fug")
+effect = &"arcane_burst"
+scale = 1.1
+color = Color(0.6, 0.25, 0.95, 1)
+hit_stop = 0.08
+pulse = 1.4
+
+[sub_resource type="Resource" id="Resource_3doim"]
+script = ExtResource("2_03fug")
+effect = &"fire_burst"
+time = 0.1
+scale = 0.75
+color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="Resource" id="Resource_8wah4"]
+script = ExtResource("2_03fug")
+effect = &"shockwave"
+time = 0.16
+color = Color(0.6, 0.25, 0.95, 1)
+
+[resource]
+script = ExtResource("1_2t08w")
+id = &"arcane_cataclysm"
+steps = Array[ExtResource("2_03fug")]([SubResource("Resource_3djs7"), SubResource("Resource_41ado"), SubResource("Resource_a8fbx"), SubResource("Resource_3doim"), SubResource("Resource_8wah4")])

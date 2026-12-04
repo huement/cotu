@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://djl4t41tion0u"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://djl4t41tion0u"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_t46pl"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/neurotoxin_gas.png" id="1_g78yw"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_4mkb5"]
+[ext_resource type="Resource" path="res://vfx/sequences/neurotoxin_gas.tres" id="3_jxtlx"]
 
 [resource]
-script = ExtResource("1_t46pl")
+script = ExtResource("2_4mkb5")
 spell_id = "sp_neurotoxin_gas"
 spell_name = "Neurotoxin Gas"
 spellbook = 2
 tier = 2
 description = "Deploys toxic fumes that poison enemy ranks over time."
 icon_path = "res://ui/icons/spells/neurotoxin_gas.png"
+icon = ExtResource("1_g78yw")
 energy_cost = 7
 target_type = 1
 element = 6
@@ -19,3 +22,4 @@ var_multiplier = 0.4
 status_effect = "eff_poison_2"
 duration = 5
 animation = "DARK"
+vfx_sequence = ExtResource("3_jxtlx")

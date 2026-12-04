@@ -80,6 +80,9 @@ signal screen_slice_requested()
 ## &"fire_burst". target: Vector2 screen px, Vector3, Node2D/Node3D/Control, enemy id String, or null
 ## (enemy row). params: see VFXParams (duration, delay, color, intensity, scale, shader{}...).
 signal vfx_requested(effect_id: StringName, target: Variant, params: Dictionary)
+## CombatManager: a skill / spell is being used (before its animation signals). VFXManager plays the
+## ability's VFXSequence template (SkillData / SpellData.vfx_sequence) if it has one.
+signal ability_vfx_started(ability: Resource, caster_is_player: bool, target_count: int)
 ## One big slash on the exploration HUD (environmental hazards)
 signal hazard_slash_requested()
 # Weapon Animation & Impact Synchronization

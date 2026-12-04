@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://bbo35xludmfpk"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://bbo35xludmfpk"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_s83x3"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/adrenaline_surge.png" id="1_st7nh"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_mvqs6"]
+[ext_resource type="Resource" path="res://vfx/sequences/adrenaline_surge.tres" id="3_y0j5e"]
 
 [resource]
-script = ExtResource("1_s83x3")
+script = ExtResource("2_mvqs6")
 spell_id = "sp_adrenaline_surge"
 spell_name = "Adrenaline Surge"
 spellbook = 1
 description = "Injects combat stimulants into an ally to boost action speed."
 icon_path = "res://ui/icons/spells/adrenaline_surge.png"
+icon = ExtResource("1_st7nh")
 energy_cost = 5
 target_type = 2
 element = 5
@@ -20,3 +23,4 @@ stat_scaling = "PIE"
 status_effect = "eff_speed_up_1"
 duration = 3
 animation = "LIFE"
+vfx_sequence = ExtResource("3_y0j5e")

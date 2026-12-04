@@ -1,16 +1,18 @@
 [gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_35jmo"]
-[ext_resource type="Texture2D" path="res://ui/icons/skills/acid_spit.png" id="1_y1ghr"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/acid_spit.png" id="1_tbidi"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_mae2g"]
+[ext_resource type="Resource" path="res://vfx/sequences/plasma_spit.tres" id="3_8egnc"]
 
 [resource]
-script = ExtResource("1_35jmo")
+script = ExtResource("2_mae2g")
 skill_id = "sk_acid_spit"
 skill_name = "Plasma Spit"
 description = "Racial Skill (Savannah): Unleashes a fierce acid-spit spray across all foes."
 icon_path = "res://ui/icons/skills/acid_spit.png"
-icon = ExtResource("1_y1ghr")
+icon = ExtResource("1_tbidi")
 animation = "ACID_SPIT"
+vfx_sequence = ExtResource("3_8egnc")
 energy_cost = 5
 target_type = 1
 effect_amount = 16

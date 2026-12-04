@@ -67,6 +67,8 @@ func configure(params: Dictionary) -> void:
 	size_px = VFXParams.get_float(params, "size", size_px)
 	free_on_finish = VFXParams.get_bool(params, "free_on_finish", free_on_finish)
 	_seed = VFXParams.get_float(params, "seed", -1.0)
+	# Degrees, clockwise. Every play resets it (pooled instances never keep the last angle).
+	rotation_degrees = 0.0 if fullscreen else VFXParams.get_float(params, "rotation", 0.0)
 	var overrides: Dictionary = VFXParams.get_dict(params, "shader")
 	if not overrides.is_empty():
 		shader_overrides = shader_overrides.duplicate()

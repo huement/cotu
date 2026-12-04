@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_8j821"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_dt8ei"]
+
+[sub_resource type="Resource" id="Resource_g7inx"]
+script = ExtResource("2_dt8ei")
+phase = 0
+effect = &"shockwave"
+anchor = 1
+scale = 1.4
+color = Color(0.62, 0.6, 0.66, 1)
+
+[sub_resource type="Resource" id="Resource_73qet"]
+script = ExtResource("2_dt8ei")
+phase = 0
+effect = &"arcane_burst"
+time = 0.12
+anchor = 1
+offset = Vector2(-90, 0)
+scale = 1.2
+color = Color(0.62, 0.6, 0.66, 1)
+
+[sub_resource type="Resource" id="Resource_hi385"]
+script = ExtResource("2_dt8ei")
+phase = 0
+effect = &"arcane_burst"
+time = 0.2
+anchor = 1
+offset = Vector2(90, 0)
+scale = 1.2
+color = Color(0.62, 0.6, 0.66, 1)
+
+[sub_resource type="Resource" id="Resource_i0rll"]
+script = ExtResource("2_dt8ei")
+phase = 0
+effect = &"arcane_burst"
+time = 0.3
+anchor = 1
+scale = 1.4
+color = Color(0.62, 0.6, 0.66, 1)
+
+[resource]
+script = ExtResource("1_8j821")
+id = &"smoke_screen"
+steps = Array[ExtResource("2_dt8ei")]([SubResource("Resource_g7inx"), SubResource("Resource_73qet"), SubResource("Resource_hi385"), SubResource("Resource_i0rll")])

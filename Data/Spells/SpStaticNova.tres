@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://wr8f7kjr3utt"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://wr8f7kjr3utt"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_at8m4"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/static_nova.png" id="1_tsr85"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_agjya"]
+[ext_resource type="Resource" path="res://vfx/sequences/static_nova.tres" id="3_7440g"]
 
 [resource]
-script = ExtResource("1_at8m4")
+script = ExtResource("2_agjya")
 spell_id = "sp_static_nova"
 spell_name = "Static Nova"
 tier = 2
 description = "Discharges an EMP wave across all hostiles with a chance to stun."
 icon_path = "res://ui/icons/spells/static_nova.png"
+icon = ExtResource("1_tsr85")
 energy_cost = 7
 target_type = 1
 element = 1
@@ -17,3 +20,4 @@ base_amount = 10
 var_multiplier = 0.4
 status_effect = "eff_stun_2"
 animation = "FIRE"
+vfx_sequence = ExtResource("3_7440g")

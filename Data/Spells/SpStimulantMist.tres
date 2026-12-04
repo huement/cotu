@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://cnqbonjr63l5y"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://cnqbonjr63l5y"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_oyu2l"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/stimulant_mist.png" id="1_0da25"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_k81op"]
+[ext_resource type="Resource" path="res://vfx/sequences/stimulant_mist.tres" id="3_feo66"]
 
 [resource]
-script = ExtResource("1_oyu2l")
+script = ExtResource("2_k81op")
 spell_id = "sp_stimulant_mist"
 spell_name = "Stimulant Mist"
 spellbook = 2
 tier = 2
 description = "Releases airborne restoratives to patch up an ally's HP and Energy."
 icon_path = "res://ui/icons/spells/stimulant_mist.png"
+icon = ExtResource("1_0da25")
 energy_cost = 6
 target_type = 2
 element = 5
@@ -18,3 +21,4 @@ effect_type = 1
 var_multiplier = 0.3
 duration = 2
 animation = "LIFE"
+vfx_sequence = ExtResource("3_feo66")

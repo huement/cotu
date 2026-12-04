@@ -93,7 +93,7 @@ func test_pulse_strength_zero_is_noop() -> void:
 
 func test_connects_to_signal_bus() -> void:
 	_mgr.call(&"_connect_signal_bus")
-	for sig: StringName in [&"combat_started", &"combat_ended", &"spell_vfx_requested", &"weapon_swing_requested", &"weapon_impact_occurred", &"vfx_requested"]:
+	for sig: StringName in [&"combat_started", &"combat_ended", &"spell_vfx_requested", &"weapon_swing_requested", &"enemy_damaged_visual", &"vfx_requested"]:
 		assert_gt(SignalBus.get_signal_connection_list(sig).filter(
 			func(c: Dictionary) -> bool: return (c["callable"] as Callable).get_object() == _mgr).size(), 0, "listens to %s" % sig)
 
@@ -108,7 +108,7 @@ func test_combat_flow() -> void:
 	# charge circle + lightning burst + chromatic pulse
 	assert_eq(int(_mgr.call(&"active_count")), 3)
 	_mgr.call(&"_on_weapon_swing_requested", "sword_swing")
-	_mgr.call(&"_on_weapon_impact_occurred")
+	_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 12)
 	assert_true(bool(_mgr.call(&"is_hit_stopped")), "blade impact hit-stops")
 	assert_eq(int(_mgr.call(&"active_count")), 4)
 	_mgr.call(&"_on_vfx_requested", VFXRegistry.ICE_BURST, null, {})
@@ -124,3 +124,40 @@ func test_heal_spell_lands_on_party_side() -> void:
 	_mgr.call(&"_on_spell_vfx_requested", "LIFE", ItemData.ElementalBase.LIFE)
 	# charge circle + burst, no chromatic pulse for heals
 	assert_eq(int(_mgr.call(&"active_count")), 2)
+
+
+func test_sword_and_katana_hits_slash_when_damage_lands() -> void:
+	_mgr.call(&"_on_combat_started", null, [], "NORTH")
+	for clip: String in ["sword_swing", "katana_swing"]:
+		_mgr.call(&"clear_all")
+		_mgr.call(&"_on_weapon_swing_requested", clip)
+		assert_eq(int(_mgr.call(&"active_count")), 0, "%s: nothing before the hit lands" % clip)
+		_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 10)
+		assert_eq(int(_mgr.call(&"active_count")), 1, "%s: slash on hit" % clip)
+		var node: VFXEffect2D = _mgr.get(&"_active")[0] as VFXEffect2D
+		assert_eq(node.effect_id, VFXRegistry.SLASH_ARC)
+		_mgr.call(&"end_hit_stop")
+
+
+func test_miss_or_no_swing_plays_nothing() -> void:
+	_mgr.call(&"_on_combat_started", null, [], "NORTH")
+	# Spell / DOT damage with no swing pending.
+	_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 10)
+	assert_eq(int(_mgr.call(&"active_count")), 0)
+	# A throw clears the pending swing.
+	_mgr.call(&"_on_weapon_swing_requested", "sword_swing")
+	_mgr.call(&"_on_throw_requested", "knife_throw")
+	_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 10)
+	assert_eq(int(_mgr.call(&"active_count")), 0)
+
+
+func test_all_enemy_swing_slashes_each_target_once() -> void:
+	_mgr.call(&"_on_combat_started", null, [], "NORTH")
+	_mgr.call(&"_on_weapon_swing_requested", "katana_swing")
+	for i: int in 3:
+		_mgr.call(&"_on_enemy_damaged_visual", "enemy_%d" % i, 10)
+	assert_eq(int(_mgr.call(&"active_count")), 3)
+	# Later damage (a DOT tick next turn) does not reuse the old swing.
+	_mgr.set(&"_first_hit_msec", Time.get_ticks_msec() - 5000)
+	_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 3)
+	assert_eq(int(_mgr.call(&"active_count")), 3)
