@@ -1,6 +1,6 @@
 # Documentation index
 
-Start with repo-root **`AGENTS.md`**. Then open the page for your task:
+Start with repo-root **`AGENTS.md`**, then **[SYSTEM_MAP.md](SYSTEM_MAP.md)** (every system, its files, done / partial / missing). Then open the page for your task:
 
 | Doc | Topic |
 |---|---|
@@ -10,7 +10,7 @@ Start with repo-root **`AGENTS.md`**. Then open the page for your task:
 | [BATTLES.md](BATTLES.md) | Row rules, ability execution, targets |
 | [SKILLS_AND_SPELLS.md](SKILLS_AND_SPELLS.md) | Skill/spell data |
 | [ITEMS_AND_LOOT.md](ITEMS_AND_LOOT.md) | Items, loot tables |
-| [STATUS.md](STATUS.md) | Broader systems overview (some sections older than COMBAT_README) |
+| [SYSTEM_MAP.md](SYSTEM_MAP.md) | What is built, where it lives, what is missing (read first) |
 | [LEVELING.md](LEVELING.md) | XP curves, level-up grants, skill/spell point cap |
 | [CAVE_LEVELS.md](CAVE_LEVELS.md) | Generated caves / transitions |
 | [DUNGEON_LEVELS.md](DUNGEON_LEVELS.md) | Room-part dungeons |
@@ -22,6 +22,7 @@ Start with repo-root **`AGENTS.md`**. Then open the page for your task:
 | [TILE_PIPELINE_README.md](TILE_PIPELINE_README.md) | Mesh libraries / tiles |
 | [AUDIO.md](AUDIO.md) | SFX checklist |
 | [STATUS_AUDIT.md](STATUS_AUDIT.md) | 2026-11 audit: what's broken / missing, prioritized |
-| [FIX.md](FIX.md) / [TODO.md](TODO.md) | Bugs and backlog |
+| [TODO.md](TODO.md) | Backlog |
+| [FIXES.md](FIXES.md) | Design notes for puzzles / shaders / VFX tasks |
 
 Narrative-only (open just for story / dialogue / lore writing, never for code): [BOSSES.md](BOSSES.md) boss lore beats, [../_extra/WORLD.md](../_extra/WORLD.md) world outline.

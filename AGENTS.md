@@ -5,6 +5,11 @@ Engine: **Godot 4.5.1**. Language: **GDScript 2.0**, strictly typed.
 
 This file is the shared briefing for every agent. Deep system docs live in `_documentation/`. Prefer those over guessing.
 
+> **Before claiming a system is missing, read [`_documentation/SYSTEM_MAP.md`](_documentation/SYSTEM_MAP.md).**
+> It lists every system (combat, spells, XP/leveling, gold, loot, shops, inventory, saves…), the files that own it,
+> and whether it is done, partial or missing. It also lists stale file names that no longer exist
+> (`world_turn_orchestrator.gd`, `combat_overlay.gd`, `models/`).
+
 ---
 
 ## Hard rules (do not violate)
@@ -92,7 +97,7 @@ icon references; new icons are generated and placed by the sibling `../icon_buil
 
 ### Combat (ATB)
 
-Canonical doc: **`_documentation/COMBAT_README.md`** (prefer over older “planning phase” wording in `STATUS.md`).
+Canonical doc: **`_documentation/COMBAT_README.md`** .
 
 Flow:
 
@@ -139,12 +144,13 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 
 | Task | Read first |
 |---|---|
+| What exists / where a system lives | `_documentation/SYSTEM_MAP.md` |
 | Combat formulas / targeting | `Scripts/Combat/*.gd` (each ≤ 210 LOC) + `tests/combat/` — not CombatManager |
 | Combat flow / abilities / turn meters | `_documentation/COMBAT_README.md`, `BATTLES.md` |
 | Skills / spells data shape | `_documentation/SKILLS_AND_SPELLS.md` |
 | XP / level-up / point grants | `_documentation/LEVELING.md`, `Data/Class_Progression.csv` |
 | Items / loot | `_documentation/ITEMS_AND_LOOT.md` |
-| Status effects | `_documentation/STATUS.md` (effects section) + `StatusEffectData.gd` |
+| Status effects | `_documentation/SYSTEM_MAP.md` (status row) + `StatusEffectData.gd`, `Data/status_effects.csv` |
 | Caves | `_documentation/CAVE_LEVELS.md` |
 | Dungeons | `_documentation/DUNGEON_LEVELS.md` |
 | Overworld links | `_documentation/OVERWORLD_TOPOLOGY.md` |
@@ -154,7 +160,7 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 | Tile / mesh pipeline | `_documentation/TILE_PIPELINE_README.md` |
 | Boss villain cutscene (Malviathan) | `_documentation/BOSS_CUTSCENE.md` |
 | Enemy placement + stats per level | `_documentation/ENEMY_ROSTER.md` |
-| Known bugs / backlog | `_documentation/FIX.md`, `TODO.md` |
+| Known bugs / backlog | `_documentation/STATUS_AUDIT.md`, `TODO.md` |
 
 **Narrative tasks only** (dialogue, lore text, boss story beats, naming characters/places): `_documentation/BOSSES.md`, `_extra/WORLD.md`.
 Do not open them for code, data-balance, level-building or UI work — they are story notes, not system contracts.
@@ -224,7 +230,7 @@ CombatManager.get_node("…/BattleHUD").show()
 
 ## Agent workflow checklist
 
-1. Find the owning system in the table above; open the matching `_documentation/` page.
+1. Find the owning system in `_documentation/SYSTEM_MAP.md` and the table above; open the matching `_documentation/` page.
 2. Grep `SignalBus` + the manager before adding a new coupling path.
 3. Keep changes scoped; no drive-by refactors of CombatManager/BattleHUD unless asked.
 4. After gameplay / UI changes: smoke or run + `logs --errors` (+ `shot` for visuals).
