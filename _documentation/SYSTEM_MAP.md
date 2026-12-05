@@ -1,0 +1,138 @@
+# System map — what is built and where it lives
+
+**Read this first.** It lists every gameplay system, the files that own it, and whether it is done,
+partial or missing. Last checked against `main` on **2026-12-05** (commit `ce1f4f7`).
+
+If an analysis (yours or another tool's) says a system is missing, check this page and `grep` the
+named files before believing it. Older notes and AI summaries often cite files that no longer exist.
+
+## Files that do NOT exist (stale references)
+
+| Name you may see | Reality |
+|---|---|
+| `world_turn_orchestrator.gd` | Removed Aug 2026. Combat turns are run by `CombatManager` (autoload). |
+| `combat_overlay.gd` | Does not exist. Battle UI is `Scripts/UI/BattleHUD.gd` + `BattleActionBar.gd`. |
+| `models/` folder, `models/ItemData`, `models/Inventory` | No such folder. See *Items & inventory* below. |
+| A single player `CharacterStats` entity in combat | Combat builds one `Combatant` per party cat (`CombatManager._build_player_combatant`). |
+| `Party.shared_pouch` | Not a field. The shared party bag is `GameState.inventory`. |
+| `player.gd` `damage_random_front_row_member` / `..._back_row_member` | Not in the code. Party damage outside combat: `GameState.apply_party_damage()`. |
+| `_documentation/STATUS.md`, `_documentation/FIX.md` | Do not exist. Use `STATUS_AUDIT.md` and `TODO.md`. |
+
+## Status legend
+
+- **Done**: works in game, wired end to end.
+- **Partial**: works, with a gap listed in the row.
+- **Missing**: not built.
+
+## Systems
+
+### Party & characters
+
+| System | Status | Key files |
+|---|---|---|
+| 6-slot party, front row 0–2 / back row 3–5 | Done | `resources/Party.gd` (`DungeonParty`, formation only) |
+| Character (stats, HP, energy, level, XP, gear, known abilities) | Done | `resources/CatCharacter.gd`, `resources/CatStats.gd`, `resources/character_stats.gd` |
+| Breeds (races) and professions (classes) | Done | `resources/CatBreed.gd`, `resources/ProfessionData.gd`, `Data/Character_Races.csv`, `Data/Character_Classes.csv` (`RaceCompiler`, `ClassCompiler`) |
+| Character creation + roster pool | Done | `Scripts/Progression/CharacterCreation.gd`, `CharacterRoster.gd`, `Scripts/UI/CharacterCreator/`, `Scripts/Utilities/RosterSaveSystem.gd` (`user://character_pool/`) |
+
+### Combat (ATB)
+
+Docs: `COMBAT_README.md`, `BATTLE_SYSTEM.md`, `BATTLES.md`.
+
+| System | Status | Key files |
+|---|---|---|
+| Whole party fights, one turn per cat | Done | `Scripts/Managers/CombatManager.gd` (`_build_player_combatant` per slot) |
+| Speed-based turn meters (initiative) | Done | `CombatManager._tick_turn_meters`, `CombatMath.next_meter` |
+| Actions: attack, guard, run, skill, spell, item, throw | Done | `CombatManager` (`_execute_physical_attack`, `execute_guard_action`, `execute_run_action`, `_execute_ability`, `_execute_item_use_in_combat`, `_throw_item`) |
+| Damage / flee / meter formulas | Done | `Scripts/Combat/CombatMath.gd` (tests: `tests/combat/`) |
+| Targeting (single / all / self / ally) | Done | `Scripts/Combat/CombatTargeting.gd` |
+| Rows in combat | **Partial** | Rows change damage: back-row melee attackers and back-row defenders take ×0.5 (`CombatMath.physical_damage`). Enemies still pick a **random** living cat (`CombatTargeting.pick_opponent`), and melee is not blocked from reaching the back row. No row indicator on the battle HUD (`STATUS_AUDIT.md`). |
+| Equipment in combat | Done | Equipped stats summed into the combatant; item effects RESIST / PIERCE / BURN. One physical hit per attack. |
+| Enemy spells / AI | Done | `CombatManager._run_enemy_turn`, `_choose_enemy_spell`; `Scripts/Enemies/` |
+| Battle UI | Done | `Scripts/UI/BattleHUD.gd`, `BattleActionBar.gd`, `battle_ability_popup.gd`, `battle_victory_popup.gd` |
+| Auto / default actions | Missing | Listed in `STATUS_AUDIT.md` priority 3. |
+
+### Magic, skills & status effects
+
+Docs: `SKILLS_AND_SPELLS.md`, `vfx/README.md`.
+
+| System | Status | Key files |
+|---|---|---|
+| Spell data (22 spells, energy cost, element, target, status) | Done | `Data/Spells.csv` → `SpellCompiler` → `Data/Spells/*.tres` (`Scripts/Resources/SpellData.gd`) |
+| Skill data | Done | `Data/Skills.csv` → `SkillCompiler` → `Data/Skills/` (`SkillData.gd`) |
+| Known spells per cat | Done | `CatCharacter.known_spells` / `known_skills`, `Scripts/Progression/AbilityLibrary.gd`, `AbilityRules.gd` |
+| Cast spells in combat | Done | `CombatManager._execute_ability` (costs energy) |
+| Cast spells outside combat | Done | `Scripts/UI/SkillsSpellsPanel.gd` (`field_use_blocker`: field-usable abilities only) |
+| Learn spells (spell books, skill crystals, level-up points) | Done | `Scripts/UI/AbilityLearnScreen.gd`, `Inventory._learn_from_item` |
+| Spell / skill VFX | Done | `vfx/` (`VFXManager`, `vfx/sequences/*.tres`) |
+| Status effects: poison, stun, freeze, silence, burn, shields, regen, stat up/down | Done | `Data/status_effects.csv` → `StatusEffectCompiler` → `Data/StatusEffects/`; `Scripts/Resources/StatusEffectData.gd`, `Scripts/Combat/ActiveEffect.gd`, `CombatManager._apply_status`, `Scripts/UI/status_effect_badge.gd` |
+| Element resistances / weaknesses | Done | `Combatant.element_resists`, `CombatMath` (physical + spell damage) |
+| Sleep, hypnosis | Missing | Not in `status_effects.csv`. Breed descriptions mention them as text only. |
+| Breed resistances (disease, radiation, poison, magic) | **Partial** | `CatBreed.disease_resistance` / `radiation_resistance` exist but nothing reads them. Race resistances in `Character_Races.csv` are description text, not columns. |
+
+### Progression
+
+Doc: `LEVELING.md`.
+
+| System | Status | Key files |
+|---|---|---|
+| XP tracking | Done | `CatCharacter.current_xp` / `max_xp`, `add_xp()`; `SignalBus.character_xp_changed` |
+| XP from battles | Done | `CombatManager._collect_victory_rewards` → `GameState._award_victory_xp` (split across living cats) |
+| XP from world objects / puzzles | Done | `xp_reward` on `Masoleum.gd`, `HornedSkull.gd`, `CryptHole.gd`, lore rows |
+| Level up (per-class XP curve, HP, stat/skill/spell points, dice rolls) | Done | `Data/Class_Progression.csv`, `Scripts/Progression/ClassProgression.gd`, `LevelUpDice.gd`, `CatCharacter._on_level_up` / `apply_level_up_allocation`, `Scripts/Managers/LevelManager.gd`, `Scripts/UI/LevelUpMenu.gd` |
+| Arcanum Shards (collectibles) | Done | `Scripts/Progression/ShardLedger.gd`, `Scripts/Objects/ArcanumShard.gd` |
+
+### Items, inventory & equipment
+
+Doc: `ITEMS_AND_LOOT.md`.
+
+| System | Status | Key files |
+|---|---|---|
+| Item data (~250 items) | Done | `Scripts/Resources/item_data.gd` (`ItemData`), `Data/basic_items.csv` → `ItemCompiler` → `Data/Items/` |
+| Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
+| Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
+| Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd` |
+| Two-handed weapons blocking the off hand | **Partial** | `BOTH_HANDS` is stored in `RIGHT_HAND`; nothing blocks `LEFT_HAND`. No off-hand second hit. |
+
+### Economy, loot & shops
+
+| System | Status | Key files |
+|---|---|---|
+| Gold | Done | `GameState.party_gold`, `add_gold()` / `spend_gold()`, `SignalBus.party_gold_changed`, HUD gold label (`Scripts/hud.gd`) |
+| Gold + XP from battles | Done | `EnemyData.gold_value`, `CombatManager._collect_victory_rewards` |
+| Enemy loot drops | Done | `EnemyData.loot_table` (`Scripts/Resources/loot_table.gd`, `loot_item.gd`), `Data/Loot.csv` → `LootCompiler`; `CombatManager._resolve_enemy_loot` / `_generate_fallback_loot` |
+| Boss rewards (spell books, skill crystals) | Done | `CombatManager._grant_boss_rewards`, `GameState.register_boss_rewards` |
+| Treasure chests | Done | `Scripts/Environment/DungeonChest.gd`, `HypeChest.gd`, `Scripts/UI/LootPopup.gd`; chest gold also from lore rows (`LoreManager`) |
+| Shop | **Partial** | `Scripts/UI/ShopMenu.gd` works (buy/sell, saves). The only vendor is the field `Quartermaster` in `Scenes/FeroShaw.tscn` (`Scripts/Environment/Quartermaster.gd`). The planned town (Sylvania) does not exist yet. |
+
+### Save / load
+
+| System | Status | Key files |
+|---|---|---|
+| Full run save (5 slots) | Done | `Core/GameState.gd` (`save_game`, `load_game`, `get_save_path`), `Scripts/Resources/SaveGame.gd` |
+| What is saved | — | Party (each cat with HP, energy, XP, gear, abilities), shared inventory, gold, map + tile + facing, world object states (chests, puzzles, bosses…), clock, play time, kills, shards |
+| Autosave | Done | After every battle (not a wipe), every map travel, shop trades, level-ups |
+| Roster pool (characters between runs) | Done | `Scripts/Utilities/RosterSaveSystem.gd` → `user://character_pool/` (separate from run saves) |
+
+### World & exploration
+
+| System | Status | Key files / doc |
+|---|---|---|
+| Grid movement, party controller | Done | `Scripts/player.gd`, `Scripts/Components/` |
+| Map swaps | Done | `Scripts/MapManager.gd`, `Scripts/Environment/MapTransition.gd`, `OVERWORLD_TOPOLOGY.md` |
+| Caves / dungeons | Done | `Scripts/Utilities/CaveGenerator.gd`, `Scripts/Dungeon/`, `CAVE_LEVELS.md`, `DUNGEON_LEVELS.md` |
+| World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
+| Resting, campfires | Done | `GameState.can_party_rest` / `_process_party_rest`, `CatCharacter.rest` |
+| Day/night, weather, sky | Done | `SKY_AND_DAYLIGHT.md`, `WEATHER.md` |
+| Door puzzles + clues | Done | `puzzles/`, `world/clues/` |
+| Lore | Done | `Scripts/Singletons/LoreManager.gd`, `Data/Lore/` |
+
+## Genuinely missing or partial (short list)
+
+1. Row-aware enemy targeting and melee reach (enemies hit a random cat; rows only halve damage).
+2. Row indicator on the battle HUD; auto/default battle actions.
+3. Sleep and hypnosis statuses; breed resistances wired into combat.
+4. A town with real vendors (only the FeroShaw Quartermaster today).
+5. Two-handed weapons blocking the off hand.
+
+Keep this page current: when you add, move or remove a system, update its row and the date at the top.
