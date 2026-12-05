@@ -97,7 +97,7 @@ icon references; new icons are generated and placed by the sibling `../icon_buil
 
 ### Combat (ATB)
 
-Canonical doc: **`_documentation/COMBAT_README.md`** .
+Canonical doc: **`_documentation/COMBAT_README.md`**.
 
 Flow:
 
