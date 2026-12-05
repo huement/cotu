@@ -1,0 +1,61 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXEffect2D.gd" id="1_fx"]
+[ext_resource type="Shader" path="res://Shaders/vfx/arcane_burst.gdshader" id="2_fx"]
+[ext_resource type="Texture2D" path="res://vfx/noise/vfx_noise.tres" id="3_fx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fx"]
+shader = ExtResource("2_fx")
+shader_parameter/progress = 0.0
+shader_parameter/noise_tex = ExtResource("3_fx")
+shader_parameter/noise_tex_mix = 0.5
+
+[sub_resource type="Gradient" id="Gradient_px"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 0.9, 1, 1, 0.75, 0.4, 1, 1, 0.35, 0.1, 0.7, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_px"]
+gradient = SubResource("Gradient_px")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_px"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 40.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 60.0
+initial_velocity_max = 180.0
+gravity = Vector3(0, -30, 0)
+damping_min = 90.0
+damping_max = 90.0
+scale_min = 2.0
+scale_max = 5.0
+color_ramp = SubResource("GradientTexture1D_px")
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_px"]
+blend_mode = 1
+
+[node name="ArcaneBurst" type="Node2D"]
+script = ExtResource("1_fx")
+effect_id = &"arcane_burst"
+duration = 0.9
+size_px = 360.0
+
+[node name="Quad" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_fx")
+offset_left = -180.0
+offset_top = -180.0
+offset_right = 180.0
+offset_bottom = 180.0
+mouse_filter = 2
+
+[node name="Particles" type="GPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_px")
+emitting = false
+amount = 24
+lifetime = 1.0
+one_shot = true
+explosiveness = 0.9
+randomness = 0.3
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_px")

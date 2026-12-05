@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://bmiipr4x8lekc"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bmiipr4x8lekc"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_h1yed"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_ky4dl"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_ghostblade_advanced_primary"
 item_name = "High-Frequency Blade"
 description = "Advanced primary weapon for the Ghostblade."
 icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_h1yed")
 item_type = 1
 equipment_slot = 6
 weapon_type = 1

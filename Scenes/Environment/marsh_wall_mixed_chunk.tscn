@@ -1,0 +1,39 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/forest_wall-mixed_generator.gd" id="1_gen"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_lantern_oak.res" id="2_oak"]
+[ext_resource type="ArrayMesh" path="res://resources/tile_sets/marsh/pixel/alien_spore_cypress.res" id="3_cypress"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_oak"]
+resource_local_to_scene = true
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("2_oak")
+
+[sub_resource type="MultiMesh" id="MultiMesh_cypress"]
+resource_local_to_scene = true
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("3_cypress")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(1.8, 3, 1.8)
+
+[node name="MarshWallMixedChunk" type="Node3D"]
+script = ExtResource("1_gen")
+tree_count_per_type = 2
+grid_size = 2.0
+tree_scale_min = 0.28
+tree_scale_max = 0.42
+
+[node name="MultiMeshOak" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_oak")
+
+[node name="MultiMeshCypress" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MultiMesh_cypress")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")

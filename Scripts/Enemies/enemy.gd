@@ -48,8 +48,20 @@ extends Node3D
 @export_range(1.0, 20.0, 0.5) var aggro_memory_seconds: float = 6.0
 ## Brief terror beat (snap-turn + yell) before charging at the player.
 @export_range(0.0, 1.5, 0.05) var alert_stagger_seconds: float = 0.32
+## Probability (0.0-1.0) to play battlecry on spot, giving the player a head start.
+@export_range(0.0, 1.0, 0.05) var battlecry_chance: float = 0.35
+## Seconds paused during battlecry before chasing.
+@export_range(0.0, 4.0, 0.1) var battlecry_stagger_seconds: float = 1.4
+## Manhattan grid distance before losing aggro and returning to starting tile.
+@export_range(4, 30, 1) var lose_aggro_tiles: int = 10
 ## Optional custom alert/spot sound. Auto-selected by enemy_type if left empty.
 @export var alert_sound: AudioStream = null
+
+@export_group("Respawn")
+## In-game hours after defeat before this enemy respawns on map load (0 = never respawns).
+@export_range(0.0, 72.0, 1.0) var respawn_after_hours: float = 12.0
+## Optional stable persistence ID override for respawn tracking.
+@export var persistence_id: String = ""
 
 ## Difficulty dial for THIS enemy only (the shared .tres data is never changed).
 ## 1.0 = as authored. 0.6 = a softer version for early areas, 1.8 = a tougher "boss" version.
@@ -70,7 +82,8 @@ extends Node3D
 const ANIM_MAPPINGS: Dictionary = {
 	&"idle": [&"mixamo_pack/fight_idle", &"Idle", &"idle", &"IDLE", &"idle_loop", &"Idle_Loop"],
 	&"walk": [&"Walk", &"walk", &"WALK", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"mixamo_pack/run", &"Run", &"run"],
-	&"sprint": [&"mixamo_pack/run", &"Sprint", &"sprint", &"Run", &"run", &"Walk", &"walk", &"WALK", &"walk_loop", &"Walk_Loop"]
+	&"sprint": [&"mixamo_pack/run", &"Sprint", &"sprint", &"Run", &"run", &"Walk", &"walk", &"WALK", &"walk_loop", &"Walk_Loop"],
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt", &"Roar", &"roar"]
 }
 
 const ALERT_SFX_BY_TYPE: Dictionary = {
@@ -118,8 +131,11 @@ enum Facing {
 # 3. LIFECYCLE & SETUP
 # ==============================================================================
 func _ready() -> void:
-	add_to_group(&"world_enemies")
 	_saved_editor_pos = global_position
+	if _should_stay_despawned():
+		queue_free()
+		return
+	add_to_group(&"world_enemies")
 	
 	_resolve_enemy_data()
 	_setup_enemy_group()
@@ -371,10 +387,20 @@ func _poll_player_detection() -> void:
 	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	if not is_instance_valid(player) or not ("current_grid_pos" in player):
 		return
+	var gs: Node = get_node_or_null("/root/GameState")
+	if is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone") and bool(gs.call(&"is_position_in_campfire_safe_zone", player.global_position)):
+		if hasSpottedPlayer:
+			hasSpottedPlayer = false
+			_set_anim_speed(1.0)
+		return
 	var player_cell: Vector2i = player.current_grid_pos
 	var dist_to_player: int = absi(_grid_position.x - player_cell.x) + absi(_grid_position.y - player_cell.y)
 	if dist_to_player <= 1:
 		trigger_combat_encounter()
+		return
+	if hasSpottedPlayer and dist_to_player > lose_aggro_tiles:
+		hasSpottedPlayer = false
+		_set_anim_speed(1.0)
 		return
 	if _can_see_player(player_cell):
 		_aggro_memory_timer = aggro_memory_seconds
@@ -385,7 +411,6 @@ func _poll_player_detection() -> void:
 func _on_player_spotted(player_cell: Vector2i) -> void:
 	hasSpottedPlayer = true
 	_aggro_memory_timer = aggro_memory_seconds
-	_alert_pause_timer = alert_stagger_seconds
 	_move_timer = 0.0
 
 	var face_dir: Vector2i = _ai.get_step_vector(_grid_position, player_cell)
@@ -395,6 +420,15 @@ func _on_player_spotted(player_cell: Vector2i) -> void:
 	_play_alert_sound()
 	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"camera_shake_requested"):
 		SignalBus.camera_shake_requested.emit(0.18)
+
+	var anim_player: AnimationPlayer = model_holder.find_child("AnimationPlayer", true, false) as AnimationPlayer if is_instance_valid(model_holder) else null
+	var can_battlecry: bool = is_instance_valid(anim_player) and not _resolve_animation_name(anim_player, &"battlecry").is_empty()
+	if can_battlecry and battlecry_chance > 0.0 and randf() < battlecry_chance:
+		_alert_pause_timer = maxf(battlecry_stagger_seconds, alert_stagger_seconds)
+		_set_anim_speed(1.0)
+		_play_animation(&"battlecry", false)
+	else:
+		_alert_pause_timer = alert_stagger_seconds
 
 
 func _play_alert_sound() -> void:
@@ -440,7 +474,10 @@ func _check_pursuit_range() -> void:
 		trigger_combat_encounter()
 		return
 
-	if not hasSpottedPlayer and _can_see_player(player_cell):
+	var gs: Node = get_node_or_null("/root/GameState")
+	var player_safe: bool = is_instance_valid(player) and is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone") and bool(gs.call(&"is_position_in_campfire_safe_zone", player.global_position))
+
+	if not hasSpottedPlayer and not player_safe and _can_see_player(player_cell):
 		if enable_horror_aggro:
 			_on_player_spotted(player_cell)
 			return
@@ -448,6 +485,14 @@ func _check_pursuit_range() -> void:
 			hasSpottedPlayer = true
 
 	if hasSpottedPlayer:
+		if player_safe or dist_to_player > lose_aggro_tiles:
+			hasSpottedPlayer = false
+			_set_anim_speed(1.0)
+			if _grid_position != initial_cell:
+				_step_toward_target(initial_cell)
+			else:
+				_step_patrol()
+			return
 		if enable_horror_aggro and _can_see_player(player_cell):
 			_aggro_memory_timer = aggro_memory_seconds
 		_step_toward_target(player_cell)
@@ -498,10 +543,63 @@ func _step_toward_target(target_cell: Vector2i) -> void:
 
 
 func _is_cell_blocked(cell: Vector2i) -> bool:
+	var gs: Node = get_node_or_null("/root/GameState")
+	if hasSpottedPlayer and is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone"):
+		if bool(gs.call(&"is_position_in_campfire_safe_zone", _cell_to_world(cell), 0.5)):
+			return true
 	var map_mgr: Node3D = get_tree().current_scene.find_child("MapManager", true, false) as Node3D
 	if is_instance_valid(map_mgr) and map_mgr.has_method("is_tile_blocked"):
 		return map_mgr.is_tile_blocked(Vector3i(cell.x, 0, cell.y))
 	return false
+
+
+func _can_respawn() -> bool:
+	return respawn_after_hours > 0.0 and not (self is BossEnemy)
+
+
+func _get_respawn_state_id() -> String:
+	if not persistence_id.is_empty():
+		return persistence_id
+	return "enemy_%s_%d_%d" % [name, roundi(_saved_editor_pos.x), roundi(_saved_editor_pos.z)]
+
+
+func _should_stay_despawned() -> bool:
+	if not _can_respawn():
+		return false
+	var gs: Node = get_node_or_null("/root/GameState")
+	if not is_instance_valid(gs) or not gs.has_method(&"get_current_map_id") or not gs.has_method(&"get_object_state"):
+		return false
+	var map_id: String = str(gs.call(&"get_current_map_id"))
+	if map_id.is_empty():
+		return false
+	var state_id: String = _get_respawn_state_id()
+	var saved: Dictionary = gs.call(&"get_object_state", map_id, state_id) as Dictionary
+	if not saved.has("killed_at_hours"):
+		return false
+	var killed_val: Variant = saved["killed_at_hours"]
+	if killed_val == null:
+		return false
+	var killed_at: float = float(killed_val)
+	if killed_at < 0.0:
+		return false
+	var now_hours: float = float(gs.get("total_world_hours"))
+	if (now_hours - killed_at) < respawn_after_hours:
+		return true
+	if gs.has_method(&"set_object_state_flag"):
+		gs.call(&"set_object_state_flag", map_id, state_id, "killed_at_hours", -1.0)
+	return false
+
+
+func _record_defeat_for_respawn() -> void:
+	if not _can_respawn():
+		return
+	var gs: Node = get_node_or_null("/root/GameState")
+	if not is_instance_valid(gs) or not gs.has_method(&"get_current_map_id") or not gs.has_method(&"set_object_state_flag"):
+		return
+	var map_id: String = str(gs.call(&"get_current_map_id"))
+	if map_id.is_empty():
+		return
+	gs.call(&"set_object_state_flag", map_id, _get_respawn_state_id(), "killed_at_hours", float(gs.get("total_world_hours")))
 
 
 func _move_to_cell(target_grid_pos: Vector2i) -> void:
@@ -615,6 +713,7 @@ func _on_combat_ended(victory: bool) -> void:
 		return
 
 	if victory:
+		_record_defeat_for_respawn()
 		queue_free()
 	else:
 		_is_in_active_combat = false

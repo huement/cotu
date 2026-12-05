@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/environment/pixel_grass.gdshader" id="1_pgshd"]
+[ext_resource type="Texture2D" path="res://resources/grass/pixel_grass_atlas.png" id="2_pgatl"]
+
+[resource]
+resource_name = "M_PixelGrass"
+render_priority = 0
+shader = ExtResource("1_pgshd")
+shader_parameter/atlas = ExtResource("2_pgatl")
+shader_parameter/atlas_cells = 8
+shader_parameter/sprite_px = 32.0

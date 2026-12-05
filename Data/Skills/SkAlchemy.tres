@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_mtqdw"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/alchemy.png" id="1_s1cn2"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_hogg3"]
 
 [resource]
-script = ExtResource("1_mtqdw")
+script = ExtResource("2_hogg3")
 skill_id = "sk_alchemy"
 skill_name = "Arcane Synthesis"
 skill_type = 2
 description = "Brews Health Potions and Catnip Elixirs using raw arcane data samples."
 icon_path = "res://ui/icons/skills/alchemy.png"
+icon = ExtResource("1_s1cn2")
 target_type = 5
 effect_type = 7
 effect_amount = 1

@@ -1,0 +1,20 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://Shaders/environment/pixel_ground_applier.gd" id="1_intnb"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrass.tres" id="2_t17od"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_Path.tres" id="3_mqcvp"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_PathDark.tres" id="4_hkpdx"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassGreen.tres" id="5_jx5ym"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassMid.tres" id="6_5l8l3"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_GrassWorn.tres" id="7_xyiib"]
+
+[node name="PixelGroundApplier" type="Node"]
+script = ExtResource("1_intnb")
+material_map = Dictionary[String, Material]({
+"dirt": ExtResource("3_mqcvp"),
+"dirtDark": ExtResource("4_hkpdx"),
+"grass": ExtResource("2_t17od"),
+"res://Materials/M_GrassGreen.tres": ExtResource("5_jx5ym"),
+"res://Materials/M_GrassMid.tres": ExtResource("6_5l8l3"),
+"res://Materials/M_GrassWorn.tres": ExtResource("7_xyiib")
+})

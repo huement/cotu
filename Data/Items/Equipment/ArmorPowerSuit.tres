@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=3 format=3 uid="uid://dqbpgc1unh6vo"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dqbpgc1unh6vo"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/gauntlet.png" id="1_m3vco"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_6omw8"]

@@ -6,25 +6,31 @@
 
 #### 1. CSV Specifications & Index Mapping
 
-##### Spells (`Spells.csv` - Minimum 15 Columns)
+##### Spells (`Spells.csv`)
 
-| Index | Header | Type | Resource Field | Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| `0` | `spell_id` | String | `spell_id` | Unique ID |
-| `1` | `spell_name` | String | `spell_name` | Display Name |
-| `2` | `spellbook` | String | `spellbook` | Enum: Archanist, Soulwright, Maester, Psynic |
-| `3` | `tier` | int | `tier` | Spell level / Tier |
-| `4` | `energy_cost` | int | `energy_cost` | Resource cost |
-| `5` | `element` | String | `element` | Enum: Magic, Life, Bash, Blade |
-| `6` | `target_type` | String | `target_type` | Enum: SINGLE_ENEMY, ALL_ENEMY, SINGLE_ALLY, ALL_ALLY, SELF |
-| `7` | `effect_type` | String | `effect_type` | Enum: Damage, Heal, Buff, Debuff, Utility |
-| `8` | `base_amount` | int | `base_amount` | Base damage/heal magnitude |
-| `9` | `var_multiplier` | float | `var_multiplier` | Random variance percentage |
-| `10` | `stat_scaling` | String | `stat_scaling` | Scaling stat (e.g. INT, PIE) |
-| `11` | `status_effect` | String | `status_effect` | Enum: None, Stun, Poison, Slow, Haste, Shield, Defense_Down |
-| `12` | `duration` | int | `duration` | Base turn duration |
-| `13` | `description` | String | `description` | Multiline text |
-| `14` | `icon_path` | String | `icon_path` | Resource path (`res://...`) |
+`SpellCompiler.gd` reads columns **by header name**, so columns can be reordered or added. Blank cells use the defaults below.
+
+| Header | Type | Resource Field | Notes |
+| :--- | :--- | :--- | :--- |
+| `spell_id` | String | `spell_id` | Unique ID (required). Output file is `Data/Spells/<PascalCase id>.tres` |
+| `spell_name` | String | `spell_name` | Display Name (required) |
+| `spellbook` | String | `spellbook` | Enum: Archanist, Soulwright, Maester, Psynic |
+| `tier` | int | `tier` | Spell level / Tier |
+| `energy_cost` | int | `energy_cost` | Resource cost |
+| `element` | String | `element` | FIRE, BOLT, EARTH/ACID, WATER, AIR, DARK, LIFE/HOLY, NONE |
+| `target_type` | String | `target_type` | Enum: SINGLE_ENEMY, ALL_ENEMY, SINGLE_ALLY, ALL_ALLY, SELF |
+| `effect_type` | String | `effect_type` | Enum: DAMAGE, HEAL, BUFF, DEBUFF, UTILITY |
+| `base_amount` | int | `base_amount` | Base damage/heal magnitude |
+| `var_multiplier` | float | `var_multiplier` | Random variance percentage |
+| `stat_scaling` | String | `stat_scaling` | Scaling stat (e.g. INT, PIE) |
+| `status_effect` | String | `status_effect` | Keyword (STUN, SLOW, SHIELD...) or an `eff_*` id |
+| `duration` | int | `duration` | Base turn duration |
+| `requirement` | int | `requirement` | Unlock requirement |
+| `class_locked` | bool | `class_locked` | TRUE / FALSE |
+| `description` | String | `description` | Multiline text |
+| `icon_path` | String | `icon_path` | Resource path (`res://...`), also loaded into `icon` |
+| `animation` | String | `animation` | SpriteFrames spell VFX name (FIRE, LIFE, SMOKE...) |
+| `shader` | String | `vfx_sequence` | Shader VFX template id: `res://vfx/sequences/<id>.tres`, or `NONE` for the default element burst. See `vfx/README.md` |
 
 ##### Skills (`Skills.csv` - Minimum 14 Columns)
 

@@ -30,6 +30,12 @@
 
 It aims to provide a `Blobber` Style RPG with a Retro feel. Using traditional D&D inspired mechanics, such as classes, spells, and items, but using a modern twist on the turn based combat approach, you setup a custom party with up to 6 members from various races, each member gets their own class and unique sets of abilities.
 
+## FOR DEVELOPERS AND AI AGENTS
+
+- [AGENTS.md](AGENTS.md): project briefing (architecture, rules, how to run).
+- [_documentation/SYSTEM_MAP.md](_documentation/SYSTEM_MAP.md): every game system, the files that own it, and whether it is done, partial or missing. Party combat, spells, XP and leveling, gold, loot, shops, inventory, equipment and full saves are all built; check this page before assuming otherwise.
+- [_documentation/INDEX.md](_documentation/INDEX.md): all system docs.
+
 ## MORE DETAILS
 
 There is a markdown file [WORLD.md](_extra/WORLD.md) that contains a rough outline of the world and the characters that will be a part of the game.

@@ -15,6 +15,7 @@ const DEFAULT_STOCK: Array[String] = [
 	"res://Data/Items/Consumables/PotManaVial.tres",
 	"res://Data/Items/Consumables/CatnipPotion.tres",
 	"res://Data/Items/Consumables/PotGroupHp25.tres",
+	"res://Data/Items/Consumables/ItemCampKit.tres",
 	"res://Data/Items/Equipment/Broadsword.tres",
 	"res://Data/Items/Equipment/IronBodyArmor.tres",
 	"res://Data/Items/Equipment/Crossbow.tres",

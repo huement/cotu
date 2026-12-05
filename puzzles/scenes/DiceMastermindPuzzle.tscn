@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://puzzles/DoorLockPuzzle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://puzzles/DiceMastermindPuzzle.gd" id="2_script"]
+
+[node name="DiceMastermindPuzzle" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+fixed_code = Array[int]([3, 1, 6, 1])
+code_length = 4
+max_attempts = 8
+puzzle_id = "dice_mastermind_example"
+object_id = "dice_mastermind_example"
+title = "THE RUNE LOCK"
+hint = "Four stone dice are set into the lock, each above a dark rune. Green burns true. Amber has wandered. Darkness is absent."
+solved_text = "The runes still glow faintly green. The lock hangs open."
+penalty_percent = 5

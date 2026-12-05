@@ -3,6 +3,8 @@ shader_type canvas_item;
 uniform float shine_progress : hint_range(-0.5, 1.5) = -0.5;
 uniform float shine_size : hint_range(0.01, 0.8) = 0.25;
 uniform vec4 shine_color : source_color = vec4(1.0, 1.0, 0.8, 0.6);
+uniform float damage_flash : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 damage_flash_color : source_color = vec4(1.0, 0.1, 0.1, 0.85);
 // Identity by default so a single texture sweeps as before. Sliced buttons
 // remap each piece into the full control so one band crosses the whole button.
 uniform vec2 shine_uv_scale = vec2(1.0, 1.0);
@@ -19,7 +21,8 @@ void fragment() {
 	// Calculate smooth band intensity
 	float alpha = smoothstep(line_start, shine_progress, pos) - smoothstep(shine_progress, line_end, pos);
 
-	// Blend shine color with underlying texture opacity
+	// Blend shine color and damage flash while preserving underlying texture alpha
 	vec3 final_rgb = tex_color.rgb + (shine_color.rgb * alpha * shine_color.a * tex_color.a);
+	final_rgb = mix(final_rgb, damage_flash_color.rgb, clamp(damage_flash, 0.0, 1.0) * damage_flash_color.a);
 	COLOR = vec4(final_rgb, tex_color.a);
 }

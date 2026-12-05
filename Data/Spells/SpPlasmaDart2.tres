@@ -1,14 +1,17 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://6k5q8baulsqg"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://6k5q8baulsqg"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_cfa2y"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/plasma_double_dart.png" id="1_h4jtx"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_57rb6"]
+[ext_resource type="Resource" path="res://vfx/sequences/plasma_double_dart.tres" id="3_y5mhe"]
 
 [resource]
-script = ExtResource("1_cfa2y")
+script = ExtResource("2_57rb6")
 spell_id = "sp_plasma_dart_2"
 spell_name = "Plasma Double Dart"
 tier = 2
 description = "Fires a spread of concentrated bolts of superheated plasma at all enemy targets."
 icon_path = "res://ui/icons/spells/plasma_double_dart.png"
+icon = ExtResource("1_h4jtx")
 energy_cost = 12
 target_type = 1
 element = 1
@@ -16,3 +19,4 @@ requirement = 3
 base_amount = 30
 var_multiplier = 0.7
 animation = "FIRE"
+vfx_sequence = ExtResource("3_y5mhe")

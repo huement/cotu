@@ -12,6 +12,8 @@ extends CanvasLayer
 
 signal solved
 signal closed
+## Wrong code entered (DoorLockPuzzle applies its failure penalty on this).
+signal failed
 
 const DIGIT_FONT: FontFile = preload("res://ui/fonts/GALAXIA.otf")
 const ARROW_UP: Texture2D = preload("res://ui/icons/menu/arrow_up.svg")
@@ -288,6 +290,7 @@ func _submit() -> void:
 func _on_wrong() -> void:
 	_busy = true
 	_play_sound("button-close")
+	failed.emit()
 	_status.text = "The lock doesn't budge."
 	_status.add_theme_color_override("font_color", COLOR_WRONG)
 	_refresh(COLOR_WRONG)

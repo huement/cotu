@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://qwjxbmmikovf"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://qwjxbmmikovf"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/neural_amulet.png" id="1_3g6tq"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_rtwo1"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "armor_neural_amulet"
 item_name = "Neural Amulet"
 description = "Connects directly to the brainstem to ward off psychic and magical attacks."
 icon_path = "res://ui/icons/items/neural_amulet.png"
+icon = ExtResource("1_3g6tq")
 item_type = 5
 equipment_slot = 9
 defense_bonus = 10

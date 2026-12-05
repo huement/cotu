@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_vy2n3"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_v84ap"]
+
+[sub_resource type="Resource" id="Resource_ea1vi"]
+script = ExtResource("2_v84ap")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+color = Color(0.4, 0.85, 1, 1)
+duration = 0.4
+
+[sub_resource type="Resource" id="Resource_veusa"]
+script = ExtResource("2_v84ap")
+phase = 0
+effect = &"shockwave"
+time = 0.3
+anchor = 1
+scale = 1.4
+color = Color(0.4, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="Resource_d5s13"]
+script = ExtResource("2_v84ap")
+phase = 0
+effect = &"arcane_burst"
+time = 0.34
+anchor = 1
+color = Color(0.4, 0.85, 1, 1)
+
+[sub_resource type="Resource" id="Resource_fuqn7"]
+script = ExtResource("2_v84ap")
+phase = 0
+effect = &"lightning_burst"
+time = 0.42
+anchor = 1
+scale = 0.5
+color = Color(0.55, 0.9, 1, 1)
+intensity = 0.7
+
+[resource]
+script = ExtResource("1_vy2n3")
+id = &"overclock_shield"
+steps = Array[ExtResource("2_v84ap")]([SubResource("Resource_ea1vi"), SubResource("Resource_veusa"), SubResource("Resource_d5s13"), SubResource("Resource_fuqn7")])

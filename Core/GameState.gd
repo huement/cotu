@@ -55,6 +55,8 @@ var collected_shards: Dictionary = {}
 ## Shared day/night clock (0..1, 0.25 = morning). Every map's DayNightCycle reads and advances it,
 ## so time no longer resets when you change maps. Saved with the game.
 var world_time: float = 0.25
+## Monotonic in-game hours elapsed across the save (0.25 world_time = 6.0 hours).
+var total_world_hours: float = 6.0
 ## Seconds played this session (only while a game is running and the tree isn't paused).
 var play_time_seconds: float = 0.0
 ## Enemies defeated in combat across this save. Counted when they fall, then written with the save.
@@ -270,6 +272,7 @@ func _load_default_save(equip_starters: bool = true, persist: bool = true) -> vo
 			environment_states = {}
 			collected_shards = {}
 			world_time = 0.25
+			total_world_hours = 6.0
 			current_time_period = "MORNING"
 			play_time_seconds = 0.0
 			enemies_killed = 0
@@ -378,6 +381,7 @@ func save_game(include_location: bool = true) -> bool:
 	save.environment_states = environment_states.duplicate(true)
 	save.collected_shards = collected_shards.duplicate(true)
 	save.world_time = world_time
+	save.total_world_hours = total_world_hours
 	save.time_period = current_time_period
 	save.play_time_seconds = play_time_seconds
 	save.enemies_killed = enemies_killed
@@ -422,6 +426,7 @@ func load_game() -> bool:
 	environment_states = save.environment_states.duplicate(true)
 	collected_shards = save.collected_shards.duplicate(true)
 	world_time = save.world_time
+	total_world_hours = save.total_world_hours if save.total_world_hours > 0.0 else (world_time * 24.0)
 	play_time_seconds = save.play_time_seconds
 	enemies_killed = maxi(0, save.enemies_killed)
 	if not save.time_period.is_empty():
@@ -577,30 +582,200 @@ func spend_gold(amount: int) -> bool:
 	return true
 
 
+func can_party_rest() -> Dictionary:
+	var tree: SceneTree = get_tree()
+	var player_node: Node3D = tree.get_first_node_in_group(&"player") as Node3D
+	var campfire_info: Dictionary = _find_nearest_active_campfire(player_node)
+	var near_campfire: bool = bool(campfire_info.get("in_rest_range", false))
+	var active_campfire: Node3D = campfire_info.get("node", null) as Node3D
+
+	var in_dungeon: bool = _is_current_map_unsafe_for_unassisted_rest()
+	if in_dungeon and not near_campfire:
+		return {
+			"allowed": false,
+			"reason": "Too dangerous to rest in a dungeon without a campfire!",
+			"voice_key": "cant-sleep-here",
+			"near_campfire": false,
+			"campfire_node": null,
+		}
+
+	if is_instance_valid(player_node):
+		var safe_enemy_dist: float = 4.5 if near_campfire else 12.0
+		if _has_threatening_enemy_near(player_node, safe_enemy_dist, near_campfire):
+			return {
+				"allowed": false,
+				"reason": "Enemies are too close to rest safely!",
+				"voice_key": "cant-sleep-here",
+				"near_campfire": near_campfire,
+				"campfire_node": active_campfire,
+			}
+
+	return {
+		"allowed": true,
+		"reason": "",
+		"voice_key": "",
+		"near_campfire": near_campfire,
+		"campfire_node": active_campfire,
+	}
+
+
+func is_position_in_campfire_safe_zone(world_pos: Vector3, extra_margin: float = 0.0) -> bool:
+	var tree: SceneTree = get_tree()
+	if not tree:
+		return false
+	for node: Node in tree.get_nodes_in_group(&"campfires"):
+		if not (node is Node3D) or not is_instance_valid(node) or not node.is_inside_tree():
+			continue
+		if "is_lit" in node and not bool(node.get("is_lit")):
+			continue
+		var radius: float = float(node.get("safe_radius")) if "safe_radius" in node else 7.5
+		if Vector2(world_pos.x - (node as Node3D).global_position.x, world_pos.z - (node as Node3D).global_position.z).length() <= (radius + extra_margin):
+			return true
+	return false
+
+
+func _find_nearest_active_campfire(player_node: Node3D) -> Dictionary:
+	var result: Dictionary = {"in_rest_range": false, "node": null, "distance": INF}
+	if not is_instance_valid(player_node):
+		return result
+	var tree: SceneTree = get_tree()
+	var candidates: Array[Node] = []
+	for g_name: StringName in [&"campfires", &"safe_rest_zone"]:
+		for n: Node in tree.get_nodes_in_group(g_name):
+			if n not in candidates:
+				candidates.append(n)
+	for n: Node in candidates:
+		if not (n is Node3D) or not is_instance_valid(n) or not n.is_inside_tree():
+			continue
+		if "is_lit" in n and not bool(n.get("is_lit")):
+			continue
+		var n3: Node3D = n as Node3D
+		var interact_radius: float = float(n.get("rest_interact_radius")) if "rest_interact_radius" in n else 5.0
+		var dist: float = Vector2(player_node.global_position.x - n3.global_position.x, player_node.global_position.z - n3.global_position.z).length()
+		if dist <= interact_radius and dist < float(result["distance"]):
+			result["in_rest_range"] = true
+			result["node"] = n3
+			result["distance"] = dist
+	return result
+
+
+func _is_current_map_unsafe_for_unassisted_rest() -> bool:
+	var tree: SceneTree = get_tree()
+	if not tree:
+		return false
+	var map_mgr: Node = tree.root.find_child("MapManager", true, false)
+	if not is_instance_valid(map_mgr):
+		return false
+	var active_map: Node = map_mgr.get("active_map_instance") as Node
+	if is_instance_valid(active_map):
+		if active_map.has_meta(&"safe_rest") and bool(active_map.get_meta(&"safe_rest")):
+			return false
+		var map_name_l: String = active_map.name.to_lower()
+		if "dungeon" in map_name_l or "cave" in map_name_l or "crypt" in map_name_l or "tomb" in map_name_l:
+			return true
+	if map_mgr.has_method(&"get_current_map_type"):
+		var mt: String = str(map_mgr.call(&"get_current_map_type")).to_lower()
+		if mt in ["dungeon", "cave"]:
+			return true
+	return false
+
+
+func _has_threatening_enemy_near(player_node: Node3D, max_dist: float, near_campfire: bool) -> bool:
+	var tree: SceneTree = get_tree()
+	var seen: Array[Node] = []
+	for grp: StringName in [&"world_enemies", &"enemies"]:
+		for n: Node in tree.get_nodes_in_group(grp):
+			if n not in seen:
+				seen.append(n)
+	for enemy: Node in seen:
+		if not (enemy is Node3D) or not is_instance_valid(enemy) or not enemy.is_visible_in_tree():
+			continue
+		if "_is_dead" in enemy and bool(enemy.get("_is_dead")):
+			continue
+		# Dormant hidden ambushers shouldn't betray themselves before emerging
+		if enemy is RushEnemyController and "_state" in enemy and int(enemy.get("_state")) == 0:
+			continue
+		var enemy3: Node3D = enemy as Node3D
+		var dist: float = player_node.global_position.distance_to(enemy3.global_position)
+		var is_chasing: bool = ("_chasing" in enemy and bool(enemy.get("_chasing"))) \
+			or ("hasSpottedPlayer" in enemy and bool(enemy.get("hasSpottedPlayer"))) \
+			or (enemy is RushEnemyController and "_state" in enemy and int(enemy.get("_state")) in [1, 2])
+		if is_chasing and not near_campfire and dist <= 14.0:
+			return true
+		if dist <= max_dist:
+			return true
+	return false
+
+
+func _party_has_camp_mastery() -> bool:
+	if current_party == null:
+		return false
+	for cat_var in current_party.slots:
+		var cat: CatCharacter = cat_var as CatCharacter
+		if not is_instance_valid(cat) or cat.current_hp <= 0:
+			continue
+		if "known_skills" in cat and cat.known_skills is Array:
+			for sk in cat.known_skills:
+				if sk != null and "skill_id" in sk and str(sk.get("skill_id")) == "sk_camp_mastery":
+					return true
+	return false
+
+
 func _process_party_rest(rest_data: Dictionary) -> void:
 	var hours: int = int(rest_data.get("hours", 4))
 	if hours <= 0 or current_party == null:
 		return
 
+	var check: Dictionary = can_party_rest()
+	var sb: Node = get_tree().root.get_node_or_null("SignalBus")
+	if not bool(check.get("allowed", false)):
+		if sb and sb.has_signal("show_toast"):
+			sb.show_toast.emit(str(check.get("reason", "Cannot rest here!")), true)
+		return
+
 	GameLogger.info("[GameState] 🏕️ Party resting for %d hours..." % hours)
 
+	var delta_hours: float = float(hours)
+	total_world_hours += delta_hours
+	world_time = fmod(world_time + (delta_hours / 24.0), 1.0)
+
+	var camp_bonus: float = 1.5 if _party_has_camp_mastery() else 1.0
+	var recover_fraction: float = clampf((delta_hours / 8.0) * camp_bonus, 0.1, 1.0)
 	var party_slots: Array = current_party.slots
-	var sb: Node = get_tree().root.get_node_or_null("SignalBus")
 
 	for i in range(party_slots.size()):
 		var cat: CatCharacter = party_slots[i] as CatCharacter
 		if is_instance_valid(cat) and cat.current_hp > 0:
+			var hp_gain: int = maxi(1, roundi(float(cat.max_hp) * recover_fraction))
+			cat.heal(hp_gain)
+			var mp_gain: int = maxi(1, roundi(float(cat.max_energy) * recover_fraction))
+			cat.current_energy = mini(cat.max_energy, cat.current_energy + mp_gain)
 
 			# Broadcast live HUD updates
 			if sb:
 				if sb.has_signal("character_health_changed"):
 					sb.character_health_changed.emit(i, cat.current_hp)
 				if sb.has_signal("character_mana_changed"):
-					sb.character_mana_changed.emit(i, cat.current_mana)
+					sb.character_mana_changed.emit(i, cat.current_energy, cat.max_energy)
+
+	var campfire_node: Node3D = check.get("campfire_node", null) as Node3D
+	var burned_out_temp_camp: bool = false
+	if is_instance_valid(campfire_node) and "is_player_placed" in campfire_node and bool(campfire_node.get("is_player_placed")):
+		burned_out_temp_camp = true
+		if campfire_node.has_method(&"consume_after_rest"):
+			campfire_node.call(&"consume_after_rest")
+		else:
+			campfire_node.queue_free()
+
+	if sb and sb.has_signal("world_hours_advanced"):
+		sb.world_hours_advanced.emit(total_world_hours, delta_hours)
 
 	# Broadcast Toast Notification
 	if sb and sb.has_signal("show_toast"):
-		var toast_msg: String = "Rested for %d hours. Party recovered!" % hours
+		var pct: int = roundi(recover_fraction * 100.0)
+		var toast_msg: String = "Rested for %d hours (%d%% HP & Energy recovered)." % [hours, pct]
+		if burned_out_temp_camp:
+			toast_msg += " Your makeshift campfire burns down."
 		sb.show_toast.emit(toast_msg, false)
 
 	save_game()
@@ -646,3 +821,53 @@ func set_torch_lit(lit: bool) -> void:
 func toggle_torch() -> bool:
 	set_torch_lit(not has_lit_torch)
 	return has_lit_torch
+
+
+## -------------------- PARTY DAMAGE & PORTRAIT FLASH HELPERS --------------------
+## Flashes a party member's HUD/battle portrait red when they take damage.
+## `target` can be a slot index (0..N), a CatCharacter resource, or -1 / null (all active slots).
+func flash_character_portrait(target: Variant = -1, intensity: float = 1.0, duration: float = 0.35) -> void:
+	var slot_idx: int = _resolve_party_slot(target)
+	if target != null and not (target is int and int(target) < 0) and slot_idx < 0:
+		return
+	var sb: Node = SignalBus if is_instance_valid(SignalBus) else get_node_or_null("/root/SignalBus")
+	if is_instance_valid(sb) and sb.has_signal(&"character_damage_flash_requested"):
+		sb.character_damage_flash_requested.emit(slot_idx, clampf(intensity, 0.0, 1.0), maxf(0.08, duration))
+
+
+## Shared helper for environmental hazards, traps, poisons, and scripts to damage a party member
+## and automatically update HUD bars + flash their portrait red. Returns actual HP lost.
+func apply_party_damage(target: Variant, amount: int, allow_knockout: bool = false, source_label: String = "") -> int:
+	if amount <= 0 or current_party == null:
+		return 0
+	var slot_idx: int = _resolve_party_slot(target)
+	if slot_idx < 0 or slot_idx >= current_party.slots.size():
+		return 0
+	var cat: CatCharacter = current_party.slots[slot_idx] as CatCharacter
+	if not is_instance_valid(cat) or cat.current_hp <= 0:
+		return 0
+
+	var dealt: int = amount if allow_knockout else mini(amount, cat.current_hp - 1)
+	if dealt <= 0:
+		return 0
+
+	cat.take_damage(dealt)
+	var sb: Node = SignalBus if is_instance_valid(SignalBus) else get_node_or_null("/root/SignalBus")
+	if is_instance_valid(sb):
+		if sb.has_signal(&"character_health_changed"):
+			sb.character_health_changed.emit(slot_idx, cat.current_hp)
+		if not source_label.is_empty() and sb.has_signal(&"show_toast"):
+			sb.show_toast.emit("%s deals %d damage to %s!" % [source_label, dealt, cat.name], true)
+	flash_character_portrait(slot_idx)
+	return dealt
+
+
+func _resolve_party_slot(target: Variant) -> int:
+	if target is int:
+		return int(target)
+	if target == null or current_party == null or not ("slots" in current_party):
+		return -1
+	for i: int in range(current_party.slots.size()):
+		if current_party.slots[i] == target:
+			return i
+	return -1

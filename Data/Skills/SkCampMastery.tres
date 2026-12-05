@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_5kuww"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/camp_mastery.png" id="1_y8mxo"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_xfvbe"]
 
 [resource]
-script = ExtResource("1_5kuww")
+script = ExtResource("2_xfvbe")
 skill_id = "sk_camp_mastery"
 skill_name = "Purrgatory Camp"
 skill_type = 1
 description = "Secures the campsite and increases HP and Energy recovery during rest by 50%."
 icon_path = "res://ui/icons/skills/camp_mastery.png"
+icon = ExtResource("1_y8mxo")
 target_type = 5
 effect_type = 4
 effect_amount = 50

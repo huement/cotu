@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3 uid="uid://4ibslsi8sgp8"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://4ibslsi8sgp8"]
 
+[ext_resource type="Texture2D" path="res://ui/icons/items/dagger.png" id="1_64s5d"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_lhe74"]
 
 [resource]
@@ -8,6 +9,7 @@ item_id = "weap_shade_advanced_offhand"
 item_name = "Vibro-Wakizashi"
 description = "Offhand weapon for the Shade."
 icon_path = "res://ui/icons/items/dagger.png"
+icon = ExtResource("1_64s5d")
 item_type = 1
 equipment_slot = 5
 weapon_type = 1

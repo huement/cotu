@@ -20,6 +20,8 @@ const CLIP_FILES: Dictionary = {
 	&"damage": ["Damage.glb", "damage.glb", "Hit.glb", "hit.glb", "Hurt.glb", "hurt.glb"],
 	&"death": ["Death.glb", "death.glb", "Die.glb", "die.glb"],
 	&"battlecry": ["Battlecry.glb", "battlecry.glb", "Taunt.glb", "taunt.glb"],
+	## Optional one-shot entrance clip (e.g. crawling / standing up out of the ground).
+	&"stand": ["Stand.glb", "stand.glb", "Stand_Up.glb", "stand_up.glb"],
 }
 
 const LOOPING_CLIPS: Array[StringName] = [&"fight_idle", &"run"]

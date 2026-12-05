@@ -1,16 +1,20 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://behp30jine2ox"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://behp30jine2ox"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_0ds4d"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/mind_spike.png" id="1_hcykv"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_ti22s"]
+[ext_resource type="Resource" path="res://vfx/sequences/mind_spike.tres" id="3_7sdly"]
 
 [resource]
-script = ExtResource("1_0ds4d")
+script = ExtResource("2_ti22s")
 spell_id = "sp_mind_spike"
 spell_name = "Mind Spike"
 spellbook = 3
 description = "Pierces an enemy's consciousness with a sharp psionic shockwave."
 icon_path = "res://ui/icons/spells/mind_spike.png"
+icon = ExtResource("1_hcykv")
 element = 6
 requirement = 1
 base_amount = 14
 stat_scaling = "PER"
 animation = "DARK"
+vfx_sequence = ExtResource("3_7sdly")

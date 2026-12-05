@@ -15,13 +15,13 @@ enum TreeType {
 }
 
 const TREE_SCENES: Dictionary = {
-	TreeType.ELM_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Elm_green.glb",
-	TreeType.MAPLE_RED: "res://resources/tile_sets/marsh/Flat_Tree_Maple_red.glb",
-	TreeType.OAK_LARGE_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Oak_large_green.glb",
-	TreeType.OAK_MEDIUM_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Oak_medium_green.glb",
-	TreeType.PARK_LARGE_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Park_large_green.glb",
-	TreeType.SIMPLE_LARGE: "res://resources/tile_sets/marsh/Flat_Tree_Simple_large.glb",
-	TreeType.WINDSWEPT_DARK_GREEN: "res://resources/tile_sets/marsh/Flat_Tree_Windswept_dark_green.glb",
+	TreeType.ELM_GREEN: "res://resources/tile_sets/marsh/pixel/alien_tree_fungal_elm.glb",
+	TreeType.MAPLE_RED: "res://resources/tile_sets/marsh/pixel/meshy_alien_tree_2_crimson.glb",
+	TreeType.OAK_LARGE_GREEN: "res://resources/tile_sets/marsh/pixel/meshy_alien_tree_1_violet.glb",
+	TreeType.OAK_MEDIUM_GREEN: "res://resources/tile_sets/marsh/pixel/alien_tree_lantern_oak.glb",
+	TreeType.PARK_LARGE_GREEN: "res://resources/tile_sets/marsh/pixel/alien_tree_spore_cypress.glb",
+	TreeType.SIMPLE_LARGE: "res://resources/tile_sets/marsh/pixel/meshy_alien_tree_3_weeping.glb",
+	TreeType.WINDSWEPT_DARK_GREEN: "res://resources/tile_sets/marsh/pixel/alien_tree_windswept_mire.glb",
 }
 
 const MODEL_SCALE := Vector3(0.33, 0.33, 0.33)
@@ -72,6 +72,21 @@ func _rebuild_model() -> void:
 		return
 	inst.name = "_ActiveTreeVisual"
 	inst.scale = MODEL_SCALE
+	_enforce_pixel_filter(inst)
 	# Do NOT set owner so the .glb isn't serialized into parent map .tscn files
 	add_child(inst)
 	_active_model = inst
+
+
+func _enforce_pixel_filter(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if is_instance_valid(mi.mesh):
+			for s_idx: int in range(mi.mesh.get_surface_count()):
+				var mat: Material = mi.get_active_material(s_idx)
+				if mat is BaseMaterial3D:
+					var bmat := mat as BaseMaterial3D
+					if bmat.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
+						bmat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	for child: Node in node.get_children():
+		_enforce_pixel_filter(child)

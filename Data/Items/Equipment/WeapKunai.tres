@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="ItemData" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_2l42e"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/ammo.png" id="1_s7sws"]
 
 [resource]
 script = ExtResource("1_2l42e")
@@ -8,6 +9,7 @@ item_id = "weap_kunai"
 item_name = "Kunai"
 description = "A weighted throwing blade with a radium tip."
 icon_path = "res://ui/icons/items/ammo.png"
+icon = ExtResource("1_s7sws")
 item_type = 1
 target_type = 2
 weapon_type = 3

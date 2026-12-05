@@ -25,7 +25,8 @@ static func compile_skills() -> int:
 		printerr("Skill Compiler Error: Failed to open CSV file at ", csv_path)
 		return 0
 
-	var _header: PackedStringArray = file.get_csv_line()
+	var header: PackedStringArray = file.get_csv_line()
+	var cols: Dictionary = _column_index(header)
 	var count: int = 0
 
 	while not file.eof_reached():
@@ -34,56 +35,33 @@ static func compile_skills() -> int:
 			continue
 
 		var skill := SkillData.new()
-		skill.skill_id = line[0].strip_edges()
-		skill.skill_name = line[1].strip_edges()
-		skill.skill_type = _parse_skill_type(line[2].strip_edges())
-		skill.energy_cost = int(line[3])
-		skill.target_type = _parse_target_type(line[4].strip_edges())
-		skill.effect_type = _parse_effect_type(line[5].strip_edges())
-		skill.effect_amount = int(line[6])
-		skill.element = _parse_element(line[7].strip_edges())
-
-		var classes_str: String = line[8].strip_edges()
-		var class_list: Array[String] = []
-		if not classes_str.is_empty():
-			for c in classes_str.split("|"):
-				var trimmed: String = c.strip_edges()
-				if not trimmed.is_empty():
-					class_list.append(trimmed)
-		skill.assigned_classes = class_list
-
-		var races_str: String = line[9].strip_edges()
-		var race_list: Array[String] = []
-		if not races_str.is_empty():
-			for r in races_str.split("|"):
-				var trimmed: String = r.strip_edges()
-				if not trimmed.is_empty():
-					race_list.append(trimmed)
-		skill.assigned_races = race_list
-
-		skill.description = line[10].strip_edges()
-		skill.icon_path = line[11].strip_edges()
+		skill.skill_id = _cell(line, cols, "skill_id")
+		skill.skill_name = _cell(line, cols, "skill_name")
+		skill.skill_type = _parse_skill_type(_cell(line, cols, "type"))
+		skill.energy_cost = int(_cell(line, cols, "energy_cost", "0"))
+		skill.target_type = _parse_target_type(_cell(line, cols, "target_type"))
+		skill.effect_type = _parse_effect_type(_cell(line, cols, "effect_type"))
+		skill.effect_amount = int(_cell(line, cols, "effect_amount", "0"))
+		skill.element = _parse_element(_cell(line, cols, "element"))
+		skill.assigned_classes = _split_list(_cell(line, cols, "assigned_classes"))
+		skill.assigned_races = _split_list(_cell(line, cols, "assigned_races"))
+		skill.description = _cell(line, cols, "description")
+		skill.icon_path = _cell(line, cols, "icon_path")
 		if not skill.icon_path.is_empty() and ResourceLoader.exists(skill.icon_path):
 			skill.icon = load(skill.icon_path) as Texture2D
-		skill.accuracy = int(line[12])
-		skill.duration = int(line[13])
+		skill.accuracy = int(_cell(line, cols, "accuracy", "100"))
+		skill.duration = int(_cell(line, cols, "duration", "1"))
+		skill.status_effect = _parse_status_effect(_cell(line, cols, "status_effect", "NONE"), skill.duration)
 
-		# Column 14: status_effect
-		if line.size() >= 15:
-			skill.status_effect = _parse_status_effect(line[14].strip_edges(), skill.duration)
-		else:
-			skill.status_effect = "NONE"
+		# ThrowAnimator / WeaponAnimator / spell VFX clip name
+		var anim: String = _cell(line, cols, "animation", "NONE")
+		skill.animation = anim if not anim.is_empty() else "NONE"
 
-		# Column 15: animation (ThrowAnimator / WeaponAnimator / spell VFX name)
-		if line.size() >= 16:
-			var anim: String = line[15].strip_edges()
-			skill.animation = anim if not anim.is_empty() else "NONE"
-		else:
-			skill.animation = "NONE"
+		# Shader VFX template id: res://vfx/sequences/<id>.tres ("" / NONE = default effects)
+		skill.vfx_sequence = VFXSequence.load_by_id(_cell(line, cols, "shader", "NONE"))
 
-		# Column 16: attack_vfx_path
-		if line.size() >= 17:
-			_apply_vfx_frames(skill, line[16].strip_edges())
+		# Optional SpriteFrames path (older sheets had it as an unnamed 17th column)
+		_apply_vfx_frames(skill, _cell(line, cols, "attack_vfx_path"))
 
 		var save_path: String = OUTPUT_DIR + save_path_filename(skill.skill_id)
 
@@ -99,6 +77,35 @@ static func compile_skills() -> int:
 
 static func save_path_filename(id_str: String) -> String:
 	return id_str.to_pascal_case() + ".tres"
+
+
+## Header name -> column index. Columns are read by name, so new columns can go anywhere.
+## Legacy fallback: an unnamed 17th column is attack_vfx_path.
+static func _column_index(header: PackedStringArray) -> Dictionary:
+	var cols: Dictionary = {}
+	for i: int in header.size():
+		var key: String = header[i].strip_edges().to_lower()
+		if not key.is_empty() and not cols.has(key):
+			cols[key] = i
+	if not cols.has("attack_vfx_path") and header.size() <= 16:
+		cols["attack_vfx_path"] = 16
+	return cols
+
+
+static func _cell(line: PackedStringArray, cols: Dictionary, column: String, fallback: String = "") -> String:
+	var i: int = int(cols.get(column, -1))
+	if i < 0 or i >= line.size():
+		return fallback
+	return line[i].strip_edges()
+
+
+static func _split_list(s: String) -> Array[String]:
+	var out: Array[String] = []
+	for part: String in s.split("|"):
+		var trimmed: String = part.strip_edges()
+		if not trimmed.is_empty():
+			out.append(trimmed)
+	return out
 
 
 static func _find_valid_csv_path() -> String:

@@ -42,6 +42,7 @@ const CURRENT_VERSION: int = 2
 @export var environment_states: Dictionary = {}
 ## Day/night clock 0..1 (0.25 = morning) and its period name.
 @export var world_time: float = 0.25
+@export var total_world_hours: float = 6.0
 @export var time_period: String = "MORNING"
 ## Total time played, in seconds.
 @export var play_time_seconds: float = 0.0

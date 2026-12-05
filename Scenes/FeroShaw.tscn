@@ -27,11 +27,11 @@
 [ext_resource type="Resource" uid="uid://dj60bsvhg274u" path="res://Data/Items/Consumables/PotHp5.tres" id="16_skgvu"]
 [ext_resource type="PackedScene" uid="uid://buh6wg8d1ecdd" path="res://resources/OutdoorParts/moon.glb" id="17_7gh5j"]
 [ext_resource type="Script" uid="uid://l05eb00qic0y" path="res://Scripts/Environment/grass_scatter.gd" id="22_f8edq"]
-[ext_resource type="ArrayMesh" uid="uid://c7ybxyljir8sb" path="res://resources/meshes/grass_tuft.tres" id="23_ql20s"]
 [ext_resource type="PackedScene" path="res://Scenes/Enemies/MinotaurWorldEnemy.tscn" id="24_ql20s"]
 [ext_resource type="Script" uid="uid://464km5lxyytl" path="res://Scripts/Environment/night_enemy_spawner.gd" id="25_5whj4"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="26_leveltitle"]
 [ext_resource type="Material" path="res://resources/Environment/pixel_sky_cloudy.tres" id="90_pixelsky"]
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
 
 [sub_resource type="Sky" id="Sky_lpcna"]
 sky_material = ExtResource("90_pixelsky")
@@ -421,7 +421,7 @@ transform = Transform3D(-2.6, 0, -3.9258907e-07, 0, 2.6, 0, 3.9258907e-07, 0, -2
 script = ExtResource("16_o6h75")
 target_dungeon_scene = "uid://bwdxpphry601f"
 prompt_text = "Pass through the Gate into the VEROWOOD ?"
-required_level = 5
+required_shards = 3
 
 [node name="StoneGate_GreenGrove" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(0.055459723, 0, -1.9992309, 0, 2, 0, 1.9992309, 0, 0.055459723, 7.0478134, 0, 33.180702)
@@ -441,7 +441,7 @@ transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 31.6
 script = ExtResource("16_o6h75")
 target_dungeon_scene = "uid://dyftx0kemcc88"
 prompt_text = "Pass through the Gate and onto the STONE ARK TRAIL ?"
-required_level = 3
+required_shards = 2
 
 [node name="StoneGate3" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -42.838867, 0, -179.31586)
@@ -449,7 +449,6 @@ script = ExtResource("16_o6h75")
 prompt_text = "Exit Deep Woods for the LESSER WILDS ?"
 locked_message = "This area is not part of the current demo."
 locked_title = "Not In The Demo"
-required_level = 10
 
 [node name="StoneGate4" parent="EnvObjects" instance=ExtResource("15_ynv2v")]
 transform = Transform3D(2.3, 0, 0, 0, 2.3, 0, 0, 0, 2.3, -51.992897, 0, -5.0835824)
@@ -457,7 +456,7 @@ script = ExtResource("16_o6h75")
 target_dungeon_scene = "res://Scenes/BrokenBoneMarsh.tscn"
 arrival_point_name = "SpawnPoint_BrokenBoneMarsh"
 prompt_text = "Wetlands ahead. Head to the BROKEN BONE MARSH?"
-required_level = 2
+required_shards = 1
 
 [node name="GroundMist" type="CPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.78273, 0.4, 16.88937)
@@ -491,9 +490,10 @@ transform = Transform3D(-0.9994833, 0, 0.03214345, -0.015219562, -0.8807999, -0.
 [node name="GrassScatter" type="Node3D" parent="." node_paths=PackedStringArray("floor_map")]
 script = ExtResource("22_f8edq")
 floor_map = NodePath("../FloorMap")
-grass_mesh = ExtResource("23_ql20s")
 valid_floor_item_ids = Array[int]([1, 46])
-tufts_per_tile = 12
+tufts_per_tile = 7
+
+[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
 
 [node name="Enemies" type="Node3D" parent="."]
 

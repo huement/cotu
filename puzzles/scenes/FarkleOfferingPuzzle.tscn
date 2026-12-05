@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://puzzles/DoorLockPuzzle.tscn" id="1_base"]
+[ext_resource type="Script" path="res://puzzles/FarkleOfferingPuzzle.gd" id="2_script"]
+
+[node name="FarkleOfferingPuzzle" instance=ExtResource("1_base")]
+script = ExtResource("2_script")
+dice_count = 6
+rerolls = 5
+required_combos = Array[StringName]([&"single", &"single", &"three_of_a_kind"])
+puzzle_id = "farkle_offering_example"
+object_id = "farkle_offering_example"
+title = "THE THRESHOLD OFFERING"
+hint = "Three runic tumblers sit dark above a basin of six bone dice. Carved on the lip: 'Feed me ones and fives, then a triple, before your hand runs dry.'"
+solved_text = "The tumblers still hum with light. The threshold stands open."

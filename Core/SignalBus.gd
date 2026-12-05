@@ -46,6 +46,7 @@ signal character_health_changed(target_slot: int, current_hp: int)
 signal character_mana_changed(target_slot: int, current_mana: int, max_mana: int)
 signal enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int)
 signal chevron_flash_requested(is_player_hit: bool)
+signal character_damage_flash_requested(target_slot: int, intensity: float, duration: float)
 
 # 🎯 Progression & XP Signals
 signal character_xp_changed(slot_index: int, current_xp: int, max_xp: int)
@@ -75,6 +76,13 @@ signal edge_pulse_requested(color: Color, period: float)
 signal audio_effect_requested(effect_name: StringName)
 signal target_vfx_requested(enemy_id: String, vfx_frames: SpriteFrames, trauma_amount: float)
 signal screen_slice_requested()
+## Shader VFX (VFXManager autoload, res://vfx/). effect_id: VFXRegistry.EFFECTS key such as
+## &"fire_burst". target: Vector2 screen px, Vector3, Node2D/Node3D/Control, enemy id String, or null
+## (enemy row). params: see VFXParams (duration, delay, color, intensity, scale, shader{}...).
+signal vfx_requested(effect_id: StringName, target: Variant, params: Dictionary)
+## CombatManager: a skill / spell is being used (before its animation signals). VFXManager plays the
+## ability's VFXSequence template (SkillData / SpellData.vfx_sequence) if it has one.
+signal ability_vfx_started(ability: Resource, caster_is_player: bool, target_count: int)
 ## One big slash on the exploration HUD (environmental hazards)
 signal hazard_slash_requested()
 # Weapon Animation & Impact Synchronization
@@ -123,3 +131,5 @@ signal lightning_flash_requested(intensity: float)
 signal weather_changed(storm_amount: float)
 ## Emitted when the player toggles their handheld torch / lantern on or off.
 signal torch_toggled(is_lit: bool)
+## Emitted when resting advances the world clock (used by dungeon respawn checks).
+signal world_hours_advanced(new_total_hours: float, delta_hours: float)

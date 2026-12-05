@@ -73,6 +73,15 @@ func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> voi
 		_update_items_preview(data)
 		return
 
+	if action_type == &"REST":
+		var gs: Node = get_tree().root.get_node_or_null("GameState")
+		if is_instance_valid(gs) and gs.has_method(&"can_party_rest"):
+			var rest_check: Dictionary = gs.call(&"can_party_rest") as Dictionary
+			if not bool(rest_check.get("allowed", false)):
+				if get_tree().root.has_node("SignalBus"):
+					SignalBus.show_toast.emit(str(rest_check.get("reason", "You cannot rest here!")), true)
+				return
+
 	active_action_type = action_type
 	active_data = data
 	_clear_content_area()
@@ -516,6 +525,10 @@ func _execute_item_use_direct(item: ItemData, inv_slot_idx: int, acting_slot_idx
 			target_mgr.call("finish_selection")
 	else:
 		var gs: Node = get_tree().root.get_node_or_null("GameState")
+		if is_instance_valid(gs) and "inventory" in gs and gs.inventory != null \
+				and (item.item_id == "item_camp_kit" or item.effects == "SpawnCampfire"):
+			_use_campfire_kit_item(gs, inv_slot_idx, item)
+			return
 		# Group items (e.g. Group Heal Potion): ONE item applied to the whole party.
 		if item.target_type == ItemData.TargetType.ALL_PARTY and is_instance_valid(gs) \
 				and "inventory" in gs and gs.inventory != null and "current_party" in gs and gs.current_party:
@@ -559,6 +572,86 @@ func _execute_item_use_direct(item: ItemData, inv_slot_idx: int, acting_slot_idx
 						SignalBus.character_health_changed.emit(resolved_target_idx, target_cat.get("current_hp"))
 					if target_cat.get("current_energy") != null:
 						SignalBus.character_mana_changed.emit(resolved_target_idx, target_cat.get("current_energy"))
+
+
+func _use_campfire_kit_item(gs: Node, inv_slot_idx: int, item: ItemData) -> void:
+	var tree: SceneTree = get_tree()
+	var sb: Node = tree.root.get_node_or_null("SignalBus")
+	var player: Node3D = tree.get_first_node_in_group(&"player") as Node3D
+	if not is_instance_valid(player):
+		if sb and sb.has_signal("show_toast"):
+			sb.show_toast.emit("Cannot pitch a campfire here.", true)
+		return
+
+	var map_mgr: Node = tree.root.find_child("MapManager", true, false)
+	var forward: Vector3 = -player.global_transform.basis.z
+	forward.y = 0.0
+	if forward.length_squared() < 0.001:
+		forward = Vector3.FORWARD
+	forward = forward.normalized()
+	var right: Vector3 = Vector3(-forward.z, 0.0, forward.x)
+	var candidate_dirs: Array[Vector3] = [forward, right, -right, -forward]
+
+	var chosen_pos: Vector3 = Vector3.ZERO
+	var found_spot: bool = false
+	for dir: Vector3 in candidate_dirs:
+		var raw_pos: Vector3 = player.global_position + dir * 2.0
+		var test_pos: Vector3 = raw_pos
+		if is_instance_valid(map_mgr) and map_mgr.has_method(&"world_to_grid"):
+			var cell: Vector3i = map_mgr.call(&"world_to_grid", raw_pos) as Vector3i
+			if map_mgr.has_method(&"is_tile_blocked") and bool(map_mgr.call(&"is_tile_blocked", cell)):
+				continue
+			if map_mgr.has_method(&"nav_cell_to_world"):
+				test_pos = map_mgr.call(&"nav_cell_to_world", cell) as Vector3
+		test_pos.y = player.global_position.y
+		var too_close_camp: bool = false
+		for camp: Node in tree.get_nodes_in_group(&"campfires"):
+			if camp is Node3D and is_instance_valid(camp):
+				if (camp as Node3D).global_position.distance_to(test_pos) < 1.8:
+					too_close_camp = true
+					break
+		if too_close_camp:
+			continue
+		chosen_pos = test_pos
+		found_spot = true
+		break
+
+	if not found_spot:
+		if sb and sb.has_signal("show_toast"):
+			sb.show_toast.emit("No open space nearby to set up %s!" % item.item_name, true)
+		return
+
+	var campfire_scene: PackedScene = load("res://Scenes/Objects/Campfire.tscn") as PackedScene
+	if campfire_scene == null:
+		GameLogger.error("UniversalPopup: Failed to load res://Scenes/Objects/Campfire.tscn")
+		return
+
+	var campfire := campfire_scene.instantiate() as Node3D
+	campfire.set("is_player_placed", true)
+	campfire.set("provides_safe_rest_zone", true)
+
+	var parent_node: Node = null
+	if is_instance_valid(map_mgr):
+		parent_node = map_mgr.get("active_map_instance") as Node
+	if not is_instance_valid(parent_node):
+		parent_node = player.get_parent()
+	parent_node.add_child(campfire)
+	campfire.global_position = chosen_pos
+
+	if is_instance_valid(AudioManager):
+		AudioManager.play_ui_sound("button-confirm")
+	if gs.inventory.has_method(&"consume_one"):
+		gs.inventory.consume_one(inv_slot_idx)
+
+	if background_dimmer:
+		background_dimmer.visible = false
+	if panel_container:
+		panel_container.visible = false
+	active_action_type = &""
+	_reset_items_preview()
+
+	if sb and sb.has_signal("show_toast"):
+		sb.show_toast.emit("Campfire lit! Safe to rest nearby (good for one rest).", false)
 
 
 func _update_items_preview(data: Dictionary) -> void:

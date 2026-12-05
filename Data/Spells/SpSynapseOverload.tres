@@ -1,15 +1,18 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3 uid="uid://cliruft07uwud"]
+[gd_resource type="Resource" script_class="SpellData" format=3 uid="uid://cliruft07uwud"]
 
-[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="1_ado5q"]
+[ext_resource type="Texture2D" path="res://ui/icons/spells/synapse_overload.png" id="1_b17yo"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_a17qf"]
+[ext_resource type="Resource" path="res://vfx/sequences/synapse_overload.tres" id="3_l66oh"]
 
 [resource]
-script = ExtResource("1_ado5q")
+script = ExtResource("2_a17qf")
 spell_id = "sp_synapse_overload"
 spell_name = "Synapse Overload"
 spellbook = 3
 tier = 3
 description = "Overloads a target's neural network to inflict devastating damage."
 icon_path = "res://ui/icons/spells/synapse_overload.png"
+icon = ExtResource("1_b17yo")
 energy_cost = 11
 element = 7
 requirement = 1
@@ -18,3 +21,4 @@ base_amount = 30
 var_multiplier = 0.6
 stat_scaling = "PER"
 animation = "BOLT"
+vfx_sequence = ExtResource("3_l66oh")

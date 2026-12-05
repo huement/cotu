@@ -17,7 +17,6 @@
 [ext_resource type="PackedScene" uid="uid://buh6wg8d1ecdd" path="res://resources/OutdoorParts/moon.glb" id="13_vagei"]
 [ext_resource type="PackedScene" uid="uid://2127642vdpqo" path="res://Scenes/Objects/HypeChest.tscn" id="14_8kc6w"]
 [ext_resource type="Script" uid="uid://l05eb00qic0y" path="res://Scripts/Environment/grass_scatter.gd" id="14_u37vg"]
-[ext_resource type="ArrayMesh" uid="uid://c7ybxyljir8sb" path="res://resources/meshes/grass_tuft.tres" id="15_dhvst"]
 [ext_resource type="PackedScene" uid="uid://dbirlgdidvkiq" path="res://Scenes/Objects/chest.tscn" id="16_8kc6w"]
 [ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="16_deaj3"]
 [ext_resource type="Resource" uid="uid://bi1fqworr70tf" path="res://Data/Items/Loot/TokenPartyGearBone.tres" id="17_s7i77"]
@@ -46,6 +45,8 @@
 [ext_resource type="Material" uid="uid://bggklltd1x1f4" path="res://resources/Environment/pixel_sky_overcast.tres" id="90_pixelsky"]
 [ext_resource type="PackedScene" uid="uid://dwuewtnrvx4qm" path="res://Scenes/Enemies/Malviathan.tscn" id="91_malvi"]
 [ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="99_arcshard"]
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrassMid.tres" id="pga_grass"]
 
 [sub_resource type="Sky" id="Sky_asm8y"]
 sky_material = ExtResource("90_pixelsky")
@@ -294,9 +295,14 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="GrassScatter" type="Node3D" parent="." node_paths=PackedStringArray("floor_map")]
 script = ExtResource("14_u37vg")
 floor_map = NodePath("../FloorMap")
-grass_mesh = ExtResource("15_dhvst")
 valid_floor_item_ids = Array[int]([1, 46])
-tufts_per_tile = 12
+tufts_per_tile = 7
+kind_weights = PackedFloat32Array(3.0, 3.0, 1.5, 0.2, 0.3, 1.0, 1.0, 0.6)
+
+[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
+surface_overrides = Dictionary[String, Material]({
+"grass": ExtResource("pga_grass")
+})
 
 [node name="Treasure" type="Node3D" parent="."]
 

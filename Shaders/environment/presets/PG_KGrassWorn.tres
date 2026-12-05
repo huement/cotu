@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://Shaders/environment/pixel_ground.gdshader" id="1_gabtw"]
+[ext_resource type="Texture2D" path="res://resources/Textures/grass_worn.png" id="2_th3kf"]
+[ext_resource type="Texture2D" path="res://Shaders/environment/palettes/forest_20.png" id="3_y7imd"]
+
+[resource]
+resource_name = "PG_KGrassWorn"
+render_priority = 0
+shader = ExtResource("1_gabtw")
+shader_parameter/albedo_texture = ExtResource("2_th3kf")
+shader_parameter/texture_repeats_per_tile = 0.5
+shader_parameter/snap_space = 1
+shader_parameter/texels_per_tile = 32.0
+shader_parameter/tile_size_m = 2.0
+shader_parameter/prefilter = 1
+shader_parameter/detail_contrast = 1.0
+shader_parameter/texel_noise = 0.0
+shader_parameter/bayer_size = 0
+shader_parameter/dither_strength = 0.5
+shader_parameter/palette_mode = 1
+shader_parameter/palette_texture = ExtResource("3_y7imd")
+shader_parameter/palette_size = 20

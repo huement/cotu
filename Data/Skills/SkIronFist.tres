@@ -1,13 +1,18 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_0damp"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/iron_fist.png" id="1_w3ltw"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_y01e8"]
+[ext_resource type="Resource" path="res://vfx/sequences/seismic_palm.tres" id="3_oy7v3"]
 
 [resource]
-script = ExtResource("1_0damp")
+script = ExtResource("2_y01e8")
 skill_id = "sk_iron_fist"
 skill_name = "Seismic Palm"
 description = "Focuses chi energy into an unarmed palm thrust that shatters cybernetic plating."
 icon_path = "res://ui/icons/skills/iron_fist.png"
+icon = ExtResource("1_w3ltw")
+animation = "SEISMIC_PALM"
+vfx_sequence = ExtResource("3_oy7v3")
 energy_cost = 4
 effect_amount = 22
 element = 5

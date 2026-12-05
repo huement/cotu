@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_h5ny2"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_86qvv"]
+
+[sub_resource type="Resource" id="Resource_ph6jx"]
+script = ExtResource("2_86qvv")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+scale = 0.9
+color = Color(0.5, 0.85, 0.35, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_1lp6n"]
+script = ExtResource("2_86qvv")
+effect = &"arcane_burst"
+scale = 0.85
+color = Color(0.5, 0.85, 0.35, 1)
+pulse = 0.5
+
+[sub_resource type="Resource" id="Resource_8ykro"]
+script = ExtResource("2_86qvv")
+effect = &"arcane_burst"
+time = 0.16
+offset = Vector2(25, -20)
+scale = 0.5
+color = Color(0.6, 0.25, 0.95, 1)
+
+[resource]
+script = ExtResource("1_h5ny2")
+id = &"neurotoxin_gas"
+steps = Array[ExtResource("2_86qvv")]([SubResource("Resource_ph6jx"), SubResource("Resource_1lp6n"), SubResource("Resource_8ykro")])

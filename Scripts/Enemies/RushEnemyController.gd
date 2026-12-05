@@ -79,6 +79,13 @@ var _used_alt_emerge: bool = false
 @export var lock_player_movement: bool = true
 ## Rise from under the ground at home instead of stepping out of a wall.
 @export var emerge_from_ground: bool = false
+## When rising from the ground and the anim pack has a "stand" clip (Stand.glb), play it
+## and slowly raise the model while it plays so it looks like it crawls out of the mud.
+@export var use_stand_clip_for_ground_emerge: bool = true
+## How far below the ground the model starts when using the stand clip.
+@export var stand_emerge_depth: float = 1.2
+## Playback speed of the stand clip (higher = faster crawl-out, shorter rise).
+@export_range(0.25, 3.0, 0.05) var stand_anim_speed: float = 1.0
 ## Continuously retarget the player's current position while rushing (escapable chase).
 @export var retarget_while_rushing: bool = false
 ## Max seconds spent rushing before giving up. 0 = unlimited (cinematic one-shot rush).
@@ -108,6 +115,7 @@ var _rush_duration: float = 1.0
 var _rush_accelerates: bool = true
 var _chase_elapsed: float = 0.0
 var _escape_sink: bool = false
+var _rise_time: float = 0.0
 
 
 func _ready() -> void:
@@ -244,7 +252,13 @@ func _start_ambush(player: Node3D) -> void:
 		GameState.lock_encounters(30.0)
 
 	var label: String = _display_name()
-	if emerge_from_ground:
+	var stand_anim: StringName = _resolve_stand_anim() if emerge_from_ground else &""
+	var rise_time: float = emerge_time
+	if not stand_anim.is_empty():
+		GameLogger.combat("%s crawls out of the mud!" % label)
+		_pivot.global_position = _home + Vector3.DOWN * stand_emerge_depth
+		rise_time = _anim.get_animation(stand_anim).length / maxf(0.01, stand_anim_speed)
+	elif emerge_from_ground:
 		GameLogger.combat("%s rises from the mud!" % label)
 		_pivot.global_position = _home + Vector3.DOWN * emerge_distance
 	else:
@@ -259,25 +273,37 @@ func _start_ambush(player: Node3D) -> void:
 	if emerge_shadow_fade:
 		_play_emerge_shadow_fade()
 	_face_toward(_player.global_position)
-	_play_anim(&"idle", true)
-
-	_used_alt_emerge = not alt_emerge_sounds.is_empty() and randf() < alt_emerge_chance
-	if _used_alt_emerge:
-		_play_sound(alt_emerge_sounds.pick_random(), false)
-	elif audio_mode == AudioMode.CAPTURE_CLIP:
-		_play_sound(capture_sound, false)
+	if not stand_anim.is_empty():
+		_anim.get_animation(stand_anim).loop_mode = Animation.LOOP_NONE
+		_anim.speed_scale = stand_anim_speed
+		_anim.play(stand_anim)
 	else:
-		_play_sound(yell_sound, false)
+		_play_anim(&"idle", true)
+
+	# Stand-up crawl: hold the yell until it's out of the ground, right before the chase
+	if stand_anim.is_empty():
+		_play_emerge_yell()
 
 	var tween: Tween = create_tween()
-	tween.tween_property(_pivot, "global_position", _home, maxf(0.01, emerge_time)) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	await get_tree().create_timer(emerge_time).timeout
+	if stand_anim.is_empty():
+		tween.tween_property(_pivot, "global_position", _home, maxf(0.01, rise_time)) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		# Slow, steady climb that tracks the stand-up clip, easing in at the top
+		tween.tween_property(_pivot, "global_position", _home, maxf(0.01, rise_time)) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Seconds of the emerge clip already played when the rise ends (0 when the yell waits for the crawl)
+	_rise_time = rise_time if stand_anim.is_empty() else 0.0
+	await get_tree().create_timer(rise_time).timeout
 	if serial != _serial:
 		return
+	if is_instance_valid(_anim):
+		_anim.speed_scale = 1.0
 	if _should_retreat():
 		_retreat(serial)
 		return
+	if not stand_anim.is_empty():
+		_play_emerge_yell()
 
 	# Yell / taunt
 	_state = State.TAUNTING
@@ -312,7 +338,7 @@ func _begin_rush() -> void:
 			_play_sound(run_loop_sound, true)
 	elif audio_mode == AudioMode.CAPTURE_CLIP and not _used_alt_emerge and is_instance_valid(capture_sound):
 		# Arrive so the hit lands capture_tail seconds before the clip ends
-		var remaining: float = capture_sound.get_length() - emerge_time - taunt_time - capture_tail
+		var remaining: float = capture_sound.get_length() - _rise_time - taunt_time - capture_tail
 		_rush_duration = maxf(0.6, remaining)
 		_rush_accelerates = true
 	else:
@@ -584,6 +610,26 @@ func _collect_emerge_meshes(node: Node, out: Array[GeometryInstance3D]) -> void:
 		out.append(node as GeometryInstance3D)
 	for child: Node in node.get_children():
 		_collect_emerge_meshes(child, out)
+
+
+func _play_emerge_yell() -> void:
+	_used_alt_emerge = not alt_emerge_sounds.is_empty() and randf() < alt_emerge_chance
+	if _used_alt_emerge:
+		_play_sound(alt_emerge_sounds.pick_random(), false)
+	elif audio_mode == AudioMode.CAPTURE_CLIP:
+		_play_sound(capture_sound, false)
+	else:
+		_play_sound(yell_sound, false)
+
+
+## Returns the stand-up (crawl out of the ground) clip name, or empty if unavailable/disabled.
+func _resolve_stand_anim() -> StringName:
+	if not use_stand_clip_for_ground_emerge or not is_instance_valid(_anim):
+		return &""
+	for candidate: StringName in [&"mixamo_pack/stand", &"Stand", &"stand"]:
+		if _anim.has_animation(candidate):
+			return candidate
+	return &""
 
 
 func _play_anim(key: StringName, loop: bool) -> void:

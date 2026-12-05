@@ -88,6 +88,9 @@ static func compile_items() -> int:
 			item.stat_effect["heal"] = item.heal_amount
 		if item.energy_restore > 0:
 			item.stat_effect["energy"] = item.energy_restore
+		if item.effects == "SpawnCampfire" or item.item_id == "item_camp_kit":
+			item.can_use_in_battle = false
+			item.can_use_in_field = true
 
 		if not item.icon_path.is_empty() and ResourceLoader.exists(item.icon_path):
 			item.icon = load(item.icon_path) as Texture2D

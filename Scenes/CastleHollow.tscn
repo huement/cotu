@@ -13,10 +13,11 @@
 [ext_resource type="Script" uid="uid://c7mly1i66aig7" path="res://Scripts/Environment/day_night_cycle.gd" id="10_uplww"]
 [ext_resource type="PackedScene" uid="uid://buh6wg8d1ecdd" path="res://resources/OutdoorParts/moon.glb" id="11_bxkbf"]
 [ext_resource type="Script" uid="uid://l05eb00qic0y" path="res://Scripts/Environment/grass_scatter.gd" id="12_xq3as"]
-[ext_resource type="ArrayMesh" uid="uid://c7ybxyljir8sb" path="res://resources/meshes/grass_tuft.tres" id="13_5y634"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="14_d0q1t"]
 [ext_resource type="PackedScene" uid="uid://cxqsnu5ru3g3a" path="res://resources/OutdoorParts/tower.glb" id="15_6pn87"]
 [ext_resource type="PackedScene" uid="uid://uwc3814rgvhs" path="res://resources/OutdoorParts/towerlow_poly.glb" id="16_60ki7"]
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
+[ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrassMid.tres" id="pga_grass"]
 
 [sub_resource type="Sky" id="Sky_ilk4u"]
 sky_material = ExtResource("1_tdt8w")
@@ -127,9 +128,6 @@ script = ExtResource("7_a45n5")
 prompt_text = "A crypt mouth sinks into the bank. Climb down?"
 locked_message = "The caves under Castle Hollow are not open yet."
 locked_title = "Not In The Demo"
-required_level = 0
-underleveled_message = ""
-underleveled_title = "Sealed Gate"
 object_id = "castlehollow_crypt"
 
 [node name="SunkenCastleAnchor" type="Marker3D" parent="."]
@@ -183,9 +181,13 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="GrassScatter" type="Node3D" parent="." node_paths=PackedStringArray("floor_map")]
 script = ExtResource("12_xq3as")
 floor_map = NodePath("../FloorMap")
-grass_mesh = ExtResource("13_5y634")
 valid_floor_item_ids = Array[int]([1, 46])
-tufts_per_tile = 12
+tufts_per_tile = 7
+
+[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
+surface_overrides = Dictionary[String, Material]({
+"grass": ExtResource("pga_grass")
+})
 
 [node name="LevelTitle" parent="." instance=ExtResource("14_d0q1t")]
 level_title = "Castle Hollow"

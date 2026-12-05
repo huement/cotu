@@ -1,14 +1,16 @@
-[gd_resource type="Resource" script_class="SkillData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SkillData" format=3]
 
-[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="1_qk8bw"]
+[ext_resource type="Texture2D" path="res://ui/icons/skills/craft_throwable.png" id="1_sp2q0"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_os50r"]
 
 [resource]
-script = ExtResource("1_qk8bw")
+script = ExtResource("2_os50r")
 skill_id = "sk_craft_throwable"
 skill_name = "Grenade Workshop"
 skill_type = 2
 description = "Constructs throwable EMP charges and shrapnel canisters for frontline fighters."
 icon_path = "res://ui/icons/skills/craft_throwable.png"
+icon = ExtResource("1_sp2q0")
 target_type = 5
 effect_type = 6
 effect_amount = 3

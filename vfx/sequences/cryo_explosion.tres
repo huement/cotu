@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_0prke"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_6pim5"]
+
+[sub_resource type="Resource" id="Resource_3ihki"]
+script = ExtResource("2_6pim5")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+scale = 1.1
+color = Color(0.45, 0.8, 1, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_tbhgq"]
+script = ExtResource("2_6pim5")
+effect = &"ice_burst"
+scale = 1.05
+color = Color(0.45, 0.8, 1, 1)
+hit_stop = 0.05
+pulse = 0.9
+
+[sub_resource type="Resource" id="Resource_wpyk5"]
+script = ExtResource("2_6pim5")
+effect = &"shockwave"
+time = 0.1
+scale = 0.8
+color = Color(0.45, 0.8, 1, 1)
+
+[resource]
+script = ExtResource("1_0prke")
+id = &"cryo_explosion"
+steps = Array[ExtResource("2_6pim5")]([SubResource("Resource_3ihki"), SubResource("Resource_tbhgq"), SubResource("Resource_wpyk5")])

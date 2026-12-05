@@ -542,9 +542,14 @@ func _on_enemy_proximity_changed(_min_dist: int, current_tier: int) -> void:
 ## Handles popup requests from ActionButtons (REST, SEARCH, etc.)
 func _on_popup_requested(action_type: StringName, _data: Dictionary = {}) -> void:
 	if String(action_type) == "REST":
-		if _are_monsters_nearby():
-			if is_instance_valid(nine_hud) and nine_hud.has_method("make_nine_talk"):
-				nine_hud.make_nine_talk("cant-sleep-here")
+		var gs: Node = get_tree().root.get_node_or_null("GameState")
+		var rest_check: Dictionary = {"allowed": not _are_monsters_nearby(), "voice_key": "cant-sleep-here"}
+		if is_instance_valid(gs) and gs.has_method(&"can_party_rest"):
+			rest_check = gs.call(&"can_party_rest") as Dictionary
+		if not bool(rest_check.get("allowed", false)):
+			var voice_key: String = str(rest_check.get("voice_key", "cant-sleep-here"))
+			if is_instance_valid(nine_hud) and nine_hud.has_method("make_nine_talk") and not voice_key.is_empty():
+				nine_hud.make_nine_talk(voice_key)
 			return
 			
 	# Proceed with opening standard popups here if allowed
@@ -556,14 +561,18 @@ func _are_monsters_nearby() -> bool:
 	if _current_enemy_tier > 0:
 		return true
 
-	# 2. Fallback check: 3D distance check against all nodes in "enemies" group
+	# 2. Fallback check: 3D distance check against all nodes in "world_enemies" / "enemies" groups
 	if not is_instance_valid(player):
 		return false
 
-	var enemies: Array[Node] = get_tree().get_nodes_in_group("enemies")
+	var enemies: Array[Node] = []
+	for grp: StringName in [&"world_enemies", &"enemies"]:
+		for n: Node in get_tree().get_nodes_in_group(grp):
+			if n not in enemies:
+				enemies.append(n)
 	for enemy in enemies:
 		if enemy is Node3D and enemy.is_visible_in_tree():
-			if player.global_position.distance_to(enemy.global_position) <= 8.0:
+			if player.global_position.distance_to(enemy.global_position) <= 12.0:
 				return true
 
 	return false

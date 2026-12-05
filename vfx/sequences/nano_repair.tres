@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="VFXSequence" format=3]
+
+[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_6mtqn"]
+[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_ds7w0"]
+
+[sub_resource type="Resource" id="Resource_0t7eo"]
+script = ExtResource("2_ds7w0")
+phase = 0
+effect = &"charge_circle"
+anchor = 1
+scale = 0.9
+color = Color(0.35, 0.95, 0.55, 1)
+duration = 0.35
+
+[sub_resource type="Resource" id="Resource_l3yig"]
+script = ExtResource("2_ds7w0")
+phase = 0
+effect = &"arcane_burst"
+time = 0.32
+anchor = 1
+scale = 0.85
+color = Color(0.35, 0.95, 0.55, 1)
+
+[sub_resource type="Resource" id="Resource_ksxd7"]
+script = ExtResource("2_ds7w0")
+phase = 0
+effect = &"lightning_burst"
+time = 0.4
+anchor = 1
+scale = 0.4
+color = Color(0.35, 0.95, 0.55, 1)
+intensity = 0.6
+
+[resource]
+script = ExtResource("1_6mtqn")
+id = &"nano_repair"
+steps = Array[ExtResource("2_ds7w0")]([SubResource("Resource_0t7eo"), SubResource("Resource_l3yig"), SubResource("Resource_ksxd7")])

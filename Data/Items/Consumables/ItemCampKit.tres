@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/fire.png" id="1_ht010"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_poohy"]
+
+[resource]
+script = ExtResource("2_poohy")
+item_id = "item_camp_kit"
+item_name = "Campfire Kit"
+description = "Portable firewood and flint. Creates a safe campfire zone for one rest even in dungeons."
+icon_path = "res://ui/icons/items/fire.png"
+icon = ExtResource("1_ht010")
+item_type = 4
+target_type = 4
+can_use_in_battle = false
+credit_value = 120
+is_consumable = true
+effects = "SpawnCampfire"

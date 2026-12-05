@@ -6,7 +6,7 @@ extends Node3D
 ## Same idea as TentacleHazard: an Area3D around the prop, not a fight.
 ## Never drops anyone to 0 outside of battle.
 
-@export var trigger_radius: float = 2.4
+@export var trigger_radius: float = 1.1
 @export var damage: int = 1
 @export var cooldown: float = 2.5
 @export var edge_flash_color: Color = Color(1.0, 0.45, 0.05, 0.7)
@@ -57,6 +57,9 @@ func _catch_player_already_inside() -> void:
 
 
 func _on_body_entered(body: Node) -> void:
+	var owner_camp := get_parent()
+	if is_instance_valid(owner_camp) and "is_lit" in owner_camp and not bool(owner_camp.get("is_lit")):
+		return
 	if not _is_player(body):
 		return
 	_player_inside = true
