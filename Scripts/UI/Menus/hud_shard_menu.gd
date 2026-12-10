@@ -44,6 +44,8 @@ func _ready() -> void:
 	if is_instance_valid(_hud_frame):
 		_hud_frame.resized.connect(_fit_text_to_frame)
 	SignalBus.shard_collected.connect(_on_shard_collected)
+	# Safety net: never leave the paused shard menu over a battle that started anyway.
+	SignalBus.combat_started.connect(func(_a: Variant, _b: Array, _c: String) -> void: close_menu())
 	refresh()
 	# Preview when this scene is run directly from the editor / CLI.
 	if get_tree().current_scene == self:

@@ -59,6 +59,8 @@ func _ready() -> void:
 	_close_button.add_theme_constant_override("icon_max_width", 20)
 	_close_button.pressed.connect(close_menu)
 	_build_buttons()
+	# Safety net: never leave the paused game menu over a battle that started anyway.
+	SignalBus.combat_started.connect(func(_a: Variant, _b: Array, _c: String) -> void: close_menu())
 
 
 # ------------------------------------------------------------------------------

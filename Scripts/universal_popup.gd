@@ -22,6 +22,14 @@ var _preview_icon: TextureRect = null
 var _items_use_btn: Button = null
 var _items_drop_btn: Button = null
 
+## Overworld popups (opened from the character sheet, HUD toolbar or the map) that a starting battle
+## closes. Battle / cutscene popups (BATTLE_VICTORY, BATTLE_ITEMS, BOSS_DIALOG, LORE_POPUP, chests)
+## are left alone.
+const CLOSE_ON_BATTLE_TYPES: Array[StringName] = [
+	&"ITEMS", &"ITEM_ACTIONS", &"ALL_SKILLS", &"ALL_SPELLS", &"SPELLBOOK",
+	&"REST", &"SEARCH", &"LEAVE_DUNGEON", &"CONFIRMATION",
+]
+
 const GALAXIA_FONT: Font = preload("res://ui/fonts/GALAXIA.otf")
 ## Side of the square boss avatar on a BOSS_DIALOG popup (half of it hangs outside the panel).
 const BOSS_AVATAR_SIZE: float = 112.0
@@ -51,6 +59,8 @@ func _ready() -> void:
 		var bus: Node = get_tree().root.get_node("SignalBus")
 		bus.popup_requested.connect(_on_popup_requested)
 		bus.battle_victory_popup_requested.connect(_on_popup_requested.bind(&"BATTLE_VICTORY"))
+		if bus.has_signal("combat_started"):
+			bus.combat_started.connect(_on_combat_started)
 
 	if confirm_button:
 		confirm_button.pressed.connect(_on_confirm_pressed)
@@ -198,6 +208,14 @@ func _emit_confirmation(action_type: StringName, extra_data: Dictionary) -> void
 		bus.popup_confirmed.emit(action_type, extra_data)
 
 	_close_modal()
+
+
+## Safety net: an overworld popup left open when a battle starts would sit over the battle HUD.
+func _on_combat_started(_enemy_data_or_group: Variant = null, _player_party: Array = [], _enemy_facing: String = "") -> void:
+	if panel_container and panel_container.visible and active_action_type in CLOSE_ON_BATTLE_TYPES:
+		GameLogger.ui("[UniversalPopup] Battle started - closing overworld popup %s." % active_action_type)
+		_reset_items_preview()
+		_close_modal()
 
 
 func _close_modal() -> void:

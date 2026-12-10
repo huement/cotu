@@ -69,6 +69,11 @@ func _ready() -> void:
 	if get_tree().root.has_node("SignalBus"):
 		var bus: Node = get_tree().root.get_node("SignalBus")
 		bus.popup_requested.connect(_on_popup_requested)
+		# Opened from the character sheet: a battle that starts closes it with the sheet.
+		if bus.has_signal("combat_started"):
+			bus.combat_started.connect(func(_a: Variant, _b: Array, _c: String) -> void:
+				if visible:
+					_hide_popup())
 
 
 func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> void:

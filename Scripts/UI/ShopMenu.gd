@@ -80,6 +80,11 @@ func _ready() -> void:
 	if is_instance_valid(sb) and sb.has_signal(&"shop_requested"):
 		if not sb.shop_requested.is_connected(_on_shop_requested):
 			sb.shop_requested.connect(_on_shop_requested)
+	# Safety net: never leave the paused shop over a battle that started anyway.
+	if is_instance_valid(sb) and sb.has_signal(&"combat_started"):
+		sb.combat_started.connect(func(_a: Variant, _b: Array, _c: String) -> void:
+			if visible:
+				close())
 	if is_instance_valid(sb) and sb.has_signal(&"party_gold_changed"):
 		if not sb.party_gold_changed.is_connected(_on_gold_changed):
 			sb.party_gold_changed.connect(_on_gold_changed)

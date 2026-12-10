@@ -116,6 +116,15 @@ func _process(delta: float) -> void:
 func _on_combat_started(_enemy_data_or_group: Variant, _player_party: Array, _enemy_facing: String) -> void:
 	awaiting_victory_screen = false
 	current_mode = Mode.BATTLE
+	# Menus close themselves on combat_started and restore the pause they took. Checked deferred so
+	# they all have: a battle must never run with the world still paused (the player would be stuck).
+	_ensure_unpaused_for_battle.call_deferred()
+
+
+func _ensure_unpaused_for_battle() -> void:
+	if is_inside_tree() and get_tree().paused and current_mode == Mode.BATTLE:
+		GameLogger.warn("GameState: battle started with the game paused - unpausing.")
+		get_tree().paused = false
 
 
 func _on_combat_ended(victory: bool) -> void:
