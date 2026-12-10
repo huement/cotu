@@ -26,6 +26,10 @@
 [ext_resource type="Script" uid="uid://blcweq04e74wv" path="res://Scripts/Environment/Quartermaster.gd" id="16_qmaster"]
 [ext_resource type="Resource" uid="uid://dj60bsvhg274u" path="res://Data/Items/Consumables/PotHp5.tres" id="16_skgvu"]
 [ext_resource type="PackedScene" uid="uid://buh6wg8d1ecdd" path="res://resources/OutdoorParts/moon.glb" id="17_7gh5j"]
+[ext_resource type="Resource" uid="uid://lucrxx5geepd" path="res://Data/Items/Equipment/Lute.tres" id="17_yilar"]
+[ext_resource type="Resource" uid="uid://bqoxr85pxmgp5" path="res://Data/Items/Equipment/TurboLance.tres" id="18_dtnbu"]
+[ext_resource type="Resource" path="res://Data/Items/Equipment/WeapBloodyAx.tres" id="19_82icw"]
+[ext_resource type="Resource" uid="uid://6v5w4cxlq6bj" path="res://Data/Items/Equipment/VibroDagger.tres" id="20_4qadk"]
 [ext_resource type="PackedScene" uid="uid://dewb58r3kqfkd" path="res://Scenes/Objects/WoodStructure.tscn" id="20_cgs2q"]
 [ext_resource type="Script" uid="uid://l05eb00qic0y" path="res://Scripts/Environment/grass_scatter.gd" id="22_f8edq"]
 [ext_resource type="PackedScene" uid="uid://dcml7jcxd2e5q" path="res://Scenes/Objects/Bones.tscn" id="24_01wva"]
@@ -104,11 +108,11 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -25,
 
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1508113893]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.725582, 0, 30.715643)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7665272, 0, 99.51275)
 
 [node name="SpawnPoint_GreenGrove" type="Marker3D" parent="." unique_id=376842623]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.725582, 0, 30.715643)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2886086, 0, 101.028)
 
 [node name="WoodPaths" type="Node3D" parent="." unique_id=1395878057]
 
@@ -385,6 +389,12 @@ particle_color = Color(0.94373876, 1.0136788, 0.773753, 0.4)
 [node name="Chest" parent="Treasure" unique_id=2085453925 instance=ExtResource("7_8stcq")]
 transform = Transform3D(-0.10138774, 0.005768453, 0.5913436, -0.070796266, 0.5955382, -0.017947614, -0.5871188, -0.07280765, -0.09995315, 22.369295, -0.24170536, 11.3955145)
 guaranteed_items = Array[ExtResource("12_2lu3i")]([ExtResource("13_5b8ti"), ExtResource("13_5b8ti"), ExtResource("14_cu50c"), ExtResource("15_skgvu"), ExtResource("14_cu50c"), ExtResource("16_m6nd3")])
+gold_amount = 50
+snap_to_floor_center = false
+
+[node name="Chest3" parent="Treasure" unique_id=971495695 instance=ExtResource("7_8stcq")]
+transform = Transform3D(-0.10138774, 0.005768453, 0.5913436, -0.070796266, 0.5955382, -0.017947614, -0.5871188, -0.07280765, -0.09995315, -24.630705, -0.24170536, 93.395515)
+guaranteed_items = Array[ExtResource("12_2lu3i")]([ExtResource("17_yilar"), ExtResource("18_dtnbu"), ExtResource("19_82icw"), ExtResource("20_4qadk")])
 gold_amount = 50
 snap_to_floor_center = false
 

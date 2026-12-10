@@ -702,7 +702,7 @@ _data = {
 script = ExtResource("1_scqai")
 
 [node name="Pivot" type="Node3D" parent="." unique_id=822664194]
-transform = Transform3D(-0.23932666, -0.007934458, -0.6577688, -0.009773283, 0.6999147, -0.0048868796, 0.65774405, 0.007512857, -0.23940824, 0.4, -0.15, -0.9)
+transform = Transform3D(-0.23932663, -0.007934458, -0.6577688, -0.009773282, 0.6999147, -0.0048868796, 0.657744, 0.007512857, -0.23940824, 0.4, -0.15, -0.9)
 
 [node name="SwordModel" type="Node3D" parent="Pivot" unique_id=1461125814]
 visible = false
@@ -729,6 +729,7 @@ visible = false
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 
 [node name="StaffModel" type="Node3D" parent="Pivot" unique_id=489738685]
+visible = false
 
 [node name="wooden_staff" parent="Pivot/StaffModel" unique_id=437263900 instance=ExtResource("6_n47lq")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
@@ -757,7 +758,6 @@ visible = false
 [node name="neospear" parent="Pivot/LanceModel" unique_id=760782319 instance=ExtResource("8_a7kvb")]
 
 [node name="LuteModel" type="Node3D" parent="Pivot" unique_id=784175052]
-visible = false
 
 [node name="lute" parent="Pivot/LuteModel" unique_id=595839871 instance=ExtResource("9_afu4u")]
 transform = Transform3D(-0.46862757, 0.29933923, -0.8311343, -0.86499643, 0.035533518, 0.5005183, 0.17935781, 0.9534848, 0.24227509, 0, 0, 0)
