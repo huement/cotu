@@ -78,3 +78,26 @@ func test_animator_falls_back_and_restarts_repeated_clip() -> void:
 	animator.play_swing("sword_swing")
 	assert_almost_eq(player.current_animation_position, 0.0, 0.001)
 	assert_true(animator.visible)
+
+
+func test_lutes_swing_with_lute_swing() -> void:
+	# Compiled CSV rows plus the old hand-made copies (Lute.tres, SonicSynth.tres) that the debug menu lists.
+	for path: String in [
+		"res://Data/Items/Equipment/WeapEchoRegularPrimary.tres",
+		"res://Data/Items/Equipment/WeapEchoAdvancedPrimary.tres",
+		"res://Data/Items/Equipment/Lute.tres",
+		"res://Data/Items/Equipment/SonicSynth.tres",
+	]:
+		var item: ItemData = load(path) as ItemData
+		assert_not_null(item, path)
+		assert_eq(item.get_swing_anim(), "lute_swing", path)
+	# A lute with no swing_anim and no compiled twin still gets the lute clip from its name.
+	var loose := ItemData.new()
+	loose.item_name = "Travelling Lute"
+	assert_eq(loose.get_swing_anim(), "lute_swing")
+
+
+func test_animator_has_lute_swing_clip() -> void:
+	var animator: WeaponAnimator = (load(ANIMATOR_SCENE) as PackedScene).instantiate() as WeaponAnimator
+	add_child_autofree(animator)
+	assert_eq(animator.resolve_clip("lute_swing"), "lute_swing")

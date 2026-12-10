@@ -279,7 +279,7 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 			has_offhand_weapon = true
 			offhand_weapon_atk = atk_b
 			offhand_attack_type = _weapon_attack_type(item_data)
-			offhand_swing_anim = item_data.swing_anim.strip_edges() if is_instance_valid(item_data) else ""
+			offhand_swing_anim = item_data.get_swing_anim() if is_instance_valid(item_data) else ""
 		else:
 			equip_atk += atk_b
 			if _is_hand_weapon(item, slot_name):
@@ -1772,7 +1772,12 @@ func _emit_weapon_swing(attacker: Combatant, attack_type: String) -> void:
 		SignalBus.weapon_swing_requested.emit("unarmed_swing")
 		return
 	var weapon: Resource = _get_weapon_resource(attacker, attack_type)
-	if is_instance_valid(weapon) and "swing_anim" in weapon:
+	if weapon is ItemData:
+		var custom_anim: String = (weapon as ItemData).get_swing_anim()
+		if not custom_anim.is_empty():
+			SignalBus.weapon_swing_requested.emit(custom_anim)
+			return
+	elif is_instance_valid(weapon) and "swing_anim" in weapon:
 		var custom: String = str(weapon.get("swing_anim")).strip_edges()
 		if not custom.is_empty():
 			SignalBus.weapon_swing_requested.emit(custom)

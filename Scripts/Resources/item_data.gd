@@ -191,6 +191,27 @@ func is_shield() -> bool:
 	return key.contains("shield") or key.contains("buckler")
 
 
+## The WeaponAnimator clip this item swings with ("" = let CombatManager pick by attack type).
+## Old hand-made .tres copies (Lute.tres, SonicSynth.tres...) share an item_id with the
+## CSV-compiled file but have no swing_anim, so fall back to the compiled copy, then to the name.
+func get_swing_anim() -> String:
+	var custom: String = swing_anim.strip_edges()
+	if not custom.is_empty():
+		return custom
+	if not item_id.is_empty():
+		var compiled_path: String = "res://Data/Items/Equipment/" + item_id.to_pascal_case() + ".tres"
+		if compiled_path != resource_path and ResourceLoader.exists(compiled_path):
+			var compiled: ItemData = load(compiled_path) as ItemData
+			if compiled != null and compiled != self:
+				custom = compiled.swing_anim.strip_edges()
+				if not custom.is_empty():
+					return custom
+	var key: String = (item_id + " " + item_name).to_lower()
+	if key.contains("lute"):
+		return "lute_swing"
+	return ""
+
+
 ## True for knives, daggers and short swords: they swing with the "knife_swing" clip by default.
 func is_knife() -> bool:
 	if weapon_type != WeaponType.BLADE or is_two_handed():
