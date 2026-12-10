@@ -92,7 +92,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Item data (~250 items) | Done | `Scripts/Resources/item_data.gd` (`ItemData`), `Data/basic_items.csv` → `ItemCompiler` → `Data/Items/` |
 | Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
-| Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd` |
+| Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd`. The character sheet pauses the world while open, and it (plus overworld popups, game/shard menus, shop) closes itself on `combat_started`; `GameState` unpauses if a battle ever starts paused. Tests: `tests/ui/test_menu_battle_safety.gd` |
 | Two-handed weapons blocking the off hand | Done | `CatCharacter.get_conflicting_slots` / `equip_item`: a `BOTH_HANDS` weapon clears and blocks `LEFT_HAND`. |
 | Choosing a hand / accessory slot on equip | Done | `CatCharacter.get_equip_slot_options`: a one-handed weapon or accessory fills the free slot it fits; when all are full the item actions popup (`universal_popup.gd`) shows one button per slot to replace. Shields and ammo stay in the left hand. (tests: `tests/progression/test_equip_slot_choice.gd`) |
 | Boss trophy weapon (Bloody Ax) | Done | `CombatManager._grant_boss_rewards` drops `WeapBloodyAx.tres` after a boss until the party owns one. |

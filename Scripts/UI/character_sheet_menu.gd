@@ -38,11 +38,19 @@ var _current_character: CatCharacter = null
 var _current_slot_index: int = -1
 ## Touch-screen layout (tabs instead of everything at once). See CharacterSheetMobile.
 var mobile_layout: CharacterSheetMobile = null
+## Tree pause state from before the sheet opened (restored on close). The world is paused while the
+## sheet is up: no clock, no enemy moves, no encounters.
+var _was_paused: bool = false
+## True while this sheet is the one holding the tree paused.
+var _holding_pause: bool = false
 
 
 func _ready() -> void:
+	# The world pauses while the sheet is open, so the sheet (and its KeyboardModal) must keep running.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	if overlay_panel:
 		overlay_panel.visible = false
+		overlay_panel.visibility_changed.connect(_on_overlay_visibility_changed)
 	mobile_layout = CharacterSheetMobile.new()
 	mobile_layout.name = "MobileLayout"
 	add_child(mobile_layout)
@@ -57,6 +65,9 @@ func _ready() -> void:
 			bus.character_health_changed.connect(_on_character_stats_changed)
 		if bus.has_signal("character_mana_changed"):
 			bus.character_mana_changed.connect(_on_character_stats_changed)
+		# Safety net: a battle that still starts (contact in the same frame the sheet opened) closes it.
+		if bus.has_signal("combat_started"):
+			bus.combat_started.connect(_on_combat_started)
 
 	if close_button:
 		close_button.pressed.connect(_on_close_button_pressed)
@@ -242,9 +253,7 @@ func _on_spend_points_pressed() -> void:
 	if is_instance_valid(AudioManager):
 		AudioManager.play_ui_sound("button-press")
 	# Close the sheet first so LevelUpMenu owns pause/input.
-	if overlay_panel:
-		overlay_panel.visible = false
-	GameState.current_mode = GameState.Mode.EXPLORING
+	_hide_sheet()
 	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"level_up_screen_requested"):
 		SignalBus.level_up_screen_requested.emit(_current_character)
 
@@ -512,6 +521,70 @@ func _on_character_stats_changed(slot_index: int, _current: int, _max: int = -1)
 func _on_close_button_pressed() -> void:
 	if is_instance_valid(AudioManager):
 		AudioManager.play_ui_sound("button-confirm")
+	_hide_sheet()
+
+
+## True while the sheet is on screen.
+func is_open() -> bool:
+	return is_instance_valid(overlay_panel) and overlay_panel.visible
+
+
+## Hides the sheet (the pause is released by _on_overlay_visibility_changed). Only leaves MANAGEMENT:
+## closing the sheet must never drop a running battle back to EXPLORING (that hides the battle HUD).
+func _hide_sheet() -> void:
 	if overlay_panel:
 		overlay_panel.visible = false
-	GameState.current_mode = GameState.Mode.EXPLORING
+	if GameState.current_mode == GameState.Mode.MANAGEMENT:
+		GameState.current_mode = GameState.Mode.EXPLORING
+
+
+## Battle started while the sheet was open: close it so the player is never stuck behind the battle HUD.
+func close_for_battle() -> void:
+	if not is_open():
+		return
+	GameLogger.ui("[CharacterSheetMenu] Battle started with the sheet open - closing it.")
+	# Mode is left alone: GameState switches it to BATTLE on combat_started. Setting EXPLORING here
+	# would flash the exploration HUD over the battle.
+	if overlay_panel:
+		overlay_panel.visible = false
+
+
+func _on_combat_started(_enemy_data_or_group: Variant = null, _player_party: Array = [], _enemy_facing: String = "") -> void:
+	close_for_battle()
+
+
+## Pauses the world while the sheet is visible and restores the previous pause state when it hides,
+## however it was opened or closed (close button, Esc, spend points, battle safety net).
+func _on_overlay_visibility_changed() -> void:
+	if not is_inside_tree():
+		return
+	var tree: SceneTree = get_tree()
+	if overlay_panel.visible and not _holding_pause:
+		_was_paused = tree.paused
+		_holding_pause = true
+		tree.paused = true
+	elif not overlay_panel.visible and _holding_pause:
+		_holding_pause = false
+		tree.paused = _was_paused
+
+
+func _exit_tree() -> void:
+	if _holding_pause and is_inside_tree():
+		_holding_pause = false
+		get_tree().paused = _was_paused
+
+
+## Keys 1-6 switch the open sheet to that party member. The HUD normally handles these, but it is
+## paused while the sheet is up.
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_open() or not get_tree().paused:
+		return
+	if not (event is InputEventKey) or event.is_echo() or not event.is_pressed():
+		return
+	if not KeyboardModal.party_hotkeys_allowed():
+		return
+	for i: int in 6:
+		if event.is_action_pressed(StringName("party_slot_%d" % (i + 1))):
+			get_viewport().set_input_as_handled()
+			show_slot(i)
+			return

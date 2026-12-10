@@ -30,6 +30,8 @@ var _toast_container: VBoxContainer
 func _ready() -> void:
 	# Layer 100 ensures toasts render above all HUDs, menus, and popups
 	layer = 100
+	# Menus that pause the world (character sheet, shop...) still show their toasts.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	_build_ui_hierarchy()
 
