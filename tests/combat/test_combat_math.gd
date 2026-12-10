@@ -133,7 +133,9 @@ func test_power_enemy_spell_uses_magic_power_and_amplify() -> void:
 
 
 func test_power_skill_falls_back_to_effect_amount() -> void:
-	assert_almost_eq(CombatMath.ability_power(CombatFixtures.party(0), CombatFixtures.skill(15), &"SKILL"), 15.0, 0.001)
+	var heal_sk: SkillData = CombatFixtures.skill(15)
+	heal_sk.effect_type = SkillData.EffectType.HEAL
+	assert_almost_eq(CombatMath.ability_power(CombatFixtures.party(0), heal_sk, &"SKILL"), 15.0, 0.001)
 
 
 func test_spell_damage_ignores_defense_and_rows_applies_magic_weakness_and_resist() -> void:
@@ -296,3 +298,141 @@ func test_item_throw_helpers() -> void:
 	assert_true(knife.is_throwable)
 	assert_eq(knife.get_throw_anim(), "knife_throw")
 	assert_eq(shuriken.get_throw_anim(), "star_throw")
+
+
+# --- damage floor, 2H vs dual-wield, DEX off-hand, evasion --------------------
+func test_physical_damage_floor_keeps_light_hits_useful_vs_high_def() -> void:
+	var a := CombatFixtures.party(0, 20)
+	var armored := CombatFixtures.enemy(0, 0, 50)
+	# 25% of raw ATK (20 * 0.25 = 5) beats flat ATK - DEF (-30)
+	assert_eq(CombatMath.physical_damage(a, armored, "BLADE", false, 1.5), 5)
+
+
+func test_two_handed_second_strike_power_multiplier_and_pierce() -> void:
+	var a := CombatFixtures.party(0, 36)
+	a.is_two_handed = true
+	a.pierce = CombatMath.TWO_HANDED_BASE_PIERCE # 0.15
+	var foe := CombatFixtures.enemy(0, 0, 20)
+	# Effective DEF = 20 * 0.85 = 17 -> full hit = 36 - 17 = 19; 75% 2nd strike = round(19 * 0.75) = 14
+	assert_eq(CombatMath.physical_damage(a, foe, "BLADE", false, 1.5), 19)
+	assert_eq(CombatMath.physical_damage(a, foe, "BLADE", false, 1.5, CombatMath.TWO_HANDED_SECOND_STRIKE_MULT), 14)
+
+
+func test_offhand_physical_damage_scales_with_dex_and_weapon() -> void:
+	var a := CombatFixtures.party(0, 12) # low STR
+	a.dexterity = 18
+	a.has_offhand_weapon = true
+	a.offhand_weapon_attack = 6
+	var foe := CombatFixtures.enemy(0, 0, 4)
+	# Off-hand ATK = DEX (18) + offhand weapon (6) = 24; 24 - 4 = 20
+	assert_eq(CombatMath.offhand_physical_damage(a, foe, "BLADE", false, 1.5), 20)
+	# High DEF triggers the 25% damage floor: 24 * 0.25 = 6
+	var tank := CombatFixtures.enemy(1, 0, 60)
+	assert_eq(CombatMath.offhand_physical_damage(a, tank, "BLADE", false, 1.5), 6)
+
+
+func test_offhand_crit_chance_scales_with_dex_and_clamps() -> void:
+	assert_almost_eq(CombatMath.offhand_crit_chance(10), 0.20, 0.001)
+	assert_almost_eq(CombatMath.offhand_crit_chance(20), 0.35, 0.001)
+	assert_almost_eq(CombatMath.offhand_crit_chance(100), CombatMath.OFFHAND_MAX_CRIT, 0.001)
+
+
+func test_accuracy_vs_evasion_hit_chance() -> void:
+	var a := CombatFixtures.party(0)
+	a.accuracy = 95
+	var d := CombatFixtures.enemy(0)
+	d.evasion = 5
+	assert_almost_eq(CombatMath.physical_hit_chance(a, d), 0.90, 0.001)
+
+	d.evasion = 20
+	assert_almost_eq(CombatMath.physical_hit_chance(a, d), 0.75, 0.001)
+
+	# Clamped to PHYSICAL_MIN_HIT / PHYSICAL_MAX_HIT
+	d.evasion = 200
+	assert_almost_eq(CombatMath.physical_hit_chance(a, d), CombatMath.PHYSICAL_MIN_HIT, 0.001)
+	a.accuracy = 200
+	d.evasion = 0
+	assert_almost_eq(CombatMath.physical_hit_chance(a, d), CombatMath.PHYSICAL_MAX_HIT, 0.001)
+
+
+func test_base_player_evasion_and_compiled_gear_resources() -> void:
+	assert_eq(CombatMath.base_player_evasion(12, 12, 0), 6)
+	assert_eq(CombatMath.base_player_evasion(12, 12, 6), 12)
+
+	var buckler: ItemData = load("res://Data/Items/Equipment/ArmorShieldBuckler.tres") as ItemData
+	assert_not_null(buckler)
+	assert_eq(buckler.defense_bonus, 3)
+	assert_eq(buckler.evasion_bonus, 6)
+	assert_eq(buckler.weapon_type, ItemData.WeaponType.NONE)
+
+	var dagger: ItemData = load("res://Data/Items/Equipment/WeapShadeRegularOffhand.tres") as ItemData
+	assert_not_null(dagger)
+	assert_eq(dagger.evasion_bonus, 5)
+	assert_eq(dagger.swing_anim, "dagger_swing")
+
+	var staff: ItemData = load("res://Data/Items/Equipment/WeapWizardAdvancedPrimary.tres") as ItemData
+	assert_not_null(staff)
+	assert_eq(staff.effects, "Amplify")
+	assert_almost_eq(staff.effect_amount, 1.35, 0.001)
+
+	var broadsword: ItemData = load("res://Data/Items/Equipment/WeapSpartanRegularPrimary.tres") as ItemData
+	assert_not_null(broadsword)
+	assert_gt(broadsword.attack_bonus, 8, "2H regular weapon ATK should exceed 1H regular (+8)")
+
+
+# --- Section 1: ability ranks, physical crits, fixed spells & cure items ------
+func test_ability_rank_scales_spell_and_skill_power() -> void:
+	assert_almost_eq(CombatMath.ability_rank_multiplier(1), 1.0, 0.001)
+	assert_almost_eq(CombatMath.ability_rank_multiplier(3), 1.2, 0.001)
+
+	var cat := CatCharacter.new()
+	cat.intelligence = 10
+	var sp := CombatFixtures.spell(20)
+	var sk := CombatFixtures.skill(20)
+	var caster := CombatFixtures.party(0)
+	caster.ref = cat
+
+	var base_spell: float = CombatMath.ability_power(caster, sp, &"SPELL")
+	var base_skill: float = CombatMath.ability_power(caster, sk, &"SKILL")
+	cat.ability_ranks[sp.spell_id] = 3 # +20%
+	cat.ability_ranks[sk.skill_id] = 4 # +30%
+	assert_almost_eq(CombatMath.ability_power(caster, sp, &"SPELL"), base_spell * 1.2, 0.01)
+	assert_almost_eq(CombatMath.ability_power(caster, sk, &"SKILL"), base_skill * 1.3, 0.01)
+
+
+func test_physical_crit_chance_matches_character_sheet_and_clamps() -> void:
+	var a := CombatFixtures.party(0, 20, 5, 50, 16.0)
+	a.dexterity = 16
+	# (5 + floor((16 + 16) / 8))% = 9%
+	assert_almost_eq(CombatMath.physical_crit_chance(a), 0.09, 0.001)
+	a.dexterity = 500
+	assert_almost_eq(CombatMath.physical_crit_chance(a), CombatMath.PHYSICAL_CRIT_MAX, 0.001)
+	var foe := CombatFixtures.enemy(0, 12, 4, 40, ItemData.EffectElement.NONE, 10.0)
+	assert_almost_eq(CombatMath.physical_crit_chance(foe), 0.05, 0.001)
+
+
+func test_fixed_spells_and_cure_items_compiled() -> void:
+	var smoke: SpellData = load("res://Data/Spells/SpSmokeScreen.tres") as SpellData
+	assert_not_null(smoke)
+	assert_eq(smoke.status_effect, "eff_evasion_up_3")
+
+	var feedback: SpellData = load("res://Data/Spells/SpFeedbackGlitch.tres") as SpellData
+	assert_not_null(feedback)
+	assert_eq(feedback.status_effect, "eff_silence_2")
+
+	var distort: SpellData = load("res://Data/Spells/SpNeuralDistortion.tres") as SpellData
+	assert_not_null(distort)
+	assert_eq(distort.status_effect, "eff_accuracy_down_3")
+
+	var cleanse: SpellData = load("res://Data/Spells/SpCleanse.tres") as SpellData
+	var dispel: SpellData = load("res://Data/Spells/SpDispel.tres") as SpellData
+	assert_not_null(cleanse)
+	assert_not_null(dispel)
+
+	var antidote: ItemData = load("res://Data/Items/Consumables/PotAntidote.tres") as ItemData
+	var panacea: ItemData = load("res://Data/Items/Consumables/PotPanacea.tres") as ItemData
+	assert_not_null(antidote)
+	assert_eq(antidote.effects, "CureStatus")
+	assert_eq(antidote.effect_stat, "ANTIDOTE")
+	assert_not_null(panacea)
+	assert_eq(panacea.effect_stat, "CLEANSE")

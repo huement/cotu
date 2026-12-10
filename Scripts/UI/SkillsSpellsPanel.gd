@@ -198,7 +198,7 @@ func _is_field_usable(ability_res: Resource) -> bool:
 		return spell.effect_type in [SpellData.EffectType.HEAL, SpellData.EffectType.BUFF, SpellData.EffectType.UTILITY]
 	elif ability_res is SkillData:
 		var skill := ability_res as SkillData
-		return skill.skill_type != SkillData.SkillType.COMBAT
+		return skill.skill_type in [SkillData.SkillType.ENVIRONMENT, SkillData.SkillType.INVENTORY]
 
 	return false
 

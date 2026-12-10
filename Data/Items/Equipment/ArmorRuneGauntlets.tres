@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dtlibufulpag7"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_epxxo"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/rune_gauntlets.png" id="1_jfqm3"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_tjeog"]
 
 [resource]
-script = ExtResource("1_epxxo")
+script = ExtResource("2_tjeog")
 item_id = "armor_rune_gauntlets"
 item_name = "Runed Cyber-Gauntlets"
 description = "Heavy mechanical arms inscribed with dwarven runes of power."

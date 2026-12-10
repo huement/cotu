@@ -41,6 +41,30 @@ var spells: Array[Resource] = []
 var magic_power: int = 0
 ## Physical attack type string: BLADE / BASH / RANGED / MAGIC / UNARMED
 var attack_type: String = "UNARMED"
+## Dexterity (effective stat on players; speed-based on enemies). Scales off-hand attacks & crits.
+var dexterity: int = 10
+## Accuracy rating before buffs (default 90; compared against defender's evasion).
+var accuracy: int = 90
+## Evasion rating before buffs (base DEX/SPD + shields + parrying daggers).
+var evasion: int = 0
+## Dual-wield & Two-Handed / 2nd Strike metadata snapshotted from equipped hands + skills.
+var is_two_handed: bool = false
+var has_second_strike: bool = false
+var has_offhand_weapon: bool = false
+var offhand_weapon_attack: int = 0
+var offhand_attack_type: String = "UNARMED"
+var offhand_pierce: float = 0.0
+var offhand_on_hit_statuses: Array[Dictionary] = []
+var offhand_swing_anim: String = ""
+## Weapon reach ("S" = short melee, "M" = polearms/staves, "L" = ranged/long).
+var reach: String = "S"
+var offhand_reach: String = "S"
+## Status immunity tags (e.g. "STUN", "FREEZE", "POISON", "BURN", "SILENCE", "ALL").
+var immune_statuses: Array[String] = []
+## Boss / elite charge-telegraph state (winds up one turn before unleashing a heavy attack).
+var is_charging: bool = false
+var charged_ability: Resource = null
+var charge_label: String = ""
 
 
 func _init(
@@ -166,8 +190,53 @@ func get_effective_speed() -> float:
 	return maxf(1.0, float(get_effective_stat(&"speed", roundi(speed))))
 
 
+func get_effective_dexterity() -> int:
+	return maxi(1, get_effective_stat(&"dexterity", dexterity))
+
+
+func get_effective_accuracy() -> int:
+	return maxi(1, get_effective_stat(&"accuracy", accuracy))
+
+
+func get_effective_evasion() -> int:
+	return maxi(0, get_effective_stat(&"evasion", evasion))
+
+
+## Attack power used by dual-wield off-hand strikes: effective DEX + off-hand weapon attack_bonus.
+func get_effective_offhand_attack() -> int:
+	return maxi(1, get_effective_dexterity() + offhand_weapon_attack)
+
+
 func get_resist(element: int) -> float:
 	return clampf(float(element_resists.get(element, 0.0)), 0.0, 0.9)
+
+
+## True when this combatant is immune to the given status ID or runtime effect type.
+## Matches tags in `immune_statuses`: "ALL", "STUN", "FREEZE", "POISON", "BURN", "SILENCE", "DEBUFF",
+## or an exact status_id prefix.
+func is_immune_to_status(status_id: String, effect_type: StringName = &"") -> bool:
+	if immune_statuses.is_empty():
+		return false
+	var id_up: String = status_id.strip_edges().to_upper()
+	for raw_tag: String in immune_statuses:
+		var tag: String = raw_tag.strip_edges().to_upper()
+		if tag.is_empty():
+			continue
+		if tag == "ALL":
+			return true
+		if not id_up.is_empty() and (id_up == tag or tag in id_up):
+			return true
+		if tag == "STUN" and (effect_type == &"SKIP_TURN" or "STUN" in id_up or "PARALYZ" in id_up):
+			return true
+		if tag == "FREEZE" and ("FREEZE" in id_up or "FROZEN" in id_up or "CRYO" in id_up):
+			return true
+		if tag == "POISON" and ("POISON" in id_up or "TOXIN" in id_up):
+			return true
+		if tag == "BURN" and ("BURN" in id_up or "IGNITE" in id_up):
+			return true
+		if tag == "SILENCE" and (effect_type == &"LOCK_MAGIC" or "SILENCE" in id_up):
+			return true
+	return false
 
 
 ## Shields soak damage before HP. Returns the damage left over.
@@ -191,3 +260,67 @@ func absorb_with_shields(amount: int, is_magic: bool) -> int:
 		kept.append(eff)
 	active_effects = kept
 	return remaining
+
+
+## Removes negative status effects matching `cure_tag` ("CLEANSE"/"PANACEA" = all cleansable;
+## specific tags like "ANTIDOTE", "BURN_SALVE", "THAW", "VOCAL_SALVE" match StatusEffectData.cured_by).
+## Never removes permanent equipment buffs (duration < 0). Returns removed effect names.
+func cleanse_effects(cure_tag: String = "CLEANSE") -> Array[String]:
+	var tag: String = cure_tag.strip_edges().to_upper()
+	var is_universal: bool = tag.is_empty() or tag == "CLEANSE" or tag == "PANACEA"
+	var removed: Array[String] = []
+	var kept: Array[ActiveEffect] = []
+
+	for eff: ActiveEffect in active_effects:
+		if not is_instance_valid(eff) or eff.duration < 0:
+			kept.append(eff)
+			continue
+		var matches: bool = false
+		var lookup_id: String = eff.id.split("@")[0] if not eff.id.is_empty() else ""
+		var data: StatusEffectData = StatusEffectDatabase.get_effect(lookup_id) if not lookup_id.is_empty() else null
+		if is_instance_valid(data):
+			if data.type == StatusEffectData.EffectType.NEGATIVE:
+				if is_universal:
+					matches = data.is_cleansable
+				else:
+					for part: String in data.cured_by.to_upper().split("|"):
+						if part.strip_edges() == tag:
+							matches = true
+							break
+		elif is_universal and _is_negative_effect(eff):
+			matches = true
+
+		if matches:
+			removed.append(eff.name if not eff.name.is_empty() else eff.id)
+		else:
+			kept.append(eff)
+
+	active_effects = kept
+	return removed
+
+
+## Strips active dispellable positive buffs and shields (never permanent gear buffs with duration < 0).
+## Returns removed effect names.
+func dispel_positive_effects() -> Array[String]:
+	var removed: Array[String] = []
+	var kept: Array[ActiveEffect] = []
+
+	for eff: ActiveEffect in active_effects:
+		if not is_instance_valid(eff) or eff.duration < 0:
+			kept.append(eff)
+			continue
+		var matches: bool = false
+		var lookup_id: String = eff.id.split("@")[0] if not eff.id.is_empty() else ""
+		var data: StatusEffectData = StatusEffectDatabase.get_effect(lookup_id) if not lookup_id.is_empty() else null
+		if is_instance_valid(data):
+			matches = data.type == StatusEffectData.EffectType.POSITIVE and data.is_dispellable
+		elif not _is_negative_effect(eff):
+			matches = true
+
+		if matches:
+			removed.append(eff.name if not eff.name.is_empty() else eff.id)
+		else:
+			kept.append(eff)
+
+	active_effects = kept
+	return removed

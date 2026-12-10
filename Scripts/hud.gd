@@ -139,7 +139,8 @@ func _setup_game_menu() -> void:
 	add_child(game_menu)
 	_hook_game_menu_button(game_menu_button, true)
 	if is_instance_valid(battle_hud):
-		_hook_game_menu_button(battle_hud.get_node_or_null(^"%GameMenuButton") as TextureButton, false)
+		# Direct child path: `%GameMenuButton` would resolve on `battle_hud.owner` (HUD) and re-bind the exploration button.
+		_hook_game_menu_button(battle_hud.get_node_or_null(^"GameMenuButton") as TextureButton, false)
 	if is_instance_valid(game_menu_button_label):
 		game_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fade_game_menu_label(0.0, GAME_MENU_LABEL_DELAY)
@@ -246,6 +247,25 @@ func _connect_signal_bus() -> void:
 	_connect_signal_safe(sb, &"popup_requested", _on_popup_requested)
 	_connect_signal_safe(sb, &"nine_speak_requested", _on_nine_speak_requested)
 	_ensure_lore_scare_fx()
+	_ensure_automap_overlay()
+
+
+func _ensure_automap_overlay() -> void:
+	if not is_instance_valid(minimap_anchor) or not is_instance_valid(minimap_container):
+		return
+	if minimap_anchor.get_node_or_null("AutomapOverlay") != null:
+		return
+	var automap_script: Script = load("res://Scripts/UI/AutomapOverlay.gd") as Script
+	if automap_script == null:
+		return
+	var overlay: Control = automap_script.new() as Control
+	overlay.name = "AutomapOverlay"
+	overlay.position = minimap_container.position
+	overlay.size = minimap_container.size
+	minimap_anchor.add_child(overlay)
+	# Keep overlay above SubViewportContainer but below MinimapIndicator and MinimapBackground frame
+	var target_idx: int = minimap_container.get_index() + 1
+	minimap_anchor.move_child(overlay, target_idx)
 
 
 func _on_nine_speak_requested(clip_basename: String) -> void:
@@ -382,10 +402,15 @@ func _update_minimap_pointer(direction: String) -> void:
 		"EAST":
 			target_2d_angle = 90.0
 
+	# Shortest angular delta so rotating across ±180° never spins the long way around
+	var current_deg: float = fmod(minimap_indicator.rotation_degrees, 360.0)
+	var delta_deg: float = fposmod(target_2d_angle - current_deg + 180.0, 360.0) - 180.0
+	var final_deg: float = current_deg + delta_deg
+
 	var tween: Tween = create_tween()
-	tween.tween_property(minimap_indicator, "rotation_degrees", target_2d_angle, 0.15) \
+	tween.tween_property(minimap_indicator, "rotation_degrees", final_deg, 0.12) \
 			.set_trans(Tween.TRANS_SINE) \
-			.set_ease(Tween.EASE_IN_OUT)
+			.set_ease(Tween.EASE_OUT)
 
 
 # ==============================================================================

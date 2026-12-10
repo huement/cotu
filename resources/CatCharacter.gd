@@ -84,6 +84,8 @@ var stats: CharacterStatsData
 
 @export_group("Tactical Positioning")
 @export var is_front_row: bool = true
+## Status effect IDs that persist outside combat (e.g. eff_poison_1, eff_hp_burn_1, eff_silence_1).
+@export var persistent_statuses: Array[String] = []
 
 # =============================================================================
 # ⚔️ ATTACK TYPE RESOLUTION
@@ -155,6 +157,9 @@ var max_mana: int:
 var equipment_bonus_attack: int = 0
 var equipment_bonus_defense: int = 0
 var equipment_bonus_speed: int = 0
+var equipment_bonus_evasion: int = 0
+var equipment_bonus_max_hp_percent: float = 0.0
+var equipment_bonus_max_mp_percent: float = 0.0
 var equipment_stat_bonuses: Dictionary = { }
 
 # =============================================================================
@@ -188,28 +193,37 @@ func initialize_stats() -> void:
 		speed = max(speed, int(profession.get("req_speed"))) if "req_speed" in profession else speed
 		personality = max(personality, int(profession.get("req_personality"))) if "req_personality" in profession else personality
 
-	_calculate_vitals()
+	_recalculate_equipment_stats(false)
 
 	# 🎯 Preserve existing saved HP/Energy instead of resetting to 100%!
 	if current_hp <= 0:
 		current_hp = max_hp
 		stats.health = max_hp
 	else:
+		current_hp = mini(current_hp, max_hp)
 		stats.health = current_hp
 
 	if current_energy <= 0:
 		current_energy = max_energy
+	else:
+		current_energy = mini(current_energy, max_energy)
 
 	populate_starting_skills()
 	populate_starting_spells()
 
 
-## Max HP / MP from the class sheet (Data/Class_Progression.csv) + level + dice HP bonus.
+## Max HP / MP from the class sheet (Data/Class_Progression.csv) + level + dice/equipment % bonuses.
 func _calculate_vitals() -> void:
+	if stats == null:
+		stats = CharacterStatsData.new()
 	var row: Dictionary = get_class_progression()
-	var base_hp: int = ClassProgression.max_hp(row, vitality, level)
-	stats.max_health = roundi(float(base_hp) * (1.0 + bonus_max_hp_percent / 100.0))
-	max_energy = ClassProgression.max_mp(row, intelligence, piety, level)
+	var eff_vit: int = get_effective_stat(&"vitality")
+	var eff_int: int = get_effective_stat(&"intelligence")
+	var eff_pie: int = get_effective_stat(&"piety")
+	var base_hp: int = ClassProgression.max_hp(row, eff_vit, level)
+	stats.max_health = maxi(1, roundi(float(base_hp) * (1.0 + (bonus_max_hp_percent + equipment_bonus_max_hp_percent) / 100.0)))
+	var base_mp: int = ClassProgression.max_mp(row, eff_int, eff_pie, level)
+	max_energy = maxi(0, roundi(float(base_mp) * (1.0 + equipment_bonus_max_mp_percent / 100.0)))
 
 
 ## This character's row in Data/Class_Progression.csv (defaults when the class isn't listed).
@@ -415,11 +429,58 @@ func can_equip_item(item: Resource) -> bool:
 	return prof.allows_weapon_type(item_data.weapon_type)
 
 
+## True when this character knows the skill with the given `skill_id` (case-insensitive).
+func has_skill(skill_id: String) -> bool:
+	var target: String = skill_id.strip_edges().to_lower()
+	if target.is_empty():
+		return false
+	for sk: Resource in known_skills:
+		if not is_instance_valid(sk):
+			continue
+		if "skill_id" in sk and str(sk.get("skill_id")).strip_edges().to_lower() == target:
+			return true
+	return false
+
+
+## True when RIGHT_HAND holds a BOTH_HANDS weapon (which occupies LEFT_HAND as well).
+func is_wielding_two_handed() -> bool:
+	var rh: ItemData = get_equipped_item("RIGHT_HAND") as ItemData
+	return is_instance_valid(rh) and rh.equipment_slot == ItemData.EquipmentSlot.BOTH_HANDS
+
+
+## Slots whose existing items must be unequipped before placing `item` in `slot_name`.
+func get_conflicting_slots(slot_name: String, item: Resource) -> Array[String]:
+	var normalized: String = "RIGHT_HAND" if slot_name == "BOTH_HANDS" else slot_name
+	if normalized == "ACCESSORY":
+		if equipment.get("ACCESSORY_1") == null:
+			normalized = "ACCESSORY_1"
+		elif equipment.get("ACCESSORY_2") == null:
+			normalized = "ACCESSORY_2"
+		else:
+			normalized = "ACCESSORY_1"
+
+	var slots: Array[String] = []
+	if equipment.has(normalized) and is_instance_valid(equipment.get(normalized)):
+		slots.append(normalized)
+
+	var item_data: ItemData = item as ItemData
+	if is_instance_valid(item_data) and item_data.equipment_slot == ItemData.EquipmentSlot.BOTH_HANDS:
+		if is_instance_valid(equipment.get("LEFT_HAND")) and not slots.has("LEFT_HAND"):
+			slots.append("LEFT_HAND")
+	elif normalized == "LEFT_HAND" and is_wielding_two_handed():
+		if is_instance_valid(equipment.get("RIGHT_HAND")) and not slots.has("RIGHT_HAND"):
+			slots.append("RIGHT_HAND")
+
+	return slots
+
+
 func equip_item(slot_name: String, item: Resource) -> bool:
 	if not can_equip_item(item):
 		return false
 
-	if slot_name == "ACCESSORY":
+	if slot_name == "BOTH_HANDS":
+		slot_name = "RIGHT_HAND"
+	elif slot_name == "ACCESSORY":
 		if equipment.get("ACCESSORY_1") == null:
 			slot_name = "ACCESSORY_1"
 		elif equipment.get("ACCESSORY_2") == null:
@@ -428,6 +489,13 @@ func equip_item(slot_name: String, item: Resource) -> bool:
 			slot_name = "ACCESSORY_1"
 
 	if equipment.has(slot_name):
+		var item_data: ItemData = item as ItemData
+		if is_instance_valid(item_data) and item_data.equipment_slot == ItemData.EquipmentSlot.BOTH_HANDS:
+			slot_name = "RIGHT_HAND"
+			equipment["LEFT_HAND"] = null
+		elif slot_name == "LEFT_HAND" and is_wielding_two_handed():
+			equipment["RIGHT_HAND"] = null
+
 		equipment[slot_name] = item
 		_recalculate_equipment_stats()
 		return true
@@ -452,29 +520,55 @@ func get_equipped_item(slot_name: String) -> Resource:
 	return equipment.get(slot_name, null)
 
 
-func _recalculate_equipment_stats() -> void:
+func _recalculate_equipment_stats(emit_signal: bool = true) -> void:
 	equipment_bonus_attack = 0
 	equipment_bonus_defense = 0
 	equipment_bonus_speed = 0
+	equipment_bonus_evasion = 0
+	equipment_bonus_max_hp_percent = 0.0
+	equipment_bonus_max_mp_percent = 0.0
 	equipment_stat_bonuses.clear()
 
-	for item_var in equipment.values():
-		var item: ItemData = item_var as ItemData
+	for slot_key_var: Variant in equipment.keys():
+		var slot_key: String = str(slot_key_var)
+		var item: ItemData = equipment[slot_key_var] as ItemData
 		if not is_instance_valid(item):
 			continue
 
-		equipment_bonus_attack += item.attack_bonus
+		var is_offhand_weapon: bool = slot_key == "LEFT_HAND" and item.is_weapon() and not CombatMath.is_ammo_item(item)
+		if not is_offhand_weapon:
+			equipment_bonus_attack += item.attack_bonus
 		equipment_bonus_defense += item.defense_bonus
 		equipment_bonus_speed += item.speed_bonus
+		equipment_bonus_evasion += item.evasion_bonus
 
 		var eff_stat: String = str(item.effect_stat).to_lower().strip_edges()
-		var eff_amt: int = int(item.effect_amount)
+		var eff_amt_f: float = float(item.effect_amount)
+		var eff_amt: int = int(eff_amt_f)
 
-		if not eff_stat.is_empty() and eff_amt != 0:
-			var current: int = equipment_stat_bonuses.get(eff_stat, 0)
-			equipment_stat_bonuses[eff_stat] = current + eff_amt
+		match eff_stat:
+			"max_hp_pct":
+				equipment_bonus_max_hp_percent += eff_amt_f
+			"max_mp_pct", "max_energy_pct":
+				equipment_bonus_max_mp_percent += eff_amt_f
+			"max_vitals_pct", "hp_mp_pct":
+				equipment_bonus_max_hp_percent += eff_amt_f
+				equipment_bonus_max_mp_percent += eff_amt_f
+			_:
+				if not eff_stat.is_empty() and eff_amt != 0:
+					var current: int = equipment_stat_bonuses.get(eff_stat, 0)
+					equipment_stat_bonuses[eff_stat] = current + eff_amt
 
-	equipment_changed.emit()
+	_calculate_vitals()
+	if current_hp > max_hp:
+		current_hp = max_hp
+		if stats:
+			stats.health = max_hp
+	if current_energy > max_energy:
+		current_energy = max_energy
+
+	if emit_signal:
+		equipment_changed.emit()
 
 
 ## Starting abilities for a new character (no-op once initialized). See AbilityRules.
@@ -565,9 +659,92 @@ func get_total_equipment_defense() -> int:
 	return equipment_bonus_defense
 
 
+func get_total_equipment_evasion() -> int:
+	return equipment_bonus_evasion
+
+
 func get_effective_strength() -> int:
 	return get_effective_stat(&"strength")
 
 
 func get_effective_speed() -> int:
 	return get_effective_stat(&"speed")
+
+
+# =============================================================================
+# PERSISTENT STATUS AILMENTS (survive post-battle into exploration)
+# =============================================================================
+func add_persistent_status(status_id: String) -> bool:
+	var clean: String = status_id.strip_edges()
+	if clean.is_empty():
+		return false
+	if not persistent_statuses.has(clean):
+		persistent_statuses.append(clean)
+		_notify_status_changed()
+		return true
+	return false
+
+
+func has_persistent_status(prefix_or_id: String) -> bool:
+	var key: String = prefix_or_id.strip_edges().to_lower()
+	for eff_id: String in persistent_statuses:
+		var low: String = eff_id.to_lower()
+		if low == key or low.begins_with(key):
+			return true
+	return false
+
+
+## Removes persistent ailments matching `cure_tag` ("CLEANSE"/"PANACEA" = all cleansable;
+## specific tags like "ANTIDOTE", "BURN_SALVE", "VOCAL_SALVE" match StatusEffectData.cured_by).
+func cure_persistent_statuses(cure_tag: String = "CLEANSE") -> Array[String]:
+	var tag: String = cure_tag.strip_edges().to_upper()
+	var is_universal: bool = tag.is_empty() or tag == "CLEANSE" or tag == "PANACEA"
+	var removed: Array[String] = []
+	var kept: Array[String] = []
+
+	for eff_id: String in persistent_statuses:
+		var matches: bool = false
+		var label: String = eff_id
+		var data: StatusEffectData = StatusEffectDatabase.get_effect(eff_id)
+		if is_instance_valid(data):
+			label = data.name
+			if is_universal:
+				matches = data.is_cleansable
+			else:
+				for part: String in data.cured_by.to_upper().split("|"):
+					if part.strip_edges() == tag:
+						matches = true
+						break
+		elif is_universal:
+			matches = true
+
+		if matches:
+			removed.append(label)
+		else:
+			kept.append(eff_id)
+
+	persistent_statuses = kept
+	if not removed.is_empty():
+		_notify_status_changed()
+	return removed
+
+
+func clear_persistent_statuses() -> Array[String]:
+	var removed: Array[String] = []
+	for eff_id: String in persistent_statuses:
+		var data: StatusEffectData = StatusEffectDatabase.get_effect(eff_id)
+		removed.append(data.name if is_instance_valid(data) else eff_id)
+	var had_any: bool = not persistent_statuses.is_empty()
+	persistent_statuses.clear()
+	if had_any:
+		_notify_status_changed()
+	return removed
+
+
+func _notify_status_changed() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var sb: Node = tree.root.get_node_or_null("SignalBus")
+	if is_instance_valid(sb) and sb.has_signal(&"character_status_changed"):
+		sb.emit_signal(&"character_status_changed", self)

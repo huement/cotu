@@ -48,10 +48,17 @@ extends Resource
 @export var weakness_element: ItemData.EffectElement = ItemData.EffectElement.NONE
 ## Magic defense: fraction of spell damage ignored (0.25 = takes 75% from spells). Max 0.9.
 @export_range(0.0, 0.9, 0.05) var magic_resist: float = 0.0
+## Multi-element resistances: ItemData.EffectElement -> fraction ignored (0.0..0.9).
+@export var resist_elements: Dictionary = {}
+## Status immunity tags (e.g. ["STUN", "FREEZE", "POISON"]). Compiled from Enemies.csv `immune_statuses`.
+@export var immune_statuses: Array[String] = []
 ## Physical attack type used for the target's weakness/resist checks.
 @export var attack_element: ItemData.EffectElement = ItemData.EffectElement.BASH
 @export var equipped_weapon_id: String = "NONE"
 @export var equipped_item_id: String = "NONE"
+## Optional status effect applied on physical hit (e.g. "eff_poison_1" for Slimes and Marsh Crabs).
+@export var on_hit_status_id: String = ""
+@export_range(0.0, 1.0, 0.05) var on_hit_status_chance: float = 0.0
 
 @export_group("Magic Capabilities")
 @export var can_cast_spells: bool = false

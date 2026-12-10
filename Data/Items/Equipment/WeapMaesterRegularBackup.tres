@@ -1,17 +1,21 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_cpgcv"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_mbqm5"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/wooden_staff.png" id="1_cpgcv"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_leol2"]
 
 [resource]
-script = ExtResource("1_mbqm5")
+script = ExtResource("2_leol2")
 item_id = "weap_maester_regular_backup"
 item_name = "Wooden Staff"
-description = "Backup melee staff for the Maester when flasks run dry."
-icon_path = "res://ui/icons/items/weapon.png"
+description = "Backup melee staff for the Maester when flasks run dry (+10% spell power)."
+icon_path = "res://ui/icons/items/wooden_staff.png"
 icon = ExtResource("1_cpgcv")
 item_type = 1
 equipment_slot = 6
 weapon_type = 2
+reach = "M"
 attack_bonus = 6
 credit_value = 40
+effects = "Amplify"
+effect_amount = 1.1
+effect_element = 1

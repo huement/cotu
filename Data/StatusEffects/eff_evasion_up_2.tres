@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Resources/StatusEffectData.gd" id="1_g38gl"]
+
+[resource]
+script = ExtResource("1_g38gl")
+effect_id = "eff_evasion_up_2"
+name = "Evasion Up II"
+description = "Increases Evasion by +14."
+level = 2
+duration = 3
+modifier_stat = 8
+modifier_type = 7
+modifier_value = 14.0
+cured_by = "DISPEL"
+is_dispellable = true
+icon_path = "res://ui/icons/status/dex_up_2.png"

@@ -9,6 +9,9 @@ extends Node3D
 ## Enemy type identifier used by AudioManager for sound loops (e.g. "minotaur")
 @export var enemy_type: String = "minotaur"
 
+## Optional level override for this enemy (0 = use map metadata or EnemyData.base_level)
+@export var level: int = 0
+
 ## Uniform scale multiplier applied to the enemy 3D model
 @export var model_scale: Vector3 = Vector3(0.08, 0.08, 0.08)
 
@@ -68,10 +71,10 @@ const ALERT_SFX_BY_TYPE: Dictionary = {
 const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/marsh_yell.mp3"
 
 const ANIM_MAPPINGS: Dictionary = {
-	&"idle": [&"mixamo_pack/fight_idle", &"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
+	&"idle": [&"mixamo_pack/fight_idle", &"fight_idle", &"Fight_Idle", &"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
 	&"walk": [&"mixamo_pack/run", &"Armature|Walk", &"WALK", &"Walk", &"walk", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"],
 	&"sprint": [&"mixamo_pack/run", &"Run", &"run", &"Sprint", &"sprint", &"Armature|Walk", &"Walk", &"walk"],
-	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt", &"Roar", &"roar"],
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"scream", &"Scream", &"Taunt", &"taunt", &"Roar", &"roar"],
 }
 
 const PATROL_OFFSETS: Array[Vector2i] = [
@@ -122,6 +125,12 @@ func _ready() -> void:
 		
 	if enemy_type.is_empty() and is_instance_valid(enemy_data) and "enemy_type" in enemy_data:
 		enemy_type = str(enemy_data.get("enemy_type"))
+
+	var effective_level: int = level if level > 0 else CombatMath.resolve_map_enemy_level(get_tree(), enemy_type)
+	if effective_level > 0:
+		CombatMath.apply_level_override_to_group(enemy_group, effective_level)
+		if is_instance_valid(enemy_data) and "base_level" in enemy_data:
+			enemy_data.set("base_level", effective_level)
 		
 	_connect_signals()
 	_evaluate_time_state(_check_initial_is_night())
@@ -145,6 +154,7 @@ func _setup_world_model() -> void:
 
 	var model_node: Node3D = find_child("Model", true, false) as Node3D
 	if is_instance_valid(model_node):
+		EnemyAnimPackLoader.ensure_skinned_cull_bounds(model_node)
 		model_node.scale = model_scale
 
 

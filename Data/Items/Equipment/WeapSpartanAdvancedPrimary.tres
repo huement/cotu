@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bnxc6geg5mgf"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_ijfnb"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_oxf6j"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_pgcqu"]
 
 [resource]
-script = ExtResource("1_oxf6j")
+script = ExtResource("2_pgcqu")
 item_id = "weap_spartan_advanced_primary"
 item_name = "Spartan Steel Broadsword"
 description = "Advanced primary weapon for the Spartan."
@@ -13,5 +13,5 @@ icon = ExtResource("1_ijfnb")
 item_type = 1
 equipment_slot = 8
 weapon_type = 1
-attack_bonus = 18
+attack_bonus = 26
 credit_value = 350

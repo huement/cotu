@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cfogxnq6iwp3r"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/dagger.png" id="1_c0oxb"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_r7bom"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_6u7dm"]
 
 [resource]
-script = ExtResource("1_r7bom")
+script = ExtResource("2_6u7dm")
 item_id = "weap_ghostblade_regular_backup"
 item_name = "Iron Dagger"
 description = "Backup melee weapon for the Ghostblade."

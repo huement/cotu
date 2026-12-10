@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3 uid="uid://cwppjunkxqs84"]
+[gd_scene load_steps=40 format=3 uid="uid://cwppjunkxqs84"]
 
 [ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_ab27a"]
 [ext_resource type="Script" uid="uid://co7xlukyxktxc" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_fj1u1"]
@@ -35,6 +35,8 @@
 [ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="39_a76ae"]
 [ext_resource type="Shader" uid="uid://cfdeopc8skgfy" path="res://Shaders/arcanum_shard.gdshader" id="41_ev6p0"]
 [ext_resource type="Texture2D" uid="uid://bk2a038orhc24" path="res://resources/Lore/arcanum_shard_arcanum_texture.png" id="42_n7ms6"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_lhpku"]
 background_mode = 1
@@ -387,3 +389,7 @@ shard_id = "gloomreach_dungeon"
 level_name = "Gloom Reach Dungeon"
 boss = NodePath("../Rooms/BossChamber/Boss")
 shard_material = SubResource("ShaderMaterial_ab27a")
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

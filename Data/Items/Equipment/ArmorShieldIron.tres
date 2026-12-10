@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/shield.png" id="1_sxat8"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_elcsq"]
+
+[resource]
+script = ExtResource("2_elcsq")
+item_id = "armor_shield_iron"
+item_name = "Iron Shield"
+description = "A solid forged iron shield usable by any adventurer."
+icon_path = "res://ui/icons/items/shield.png"
+icon = ExtResource("1_sxat8")
+item_type = 2
+equipment_slot = 5
+defense_bonus = 6
+speed_bonus = -1
+evasion_bonus = 4
+credit_value = 140

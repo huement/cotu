@@ -38,7 +38,8 @@ static func equip(cat: CatCharacter) -> Array[ItemData]:
 			item = kit_item.duplicate() as ItemData
 			item.quantity = AMMO_STARTER_COUNT
 		var slot: String = item.get_slot_string()
-		if slot.is_empty() or cat.get_equipped_item(slot) != null or not cat.can_equip_item(item):
+		var blocked_by_two_hand: bool = slot == "LEFT_HAND" and cat.is_wielding_two_handed()
+		if slot.is_empty() or cat.get_equipped_item(slot) != null or blocked_by_two_hand or not cat.can_equip_item(item):
 			spare.append(item)
 			continue
 		if not cat.equip_item(slot, item):

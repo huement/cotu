@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/skills/shield_bash.png" id="1_lo0xb"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_s57bj"]
+[ext_resource type="Resource" path="res://vfx/sequences/kinetic_slam.tres" id="3_xvlqq"]
+
+[resource]
+script = ExtResource("2_s57bj")
+skill_id = "sk_taunt"
+skill_name = "Vanguard Taunt"
+description = "Draws all single-target enemy attacks to this cat for 2 turns while bracing (+25% DEF)."
+icon_path = "res://ui/icons/skills/shield_bash.png"
+icon = ExtResource("1_lo0xb")
+animation = "KINETIC_SLAM"
+vfx_sequence = ExtResource("3_xvlqq")
+energy_cost = 3
+target_type = 4
+effect_type = 10
+effect_amount = 25
+accuracy = 100
+duration = 2
+assigned_classes = Array[String](["Spartan", "Crusader"])

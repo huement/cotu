@@ -27,6 +27,8 @@ const DEFAULT_RUN: AudioStream = preload("res://Audio/Enemies/gravel_run.mp3")
 
 @export_group("Encounter")
 @export var enemy_data: EnemyData
+## Optional level override (0 = use map metadata or EnemyData.base_level).
+@export var level: int = 0
 ## How many copies of enemy_data are in the fight (ignored if enemy_group is filled in).
 @export_range(1, 6) var pack_size: int = 1
 ## Optional explicit list of enemies for the battle.
@@ -156,6 +158,7 @@ func _build_model() -> void:
 			push_warning("RushEnemyController '%s': enemy_data has no model_scene." % name)
 			return
 		_model = enemy_data.model_scene.instantiate() as Node3D
+		EnemyAnimPackLoader.ensure_skinned_cull_bounds(_model)
 
 	_pivot.add_child(_model)
 	# Same size as the battle model so nothing pops when the fight starts
@@ -196,10 +199,13 @@ func _build_audio() -> void:
 
 
 func _build_enemy_group() -> void:
-	if not enemy_group.is_empty() or not is_instance_valid(enemy_data):
-		return
-	for i in range(pack_size):
-		enemy_group.append(enemy_data.duplicate(true) if pack_size > 1 else enemy_data)
+	if enemy_group.is_empty() and is_instance_valid(enemy_data):
+		for i in range(pack_size):
+			enemy_group.append(enemy_data.duplicate(true) if pack_size > 1 else enemy_data)
+	var e_type: String = enemy_data.enemy_type if is_instance_valid(enemy_data) else ""
+	var effective_level: int = level if level > 0 else CombatMath.resolve_map_enemy_level(get_tree(), e_type)
+	if effective_level > 0:
+		CombatMath.apply_level_override_to_group(enemy_group, effective_level)
 
 
 # ==============================================================================
@@ -575,10 +581,10 @@ func _stop_sound() -> void:
 
 
 const ANIM_ALIASES: Dictionary = {
-	&"idle": [&"mixamo_pack/fight_idle", &"Fight_Idle", &"idle", &"Idle", &"IDLE"],
-	&"taunt": [&"mixamo_pack/battlecry", &"Battlecry", &"emote-yes", &"emote-no", &"Taunt", &"taunt", &"idle"],
-	&"sprint": [&"mixamo_pack/run", &"Run", &"run", &"sprint", &"Sprint", &"walk"],
-	&"attack": [&"mixamo_pack/attack", &"Attack", &"attack", &"attack-melee-right", &"attack-kick-right"],
+	&"idle": [&"mixamo_pack/fight_idle", &"fight_idle", &"Fight_Idle", &"idle", &"Idle", &"IDLE"],
+	&"taunt": [&"mixamo_pack/battlecry", &"battlecry", &"Battlecry", &"scream", &"Scream", &"emote-yes", &"emote-no", &"Taunt", &"taunt", &"idle"],
+	&"sprint": [&"mixamo_pack/run", &"run", &"Run", &"sprint", &"Sprint", &"walk"],
+	&"attack": [&"mixamo_pack/attack", &"attack", &"Attack", &"attack-melee-right", &"attack-kick-right"],
 }
 
 

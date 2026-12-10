@@ -105,6 +105,8 @@ static func _parse_stat(val: String) -> StatusEffectData.ModifierStat:
 			return StatusEffectData.ModifierStat.SPD
 		"HP":
 			return StatusEffectData.ModifierStat.HP
+		"EVA", "EVASION":
+			return StatusEffectData.ModifierStat.EVA
 		_:
 			return StatusEffectData.ModifierStat.NONE
 
@@ -123,5 +125,7 @@ static func _parse_mod_type(val: String) -> StatusEffectData.ModifierType:
 			return StatusEffectData.ModifierType.CC_SKIP_TURN
 		"CC_LOCK_MAGIC":
 			return StatusEffectData.ModifierType.CC_LOCK_MAGIC
+		"FLAT":
+			return StatusEffectData.ModifierType.FLAT
 		_:
 			return StatusEffectData.ModifierType.MULTIPLIER

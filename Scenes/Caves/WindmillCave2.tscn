@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Environment/CaveLevel.gd" id="1_i5vy6"]
 [ext_resource type="Script" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_riqpj"]
@@ -26,6 +26,8 @@
 [ext_resource type="Resource" path="res://Data/Items/Equipment/ApprenticeBodyGarb.tres" id="24_0oruh"]
 [ext_resource type="Resource" uid="uid://dtllye1aoin33" path="res://Data/Enemies/EnGhost.tres" id="25_ghost"]
 [ext_resource type="Script" uid="uid://cdkuyybx3dwf0" path="res://Scripts/Enemies/GhostAmbushComponent.gd" id="26_ambush"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_cave.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_l7kis"]
 background_mode = 1
@@ -278,3 +280,7 @@ stat_multiplier = 0.75
 [node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost2"]
 script = ExtResource("26_ambush")
 haunt_radius_tiles = 15
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

@@ -192,7 +192,10 @@ func _render_character_sheet(character: CatCharacter) -> void:
 	if row_toggle_button:
 		row_toggle_button.set_block_signals(true)
 		var is_front: bool = character.is_front_row if "is_front_row" in character else true
+		var in_battle: bool = SessionFlow.is_in_battle()
 		row_toggle_button.button_pressed = not is_front
+		row_toggle_button.disabled = in_battle
+		row_toggle_button.tooltip_text = "Can only change rows outside of battle" if in_battle else ""
 		_update_row_button_text(is_front)
 		row_toggle_button.set_block_signals(false)
 
@@ -323,6 +326,16 @@ func _update_status_effects_display(cat_character: Resource) -> void:
 					effect_stacks[id_str] = 0
 				effect_stacks[id_str] = int(effect_stacks[id_str]) + 1
 
+	# 2b. Include persistent post-battle status ailments (Poison, Burn, Silence...)
+	if "persistent_statuses" in cat_character and cat_character.get("persistent_statuses") is Array:
+		for p_eff_var: Variant in (cat_character.get("persistent_statuses") as Array):
+			var p_id: String = str(p_eff_var).strip_edges()
+			if p_id.is_empty():
+				continue
+			if not effect_stacks.has(p_id):
+				effect_order.append(p_id)
+				effect_stacks[p_id] = 1
+
 	# 3. Instantiate badge scenes for each granted equipment status effect
 	var badge_scene: PackedScene = load("res://Scenes/UI/StatusEffectBadge.tscn")
 	for eff_id: String in effect_order:
@@ -403,18 +416,50 @@ func _on_row_toggle_toggled(button_pressed: bool) -> void:
 	if not is_instance_valid(_current_character) or not GameState.current_party:
 		return
 
+	if SessionFlow.is_in_battle():
+		var cur_front: bool = _current_character.is_front_row if "is_front_row" in _current_character else true
+		row_toggle_button.set_block_signals(true)
+		row_toggle_button.button_pressed = not cur_front
+		_update_row_button_text(cur_front)
+		row_toggle_button.set_block_signals(false)
+		var sb_lock: Node = get_tree().root.get_node_or_null("SignalBus")
+		if sb_lock and sb_lock.has_signal("show_toast"):
+			sb_lock.show_toast.emit("Rows can only be changed after battle!", true)
+		return
+
 	var target_front: bool = not button_pressed
 
 	if not target_front:
-		var front_count: int = GameState.current_party.get_front_row_count()
-		if front_count <= 1 and _current_character.is_front_row:
+		var living_front: int = GameState.current_party.get_living_front_row_count() if GameState.current_party.has_method("get_living_front_row_count") else GameState.current_party.get_front_row_count()
+		var cur_alive: bool = int(_current_character.get("current_hp")) > 0 if "current_hp" in _current_character else true
+		var back_count: int = GameState.current_party.get_back_row_count() if GameState.current_party.has_method("get_back_row_count") else 0
+		if (cur_alive and living_front <= 1 and _current_character.is_front_row) or (not cur_alive and GameState.current_party.get_front_row_count() <= 1 and _current_character.is_front_row):
 			row_toggle_button.set_block_signals(true)
 			row_toggle_button.button_pressed = false
 			_update_row_button_text(true)
 			row_toggle_button.set_block_signals(false)
 			var sb: Node = get_tree().root.get_node_or_null("SignalBus")
 			if sb and sb.has_signal("show_toast"):
-				sb.show_toast.emit("Cannot move: At least 1 party member must be in Front Row!", true)
+				sb.show_toast.emit("Cannot move: At least 1 living party member must be in Front Row!", true)
+			return
+		if back_count >= 3 and _current_character.is_front_row:
+			row_toggle_button.set_block_signals(true)
+			row_toggle_button.button_pressed = false
+			_update_row_button_text(true)
+			row_toggle_button.set_block_signals(false)
+			var sb_full: Node = get_tree().root.get_node_or_null("SignalBus")
+			if sb_full and sb_full.has_signal("show_toast"):
+				sb_full.show_toast.emit("Back Row is full (max 3)!", true)
+			return
+	else:
+		if GameState.current_party.get_front_row_count() >= 3 and not _current_character.is_front_row:
+			row_toggle_button.set_block_signals(true)
+			row_toggle_button.button_pressed = true
+			_update_row_button_text(false)
+			row_toggle_button.set_block_signals(false)
+			var sb_ffull: Node = get_tree().root.get_node_or_null("SignalBus")
+			if sb_ffull and sb_ffull.has_signal("show_toast"):
+				sb_ffull.show_toast.emit("Front Row is full (max 3)!", true)
 			return
 
 	GameState.current_party.set_character_row(_current_character, target_front)

@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=1065 format=4 uid="uid://bpv86cwgec2oe"]
+[gd_resource type="MeshLibrary" format=4 uid="uid://bpv86cwgec2oe"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j86f8"]
 resource_name = "stone"

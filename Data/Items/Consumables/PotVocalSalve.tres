@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/antidote.png" id="1_d2qjj"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_mb1b0"]
+
+[resource]
+script = ExtResource("2_mb1b0")
+item_id = "pot_vocal_salve"
+item_name = "Vocal Salve"
+description = "Resonance tonic that cures Silence on a party member."
+icon_path = "res://ui/icons/items/antidote.png"
+icon = ExtResource("1_d2qjj")
+item_type = 3
+credit_value = 40
+is_consumable = true
+effects = "CureStatus"
+effect_element = 4
+effect_stat = "VOCAL_SALVE"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/skills/super_strike.png" id="1_e4dht"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_r21c5"]
+
+[resource]
+script = ExtResource("2_r21c5")
+skill_id = "sk_second_strike"
+skill_name = "2nd Strike"
+skill_type = 3
+description = "Passive: Unlocks a second attack on normal strikes. Dual-wielding strikes with the off-hand weapon (DEX-scaled); 2H weapons follow up at 75% power."
+icon_path = "res://ui/icons/skills/super_strike.png"
+icon = ExtResource("1_e4dht")
+target_type = 4
+effect_type = 9
+effect_amount = 75
+accuracy = 100
+duration = 0

@@ -127,20 +127,23 @@ Duration = the larger of the status's `duration` and the ability's duration.
 ### Stats (snapshotted at battle start)
 
 **Party member**
-- **Attack** = STR *(with "+STR" gear, same as the character sheet)* + **every** equipped item's `attack_bonus` (weapon counted **once**).
+- **Attack** = STR *(with "+STR" gear, same as the character sheet)* + equipped item `attack_bonus` (excluding non-ammo `LEFT_HAND` off-hand weapons, which strike separately if **2nd Strike** is unlocked; ranged ammo in `LEFT_HAND` still adds to ranged shots).
 - **Defense** = `player_base_defense` (2) + every equipped item's `defense_bonus` (HEAD, BODY, **ARMS**, LEGS, **FEET**, hands, accessories).
 - **Speed** = SPD *(with "+SPD" gear)* + every item's `speed_bonus`.
+- **Accuracy** = `85 + floor((DEX + PER) / 2)` (modified by `accuracy` buffs/debuffs).
+- **Evasion** = `floor((DEX + SPD) / 4)` + every item's `evasion_bonus` (shields, parrying daggers).
+- **Two-Handed (`BOTH_HANDS`)**: occupies both hands (blocks `LEFT_HAND`), grants higher base ATK and **15% inherent armor pierce** (`CombatMath.TWO_HANDED_BASE_PIERCE`, stacks with explicit `Pierce` effects).
 - **Equipment specials** (`ItemData.effects`):
 
   | effects | effect_amount | Combat effect |
   |---|---|---|
   | Resist | fraction (0.5 = 50%) | Ignore that much damage of `effect_element` (MAGIC = **magic defense**) |
-  | Amplify | multiplier (1.2) | Spell damage × amount |
+  | Amplify | multiplier (1.2) | Spell damage × amount (caster staves grant +10% to +35% spell power) |
   | Pierce | fraction (0.3) | Weapon attacks ignore 30% of the target's defense |
   | Burn / Freeze / Stun | chance (≤1 = fraction, >1 = percent) | Rolled on each weapon hit → `eff_hp_burn_1` / `eff_freeze_1` / `eff_stun_1` |
 
 **Enemy** (`EnemyData`)
-- **Attack** = `attack_damage` · **Defense** = `defense` · **Speed** = `speed`
+- **Attack** = `attack_damage` · **Defense** = `defense` · **Speed** = `speed` · **Accuracy** = `85 + floor(speed / 2)` · **Evasion** = `floor(speed / 2)`
 - **Level is the difficulty dial.** Sheet stats (`Data/Enemies.csv` → `.tres`) are **level-1** stats. At battle start `CombatMath.apply_enemy_level` grows them to `base_level` (in `CombatManager._build_enemy_combatant`): per level above 1, HP +20%, attack and `magic_power` +15%, defense +10%, speed / initiative +4%, mana +10%, XP / gold +30% (`CombatMath.ENEMY_*_GROWTH`). Blob bosses grow their own copies with the same rates and set `level_scaling_applied`, so nothing is scaled twice. A placed enemy can override its level (`level` on the WorldEnemy node, 0 = the sheet's).
 - `weakness_element`: hits of that type do ×1.5 (MAGIC = every spell)
 - `magic_resist`: fraction of spell damage ignored (magic defense)
@@ -148,9 +151,11 @@ Duration = the larger of the status's `duration` and the ability's duration.
 
 Buffs/debuffs apply on top: flat first, then percent.
 
-### Physical attack
+### Physical attack & 2nd Strike
 ```
-damage = max(1, ATK − DEF × (1 − pierce))
+hit_chance = clamp((attacker_accuracy − defender_evasion) / 100, 0.35, 0.98)
+
+damage = max(1, max(ATK × 0.25, ATK − DEF × (1 − pierce))) × power_multiplier
        × 0.5 if melee attacker is in the back row
        × 0.5 if the defender is in the back row
        × 0.5 if the defender is Guarding
@@ -158,7 +163,12 @@ damage = max(1, ATK − DEF × (1 − pierce))
        × (1 − defender's resist to that type)
 → shields absorb → HP
 ```
-Unarmed attacks (no weapon / out of ammo) drop the weapon's attack bonus.
+- **Minimum damage floor (`25%` of raw ATK):** ensures light hits and 2nd strikes stay useful against armored foes while high-ATK 2H weapons still excel vs high DEF.
+- **Without `sk_second_strike` (2nd Strike):** holding an off-hand weapon in `LEFT_HAND` grants its passive stats (`defense_bonus`, `speed_bonus`, `evasion_bonus`, resists, granted statuses) only — it does not add its `attack_bonus` into the main-hand swing.
+- **With `sk_second_strike` (2nd Strike, passive skill):**
+  - **2H weapon (`BOTH_HANDS`):** performs a follow-up swing at **75% power** (`power_multiplier = 0.75`), keeping its 2H ATK and inherent armor pierce.
+  - **Dual-wield (1H `RIGHT_HAND` + non-ammo `LEFT_HAND` weapon):** performs a follow-up **off-hand strike** using `DEX + offhand_weapon_attack`, its own accuracy/evasion check, a **DEX-scaled crit roll** (`5% + 1.5% × DEX`, capped at 45%, `×1.5` damage), its own on-hit status procs, and its own swing animation (`dagger_swing` or `swing_anim`).
+- Unarmed attacks (no weapon / out of ammo) drop the weapon's attack bonus and pierce.
 
 ### Spell
 ```

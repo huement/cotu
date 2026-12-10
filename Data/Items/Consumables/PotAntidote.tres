@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/antidote.png" id="1_xwn2m"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_trjbx"]
+
+[resource]
+script = ExtResource("2_trjbx")
+item_id = "pot_antidote"
+item_name = "Antidote"
+description = "Neutralizes poison on a party member."
+icon_path = "res://ui/icons/items/antidote.png"
+icon = ExtResource("1_xwn2m")
+item_type = 3
+credit_value = 35
+is_consumable = true
+effects = "CureStatus"
+effect_element = 4
+effect_stat = "ANTIDOTE"

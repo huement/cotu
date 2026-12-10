@@ -61,6 +61,13 @@ func set_pending_ability(ability: Resource) -> void:
 	_pending_ability = ability
 
 
+func set_pending_item(item: ItemData, slot_index: int, acting_party_slot: int = -1) -> void:
+	_pending_item = item
+	_pending_slot_index = slot_index
+	_acting_party_slot = acting_party_slot
+	_is_selecting_target = false
+
+
 func get_pending_ability() -> Resource:
 	return _pending_ability
 
@@ -135,7 +142,7 @@ func _execute_no_target_use() -> void:
 				if active_cat.get("current_hp") != null:
 					SignalBus.character_health_changed.emit(active_idx, active_cat.get("current_hp"))
 				if active_cat.get("current_energy") != null:
-					SignalBus.character_mana_changed.emit(active_idx, active_cat.get("current_energy"))
+					SignalBus.character_mana_changed.emit(active_idx, active_cat.get("current_energy"), active_cat.get("max_energy") if active_cat.get("max_energy") != null else 0)
 	_reset_selection_state()
 
 
@@ -180,7 +187,7 @@ func _apply_field_item_to_slot(target_slot_index: int) -> void:
 					if target_cat.get("current_hp") != null:
 						SignalBus.character_health_changed.emit(target_slot_index, target_cat.get("current_hp"))
 					if target_cat.get("current_energy") != null:
-						SignalBus.character_mana_changed.emit(target_slot_index, target_cat.get("current_energy"))
+						SignalBus.character_mana_changed.emit(target_slot_index, target_cat.get("current_energy"), target_cat.get("max_energy") if target_cat.get("max_energy") != null else 0)
 
 
 func cancel_selection() -> void:

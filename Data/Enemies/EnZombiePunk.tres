@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://e4lg4ycrlmag"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://e4lg4ycrlmag"]
 
 [ext_resource type="PackedScene" uid="uid://83ros8u66oru" path="res://resources/Enemies/generated/punk_pixel.glb" id="1_papoy"]
 [ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_b1bn0"]
@@ -17,6 +17,7 @@ current_health = 47
 attack_damage = 19
 defense = 12
 speed = 10.7
+immune_statuses = Array[String](["POISON"])
 attack_element = 2
 equipped_weapon_id = "weap_plasma_katana"
 max_group_size = 4

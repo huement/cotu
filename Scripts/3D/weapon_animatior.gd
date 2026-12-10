@@ -8,6 +8,7 @@ signal weapon_impact
 @onready var animation_player: AnimationPlayer = %AnimationPlayer
 @onready var sword_model: Node3D = $Pivot/SwordModel
 @onready var katana_model: Node3D = $Pivot/KatanaModel if has_node("Pivot/KatanaModel") else null
+@onready var dagger_model: Node3D = $Pivot/DaggerModel if has_node("Pivot/DaggerModel") else null
 @onready var claw_model: Node3D = $Pivot/ClawModel if has_node("Pivot/ClawModel") else null
 @onready var lance_model: Node3D = $Pivot/LanceModel if has_node("Pivot/LanceModel") else null
 @onready var lute_model: Node3D = $Pivot/LuteModel if has_node("Pivot/LuteModel") else null
@@ -33,6 +34,8 @@ func _hide_all_weapons() -> void:
 		sword_model.visible = false
 	if is_instance_valid(katana_model):
 		katana_model.visible = false
+	if is_instance_valid(dagger_model):
+		dagger_model.visible = false
 	if is_instance_valid(claw_model):
 		claw_model.visible = false
 	if is_instance_valid(lance_model):
@@ -75,6 +78,13 @@ func play_swing(anim_name: String = "sword_swing") -> void:
 			"katana_swing":
 				if is_instance_valid(katana_model):
 					katana_model.visible = true
+			"dagger_swing":
+				if is_instance_valid(dagger_model):
+					dagger_model.visible = true
+				elif is_instance_valid(katana_model):
+					katana_model.visible = true
+				elif is_instance_valid(sword_model):
+					sword_model.visible = true
 			"claw_swing":
 				if is_instance_valid(claw_model):
 					claw_model.visible = true

@@ -121,6 +121,8 @@ static func _parse_skill_type(s: String) -> SkillData.SkillType:
 			return SkillData.SkillType.ENVIRONMENT
 		"INVENTORY":
 			return SkillData.SkillType.INVENTORY
+		"PASSIVE":
+			return SkillData.SkillType.PASSIVE
 		_:
 			return SkillData.SkillType.COMBAT
 
@@ -159,6 +161,12 @@ static func _parse_effect_type(s: String) -> SkillData.EffectType:
 			return SkillData.EffectType.CRAFT_POTION
 		"ENCHANT_EQUIPMENT":
 			return SkillData.EffectType.ENCHANT_EQUIPMENT
+		"SECOND_STRIKE":
+			return SkillData.EffectType.SECOND_STRIKE
+		"TAUNT":
+			return SkillData.EffectType.TAUNT
+		"PARRY":
+			return SkillData.EffectType.PARRY
 		_:
 			return SkillData.EffectType.DAMAGE
 

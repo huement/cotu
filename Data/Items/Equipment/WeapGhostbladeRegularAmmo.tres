@@ -1,17 +1,18 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://d4jmip1udphcy"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_5stri"]
-[ext_resource type="Texture2D" path="res://ui/icons/items/ammo.png" id="1_34gp4"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/shuriken.png" id="1_34gp4"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_ohlst"]
 
 [resource]
-script = ExtResource("1_5stri")
+script = ExtResource("2_ohlst")
 item_id = "weap_ghostblade_regular_ammo"
 item_name = "Steel Shuriken"
 description = "Ammunition for the Ghostblade."
-icon_path = "res://ui/icons/items/ammo.png"
+icon_path = "res://ui/icons/items/shuriken.png"
 icon = ExtResource("1_34gp4")
 item_type = 1
 weapon_type = 3
+reach = "L"
 attack_bonus = 4
 credit_value = 8
 is_consumable = true

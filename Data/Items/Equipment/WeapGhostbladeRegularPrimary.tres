@@ -1,14 +1,14 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://doc2hmdf8igto"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_1cisi"]
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_nt5g2"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/bamboo_katana.png" id="1_nt5g2"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_0mnnk"]
 
 [resource]
-script = ExtResource("1_1cisi")
+script = ExtResource("2_0mnnk")
 item_id = "weap_ghostblade_regular_primary"
 item_name = "Ninjato"
 description = "Regular primary weapon for the Ghostblade."
-icon_path = "res://ui/icons/items/weapon.png"
+icon_path = "res://ui/icons/items/bamboo_katana.png"
 icon = ExtResource("1_nt5g2")
 item_type = 1
 equipment_slot = 6

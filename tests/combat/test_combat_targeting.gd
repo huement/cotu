@@ -68,3 +68,35 @@ func test_finders() -> void:
 	assert_eq(CombatTargeting.find_by_id(_list, "enemy_1"), _e1)
 	assert_eq(CombatTargeting.find_by_slot(_list, 4, true), _p4)
 	assert_null(CombatTargeting.find_by_slot(_list, 4, false))
+
+
+func test_advance_party_back_row_promotes_only_first_living_back_row_when_front_falls() -> void:
+	var p1: Combatant = CombatFixtures.party(1)
+	var p3: Combatant = CombatFixtures.party(3)
+	var p5: Combatant = CombatFixtures.party(5)
+	_p0.is_front_row = true
+	p1.is_front_row = true
+	p3.is_front_row = false
+	_p4.is_front_row = false
+	p5.is_front_row = false
+	var roster: Array[Combatant] = [_p0, p1, p3, _p4, p5, _e0]
+
+	# Front row still has living members -> no promotion.
+	_p0.current_hp = 0
+	assert_null(CombatTargeting.advance_party_back_row_if_needed(roster))
+	assert_false(p3.is_front_row)
+
+	# Last front-row member falls -> first living back-row (slot 3) moves up; slots 4 and 5 stay back.
+	p1.current_hp = 0
+	var promoted: Combatant = CombatTargeting.advance_party_back_row_if_needed(roster)
+	assert_eq(promoted, p3)
+	assert_true(p3.is_front_row)
+	assert_false(_p4.is_front_row)
+	assert_false(p5.is_front_row)
+
+	# Promoted member also falls -> next living back-row (slot 4) moves up.
+	p3.current_hp = 0
+	var promoted_next: Combatant = CombatTargeting.advance_party_back_row_if_needed(roster)
+	assert_eq(promoted_next, _p4)
+	assert_true(_p4.is_front_row)
+	assert_false(p5.is_front_row)

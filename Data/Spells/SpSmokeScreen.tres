@@ -20,6 +20,7 @@ class_locked = true
 effect_type = 2
 base_amount = 20
 var_multiplier = 0.2
+status_effect = "eff_evasion_up_3"
 duration = 3
 animation = "SMOKE"
 vfx_sequence = ExtResource("3_dc57d")

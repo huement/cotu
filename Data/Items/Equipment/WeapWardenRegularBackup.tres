@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cy8ymqywk27xp"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_k6u08"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/dagger.png" id="1_uj674"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_6aiyw"]
 
 [resource]
-script = ExtResource("1_k6u08")
+script = ExtResource("2_6aiyw")
 item_id = "weap_warden_regular_backup"
 item_name = "Iron Dagger"
 description = "Backup melee weapon for the Warden."

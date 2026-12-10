@@ -44,6 +44,13 @@ var _explicit_flash_frame: int = -1
 var _shine_material: ShaderMaterial = null
 var _shine_tween: Tween = null
 var _damage_flash_tween: Tween = null
+var _status_badge_row: HBoxContainer = null
+var _hp_fill_normal: StyleBoxFlat = null
+var _hp_fill_poison: StyleBoxFlat = null
+
+const HP_COLOR_NORMAL := Color(0.2754111, 0.9034853, 0.53732586, 1.0)
+const HP_COLOR_POISON := Color(0.72, 1.0, 0.12, 1.0)
+const FRAME_TINT_POISON := Color(0.55, 1.0, 0.42, 1.0)
 
 
 func _ready() -> void:
@@ -169,11 +176,12 @@ func _apply_layout_settings() -> void:
 		vbox.custom_minimum_size = Vector2(portrait_size.x, 0.0)
 		vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var total_height: float = portrait_size.y + bar_height
+	var sep: float = float(vbox.get_theme_constant("separation")) if vbox else 2.0
+	var total_height: float = portrait_size.y + sep + bar_height
 	if show_mp_bar:
-		total_height += bar_height
+		total_height += sep + bar_height
 	if show_atb_bar:
-		total_height += bar_height
+		total_height += sep + bar_height
 
 	custom_minimum_size = Vector2(portrait_size.x, total_height)
 	size = custom_minimum_size
@@ -190,6 +198,10 @@ func _connect_signal_listeners() -> void:
 			sb.character_mana_changed.connect(_on_character_mana_changed)
 		if sb.has_signal("character_damage_flash_requested") and not sb.character_damage_flash_requested.is_connected(_on_damage_flash_requested):
 			sb.character_damage_flash_requested.connect(_on_damage_flash_requested)
+		if sb.has_signal("character_status_changed") and not sb.character_status_changed.is_connected(_on_character_status_changed):
+			sb.character_status_changed.connect(_on_character_status_changed)
+		if sb.has_signal("combat_ended") and not sb.combat_ended.is_connected(_on_combat_ended_refresh):
+			sb.combat_ended.connect(_on_combat_ended_refresh)
 
 
 func setup_slot(character: CatCharacter) -> void:
@@ -206,6 +218,7 @@ func setup_slot(character: CatCharacter) -> void:
 		_shine_material.set_shader_parameter(&"damage_flash", 0.0)
 	_update_portrait_image(character)
 	_refresh_stats(character)
+	_refresh_status_indicators(character)
 
 	var a_bar: ProgressBar = atb_bar if atb_bar else get_node_or_null("%ATBBar") as ProgressBar
 	if is_instance_valid(a_bar):
@@ -291,6 +304,7 @@ func _on_character_health_changed(target_slot: int, current_hp: int, max_hp: int
 		if is_down != _shown_down:
 			_shown_down = is_down
 			_update_portrait_image(_character, current_hp)
+		_refresh_status_indicators(_character, current_hp)
 
 
 func _on_character_mana_changed(target_slot: int, current_mp: int, max_mp: int = -1) -> void:
@@ -306,3 +320,125 @@ func _on_turn_meter_updated(combatant_id: String, percent: float) -> void:
 	var a_bar: ProgressBar = atb_bar if atb_bar else get_node_or_null("%ATBBar") as ProgressBar
 	if show_atb_bar and combatant_id == "party_slot_%d" % slot_index and is_instance_valid(a_bar):
 		a_bar.value = percent * a_bar.max_value
+
+
+func _on_character_status_changed(changed_char: Resource) -> void:
+	if Engine.is_editor_hint() or _character == null:
+		return
+	if changed_char == null or changed_char == _character:
+		_refresh_status_indicators(_character)
+
+
+func _on_combat_ended_refresh(_victory: bool) -> void:
+	if not Engine.is_editor_hint() and _character != null:
+		_refresh_status_indicators(_character)
+
+
+func _ensure_status_badge_row() -> HBoxContainer:
+	if is_instance_valid(_status_badge_row):
+		return _status_badge_row
+	var frame_node: TextureRect = portrait_frame if portrait_frame else get_node_or_null("%PortraitFrame") as TextureRect
+	if not is_instance_valid(frame_node):
+		return null
+	var existing: HBoxContainer = frame_node.get_node_or_null("StatusBadgeRow") as HBoxContainer
+	if is_instance_valid(existing):
+		_status_badge_row = existing
+		return _status_badge_row
+
+	var row := HBoxContainer.new()
+	row.name = "StatusBadgeRow"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 1)
+	row.anchor_left = 1.0
+	row.anchor_top = 1.0
+	row.anchor_right = 1.0
+	row.anchor_bottom = 1.0
+	row.offset_left = -2.0
+	row.offset_top = -17.0
+	row.offset_right = -2.0
+	row.offset_bottom = -2.0
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	frame_node.add_child(row)
+	_status_badge_row = row
+	return _status_badge_row
+
+
+func _refresh_status_indicators(character: CatCharacter, hp_override: int = -1) -> void:
+	if Engine.is_editor_hint():
+		return
+	var frame_node: TextureRect = portrait_frame if portrait_frame else get_node_or_null("%PortraitFrame") as TextureRect
+	var h_bar: ProgressBar = hp_bar if hp_bar else get_node_or_null("%HPBar") as ProgressBar
+	var row: HBoxContainer = _ensure_status_badge_row()
+	if is_instance_valid(row):
+		for child: Node in row.get_children():
+			child.queue_free()
+
+	if character == null:
+		if is_instance_valid(frame_node):
+			frame_node.self_modulate = Color.WHITE
+		tooltip_text = ""
+		return
+
+	var hp_val: int = hp_override if hp_override >= 0 else (int(character.get("current_hp")) if "current_hp" in character else 1)
+	var statuses: Array[String] = []
+	if hp_val > 0 and "persistent_statuses" in character:
+		for s_var: Variant in (character.get("persistent_statuses") as Array):
+			var sid: String = str(s_var).strip_edges()
+			if not sid.is_empty():
+				statuses.append(sid)
+
+	var is_poisoned: bool = false
+	var status_names: PackedStringArray = []
+
+	for eff_id: String in statuses:
+		var low: String = eff_id.to_lower()
+		if low.begins_with("eff_poison"):
+			is_poisoned = true
+		var data: StatusEffectData = StatusEffectDatabase.get_effect(eff_id)
+		var tex: Texture2D = data.icon if is_instance_valid(data) and data.icon != null else null
+		var s_name: String = data.name if is_instance_valid(data) and not data.name.is_empty() else eff_id
+		status_names.append(s_name)
+		if tex == null and low.begins_with("eff_poison") and ResourceLoader.exists("res://ui/icons/status/poison_1.png"):
+			tex = load("res://ui/icons/status/poison_1.png") as Texture2D
+
+		if tex != null and is_instance_valid(row) and row.get_child_count() < 2:
+			var pill := PanelContainer.new()
+			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			var pill_style := StyleBoxFlat.new()
+			pill_style.bg_color = Color(0.06, 0.09, 0.12, 0.92)
+			if low.begins_with("eff_poison"):
+				pill_style.border_color = HP_COLOR_POISON
+			elif low.begins_with("eff_hp_burn"):
+				pill_style.border_color = Color(1.0, 0.42, 0.16, 1.0)
+			else:
+				pill_style.border_color = Color(0.36, 0.78, 1.0, 1.0)
+			pill_style.set_border_width_all(1)
+			pill_style.set_corner_radius_all(2)
+			pill_style.set_content_margin_all(1.0)
+			pill.add_theme_stylebox_override("panel", pill_style)
+
+			var icon_rect := TextureRect.new()
+			icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon_rect.texture = tex
+			icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon_rect.custom_minimum_size = Vector2(13.0, 13.0)
+			pill.add_child(icon_rect)
+			row.add_child(pill)
+
+	if is_instance_valid(frame_node):
+		frame_node.self_modulate = FRAME_TINT_POISON if is_poisoned else Color.WHITE
+
+	if is_instance_valid(h_bar):
+		if _hp_fill_normal == null:
+			_hp_fill_normal = StyleBoxFlat.new()
+			_hp_fill_normal.bg_color = HP_COLOR_NORMAL
+		if _hp_fill_poison == null:
+			_hp_fill_poison = StyleBoxFlat.new()
+			_hp_fill_poison.bg_color = HP_COLOR_POISON
+		h_bar.add_theme_stylebox_override("fill", _hp_fill_poison if is_poisoned else _hp_fill_normal)
+
+	tooltip_text = "%s (%s)" % [character.name, ", ".join(status_names)] if not status_names.is_empty() else ""

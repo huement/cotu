@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_xrui0"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_5yhif"]
+
+[resource]
+script = ExtResource("2_5yhif")
+item_id = "acc_ring_harmony"
+item_name = "Band of Harmony"
+description = "A braided silver-and-copper ring that balances body and spirit. +8% Max HP, +8% Max Energy."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_xrui0")
+item_type = 5
+equipment_slot = 9
+credit_value = 180
+effect_amount = 8.0
+effect_stat = "max_vitals_pct"

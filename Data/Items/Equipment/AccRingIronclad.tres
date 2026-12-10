@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_00aug"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_1xo8c"]
+
+[resource]
+script = ExtResource("2_1xo8c")
+item_id = "acc_ring_ironclad"
+item_name = "Ironclad Signet"
+description = "A heavy stamped signet favored by frontline vanguards. +2 Vitality, +3 Defense."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_00aug")
+item_type = 5
+equipment_slot = 9
+defense_bonus = 3
+credit_value = 130
+effect_amount = 2.0
+effect_stat = "vitality"

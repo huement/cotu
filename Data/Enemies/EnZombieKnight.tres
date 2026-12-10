@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://bnacqugkdjsg8"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bnacqugkdjsg8"]
 
-[ext_resource type="PackedScene" uid="uid://icj8bqodpoe1" path="res://resources/Enemies/generated/knight_pixel.glb" id="1_nu5ki"]
-[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_1fqw6"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/generated/knight_pixel.glb" id="1_nu5ki"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_1fqw6"]
 
 [resource]
 script = ExtResource("2_1fqw6")
@@ -17,6 +17,7 @@ current_health = 59
 attack_damage = 24
 defense = 12
 speed = 10.7
+immune_statuses = Array[String](["POISON"])
 attack_element = 2
 equipped_weapon_id = "weap_plasma_katana"
 max_group_size = 4

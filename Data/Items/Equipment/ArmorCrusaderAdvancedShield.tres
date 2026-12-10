@@ -14,6 +14,7 @@ item_type = 2
 equipment_slot = 5
 defense_bonus = 10
 speed_bonus = -1
+evasion_bonus = 8
 credit_value = 330
 effects = "+1 defense against MAGIC"
 effect_amount = 1.0

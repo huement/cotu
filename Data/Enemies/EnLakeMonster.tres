@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://bd26cxwugr8yw"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bd26cxwugr8yw"]
 
-[ext_resource type="PackedScene" uid="uid://ducdapohkcbxi" path="res://resources/Enemies/sea_monster.glb" id="1_jrg1y"]
-[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_kexud"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/sea_monster.glb" id="1_jrg1y"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_kexud"]
 
 [resource]
 script = ExtResource("2_kexud")
@@ -22,6 +22,11 @@ defense = 9
 speed = 10.3
 initiative_speed = 9
 weakness_element = 1
+resist_elements = {
+3: 0.35,
+5: 0.5
+}
+immune_statuses = Array[String](["STUN", "FREEZE", "BURN"])
 attack_element = 2
 movement_speed = 0.0
 aggro_range_tiles = 2

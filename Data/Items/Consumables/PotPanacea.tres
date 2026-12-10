@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/antidote.png" id="1_8pkpj"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_04git"]
+
+[resource]
+script = ExtResource("2_04git")
+item_id = "pot_panacea"
+item_name = "Panacea"
+description = "Broad-spectrum nanite cleanser that purges all cleansable ailments from a party member."
+icon_path = "res://ui/icons/items/antidote.png"
+icon = ExtResource("1_8pkpj")
+item_type = 3
+credit_value = 90
+is_consumable = true
+effects = "CureStatus"
+effect_element = 4
+effect_stat = "CLEANSE"

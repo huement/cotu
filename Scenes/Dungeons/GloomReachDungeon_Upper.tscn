@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3 uid="uid://lkkgot7ugnjw"]
+[gd_scene load_steps=40 format=3 uid="uid://lkkgot7ugnjw"]
 
 [ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_2qpf7"]
 [ext_resource type="Script" uid="uid://co7xlukyxktxc" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_h0i46"]
@@ -36,6 +36,8 @@
 [ext_resource type="Resource" path="res://Data/Enemies/EnZombiePunk.tres" id="34_wmur4"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnHazardCleaner.tres" id="35_2qpf7"]
 [ext_resource type="Resource" uid="uid://bb7x20wwbb0ou" path="res://Data/Enemies/EnZombieGuard.tres" id="36_wl3pg"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_2qpf7"]
 background_mode = 1
@@ -345,3 +347,7 @@ data = ExtResource("35_2qpf7")
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
 level = 5
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

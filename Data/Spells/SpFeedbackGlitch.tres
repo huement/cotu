@@ -20,6 +20,7 @@ effect_type = 3
 base_amount = 10
 var_multiplier = 0.3
 stat_scaling = "PER"
+status_effect = "eff_silence_2"
 duration = 3
 animation = "BOLT"
 vfx_sequence = ExtResource("3_rtjac")

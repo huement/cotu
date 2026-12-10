@@ -7,6 +7,27 @@ extends RefCounted
 
 ## Multiplier for back-row targets, back-row melee attackers and guarding party members.
 const ROW_GUARD_MULT: float = 0.5
+## Minimum fraction of raw ATK dealt before row/guard/resist so light hits & 2nd strikes stay useful vs high DEF.
+const PHYSICAL_MIN_DAMAGE_FLOOR: float = 0.25
+## Inherent armor pierce granted by BOTH_HANDS weapons (stacks with explicit Pierce items, clamped to 1.0).
+const TWO_HANDED_BASE_PIERCE: float = 0.15
+## Power multiplier for a 2H weapon's 2nd Strike follow-up hit.
+const TWO_HANDED_SECOND_STRIKE_MULT: float = 0.75
+## Physical accuracy vs evasion hit-check tuning.
+const PHYSICAL_BASE_ACCURACY: int = 85
+const PHYSICAL_MIN_HIT: float = 0.35
+const PHYSICAL_MAX_HIT: float = 0.98
+## Main-hand & enemy physical crit tuning (matches CharacterStatsPanel CRT% formula).
+const PHYSICAL_CRIT_BASE: float = 0.05
+const PHYSICAL_CRIT_MAX: float = 0.40
+const PHYSICAL_CRIT_MULT: float = 1.5
+## Ability rank scaling: +10% potency per rank above 1 (Rank 1 = 1.0x, Rank 2 = 1.1x...).
+const ABILITY_RANK_BONUS_PER_RANK: float = 0.10
+## Dual-wield off-hand crit tuning (DEX-scaled).
+const OFFHAND_CRIT_BASE: float = 0.05
+const OFFHAND_CRIT_PER_DEX: float = 0.015
+const OFFHAND_MAX_CRIT: float = 0.45
+const OFFHAND_CRIT_MULT: float = 1.5
 ## Attack types that count as melee (halved from the back row).
 const MELEE_TYPES: Array[String] = ["BLADE", "BASH", "UNARMED"]
 const FLEE_MIN: float = 0.15
@@ -144,6 +165,50 @@ static func enemy_level_factor(level: int, growth: float) -> float:
 	return 1.0 + growth * float(maxi(1, level) - 1)
 
 
+## Resolves an optional per-map enemy level override from the active scene root or SpawnPoint metadata.
+## Checks (in order): "enemy_level_<enemy_type>", "minotaur_base_level" (for minotaur), "enemy_base_level".
+## Returns 0 when no map override is configured.
+static func resolve_map_enemy_level(tree: SceneTree, enemy_type: String = "") -> int:
+	if tree == null:
+		return 0
+	var scene_root: Node = tree.current_scene
+	if not is_instance_valid(scene_root):
+		return 0
+	var candidates: Array[Node] = [scene_root]
+	var spawn_pt: Node = scene_root.find_child("SpawnPoint", true, false)
+	if is_instance_valid(spawn_pt) and spawn_pt != scene_root:
+		candidates.append(spawn_pt)
+
+	var e_type: String = enemy_type.strip_edges().to_lower()
+	var keys: Array[StringName] = []
+	if not e_type.is_empty():
+		keys.append(StringName("enemy_level_" + e_type))
+		if e_type == "minotaur":
+			keys.append(&"minotaur_base_level")
+	keys.append(&"enemy_base_level")
+
+	for node: Node in candidates:
+		for key: StringName in keys:
+			if node.has_meta(key):
+				var val: int = int(node.get_meta(key))
+				if val > 0:
+					return val
+	return 0
+
+
+## Applies a level override (> 0) to every EnemyData in `group` on duplicated copies.
+static func apply_level_override_to_group(group: Array[Resource], level_override: int) -> void:
+	if level_override <= 0:
+		return
+	for i: int in range(group.size()):
+		var src: Resource = group[i]
+		if src == null or not ("base_level" in src):
+			continue
+		var dup: Resource = src.duplicate(false)
+		dup.set("base_level", level_override)
+		group[i] = dup
+
+
 ## Scales an enemy data copy from its level-1 sheet stats to its base_level, in place.
 ## Skips data already scaled (level_scaling_applied - blob bosses scale their own copies).
 ## Damaged enemies (current_health below max) keep the same fraction of their health.
@@ -200,24 +265,111 @@ static func _scale_int(d: Resource, prop: String, factor: float, min_value: int)
 
 
 # ------------------------------------------------------------------------------
-# Physical damage
+# Accuracy / Evasion & Physical damage
 # ------------------------------------------------------------------------------
-## (ATK - DEF*(1-pierce)), min 1, x back-row melee attacker 0.5 x back-row defender 0.5
-## x guarding 0.5 x weakness x (1 - resist). Result min 1. UNARMED drops weapon attack and pierce.
-static func physical_damage(attacker: Combatant, defender: Combatant, attack_type: String, defender_guarding: bool, weakness_multiplier: float) -> int:
+## Player base accuracy before combat buffs: 85 + floor((DEX + PER) / 2).
+static func base_player_accuracy(dexterity: int, personality: int) -> int:
+	return PHYSICAL_BASE_ACCURACY + floori(float(dexterity + personality) / 2.0)
+
+
+## Player base evasion before combat buffs: floor((DEX + SPD) / 4) + equipment evasion_bonus.
+static func base_player_evasion(dexterity: int, speed: int, equipment_evasion: int) -> int:
+	return maxi(0, floori(float(dexterity + speed) / 4.0) + equipment_evasion)
+
+
+## Enemy base accuracy derived from speed.
+static func base_enemy_accuracy(enemy_speed: float) -> int:
+	return PHYSICAL_BASE_ACCURACY + floori(enemy_speed / 2.0)
+
+
+## Enemy base evasion derived from speed.
+static func base_enemy_evasion(enemy_speed: float) -> int:
+	return maxi(0, floori(enemy_speed / 2.0))
+
+
+## Chance (0..1) that a physical attack from `attacker` hits `defender`, clamped [PHYSICAL_MIN_HIT..PHYSICAL_MAX_HIT].
+static func physical_hit_chance(attacker: Combatant, defender: Combatant) -> float:
+	if attacker == null or defender == null:
+		return PHYSICAL_MAX_HIT
+	var acc: float = float(attacker.get_effective_accuracy())
+	var eva: float = float(defender.get_effective_evasion())
+	return clampf((acc - eva) / 100.0, PHYSICAL_MIN_HIT, PHYSICAL_MAX_HIT)
+
+
+## Chance (0..1) that a dual-wield off-hand strike crits, scaled by DEX.
+static func offhand_crit_chance(dexterity: int) -> float:
+	return clampf(OFFHAND_CRIT_BASE + float(maxi(0, dexterity)) * OFFHAND_CRIT_PER_DEX, 0.0, OFFHAND_MAX_CRIT)
+
+
+## Chance (0..1) that a standard main-hand or enemy physical attack crits.
+## Players match CharacterStatsPanel: (5 + floor((DEX + SPD) / 8))%, clamped [5%..40%].
+static func physical_crit_chance(attacker: Combatant) -> float:
+	if attacker == null:
+		return PHYSICAL_CRIT_BASE
+	if attacker.is_player:
+		var dex: float = float(attacker.get_effective_dexterity())
+		var spd: float = attacker.get_effective_speed()
+		var pct: float = 5.0 + float(floori(((dex + spd) / 2.0) / 4.0))
+		return clampf(pct / 100.0, PHYSICAL_CRIT_BASE, PHYSICAL_CRIT_MAX)
+	return clampf(0.03 + attacker.get_effective_speed() * 0.002, 0.03, 0.12)
+
+
+## Potency multiplier from ability rank (Rank 1 = 1.0x, +10% per rank above 1).
+static func ability_rank_multiplier(rank: int) -> float:
+	return 1.0 + float(maxi(1, rank) - 1) * ABILITY_RANK_BONUS_PER_RANK
+
+
+## Returns the caster's rank for `ability` (1 if unknown or enemy).
+static func caster_ability_rank(caster: Combatant, ability: Resource) -> int:
+	if caster == null or not caster.is_player or not is_instance_valid(caster.ref) or not is_instance_valid(ability):
+		return 1
+	if caster.ref.has_method("get_ability_rank"):
+		return maxi(1, int(caster.ref.call("get_ability_rank", AbilityInfo.id(ability))))
+	return 1
+
+
+## Row multiplier based on weapon reach ("S" | "M" | "L"):
+## - "L" (or non-melee RANGED/MAGIC): 1.0 from any row to any row.
+## - "M" (lances/staves/polearms): 1.0 for Front->Front, Back->Front, Front->Back; 0.5 only for Back->Back.
+## - "S" (short melee): 0.5 if attacker is back row, 0.5 if defender is back row (0.25 Back->Back).
+static func reach_row_multiplier(attacker_front: bool, defender_front: bool, reach: String, is_melee: bool) -> float:
+	var r: String = reach.strip_edges().to_upper()
+	if not is_melee or r == "L":
+		return 1.0
+	if r == "M":
+		return ROW_GUARD_MULT if (not attacker_front and not defender_front) else 1.0
+	var mult: float = 1.0
+	if not attacker_front:
+		mult *= ROW_GUARD_MULT
+	if not defender_front:
+		mult *= ROW_GUARD_MULT
+	return mult
+
+
+## Core physical damage formula with minimum damage floor (PHYSICAL_MIN_DAMAGE_FLOOR x ATK):
+## max(1, max(ATK * 0.25, ATK - DEF*(1-pierce))) * power_multiplier
+## x reach/row multiplier x guarding 0.5 x weakness x (1 - resist).
+static func physical_damage_from_attack(
+	atk: float,
+	pierce: float,
+	attacker: Combatant,
+	defender: Combatant,
+	attack_type: String,
+	defender_guarding: bool,
+	weakness_multiplier: float,
+	power_multiplier: float = 1.0,
+	reach_override: String = "",
+) -> int:
 	if attacker == null or defender == null:
 		return 1
 
-	var is_unarmed: bool = attack_type == "UNARMED"
-	var atk: float = float(attacker.get_effective_attack(is_unarmed))
-	var pierce: float = 0.0 if is_unarmed else attacker.pierce
-	var def: float = float(defender.get_effective_defense()) * (1.0 - pierce)
-	var dmg: float = maxf(1.0, atk - def)
+	var def: float = float(defender.get_effective_defense()) * (1.0 - clampf(pierce, 0.0, 1.0))
+	var floored: float = maxf(atk * PHYSICAL_MIN_DAMAGE_FLOOR, atk - def)
+	var dmg: float = maxf(1.0, floored) * maxf(0.0, power_multiplier)
 
-	if not attacker.is_front_row and attack_type in MELEE_TYPES:
-		dmg *= ROW_GUARD_MULT
-	if not defender.is_front_row:
-		dmg *= ROW_GUARD_MULT
+	var is_melee: bool = attack_type in MELEE_TYPES
+	var effective_reach: String = reach_override if not reach_override.is_empty() else ("S" if attack_type == "UNARMED" else attacker.reach)
+	dmg *= reach_row_multiplier(attacker.is_front_row, defender.is_front_row, effective_reach, is_melee)
 	if defender_guarding:
 		dmg *= ROW_GUARD_MULT
 
@@ -229,6 +381,37 @@ static func physical_damage(attacker: Combatant, defender: Combatant, attack_typ
 	return maxi(1, roundi(dmg))
 
 
+## Main-hand / enemy physical attack damage. UNARMED drops weapon attack and pierce.
+static func physical_damage(
+	attacker: Combatant,
+	defender: Combatant,
+	attack_type: String,
+	defender_guarding: bool,
+	weakness_multiplier: float,
+	power_multiplier: float = 1.0,
+) -> int:
+	if attacker == null or defender == null:
+		return 1
+	var is_unarmed: bool = attack_type == "UNARMED"
+	var atk: float = float(attacker.get_effective_attack(is_unarmed))
+	var pierce: float = 0.0 if is_unarmed else attacker.pierce
+	return physical_damage_from_attack(atk, pierce, attacker, defender, attack_type, defender_guarding, weakness_multiplier, power_multiplier)
+
+
+## Dual-wield off-hand strike damage: scales with DEX + off-hand weapon attack_bonus and off-hand pierce.
+static func offhand_physical_damage(
+	attacker: Combatant,
+	defender: Combatant,
+	attack_type: String,
+	defender_guarding: bool,
+	weakness_multiplier: float,
+) -> int:
+	if attacker == null or defender == null:
+		return 1
+	var atk: float = float(attacker.get_effective_offhand_attack())
+	return physical_damage_from_attack(atk, attacker.offhand_pierce, attacker, defender, attack_type, defender_guarding, weakness_multiplier, 1.0, attacker.offhand_reach)
+
+
 # ------------------------------------------------------------------------------
 # Abilities (spells / skills)
 # ------------------------------------------------------------------------------
@@ -237,20 +420,31 @@ static func physical_damage(attacker: Combatant, defender: Combatant, attack_typ
 ## enemies off magic_power; spells are then x magic buffs x spell_amplify.
 ## Otherwise effect_amount, then base_amount, then 10.
 static func ability_power(caster: Combatant, ability: Resource, kind: StringName) -> float:
+	var rank_mult: float = ability_rank_multiplier(caster_ability_rank(caster, ability))
 	if ability.has_method("calculate_potency"):
 		var caster_stat: int = caster.magic_power
 		if caster.is_player and is_instance_valid(caster.ref):
 			var stat_key: String = str(ability.get("stat_scaling")).to_lower() if "stat_scaling" in ability else "int"
 			caster_stat = cat_attribute(caster.ref, StringName(stat_key), 10)
-		var potency: float = float(ability.call("calculate_potency", caster_stat))
+		var potency: float = float(ability.call("calculate_potency", caster_stat)) * rank_mult
 		if kind == &"SPELL":
 			potency *= caster.get_stat_multiplier(&"magic") * caster.spell_amplify
 		return potency
 	if "effect_amount" in ability:
-		return float(ability.get("effect_amount"))
+		var base_amt: float = float(ability.get("effect_amount"))
+		if kind == &"SKILL" and caster != null and ability is SkillData:
+			var sk: SkillData = ability as SkillData
+			if sk.effect_type == SkillData.EffectType.DAMAGE and sk.element != ItemData.EffectElement.MAGIC:
+				var stat_bonus: float = 0.0
+				if sk.element == ItemData.EffectElement.RANGED:
+					stat_bonus = float(caster.get_effective_dexterity()) * 0.5 + float(caster.weapon_attack) * 0.5
+				else:
+					stat_bonus = float(caster.get_effective_attack(false)) * 0.5
+				return (base_amt + stat_bonus) * rank_mult
+		return base_amt * rank_mult
 	if "base_amount" in ability:
-		return float(ability.get("base_amount"))
-	return 10.0
+		return float(ability.get("base_amount")) * rank_mult
+	return 10.0 * rank_mult
 
 
 ## True when a spell hits the target's weakness: MAGIC, or LIFE for life-element spells.
@@ -279,8 +473,10 @@ static func ability_damage(caster: Combatant, target: Combatant, ability: Resour
 		dmg *= 1.0 - target.get_resist(ItemData.EffectElement.MAGIC)
 	else:
 		var element: int = skill_element(caster, ability)
-		if not target.is_front_row:
-			dmg *= ROW_GUARD_MULT
+		var sk_is_melee: bool = element != ItemData.EffectElement.RANGED and element != ItemData.EffectElement.MAGIC
+		var sk_reach: String = "L" if not sk_is_melee else (caster.reach if caster != null else "S")
+		var attacker_front: bool = caster.is_front_row if caster != null else true
+		dmg *= reach_row_multiplier(attacker_front, target.is_front_row, sk_reach, sk_is_melee)
 		if target_guarding:
 			dmg *= ROW_GUARD_MULT
 		if is_weak_to(target, element):
@@ -401,6 +597,8 @@ static func modifier_stat_name(stat: int) -> StringName:
 			return &"magic"
 		StatusEffectData.ModifierStat.SPD:
 			return &"speed"
+		StatusEffectData.ModifierStat.EVA:
+			return &"evasion"
 		_:
 			return &""
 

@@ -53,13 +53,13 @@ func has_active_deaths() -> bool:
 ## Fallback animation candidate aliases for various 3D model formats (including Mixamo battle packs)
 const ANIM_MAPPINGS: Dictionary = {
 	&"idle": [&"mixamo_pack/fight_idle", &"Fight_Idle", &"fight_idle", &"IDLE", &"Idle", &"idle", &"Armature|idle", &"idle_loop", &"Idle_Loop", &"ArmatureAction", &"Armature|ArmatureAction"],
-	&"walk": [&"WALK", &"Walk", &"walk", &"Armature|Walk", &"walk_loop", &"Walk_Loop"],
+	&"walk": [&"WALK", &"Walk", &"walk", &"Armature|Walk", &"walk_loop", &"Walk_Loop", &"run", &"Run"],
 	&"attack": [&"mixamo_pack/attack", &"ATTACK_1", &"Attack", &"attack", &"Armature|Attack", &"CastSpell", &"attack-melee-left", &"Cast", &"cast", &"ArmatureAction", &"Armature|ArmatureAction"],
 	&"attack_special": [&"mixamo_pack/special_attack", &"Special_Attack", &"special_attack", &"ATTACK_SPECIAL", &"Armature|Attack Double", &"Attack Double", &"attack_double", &"SpecialAttack"],
 	&"attack_jump": [&"ATTACK_JUMP", &"Armature|Jump", &"Jump", &"jump", &"JumpAttack"],
 	&"damage": [&"mixamo_pack/damage", &"Damage", &"damage", &"TakeDamage", &"Hit", &"hit", &"GetHit", &"hurt", &"Hurt", &"HURT"],
 	&"die": [&"mixamo_pack/death", &"Death", &"death", &"DEATH", &"Die", &"die", &"Armature|Death", &"Dead", &"dead"],
-	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt"]
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"scream", &"Scream", &"Taunt", &"taunt"]
 }
 
 var enemy_group: Array[Resource]
@@ -95,6 +95,8 @@ func _connect_to_signal_bus() -> void:
 		sb.enemy_special_attack_started.connect(_on_enemy_special_attack_started)
 	if not sb.enemy_damaged_visual.is_connected(_on_enemy_damaged):
 		sb.enemy_damaged_visual.connect(_on_enemy_damaged)
+	if sb.has_signal(&"enemy_charging_changed") and not sb.enemy_charging_changed.is_connected(_on_enemy_charging_changed):
+		sb.enemy_charging_changed.connect(_on_enemy_charging_changed)
 	if not sb.enemy_health_changed.is_connected(_on_enemy_health_changed):
 		sb.enemy_health_changed.connect(_on_enemy_health_changed)
 	if not sb.target_vfx_requested.is_connected(play_target_vfx):
@@ -301,6 +303,7 @@ func _spawn_or_adopt_combat_model(e_data: Resource, _enemy_id: String) -> Node3D
 
 		if is_instance_valid(model_scene):
 			enemy_node = model_scene.instantiate() as Node3D
+			_AnimPack.ensure_skinned_cull_bounds(enemy_node)
 			_apply_material_to_model(enemy_node, e_data)
 		else:
 			enemy_node = _create_debug_mesh()
@@ -636,6 +639,7 @@ func _resolve_animation_name(anim_player: AnimationPlayer, action_key: StringNam
 ## Waits on a timer, never on animation_finished: clips are shared between copies of a model,
 ## so another enemy re-looping the same clip would leave this one standing for the whole fight.
 func _play_death(enemy_node: Node3D) -> void:
+	_HitReaction.set_charging(enemy_node, false)
 	var wait: float = _HitReaction.DEATH_TIME
 	var anim_player: AnimationPlayer = enemy_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	var clip: StringName = &""
@@ -649,8 +653,16 @@ func _play_death(enemy_node: Node3D) -> void:
 		if is_instance_valid(anim):
 			anim.loop_mode = Animation.LOOP_NONE
 			wait = anim.length / maxf(0.05, absf(anim_player.speed_scale))
+		_HitReaction.death_flash(enemy_node, minf(wait, 0.75))
 		anim_player.play(clip)
 	await get_tree().create_timer(wait).timeout
+
+
+func _on_enemy_charging_changed(enemy_id: String, is_charging: bool, _attack_label: String) -> void:
+	var enemy_node: Node3D = _spawned_enemies.get(enemy_id, null) as Node3D
+	if not is_instance_valid(enemy_node):
+		return
+	_HitReaction.set_charging(enemy_node, is_charging)
 
 
 ## How one enemy shows it got hit. Every model flashes white once; then:

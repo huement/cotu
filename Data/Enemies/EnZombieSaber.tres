@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://d0qwcaxt25dtm"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://d0qwcaxt25dtm"]
 
 [ext_resource type="PackedScene" uid="uid://crswx1ia5cf3s" path="res://resources/Enemies/generated/corruptodon_pixel.glb" id="1_5mtyr"]
 [ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_k2g2e"]
@@ -17,6 +17,7 @@ current_health = 55
 attack_damage = 15
 speed = 12.1
 initiative_speed = 11
+immune_statuses = Array[String](["POISON"])
 attack_element = 2
 equipped_item_id = "pot_mana_vial"
 max_group_size = 2

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/skills/shadow_step.png" id="1_3ii44"]
+[ext_resource type="Script" path="res://Scripts/Resources/SkillData.gd" id="2_ybupc"]
+[ext_resource type="Resource" path="res://vfx/sequences/shadow_flurry.tres" id="3_01vq3"]
+
+[resource]
+script = ExtResource("2_ybupc")
+skill_id = "sk_parry"
+skill_name = "Riposte Stance"
+description = "Enters a deflecting stance for 2 turns: halves incoming physical damage and counterattacks melee foes."
+icon_path = "res://ui/icons/skills/shadow_step.png"
+icon = ExtResource("1_3ii44")
+animation = "SHADOW_STEP"
+vfx_sequence = ExtResource("3_01vq3")
+energy_cost = 4
+target_type = 4
+effect_type = 11
+effect_amount = 100
+element = 2
+accuracy = 100
+duration = 2
+assigned_classes = Array[String](["Ronin", "Ghostblade", "Shade", "Amazon"])

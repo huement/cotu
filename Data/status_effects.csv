@@ -59,3 +59,6 @@ eff_silence_3,Silence III,Target cannot cast magic skills for 3 turn(s).,3,NEGAT
 eff_stun_1,Stun I,Target is incapacitated for 1 turn(s).,1,NEGATIVE,NONE,1,NONE,CC_SKIP_TURN,100,1,CLEANSE,TRUE,FALSE,res://ui/icons/status/stun_1.png
 eff_stun_2,Stun II,Target is incapacitated for 2 turn(s).,2,NEGATIVE,NONE,2,NONE,CC_SKIP_TURN,100,1,CLEANSE,TRUE,FALSE,res://ui/icons/status/stun_2.png
 eff_stun_3,Stun III,Target is incapacitated for 3 turn(s).,3,NEGATIVE,NONE,3,NONE,CC_SKIP_TURN,100,1,CLEANSE,TRUE,FALSE,res://ui/icons/status/stun_3.png
+eff_evasion_up_1,Evasion Up I,Increases Evasion by +8.,1,POSITIVE,NONE,2,EVA,FLAT,8,1,DISPEL,FALSE,TRUE,res://ui/icons/status/dex_up_1.png
+eff_evasion_up_2,Evasion Up II,Increases Evasion by +14.,2,POSITIVE,NONE,3,EVA,FLAT,14,1,DISPEL,FALSE,TRUE,res://ui/icons/status/dex_up_2.png
+eff_evasion_up_3,Evasion Up III,Increases Evasion by +20.,3,POSITIVE,NONE,3,EVA,FLAT,20,1,DISPEL,FALSE,TRUE,res://ui/icons/status/dex_up_3.png

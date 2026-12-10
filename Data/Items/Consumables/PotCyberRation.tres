@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://gtdyx13ndtoa"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/cyber_ration.png" id="1_ot88w"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_qover"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_47aec"]
 
 [resource]
-script = ExtResource("1_qover")
+script = ExtResource("2_47aec")
 item_id = "pot_cyber_ration"
 item_name = "Cyber-Ration"
 description = "Tasteless protein block enriched with healing magic."

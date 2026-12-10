@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3 uid="uid://b54u15ak7bn8t"]
+[gd_scene load_steps=37 format=3 uid="uid://b54u15ak7bn8t"]
 
 [ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_jap1w"]
 [ext_resource type="Script" uid="uid://co7xlukyxktxc" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_rsheq"]
@@ -33,6 +33,8 @@
 [ext_resource type="Resource" path="res://Data/Enemies/EnCorruptedRonin.tres" id="31_j5moq"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnHazardCleaner.tres" id="32_7o4tq"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnShadowAssassin.tres" id="33_8wobf"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_jap1w"]
 background_mode = 1
@@ -386,3 +388,7 @@ data = ExtResource("33_8wobf")
 pack_size = 1
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://6nkqklawakw8"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/synth_elixir.png" id="1_e21t1"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_uppsd"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_iay3b"]
 
 [resource]
-script = ExtResource("1_uppsd")
+script = ExtResource("2_iay3b")
 item_id = "pot_synth_elixir"
 item_name = "Synthetic Elixir"
 description = "A powerful cocktail of magic and science."

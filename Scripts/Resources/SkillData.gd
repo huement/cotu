@@ -6,6 +6,7 @@ enum SkillType {
 	COMBAT,
 	ENVIRONMENT,
 	INVENTORY,
+	PASSIVE,
 }
 enum TargetType {
 	SINGLE_ENEMY,
@@ -25,6 +26,9 @@ enum EffectType {
 	CRAFT_THROWABLE,
 	CRAFT_POTION,
 	ENCHANT_EQUIPMENT,
+	SECOND_STRIKE,
+	TAUNT,
+	PARRY,
 }
 
 @export_group("Identity")

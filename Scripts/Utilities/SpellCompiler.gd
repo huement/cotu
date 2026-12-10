@@ -1,6 +1,7 @@
 # res://Scripts/Utilities/SpellCompiler.gd
 @tool
 extends EditorScript
+class_name SpellCompiler
 
 const CSV_PATHS: Array[String] = ["res://Data/Spells.csv", "res://Data/Spells/Spells.csv"]
 const OUTPUT_DIR: String = "res://Data/Spells/"
@@ -10,11 +11,11 @@ func _run() -> void:
 	compile_spells()
 
 
-func compile_spells() -> void:
+static func compile_spells() -> int:
 	var csv_path: String = _find_valid_csv_path()
 	if csv_path.is_empty():
 		printerr("Spell Compiler Error: Cannot find 'Spells.csv'!")
-		return
+		return 0
 
 	if not DirAccess.dir_exists_absolute(OUTPUT_DIR):
 		DirAccess.make_dir_recursive_absolute(OUTPUT_DIR)
@@ -22,14 +23,14 @@ func compile_spells() -> void:
 	var file := FileAccess.open(csv_path, FileAccess.READ)
 	if file == null:
 		printerr("Spell Compiler Error: Failed to open CSV file at ", csv_path)
-		return
+		return 0
 
 	var header: PackedStringArray = file.get_csv_line()
 	var cols: Dictionary = _column_index(header)
 	for required: String in ["spell_id", "spell_name"]:
 		if not cols.has(required):
 			printerr("Spell Compiler Error: Spells.csv has no '%s' column" % required)
-			return
+			return 0
 	var count: int = 0
 
 	while not file.eof_reached():
@@ -77,9 +78,10 @@ func compile_spells() -> void:
 			printerr("Failed to save Spell resource for: ", spell.spell_name, " Error: ", err)
 
 	print("Spell Compiler Success: Generated ", count, " Spell .tres files into ", OUTPUT_DIR)
+	return count
 
 
-func _find_valid_csv_path() -> String:
+static func _find_valid_csv_path() -> String:
 	for path in CSV_PATHS:
 		if FileAccess.file_exists(path):
 			return path
@@ -87,14 +89,14 @@ func _find_valid_csv_path() -> String:
 
 
 ## Lower-cased header name -> column index, so columns can be added or reordered.
-func _column_index(header: PackedStringArray) -> Dictionary:
+static func _column_index(header: PackedStringArray) -> Dictionary:
 	var cols: Dictionary = {}
 	for i: int in header.size():
 		cols[header[i].strip_edges().to_lower()] = i
 	return cols
 
 
-func _cell(line: PackedStringArray, cols: Dictionary, column: String, fallback: String = "") -> String:
+static func _cell(line: PackedStringArray, cols: Dictionary, column: String, fallback: String = "") -> String:
 	var i: int = int(cols.get(column, -1))
 	if i < 0 or i >= line.size():
 		return fallback
@@ -102,7 +104,7 @@ func _cell(line: PackedStringArray, cols: Dictionary, column: String, fallback: 
 	return fallback if v.is_empty() else v
 
 
-func _parse_spellbook(s: String) -> SpellData.SpellbookType:
+static func _parse_spellbook(s: String) -> SpellData.SpellbookType:
 	match s.to_upper():
 		"SOULWRIGHT":
 			return SpellData.SpellbookType.SOULWRIGHT
@@ -114,7 +116,7 @@ func _parse_spellbook(s: String) -> SpellData.SpellbookType:
 			return SpellData.SpellbookType.ARCHANIST
 
 
-func _parse_element(s: String) -> ItemData.ElementalBase:
+static func _parse_element(s: String) -> ItemData.ElementalBase:
 	match s.to_upper():
 		"FIRE":
 			return ItemData.ElementalBase.FIRE
@@ -134,7 +136,7 @@ func _parse_element(s: String) -> ItemData.ElementalBase:
 			return ItemData.ElementalBase.NONE
 
 
-func _parse_target_type(s: String) -> SpellData.TargetType:
+static func _parse_target_type(s: String) -> SpellData.TargetType:
 	match s.to_upper():
 		"ALL_ENEMY", "ALL_ENEMIES":
 			return SpellData.TargetType.ALL_ENEMY
@@ -148,7 +150,7 @@ func _parse_target_type(s: String) -> SpellData.TargetType:
 			return SpellData.TargetType.SINGLE_ENEMY
 
 
-func _parse_effect_type(s: String) -> SpellData.EffectType:
+static func _parse_effect_type(s: String) -> SpellData.EffectType:
 	match s.to_upper():
 		"HEAL":
 			return SpellData.EffectType.HEAL
@@ -162,7 +164,7 @@ func _parse_effect_type(s: String) -> SpellData.EffectType:
 			return SpellData.EffectType.DAMAGE
 
 
-func _parse_status_effect(s: String, tier: int = 1) -> String:
+static func _parse_status_effect(s: String, tier: int = 1) -> String:
 	var clean_s: String = s.strip_edges()
 	if clean_s.is_empty() or clean_s.to_upper() == "NONE":
 		return "NONE"
@@ -194,6 +196,8 @@ func _parse_status_effect(s: String, tier: int = 1) -> String:
 			return "eff_speed_up_%d" % clamped_tier
 		"ACCURACY_UP":
 			return "eff_accuracy_up_%d" % clamped_tier
+		"EVASION_UP", "EVA_UP":
+			return "eff_evasion_up_%d" % clamped_tier
 		"STUN":
 			return "eff_stun_%d" % clamped_tier
 		"POISON":

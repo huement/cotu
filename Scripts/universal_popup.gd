@@ -108,6 +108,9 @@ func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> voi
 		&"CHEST_LOOT":
 			title_label.text = "Container Contents"
 			_build_chest_loot_ui(data)
+		&"LOCKED_CHEST":
+			title_label.text = "Locked Container"
+			_build_locked_chest_ui(data)
 		&"LORE_POPUP":
 			var title_str: String = str(data.get("title", "Archive Log")).to_upper()
 			title_label.text = title_str
@@ -241,36 +244,115 @@ func _build_chest_loot_ui(data: Dictionary) -> void:
 	loot_popup.closed.connect(_close_modal)
 
 
+func _build_locked_chest_ui(data: Dictionary) -> void:
+	var chest: DungeonChest = data.get("chest", null) as DungeonChest
+	if not is_instance_valid(chest):
+		_close_modal()
+		return
+
+	var party_slots: Array = GameState.current_party.slots if is_instance_valid(GameState) and GameState.current_party != null else []
+	var disarm_info: Dictionary = chest.compute_disarm_chance(party_slots)
+	var chance: int = int(disarm_info.get("chance", 55))
+	var actor_name: String = str(disarm_info.get("actor_name", "Party"))
+	var trap_hint: String = "Suspicious mechanism detected — could be trapped." if chest.trap_type != "NONE" and not chest.trap_disarmed else "A simple lock secures the lid."
+
+	var info_lbl := Label.new()
+	info_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	info_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_lbl.custom_minimum_size = Vector2(300, 0)
+	info_lbl.text = "This chest is locked (Tier %d).\n%s\n\nBest candidate: %s (%d%% chance)" % [
+		maxi(1, chest.lock_difficulty), trap_hint, actor_name, chance
+	]
+	content_area.add_child(info_lbl)
+
+	_add_action_button("[ PICK LOCK & DISARM (%d%%) ]" % chance, func() -> void:
+		_close_modal()
+		chest.attempt_pick_and_disarm()
+	)
+	_add_action_button("[ FORCE OPEN ]", func() -> void:
+		_close_modal()
+		chest.force_open()
+	)
+	_add_action_button("[ LEAVE ]", func() -> void:
+		_on_cancel_pressed()
+	)
+	call_deferred("_center_popup")
+
+
 # When Player uses SearchButton to scan the area around them
 func _build_search_ui() -> void:
 	# Trigger search scan SFX (res://Audio/Player/search.mp3)
 	if is_instance_valid(AudioManager):
 		AudioManager.play_search_sound()
-		
+
 	var info_text := Label.new()
 	info_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	# Search penalty: randomly deduct 1 Energy from a living party member with Energy > 0
+	var spent_by_name: String = ""
+	if is_instance_valid(GameState) and GameState.current_party != null:
+		var eligible: Array[int] = []
+		var slots: Array = GameState.current_party.slots
+		for i: int in range(slots.size()):
+			var cat: CatCharacter = slots[i] as CatCharacter
+			if is_instance_valid(cat) and cat.current_hp > 0 and cat.current_energy > 0:
+				eligible.append(i)
+		if eligible.is_empty():
+			info_text.text = "Your party is too exhausted to search!\n(No living party member has Energy remaining.)"
+			content_area.add_child(info_text)
+			var exhaust_close := _create_modal_button("CLOSE", Color(0.5, 0.5, 0.5, 1.0))
+			exhaust_close.pressed.connect(_on_cancel_pressed)
+			var exhaust_box := HBoxContainer.new()
+			exhaust_box.alignment = BoxContainer.ALIGNMENT_CENTER
+			exhaust_box.add_child(exhaust_close)
+			content_area.add_child(exhaust_box)
+			return
+		var chosen_slot: int = eligible.pick_random()
+		var chosen_cat: CatCharacter = slots[chosen_slot] as CatCharacter
+		chosen_cat.current_energy = maxi(0, chosen_cat.current_energy - 1)
+		spent_by_name = chosen_cat.name
+		if is_instance_valid(SignalBus):
+			SignalBus.character_mana_changed.emit(chosen_slot, chosen_cat.current_energy, chosen_cat.max_energy)
+
 	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
 	var nearby_details: Array[String] = []
+	var revealed_secrets: Array[String] = []
 
 	if is_instance_valid(player) and "current_grid_pos" in player:
 		var p_cell: Vector2i = player.get("current_grid_pos")
-		var interactables: Array[Node] = get_tree().get_nodes_in_group(&"dungeon_interactables")
 
+		# Reveal any hidden SecretWall within 2 tiles
+		for wall_node: Node in get_tree().get_nodes_in_group(&"secret_walls"):
+			if not is_instance_valid(wall_node) or bool(wall_node.get("is_revealed")):
+				continue
+			if not wall_node.has_method("get_grid_pos") or not wall_node.has_method("reveal"):
+				continue
+			var w_cell: Vector2i = wall_node.call("get_grid_pos") as Vector2i
+			var w_dist: int = absi(w_cell.x - p_cell.x) + absi(w_cell.y - p_cell.y)
+			if w_dist <= 2:
+				if bool(wall_node.call("reveal")):
+					revealed_secrets.append("SECRET PASSAGE REVEALED! (%s)" % str(wall_node.get("reveal_message")))
+
+		var interactables: Array[Node] = get_tree().get_nodes_in_group(&"dungeon_interactables")
 		for obj in interactables:
 			if is_instance_valid(obj) and obj.has_method("get_grid_pos"):
+				if obj.is_in_group(&"secret_walls") and not bool(obj.get("is_revealed")):
+					continue
 				var o_cell: Vector2i = obj.call("get_grid_pos") as Vector2i
 				var dist: int = absi(o_cell.x - p_cell.x) + absi(o_cell.y - p_cell.y)
 				if dist <= 2:
 					var obj_name: String = obj.name
-					if "object_id" in obj:
+					if "object_id" in obj and not str(obj.get("object_id")).is_empty():
 						obj_name = str(obj.get("object_id")).capitalize()
 					nearby_details.append("- %s detected (%d tiles away)" % [obj_name, dist])
 
-	if nearby_details.is_empty():
-		info_text.text = "Searching corridors for hidden compartments...\nNo immediate micro-vibrations or anomalies detected."
+	var cost_line: String = ("\n\n(-1 Energy spent by %s)" % spent_by_name) if not spent_by_name.is_empty() else ""
+	if not revealed_secrets.is_empty():
+		info_text.text = "\n".join(revealed_secrets) + ("\n\n" + "\n".join(nearby_details) if not nearby_details.is_empty() else "") + cost_line
+	elif nearby_details.is_empty():
+		info_text.text = "Searching corridors for hidden compartments...\nNo immediate micro-vibrations or anomalies detected." + cost_line
 	else:
-		info_text.text = "SCAN RESULTS:\n" + "\n".join(nearby_details) + "\n\nFace object and press '/' on keyboard or the 'SEARCH' HUD icon to interact."
+		info_text.text = "SCAN RESULTS:\n" + "\n".join(nearby_details) + "\n\nFace object and press '/' on keyboard or the 'SEARCH' HUD icon to interact." + cost_line
 
 	content_area.add_child(info_text)
 
@@ -571,7 +653,7 @@ func _execute_item_use_direct(item: ItemData, inv_slot_idx: int, acting_slot_idx
 					if target_cat.get("current_hp") != null:
 						SignalBus.character_health_changed.emit(resolved_target_idx, target_cat.get("current_hp"))
 					if target_cat.get("current_energy") != null:
-						SignalBus.character_mana_changed.emit(resolved_target_idx, target_cat.get("current_energy"))
+						SignalBus.character_mana_changed.emit(resolved_target_idx, target_cat.get("current_energy"), target_cat.get("max_energy") if target_cat.get("max_energy") != null else 0)
 
 
 func _use_campfire_kit_item(gs: Node, inv_slot_idx: int, item: ItemData) -> void:
@@ -651,7 +733,7 @@ func _use_campfire_kit_item(gs: Node, inv_slot_idx: int, item: ItemData) -> void
 	_reset_items_preview()
 
 	if sb and sb.has_signal("show_toast"):
-		sb.show_toast.emit("Campfire lit! Safe to rest nearby (good for one rest).", false)
+		sb.show_toast.emit("Campfire lit! Safe to rest nearby (lasts 2 min or one rest).", false)
 
 
 func _update_items_preview(data: Dictionary) -> void:
@@ -774,8 +856,18 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 	var name_label := Label.new()
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
+	var cat: Resource = data.get("character", null) as Resource
+	if not is_instance_valid(cat) and GameState.has_method("get_active_cat"):
+		cat = GameState.get_active_cat() as Resource
+
+	var two_hand_occupier: ItemData = null
+	if not is_instance_valid(item) and slot_name == "LEFT_HAND" and is_instance_valid(cat) and cat.has_method("is_wielding_two_handed") and bool(cat.call("is_wielding_two_handed")):
+		two_hand_occupier = cat.call("get_equipped_item", "RIGHT_HAND") as ItemData
+
 	if is_instance_valid(item):
 		name_label.text = item.item_name.to_upper() + "\n" + item.description
+	elif is_instance_valid(two_hand_occupier):
+		name_label.text = "SLOT: LEFT_HAND (2H OCCUPIED)\nHeld by two-handed weapon: %s" % two_hand_occupier.item_name
 	elif not slot_name.is_empty():
 		name_label.text = "SLOT: " + slot_name + " (EMPTY)"
 	else:
@@ -783,11 +875,18 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 
 	top_margin.add_child(name_label)
 
-	var cat: Resource = data.get("character", null) as Resource
-	if not is_instance_valid(cat) and GameState.has_method("get_active_cat"):
-		cat = GameState.get_active_cat() as Resource
-
 	var inv: Resource = GameState.get("inventory") if "inventory" in GameState else null
+
+	if not is_instance_valid(item) and is_instance_valid(two_hand_occupier):
+		var unequip_2h_action := func() -> void:
+			if is_instance_valid(cat) and cat.has_method("unequip_item"):
+				var unequipped_2h: ItemData = cat.unequip_item("RIGHT_HAND") as ItemData
+				if is_instance_valid(inv) and is_instance_valid(unequipped_2h) and inv.has_method("add_item"):
+					inv.add_item(unequipped_2h)
+			_emit_confirmation(&"ITEM_ACTIONS", { "sub_action": "UNEQUIP", "slot": "RIGHT_HAND", "item": two_hand_occupier })
+			_refresh_party_ui()
+
+		_add_action_button("[ UNEQUIP 2H WEAPON ]", unequip_2h_action)
 
 	if is_instance_valid(item):
 		if not slot_name.is_empty():
@@ -807,7 +906,7 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 					item.item_type in [ItemData.ItemType.EQUIPMENT, ItemData.ItemType.WEAPON, ItemData.ItemType.ARMOR]
 
 			if is_equippable:
-				var equip_action := func() -> void:
+				var perform_equip := func(explicit_slot: String = "") -> void:
 					if is_instance_valid(cat):
 						if cat.has_method("can_equip_item") and not bool(cat.call("can_equip_item", item)):
 							var type_name: String = ItemData.WeaponType.keys()[item.weapon_type]
@@ -821,9 +920,17 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 							_close_modal()
 							return
 
-						var target_slot: String = item.get_slot_string()
+						var target_slot: String = explicit_slot if not explicit_slot.is_empty() else item.get_slot_string()
 						if target_slot.is_empty():
 							target_slot = "LEFT_HAND"
+						elif explicit_slot.is_empty() and (target_slot == "ACCESSORY_1" or target_slot == "ACCESSORY_2"):
+							if cat.has_method("get_equipped_item"):
+								if cat.call("get_equipped_item", "ACCESSORY_1") == null:
+									target_slot = "ACCESSORY_1"
+								elif cat.call("get_equipped_item", "ACCESSORY_2") == null:
+									target_slot = "ACCESSORY_2"
+								else:
+									target_slot = "ACCESSORY_1"
 
 						# Ammo / throwables: merge matching stacks into the equipped hand.
 						# Weapons / armor: equip only this one piece (never merge duplicates).
@@ -846,27 +953,47 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 								item.quantity = 1
 								inv.remove_item(item)
 
-						# Swap equipment in loadout
-						var unequipped: ItemData = cat.unequip_item(target_slot) as ItemData if cat.has_method("unequip_item") else null
+						# Swap equipment in loadout (respecting BOTH_HANDS <-> LEFT_HAND conflicts)
+						var conflict_slots: Array[String] = []
+						if cat.has_method("get_conflicting_slots"):
+							conflict_slots = cat.call("get_conflicting_slots", target_slot, item) as Array[String]
+						else:
+							conflict_slots = [target_slot]
+
+						var displaced: Array[Dictionary] = []
+						if cat.has_method("unequip_item"):
+							for c_slot: String in conflict_slots:
+								var prev_item: ItemData = cat.unequip_item(c_slot) as ItemData
+								if is_instance_valid(prev_item):
+									displaced.append({ "slot": c_slot, "item": prev_item })
+
 						var equipped_ok: bool = true
 						if cat.has_method("equip_item"):
 							equipped_ok = bool(cat.equip_item(target_slot, item))
 						if not equipped_ok:
 							if is_instance_valid(inv):
 								inv.add_item(item)
-								if is_instance_valid(unequipped) and cat.has_method("equip_item"):
-									cat.equip_item(target_slot, unequipped)
+							if cat.has_method("equip_item"):
+								for entry: Dictionary in displaced:
+									cat.equip_item(str(entry["slot"]), entry["item"] as ItemData)
 							_close_modal()
 							return
-						if is_instance_valid(inv) and is_instance_valid(unequipped):
-							inv.add_item(unequipped)
+						if is_instance_valid(inv):
+							for entry: Dictionary in displaced:
+								inv.add_item(entry["item"] as ItemData)
 
 					_emit_confirmation(&"ITEM_ACTIONS", { "sub_action": "EQUIP", "index": slot_idx, "item": item })	
 					if is_instance_valid(AudioManager):
 						AudioManager.play_ui_sound("button-confirm")
 					_refresh_party_ui()
 
-				_add_action_button("[ EQUIP ]", equip_action)
+				var is_accessory_item: bool = item.equipment_slot == ItemData.EquipmentSlot.ACCESSORY_1 or item.equipment_slot == ItemData.EquipmentSlot.ACCESSORY_2
+				var both_acc_full: bool = is_accessory_item and is_instance_valid(cat) and cat.has_method("get_equipped_item") and cat.call("get_equipped_item", "ACCESSORY_1") != null and cat.call("get_equipped_item", "ACCESSORY_2") != null
+				if both_acc_full:
+					_add_action_button("[ EQUIP (SLOT 1) ]", func() -> void: perform_equip.call("ACCESSORY_1"))
+					_add_action_button("[ EQUIP (SLOT 2) ]", func() -> void: perform_equip.call("ACCESSORY_2"))
+				else:
+					_add_action_button("[ EQUIP ]", func() -> void: perform_equip.call(""))
 
 			# 🧪 USE Action (Consumables / Potions)
 			elif item.item_type == ItemData.ItemType.CONSUMABLE or item.item_type == ItemData.ItemType.POTION or item.is_consumable:

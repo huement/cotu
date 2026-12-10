@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/spells/neural_distortion.png" id="1_aj0na"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_35ppb"]
+[ext_resource type="Resource" path="res://vfx/sequences/neural_distortion.tres" id="3_gfw1o"]
+
+[resource]
+script = ExtResource("2_35ppb")
+spell_id = "sp_dispel"
+spell_name = "Dispel"
+tier = 2
+description = "Strips active positive buffs and energy shields from an enemy."
+icon_path = "res://ui/icons/spells/neural_distortion.png"
+icon = ExtResource("1_aj0na")
+energy_cost = 6
+element = 6
+requirement = 1
+effect_type = 4
+base_amount = 0
+var_multiplier = 0.0
+animation = "DARK"
+vfx_sequence = ExtResource("3_gfw1o")

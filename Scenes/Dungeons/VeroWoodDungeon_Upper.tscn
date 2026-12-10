@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_yyffh"]
 [ext_resource type="Script" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_kxn00"]
@@ -36,6 +36,8 @@
 [ext_resource type="Resource" path="res://Data/Enemies/EnScavengerCyclops.tres" id="34_k4uhj"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnRageWraith.tres" id="35_yg0fx"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnZombieGuard.tres" id="36_pmppm"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_tet8j"]
 background_mode = 1
@@ -358,3 +360,7 @@ pack_size = 1
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
 stat_multiplier = 0.9
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

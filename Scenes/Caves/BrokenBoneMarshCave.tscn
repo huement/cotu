@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://y1la86d55gsb"]
+[gd_scene load_steps=18 format=3 uid="uid://y1la86d55gsb"]
 
 [ext_resource type="Script" uid="uid://p07sjcuqjhw7" path="res://Scripts/Environment/CaveLevel.gd" id="1_o0tqi"]
 [ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_hxkwh"]
@@ -14,6 +14,8 @@
 [ext_resource type="Resource" uid="uid://dc5dglw40smg6" path="res://Data/Items/Consumables/PotMana25.tres" id="15_mana"]
 [ext_resource type="Resource" uid="uid://dtllye1aoin33" path="res://Data/Enemies/EnGhost.tres" id="16_ghost"]
 [ext_resource type="Script" uid="uid://cdkuyybx3dwf0" path="res://Scripts/Enemies/GhostAmbushComponent.gd" id="17_ambush"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_cave.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_b84hq"]
 background_mode = 1
@@ -302,3 +304,7 @@ stat_multiplier = 0.9
 [node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost2"]
 script = ExtResource("17_ambush")
 ghost_level = 2
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

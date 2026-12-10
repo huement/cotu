@@ -80,10 +80,10 @@ extends Node3D
 @onready var activation_area: Area3D = $ActivationArea as Area3D
 
 const ANIM_MAPPINGS: Dictionary = {
-	&"idle": [&"mixamo_pack/fight_idle", &"Idle", &"idle", &"IDLE", &"idle_loop", &"Idle_Loop"],
+	&"idle": [&"mixamo_pack/fight_idle", &"fight_idle", &"Fight_Idle", &"Idle", &"idle", &"IDLE", &"idle_loop", &"Idle_Loop"],
 	&"walk": [&"Walk", &"walk", &"WALK", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"mixamo_pack/run", &"Run", &"run"],
 	&"sprint": [&"mixamo_pack/run", &"Sprint", &"sprint", &"Run", &"run", &"Walk", &"walk", &"WALK", &"walk_loop", &"Walk_Loop"],
-	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"Taunt", &"taunt", &"Roar", &"roar"]
+	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"scream", &"Scream", &"Taunt", &"taunt", &"Roar", &"roar"]
 }
 
 const ALERT_SFX_BY_TYPE: Dictionary = {
@@ -219,14 +219,9 @@ func _setup_enemy_group() -> void:
 
 ## Gives every pack member its own scaled copy of its EnemyData (see stat_multiplier / level).
 func _apply_stat_multiplier() -> void:
-	if level > 0:
-		for i: int in range(enemy_group.size()):
-			var src_l: EnemyData = enemy_group[i] as EnemyData
-			if src_l == null:
-				continue
-			var d_l: EnemyData = src_l.duplicate(false) as EnemyData
-			d_l.base_level = level
-			enemy_group[i] = d_l
+	var effective_level: int = level if level > 0 else CombatMath.resolve_map_enemy_level(get_tree(), enemy_type)
+	if effective_level > 0:
+		CombatMath.apply_level_override_to_group(enemy_group, effective_level)
 	if is_equal_approx(stat_multiplier, 1.0):
 		return
 	var m: float = stat_multiplier
@@ -294,6 +289,7 @@ func _instantiate_world_model() -> void:
 			model_scene = lead_resource.get("model_scene") as PackedScene
 		if is_instance_valid(model_scene):
 			model_inst = model_scene.instantiate() as Node3D
+			EnemyAnimPackLoader.ensure_skinned_cull_bounds(model_inst)
 
 	if is_instance_valid(model_inst):
 		model_inst.scale = model_scale

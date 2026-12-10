@@ -153,12 +153,17 @@ func _on_combat_started(enemy_data_or_group: Variant, player_party: Array, _enem
 		var cat: Resource = player_party[i] as Resource
 		if is_instance_valid(cat):
 			combatants.append(_build_player_combatant(cat, i))
+	_advance_party_back_row_if_needed(true)
 
 	var enemy_resources: Array[Resource] = _resolve_enemy_resources(enemy_data_or_group)
+	var formation_slots: PackedInt32Array = CombatFormation.get_best_slots(enemy_resources)
 	for e_idx in range(enemy_resources.size()):
 		var raw_e_data: Resource = enemy_resources[e_idx]
 		if is_instance_valid(raw_e_data):
-			combatants.append(_build_enemy_combatant(raw_e_data, e_idx, enemy_resources.size()))
+			var ec: Combatant = _build_enemy_combatant(raw_e_data, e_idx, enemy_resources.size())
+			if e_idx < formation_slots.size():
+				ec.is_front_row = formation_slots[e_idx] <= 3
+			combatants.append(ec)
 
 	_is_water_battle = _detect_water_battle()
 	is_combat_active = true
@@ -172,9 +177,9 @@ func _on_combat_started(enemy_data_or_group: Variant, player_party: Array, _enem
 		var seized: bool = (not c.is_player) and CombatMath.seizes_opening_initiative(c.ref)
 		c.meter = CombatMath.opening_meter(c.get_effective_speed(), seized, MAX_TURN_METER)
 		SignalBus.turn_meter_updated.emit(c.id, c.meter / MAX_TURN_METER)
-		GameLogger.combat("%s ready: ATK %d  DEF %d  SPD %.0f  HP %d/%d  MRES %.0f%%" % [
+		GameLogger.combat("%s ready: ATK %d  DEF %d  SPD %.0f  EVA %d  HP %d/%d  MRES %.0f%%" % [
 			c.name, c.get_effective_attack(), c.get_effective_defense(), c.get_effective_speed(),
-			c.current_hp, c.max_hp, c.get_resist(ItemData.EffectElement.MAGIC) * 100.0])
+			c.get_effective_evasion(), c.current_hp, c.max_hp, c.get_resist(ItemData.EffectElement.MAGIC) * 100.0])
 		if c.meter < MAX_TURN_METER or c.current_hp <= 0:
 			continue
 		# A full opening meter never ticks (the tick skips anyone already at the cap), so queue it now.
@@ -190,6 +195,8 @@ func _on_combat_started(enemy_data_or_group: Variant, player_party: Array, _enem
 
 
 func _reset_battle_state() -> void:
+	if is_combat_active:
+		_battle_serial += 1
 	combatants.clear()
 	turn_queue.clear()
 	active_combatant = null
@@ -224,27 +231,54 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 
 	# Core attributes INCLUDING "+stat" equipment (same numbers the character sheet shows)
 	var base_str: int = CombatMath.cat_attribute(cat, &"strength", 10)
+	var base_dex: int = CombatMath.cat_attribute(cat, &"dexterity", 10)
 	var base_spd: int = CombatMath.cat_attribute(cat, &"speed", 8)
+	var base_per: int = CombatMath.cat_attribute(cat, &"personality", 10)
 
 	var equip_atk: int = 0
 	var equip_def: int = 0
 	var equip_spd: int = 0
+	var equip_eva: int = 0
 	var weapon_atk: int = 0
 	var resists: Dictionary = {}
 	var amplify: float = 1.0
 	var pierce: float = 0.0
 	var on_hit: Array[Dictionary] = []
 
+	var is_two_handed: bool = false
+	var has_offhand_weapon: bool = false
+	var offhand_weapon_atk: int = 0
+	var offhand_attack_type: String = "UNARMED"
+	var offhand_pierce: float = 0.0
+	var offhand_on_hit: Array[Dictionary] = []
+	var offhand_swing_anim: String = ""
+
 	var equipped: Array[Dictionary] = _get_equipped_items(cat)
 	for entry: Dictionary in equipped:
 		var item: Resource = entry["item"]
 		var slot_name: String = entry["slot"]
+		var item_data: ItemData = item as ItemData
 		var atk_b: int = int(item.get("attack_bonus")) if "attack_bonus" in item else 0
-		equip_atk += atk_b
+		var is_ammo: bool = is_instance_valid(item_data) and CombatMath.is_ammo_item(item_data)
+		var is_offhand_weapon: bool = slot_name == "LEFT_HAND" and _is_hand_weapon(item, slot_name) and not is_ammo
+
+		if slot_name in ["RIGHT_HAND", "BOTH_HANDS"] and is_instance_valid(item_data) and item_data.is_two_handed():
+			is_two_handed = true
+
+		# Passive bonuses always apply from every equipped piece (including off-hand weapons without 2nd Strike).
 		equip_def += int(item.get("defense_bonus")) if "defense_bonus" in item else 0
 		equip_spd += int(item.get("speed_bonus")) if "speed_bonus" in item else 0
-		if _is_hand_weapon(item, slot_name):
-			weapon_atk += atk_b
+		equip_eva += int(item.get("evasion_bonus")) if "evasion_bonus" in item else 0
+
+		if is_offhand_weapon:
+			has_offhand_weapon = true
+			offhand_weapon_atk = atk_b
+			offhand_attack_type = _weapon_attack_type(item_data)
+			offhand_swing_anim = item_data.swing_anim.strip_edges() if is_instance_valid(item_data) else ""
+		else:
+			equip_atk += atk_b
+			if _is_hand_weapon(item, slot_name):
+				weapon_atk += atk_b
 
 		# Special equipment effects (ItemData.effects / effect_amount / effect_element)
 		var fx: String = str(item.get("effects")).strip_edges().to_upper() if "effects" in item else ""
@@ -259,13 +293,28 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 				if amount > 0.0:
 					amplify *= amount
 			"PIERCE":
-				pierce += CombatMath.as_fraction(amount)
+				if is_offhand_weapon:
+					offhand_pierce += CombatMath.as_fraction(amount)
+				else:
+					pierce += CombatMath.as_fraction(amount)
 			"BURN":
-				on_hit.append({ "id": "eff_hp_burn_1", "chance": CombatMath.as_fraction(amount) })
+				if is_offhand_weapon:
+					offhand_on_hit.append({ "id": "eff_hp_burn_1", "chance": CombatMath.as_fraction(amount) })
+				else:
+					on_hit.append({ "id": "eff_hp_burn_1", "chance": CombatMath.as_fraction(amount) })
 			"FREEZE":
-				on_hit.append({ "id": "eff_freeze_1", "chance": CombatMath.as_fraction(amount) })
+				if is_offhand_weapon:
+					offhand_on_hit.append({ "id": "eff_freeze_1", "chance": CombatMath.as_fraction(amount) })
+				else:
+					on_hit.append({ "id": "eff_freeze_1", "chance": CombatMath.as_fraction(amount) })
 			"STUN":
-				on_hit.append({ "id": "eff_stun_1", "chance": CombatMath.as_fraction(amount) })
+				if is_offhand_weapon:
+					offhand_on_hit.append({ "id": "eff_stun_1", "chance": CombatMath.as_fraction(amount) })
+				else:
+					on_hit.append({ "id": "eff_stun_1", "chance": CombatMath.as_fraction(amount) })
+
+	if is_two_handed:
+		pierce += CombatMath.TWO_HANDED_BASE_PIERCE
 
 	var c_is_front: bool = bool(cat.get("is_front_row")) if "is_front_row" in cat else (slot <= 2)
 
@@ -273,13 +322,31 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 		"party_slot_%d" % slot, c_name, float(base_spd + equip_spd), true, slot,
 		c_hp, c_max_hp, c_mp, c_max_mp,
 		base_str + equip_atk, player_base_defense + equip_def, cat, c_is_front)
+	c.dexterity = base_dex
+	c.accuracy = CombatMath.base_player_accuracy(base_dex, base_per)
+	c.evasion = CombatMath.base_player_evasion(base_dex, base_spd + equip_spd, equip_eva)
 	c.weapon_attack = weapon_atk
 	c.element_resists = resists
 	c.spell_amplify = amplify
 	c.pierce = clampf(pierce, 0.0, 1.0)
 	c.on_hit_statuses = on_hit
+	c.is_two_handed = is_two_handed
+	c.has_second_strike = _cat_has_second_strike(cat)
+	c.has_offhand_weapon = has_offhand_weapon and not is_two_handed
+	c.offhand_weapon_attack = offhand_weapon_atk if c.has_offhand_weapon else 0
+	c.offhand_attack_type = offhand_attack_type if c.has_offhand_weapon else "UNARMED"
+	c.offhand_pierce = clampf(offhand_pierce, 0.0, 1.0) if c.has_offhand_weapon else 0.0
+	c.offhand_on_hit_statuses = offhand_on_hit if c.has_offhand_weapon else ([] as Array[Dictionary])
+	c.offhand_swing_anim = offhand_swing_anim if c.has_offhand_weapon else ""
 	c.attack_type = str(cat.call("get_attack_type_string")) if cat.has_method("get_attack_type_string") else "UNARMED"
+	c.reach = _resolve_hand_reach(cat, "RIGHT_HAND", c.attack_type)
+	c.offhand_reach = _resolve_hand_reach(cat, "LEFT_HAND", c.offhand_attack_type) if c.has_offhand_weapon else "S"
 	_apply_equipped_granted_statuses(c, equipped)
+	if "persistent_statuses" in cat and cat.get("persistent_statuses") is Array:
+		for status_id_var: Variant in (cat.get("persistent_statuses") as Array):
+			var sid: String = str(status_id_var).strip_edges()
+			if not sid.is_empty():
+				_apply_status(c, sid, null, 3)
 	return c
 
 
@@ -350,15 +417,39 @@ func _build_enemy_combatant(raw_e_data: Resource, e_idx: int, pack_size: int) ->
 	var e_max_mp: int = maxi(0, int(e_data.get("max_mana"))) if "max_mana" in e_data else 0
 	var e_mp: int = e_max_mp
 	var c: Combatant = Combatant.new("enemy_%d" % e_idx, e_name, e_speed, false, e_idx, e_hp, e_max_hp, e_mp, e_max_mp, e_atk, e_def, e_data, e_is_front)
+	c.dexterity = maxi(1, roundi(e_speed))
+	c.accuracy = CombatMath.base_enemy_accuracy(e_speed)
+	c.evasion = CombatMath.base_enemy_evasion(e_speed)
 	c.weakness = int(e_data.get("weakness_element")) if "weakness_element" in e_data else 0
 	if "magic_resist" in e_data:
 		c.element_resists[ItemData.EffectElement.MAGIC] = float(e_data.get("magic_resist"))
+	if "resist_elements" in e_data and e_data.get("resist_elements") is Dictionary:
+		var res_map: Dictionary = e_data.get("resist_elements") as Dictionary
+		for elem_key: Variant in res_map.keys():
+			var elem_int: int = int(elem_key)
+			var cur_res: float = float(c.element_resists.get(elem_int, 0.0))
+			c.element_resists[elem_int] = maxf(cur_res, float(res_map[elem_key]))
+	if "immune_statuses" in e_data and e_data.get("immune_statuses") is Array:
+		for raw_imm: Variant in e_data.get("immune_statuses") as Array:
+			var imm_tag: String = str(raw_imm).strip_edges().to_upper()
+			if not imm_tag.is_empty() and not c.immune_statuses.has(imm_tag):
+				c.immune_statuses.append(imm_tag)
+	if CombatFormation.is_boss(raw_e_data):
+		for boss_imm: String in ["STUN", "FREEZE"]:
+			if not c.immune_statuses.has(boss_imm):
+				c.immune_statuses.append(boss_imm)
 	var e_magic: int = int(e_data.get("magic_power")) if "magic_power" in e_data else 0
 	c.magic_power = maxi(0, e_magic)
 	c.can_cast_spells = bool(e_data.get("can_cast_spells")) if "can_cast_spells" in e_data else false
 	if c.can_cast_spells:
 		c.spells = _resolve_enemy_spells(e_data)
 	c.attack_type = CombatMath.attack_type_from_element(int(e_data.get("attack_element")) if "attack_element" in e_data else ItemData.EffectElement.BASH)
+	c.reach = "L" if (c.attack_type == "RANGED" or c.attack_type == "MAGIC") else "S"
+	if "on_hit_status_id" in e_data and "on_hit_status_chance" in e_data:
+		var e_status: String = str(e_data.get("on_hit_status_id")).strip_edges()
+		var e_chance: float = float(e_data.get("on_hit_status_chance"))
+		if not e_status.is_empty() and e_chance > 0.0:
+			c.on_hit_statuses.append({ "id": e_status, "chance": e_chance })
 	return c
 
 
@@ -553,29 +644,158 @@ func _execute_physical_attack(attacker: Combatant, target_index: int, serial: in
 		if target == null:
 			return
 
-	var acc_mult: float = attacker.get_stat_multiplier(&"accuracy")
-	if acc_mult < 1.0 and randf() > acc_mult:
+	var hit_chance: float = CombatMath.physical_hit_chance(attacker, target)
+	if randf() > hit_chance:
 		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
 			AudioManager.play_miss_sound(false)
-		GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
-		_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
+		GameLogger.combat("%s attacked %s (%s), but MISSED! (%d%% to hit)" % [attacker.name, target.name, attack_type, roundi(hit_chance * 100.0)])
+		var miss_msg: String = "%s dodged %s!" % [target.name, attacker.name] if target.get_effective_evasion() >= 8 else "%s missed %s!" % [attacker.name, target.name]
+		_toast(miss_msg, attacker.is_player)
+	else:
+		var damage: int = _calculate_physical_damage(attacker, target, attack_type)
+		if damage <= 0:
+			if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
+				AudioManager.play_miss_sound(false)
+			GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
+			_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
+		else:
+			var is_crit: bool = randf() < CombatMath.physical_crit_chance(attacker)
+			if is_crit:
+				damage = maxi(1, roundi(float(damage) * CombatMath.PHYSICAL_CRIT_MULT))
+				_toast("CRITICAL HIT! %s struck %s!" % [attacker.name, target.name], not attacker.is_player)
+			var parried: bool = target.has_effect_type(&"PARRY")
+			if parried:
+				damage = maxi(1, roundi(float(damage) * 0.5))
+				GameLogger.combat("%s PARRIED %s's attack (damage halved to %d)!" % [target.name, attacker.name, damage])
+				_toast("⚔ %s PARRIED %s!" % [target.name, attacker.name], false)
+			GameLogger.combat("%s attacked %s (%s%s) for %d damage (%d%% to hit)" % [
+				attacker.name, target.name, attack_type, " CRIT" if is_crit else "", damage, roundi(hit_chance * 100.0)])
+			_apply_damage_to_combatant(target, damage, attacker, _get_weapon_resource(attacker, attack_type), false, attack_type)
+
+			# Riposte counterattack if the defender parried a melee strike and survived
+			if parried and target.current_hp > 0 and attacker.current_hp > 0 and attack_type in CombatMath.MELEE_TYPES:
+				var counter_dmg: int = CombatMath.physical_damage(target, attacker, target.attack_type, false, weakness_multiplier, 0.75)
+				GameLogger.combat("%s RIPOSTED %s for %d damage!" % [target.name, attacker.name, counter_dmg])
+				_toast("⚔ %s RIPOSTED %s for %d!" % [target.name, attacker.name, counter_dmg], false)
+				_apply_damage_to_combatant(attacker, counter_dmg, target, _get_weapon_resource(target, target.attack_type), false, target.attack_type)
+
+			# 3. Weapon on-hit effects (Burn / Freeze / Stun)
+			if attack_type != "UNARMED" and target.current_hp > 0:
+				for proc: Dictionary in attacker.on_hit_statuses:
+					if randf() < float(proc.get("chance", 0.0)):
+						_apply_status(target, str(proc.get("id", "")), attacker)
+
+	# 4. 2nd Strike follow-up (requires sk_second_strike):
+	#    - Dual-wield: off-hand weapon strike (DEX-scaled + DEX crit + off-hand procs)
+	#    - Two-handed: 2nd swing at 75% power (keeping 2H ATK + inherent armor pierce)
+	if attacker.is_player and attacker.has_second_strike and attack_type != "UNARMED" and not throws_flasks:
+		if attacker.has_offhand_weapon or attacker.is_two_handed:
+			await _execute_second_strike(attacker, target, attack_type, serial)
+
+
+func _execute_second_strike(attacker: Combatant, initial_target: Combatant, main_attack_type: String, serial: int) -> void:
+	if not _is_same_battle(serial):
+		return
+	var target: Combatant = initial_target
+	if target == null or target.current_hp <= 0:
+		target = _pick_opponent(attacker, -1)
+		if target == null:
+			return
+
+	await _wait(0.18)
+	if not _is_same_battle(serial):
 		return
 
-	var damage: int = _calculate_physical_damage(attacker, target, attack_type)
-	if damage <= 0:
+	var is_dual_wield: bool = attacker.has_offhand_weapon and not attacker.is_two_handed
+	var strike_type: String = attacker.offhand_attack_type if is_dual_wield else main_attack_type
+	if strike_type == "UNARMED" or strike_type.is_empty():
+		strike_type = main_attack_type
+
+	if is_dual_wield:
+		_emit_offhand_weapon_swing(attacker)
+	else:
+		_emit_weapon_swing(attacker, strike_type)
+
+	await _wait(player_attack_windup)
+	if not _is_same_battle(serial):
+		return
+	if target.current_hp <= 0:
+		target = _pick_opponent(attacker, -1)
+		if target == null:
+			return
+
+	var hit_chance: float = CombatMath.physical_hit_chance(attacker, target)
+	if randf() > hit_chance:
 		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
 			AudioManager.play_miss_sound(false)
-		GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
-		_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
+		GameLogger.combat("%s's 2nd strike missed %s (%d%% to hit)!" % [attacker.name, target.name, roundi(hit_chance * 100.0)])
+		_toast("%s's 2nd strike missed %s!" % [attacker.name, target.name], true)
 		return
-	GameLogger.combat("%s attacked %s (%s) for %d damage" % [attacker.name, target.name, attack_type, damage])
-	_apply_damage_to_combatant(target, damage, attacker, _get_weapon_resource(attacker, attack_type), false, attack_type)
 
-	# 3. Weapon on-hit effects (Burn / Freeze / Stun)
-	if attack_type != "UNARMED" and target.current_hp > 0:
-		for proc: Dictionary in attacker.on_hit_statuses:
+	var damage: int = 1
+	var is_crit: bool = false
+	var weapon_res: Resource = null
+	var procs: Array[Dictionary] = []
+
+	if is_dual_wield:
+		damage = CombatMath.offhand_physical_damage(attacker, target, strike_type, _is_guarding(target), weakness_multiplier)
+		if randf() < CombatMath.offhand_crit_chance(attacker.get_effective_dexterity()):
+			is_crit = true
+			damage = maxi(1, roundi(float(damage) * CombatMath.OFFHAND_CRIT_MULT))
+			_toast("%s landed an off-hand critical!" % attacker.name, false)
+		weapon_res = _get_offhand_weapon_resource(attacker)
+		procs = attacker.offhand_on_hit_statuses
+	else:
+		damage = _calculate_physical_damage(attacker, target, strike_type, CombatMath.TWO_HANDED_SECOND_STRIKE_MULT)
+		weapon_res = _get_weapon_resource(attacker, strike_type)
+		procs = attacker.on_hit_statuses
+
+	GameLogger.combat("%s landed 2nd strike (%s%s) on %s for %d damage" % [
+		attacker.name, "off-hand " if is_dual_wield else "2H ", "CRIT" if is_crit else strike_type, target.name, damage])
+	_apply_damage_to_combatant(target, damage, attacker, weapon_res, false, strike_type)
+
+	if target.current_hp > 0:
+		for proc: Dictionary in procs:
 			if randf() < float(proc.get("chance", 0.0)):
 				_apply_status(target, str(proc.get("id", "")), attacker)
+
+
+func _cat_has_second_strike(cat: Resource) -> bool:
+	if not is_instance_valid(cat):
+		return false
+	if cat.has_method("has_skill"):
+		return bool(cat.call("has_skill", "sk_second_strike"))
+	if "known_skills" in cat and cat.get("known_skills") is Array:
+		for sk: Variant in (cat.get("known_skills") as Array):
+			if is_instance_valid(sk) and "skill_id" in sk and str(sk.get("skill_id")).strip_edges().to_lower() == "sk_second_strike":
+				return true
+	return false
+
+
+func _weapon_attack_type(item: ItemData) -> String:
+	if not is_instance_valid(item):
+		return "UNARMED"
+	match item.weapon_type:
+		ItemData.WeaponType.BLADE:
+			return "BLADE"
+		ItemData.WeaponType.BASH:
+			return "BASH"
+		ItemData.WeaponType.RANGED:
+			return "RANGED"
+	var w_name: String = item.item_name.to_upper()
+	if "SWORD" in w_name or "BLADE" in w_name or "KATANA" in w_name or "DAGGER" in w_name or "WAKIZASHI" in w_name:
+		return "BLADE"
+	if "STAFF" in w_name or "WAND" in w_name or "ORB" in w_name or "FOCUS" in w_name:
+		return "MAGIC"
+	return "BASH"
+
+
+func _get_offhand_weapon_resource(attacker: Combatant) -> Resource:
+	if not attacker.is_player or not is_instance_valid(attacker.ref):
+		return null
+	if attacker.ref.has_method("get_equipped_item"):
+		return attacker.ref.call("get_equipped_item", "LEFT_HAND") as Resource
+	return null
 
 
 ## "<enemy_type>_<action>.mp3" (beast_attack, minotaur_attack...) if the enemy type has one.
@@ -628,6 +848,47 @@ func execute_run_action(caster_speed: int, enemy_avg_speed: int) -> void:
 func _run_enemy_turn(enemy: Combatant, serial: int) -> void:
 	_is_resolving_action = true
 
+	# If this enemy spent its previous turn charging, unleash the telegraphed heavy attack!
+	if enemy.is_charging:
+		var charged_ab: Resource = enemy.charged_ability
+		var charge_name: String = enemy.charge_label if not enemy.charge_label.is_empty() else "HEAVY ASSAULT"
+		enemy.is_charging = false
+		enemy.charged_ability = null
+		enemy.charge_label = ""
+		SignalBus.enemy_charging_changed.emit(enemy.id, false, "")
+		_toast("🔥 %s UNLEASHES %s!" % [enemy.name.to_upper(), charge_name.to_upper()], true)
+		if is_instance_valid(charged_ab):
+			if SignalBus.has_signal(&"enemy_special_attack_started"):
+				SignalBus.enemy_special_attack_started.emit(enemy.id)
+			else:
+				SignalBus.enemy_attack_started.emit(enemy.id)
+			var kind: StringName = &"SKILL" if charged_ab is SkillData else &"SPELL"
+			await _execute_ability(enemy, charged_ab, kind, -1, serial)
+		else:
+			await _execute_charged_assault(enemy, serial)
+		if not _is_same_battle(serial):
+			return
+		_end_action(enemy, serial)
+		return
+
+	# Bosses & heavy elites can telegraph a charged heavy attack a turn ahead
+	if _can_enemy_charge(enemy) and randf() < 0.35:
+		var heavy_ab: Resource = _choose_charged_ability(enemy)
+		var label: String = AbilityInfo.display_name(heavy_ab) if is_instance_valid(heavy_ab) else "DEVASTATING STRIKE"
+		enemy.is_charging = true
+		enemy.charged_ability = heavy_ab
+		enemy.charge_label = label
+		SignalBus.enemy_charging_changed.emit(enemy.id, true, label)
+		SignalBus.edge_flash_requested.emit(Color(1.0, 0.15, 0.12, 0.75), 0.55)
+		_play_enemy_type_sound(enemy, "attack")
+		GameLogger.combat("⚠️ %s is CHARGING %s! Defend or shield!" % [enemy.name, label])
+		_toast("⚠️ %s is CHARGING %s! DEFEND!" % [enemy.name, label], true)
+		await _wait(0.65)
+		if not _is_same_battle(serial):
+			return
+		_end_action(enemy, serial)
+		return
+
 	var ability: Resource = _choose_enemy_spell(enemy)
 	if is_instance_valid(ability):
 		if SignalBus.has_signal(&"enemy_special_attack_started"):
@@ -642,6 +903,54 @@ func _run_enemy_turn(enemy: Combatant, serial: int) -> void:
 	if not _is_same_battle(serial):
 		return
 	_end_action(enemy, serial)
+
+
+func _can_enemy_charge(enemy: Combatant) -> bool:
+	if enemy == null or enemy.is_player or enemy.current_hp <= 0:
+		return false
+	if CombatFormation.is_boss(enemy.ref):
+		return true
+	return enemy.max_hp >= 120
+
+
+func _choose_charged_ability(enemy: Combatant) -> Resource:
+	if not enemy.can_cast_spells or enemy.spells.is_empty():
+		return null
+	var locked_magic: bool = enemy.has_effect_type(&"LOCK_MAGIC")
+	var best_aoe: Resource = null
+	var best_any: Resource = null
+	for ab: Resource in enemy.spells:
+		if not is_instance_valid(ab):
+			continue
+		if locked_magic and ab is SpellData:
+			continue
+		var tt: int = int(ab.get("target_type")) if "target_type" in ab else 0
+		if tt == CombatTargeting.TargetType.ALL_ENEMY:
+			best_aoe = ab
+		elif best_any == null:
+			best_any = ab
+	return best_aoe if best_aoe != null else best_any
+
+
+func _execute_charged_assault(attacker: Combatant, serial: int) -> void:
+	if SignalBus.has_signal(&"enemy_special_attack_started"):
+		SignalBus.enemy_special_attack_started.emit(attacker.id)
+	else:
+		SignalBus.enemy_attack_started.emit(attacker.id)
+	_play_enemy_type_sound(attacker, "attack")
+	await _wait(enemy_attack_windup)
+	if not _is_same_battle(serial):
+		return
+	var living_party: Array[Combatant] = CombatTargeting.living(combatants, true)
+	for t: Combatant in living_party:
+		if t.current_hp <= 0:
+			continue
+		var is_guarding: bool = guarding_characters.has(t.slot_index)
+		var dmg: int = CombatMath.physical_damage(attacker, t, attacker.attack_type, is_guarding, weakness_multiplier, 1.55)
+		if t.has_effect_type(&"PARRY"):
+			dmg = maxi(1, roundi(float(dmg) * 0.5))
+		GameLogger.combat("%s's Charged Assault struck %s for %d damage!" % [attacker.name, t.name, dmg])
+		_apply_damage_to_combatant(t, dmg, attacker, null, false, attacker.attack_type)
 
 
 func _choose_enemy_spell(enemy: Combatant) -> Resource:
@@ -815,6 +1124,18 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 			"HEAL":
 				var heal_amt: int = maxi(1, roundi(power))
 				_heal_combatant(t, heal_amt, ability_name)
+				if skill_id == "sp_nano_repair":
+					var cured_poison: Array[String] = t.cleanse_effects("ANTIDOTE")
+					if not cured_poison.is_empty():
+						GameLogger.combat("%s purged %s from %s" % [ability_name, ", ".join(cured_poison), t.name])
+						_toast("Cured %s on %s!" % [", ".join(cured_poison), t.name], false)
+				if skill_id == "sp_stimulant_mist" and t.max_mp > 0:
+					var mp_restore: int = maxi(1, roundi(power * 0.5))
+					t.current_mp = mini(t.max_mp, t.current_mp + mp_restore)
+					_sync_mp_to_ref(t)
+					if t.is_player:
+						SignalBus.character_mana_changed.emit(t.slot_index, t.current_mp, t.max_mp)
+					GameLogger.combat("%s restored %d MP to %s (%d/%d MP)" % [ability_name, mp_restore, t.name, t.current_mp, t.max_mp])
 				if not status_id.is_empty():
 					_apply_status(t, status_id, caster, duration)
 				elif kind == &"SPELL" and duration > 1:
@@ -826,13 +1147,47 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 					t.add_effect(ActiveEffect.new(AbilityInfo.id(ability), ability_name, duration, &"STAT_BUFF", &"defense", power, caster.id))
 					GameLogger.combat("%s: %s gains +%.0f defense for %d turns" % [ability_name, t.name, power, duration])
 			"DEBUFF":
+				if skill_id == "sp_feedback_glitch" and t.max_mp > 0:
+					var drained: int = mini(t.current_mp, maxi(1, roundi(power)))
+					t.current_mp -= drained
+					_sync_mp_to_ref(t)
+					if t.is_player:
+						SignalBus.character_mana_changed.emit(t.slot_index, t.current_mp, t.max_mp)
+					GameLogger.combat("%s drained %d MP from %s!" % [ability_name, drained, t.name])
+					if drained > 0:
+						_toast("%s lost %d MP!" % [t.name, drained], t.is_player)
 				if not status_id.is_empty():
 					_apply_status(t, status_id, caster, duration)
 				else:
 					t.add_effect(ActiveEffect.new(AbilityInfo.id(ability), ability_name, duration, &"STAT_BUFF", &"defense", -power, caster.id))
 					GameLogger.combat("%s: %s loses %.0f defense for %d turns" % [ability_name, t.name, power, duration])
 			_:
-				if not status_id.is_empty():
+				if ability is SkillData and (ability as SkillData).effect_type == SkillData.EffectType.TAUNT:
+					var taunt_dur: int = maxi(2, duration)
+					t.add_effect(ActiveEffect.new("eff_taunt", "Taunt", taunt_dur, &"TAUNT", &"", 1.0, caster.id))
+					t.add_effect(ActiveEffect.new("eff_taunt_def", "Braced", taunt_dur, &"STAT_PCT", &"defense", maxf(25.0, power), caster.id))
+					GameLogger.combat("%s activated %s! Drawing enemy attacks (+%.0f%% DEF) for %d turns." % [t.name, ability_name, maxf(25.0, power), taunt_dur])
+					_toast("🛡 %s TAUNTED the enemy!" % t.name, false)
+				elif ability is SkillData and (ability as SkillData).effect_type == SkillData.EffectType.PARRY:
+					var parry_dur: int = maxi(2, duration)
+					t.add_effect(ActiveEffect.new("eff_parry", "Riposte", parry_dur, &"PARRY", &"", 1.0, caster.id))
+					GameLogger.combat("%s entered %s! Parrying & countering melee attacks for %d turns." % [t.name, ability_name, parry_dur])
+					_toast("⚔ %s entered Riposte Stance!" % t.name, false)
+				elif skill_id == "sp_cleanse":
+					var cured: Array[String] = t.cleanse_effects("CLEANSE")
+					if cured.is_empty():
+						_toast("%s has no ailments to cleanse." % t.name, false)
+					else:
+						GameLogger.combat("%s cleansed %s from %s" % [ability_name, ", ".join(cured), t.name])
+						_toast("%s cleansed %s!" % [t.name, ", ".join(cured)], false)
+				elif skill_id == "sp_dispel":
+					var dispelled: Array[String] = t.dispel_positive_effects()
+					if dispelled.is_empty():
+						_toast("%s has no buffs to dispel." % t.name, false)
+					else:
+						GameLogger.combat("%s dispelled %s from %s" % [ability_name, ", ".join(dispelled), t.name])
+						_toast("Dispelled %s from %s!" % [", ".join(dispelled), t.name], false)
+				elif not status_id.is_empty():
 					_apply_status(t, status_id, caster, duration)
 				else:
 					GameLogger.combat("%s used %s (no combat effect)" % [caster.name, ability_name])
@@ -858,6 +1213,19 @@ func _apply_status(target: Combatant, status_id: String, caster: Combatant = nul
 		GameLogger.combat("Unknown status effect '%s' - nothing applied" % status_id)
 		return
 
+	var runtime_type: StringName = &""
+	match data.modifier_type:
+		StatusEffectData.ModifierType.CC_SKIP_TURN:
+			runtime_type = &"SKIP_TURN"
+		StatusEffectData.ModifierType.CC_LOCK_MAGIC:
+			runtime_type = &"LOCK_MAGIC"
+		StatusEffectData.ModifierType.PERCENT_MAX_HP_TICK:
+			runtime_type = &"DOT"
+	if data.type == StatusEffectData.EffectType.NEGATIVE and target.is_immune_to_status(data.effect_id, runtime_type):
+		GameLogger.combat("%s is IMMUNE to %s!" % [target.name, data.name])
+		_toast("%s resisted %s (IMMUNE)!" % [target.name, data.name], false)
+		return
+
 	var duration: int = maxi(data.duration, duration_override)
 	var caster_id: String = caster.id if caster != null else ""
 	var value: float = data.modifier_value
@@ -880,6 +1248,8 @@ func _apply_status(target: Combatant, status_id: String, caster: Combatant = nul
 			SignalBus.turn_meter_updated.emit(target.id, 0.0)
 		StatusEffectData.ModifierType.CC_LOCK_MAGIC:
 			effect = ActiveEffect.new(data.effect_id, data.name, duration, &"LOCK_MAGIC", &"", value, caster_id)
+		StatusEffectData.ModifierType.FLAT:
+			effect = ActiveEffect.new(data.effect_id, data.name, duration, &"STAT_BUFF", CombatMath.modifier_stat_name(data.modifier_stat), value, caster_id)
 
 	if effect == null:
 		return
@@ -905,6 +1275,21 @@ func _execute_item_use_in_combat(acting_char: Combatant, target_slot_index: int)
 
 	var item: ItemData = inv.get_items()[item_slot_idx]
 	if not is_instance_valid(item):
+		return
+
+	if item.effects.strip_edges().to_upper() == "CURESTATUS":
+		var cure_tag: String = item.effect_stat.strip_edges().to_upper()
+		var target_c: Combatant = _find_combatant_by_slot(target_slot_index, true)
+		if target_c == null:
+			target_c = acting_char
+		var cured: Array[String] = target_c.cleanse_effects(cure_tag)
+		if cured.is_empty():
+			_toast("%s had no matching ailments to cure." % target_c.name, true)
+		else:
+			inv.item_used.emit(item)
+			inv.consume_one(item_slot_idx)
+			GameLogger.combat("%s used %s on %s, curing %s" % [acting_char.name, item.item_name, target_c.name, ", ".join(cured)])
+			_toast("%s cured %s on %s!" % [item.item_name, ", ".join(cured), target_c.name], false)
 		return
 
 	match item.get_battle_target_type():
@@ -1170,14 +1555,14 @@ func _notify_out_of_ammo(acting_char: Combatant, weapon_or_ammo_name: String) ->
 # DAMAGE & HEALING
 # ==============================================================================
 ## Weapon damage (formula: CombatMath.physical_damage). Adds guard state + logging.
-func _calculate_physical_damage(attacker: Combatant, defender: Combatant, attack_type: String = "UNARMED") -> int:
+func _calculate_physical_damage(attacker: Combatant, defender: Combatant, attack_type: String = "UNARMED", power_multiplier: float = 1.0) -> int:
 	if attacker == null or defender == null:
 		return 1
 	if _is_guarding(defender):
 		GameLogger.combat("%s is guarding! (50%% damage)" % defender.name)
 	if CombatMath.is_weak_to(defender, CombatMath.element_for_attack_type(attack_type)):
 		GameLogger.combat("%s is weak to %s!" % [defender.name, attack_type])
-	return CombatMath.physical_damage(attacker, defender, attack_type, _is_guarding(defender), weakness_multiplier)
+	return CombatMath.physical_damage(attacker, defender, attack_type, _is_guarding(defender), weakness_multiplier, power_multiplier)
 
 
 ## Guarding party members take half damage until their next turn.
@@ -1252,11 +1637,19 @@ func _on_combatant_defeated(target: Combatant) -> void:
 		var death_msg: String = "💀 %s HAS FALLEN IN BATTLE!" % target.name.to_upper()
 		GameLogger.combat(death_msg)
 		_toast(death_msg, true)
+		_advance_party_back_row_if_needed(false)
 		return
+
+	if target.is_charging:
+		target.is_charging = false
+		target.charged_ability = null
+		target.charge_label = ""
+		SignalBus.enemy_charging_changed.emit(target.id, false, "")
 
 	var death_msg: String = "☠️ %s HAS BEEN DEFEATED!" % target.name.to_upper()
 	GameLogger.combat(death_msg)
 	_toast(death_msg, false)
+	_advance_enemy_back_row_if_needed()
 	GameState.enemies_killed += 1
 	var e_type: String = ""
 	if is_instance_valid(target.ref):
@@ -1349,6 +1742,20 @@ func _emit_weapon_swing(attacker: Combatant, attack_type: String) -> void:
 			SignalBus.weapon_swing_requested.emit("potion_throw")
 		"BLADE", _:
 			SignalBus.weapon_swing_requested.emit("sword_swing")
+
+
+func _emit_offhand_weapon_swing(attacker: Combatant) -> void:
+	var custom: String = attacker.offhand_swing_anim.strip_edges()
+	if not custom.is_empty():
+		SignalBus.weapon_swing_requested.emit(custom)
+		return
+	match attacker.offhand_attack_type:
+		"BASH", "MAGIC":
+			SignalBus.weapon_swing_requested.emit("staff_bash")
+		"RANGED":
+			SignalBus.weapon_swing_requested.emit("bow_shot")
+		_:
+			SignalBus.weapon_swing_requested.emit("dagger_swing")
 
 
 ## Impact feedback at the moment damage lands.
@@ -1463,6 +1870,9 @@ func _finish_battle(victory: bool) -> void:
 	_party_wiped = false
 	if not victory:
 		GameState.take_boss_rewards() # lost / fled: the boss keeps its loot until beaten
+	_persist_party_status_ailments()
+	if not wiped and is_instance_valid(gs) and "current_party" in gs and is_instance_valid(gs.current_party) and gs.current_party.has_method("ensure_living_front_row"):
+		gs.current_party.call("ensure_living_front_row")
 	_reset_battle_state()
 	SignalBus.combat_ended.emit(victory)
 
@@ -1545,7 +1955,13 @@ func _collect_victory_rewards() -> Dictionary:
 	if is_instance_valid(gs) and gs.has_method("add_gold"):
 		gs.add_gold(total_gold)
 
-	items_dropped.append_array(_grant_boss_rewards())
+	var had_boss: bool = false
+	for c_check: Combatant in combatants:
+		if not c_check.is_player and is_instance_valid(c_check.ref) and CombatFormation.is_boss(c_check.ref):
+			had_boss = true
+			break
+
+	items_dropped.append_array(_grant_boss_rewards(had_boss))
 
 	return {
 		"enemies_killed": enemies_killed,
@@ -1557,9 +1973,10 @@ func _collect_victory_rewards() -> Dictionary:
 	}
 
 
-## Spell Books / Skill Crystals a boss registered for this fight (GameState.register_boss_rewards).
+## Spell Books / Skill Crystals a boss registered for this fight (GameState.register_boss_rewards),
+## plus a guaranteed low-level accessory ring drop whenever a boss is defeated.
 ## Adds them to the inventory and returns one entry per item for the victory screen.
-func _grant_boss_rewards() -> Array[ItemData]:
+func _grant_boss_rewards(had_boss: bool = false) -> Array[ItemData]:
 	var granted: Array[ItemData] = []
 	var rewards: Dictionary = GameState.take_boss_rewards()
 	var plan: Array = [
@@ -1576,6 +1993,14 @@ func _grant_boss_rewards() -> Array[ItemData]:
 		for i: int in range(count):
 			granted.append(item)
 		GameLogger.combat("Boss reward: %d x %s" % [count, item.item_name])
+
+	if had_boss or not granted.is_empty():
+		var ring: ItemData = PartyGearLoot.roll_low_level_ring()
+		if is_instance_valid(ring):
+			if GameState.inventory != null:
+				GameState.inventory.add_item(ring, 1)
+			granted.append(ring)
+			GameLogger.combat("Boss ring drop: %s" % ring.item_name)
 	return granted
 
 
@@ -1635,6 +2060,25 @@ func _sync_mp_to_ref(c: Combatant) -> void:
 		c.ref.set("current_mp", c.current_mp)
 	elif "current_mana" in c.ref:
 		c.ref.set("current_mana", c.current_mp)
+
+
+## Copies lingering ailments (Poison, HP Burn, Silence) from living party combatants onto CatCharacter.persistent_statuses.
+func _persist_party_status_ailments() -> void:
+	for c: Combatant in combatants:
+		if not c.is_player or not is_instance_valid(c.ref):
+			continue
+		var cat: CatCharacter = c.ref as CatCharacter
+		if not is_instance_valid(cat):
+			continue
+		cat.clear_persistent_statuses()
+		if c.current_hp <= 0:
+			continue
+		for eff: ActiveEffect in c.active_effects:
+			if not is_instance_valid(eff) or eff.duration == 0:
+				continue
+			var base_id: String = eff.id.split("@")[0]
+			if base_id.begins_with("eff_poison") or base_id.begins_with("eff_hp_burn") or base_id.begins_with("eff_silence"):
+				cat.add_persistent_status(base_id)
 
 
 func _reset_combatant_meter(combatant: Combatant) -> void:
@@ -1747,3 +2191,44 @@ func _find_nearest_world_enemy(target_res: Resource) -> Node3D:
 			best_node = enemy_node
 
 	return best_node
+
+
+func _resolve_hand_reach(cat: Resource, hand_slot: String, attack_type: String) -> String:
+	if attack_type == "RANGED" or attack_type == "MAGIC":
+		return "L"
+	if is_instance_valid(cat) and cat.has_method("get_equipped_item"):
+		var item: ItemData = cat.call("get_equipped_item", hand_slot) as ItemData
+		if not is_instance_valid(item) and hand_slot == "RIGHT_HAND":
+			item = cat.call("get_equipped_item", "BOTH_HANDS") as ItemData
+		if is_instance_valid(item) and not item.reach.is_empty():
+			return item.reach.to_upper()
+	return "S"
+
+
+## Ensures at least 1 living party member is in the Front Row during battle.
+## When every front-row party member has fallen, the first living back-row member steps up.
+func _advance_party_back_row_if_needed(silent: bool = false) -> void:
+	var promoted: Combatant = CombatTargeting.advance_party_back_row_if_needed(combatants)
+	if promoted == null:
+		return
+	GameLogger.combat("Front line fallen! %s stepped up to the Front Row!" % promoted.name)
+	if not silent:
+		_toast("⇄ %s moves up to the Front Row!" % promoted.name, false)
+
+
+## If every front-row enemy has been defeated, back-row enemies advance to the front row.
+func _advance_enemy_back_row_if_needed() -> void:
+	var has_front: bool = false
+	var back_enemies: Array[Combatant] = []
+	for c: Combatant in combatants:
+		if c.is_player or c.current_hp <= 0:
+			continue
+		if c.is_front_row:
+			has_front = true
+			break
+		back_enemies.append(c)
+	if not has_front and not back_enemies.is_empty():
+		for b: Combatant in back_enemies:
+			b.is_front_row = true
+		GameLogger.combat("Enemy front line collapsed! Back-row enemies advanced to the front!")
+		_toast("Enemy back row advanced to the front!", false)

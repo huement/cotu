@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=176 format=4 uid="uid://b8becodlyhsmt"]
+[gd_resource type="MeshLibrary" format=4 uid="uid://b8becodlyhsmt"]
 
 [ext_resource type="Texture2D" uid="uid://djdqjbup7kboh" path="res://resources/tile_sets/mesa/Textures/colormap.png" id="1_wmua0"]
 

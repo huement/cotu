@@ -45,7 +45,26 @@ static func pick_opponent(combatants: Array[Combatant], attacker: Combatant, tar
 				return c
 		return null
 	var alive_party: Array[Combatant] = living(combatants, true)
-	return alive_party.pick_random() if not alive_party.is_empty() else null
+	if alive_party.is_empty():
+		return null
+	# Taunting party members draw all single-target enemy attacks.
+	var taunters: Array[Combatant] = []
+	for c: Combatant in alive_party:
+		if c.has_effect_type(&"TAUNT"):
+			taunters.append(c)
+	if not taunters.is_empty():
+		return taunters.pick_random()
+	# Classic blobber row bias: 75% front row when both rows have living cats.
+	var front: Array[Combatant] = []
+	var back: Array[Combatant] = []
+	for c: Combatant in alive_party:
+		if c.is_front_row:
+			front.append(c)
+		else:
+			back.append(c)
+	if not front.is_empty() and not back.is_empty():
+		return front.pick_random() if randf() < 0.75 else back.pick_random()
+	return alive_party.pick_random()
 
 
 ## Everyone an ability hits, from its `target_type` (default SINGLE_ENEMY).
@@ -89,3 +108,20 @@ static func resolve_ability_targets(combatants: Array[Combatant], caster: Combat
 			if foe != null:
 				result.append(foe)
 	return result
+
+
+## Ensures at least one living party member stands in the Front Row during battle.
+## When every front-row party member has fallen, promotes the first living back-row member
+## (lowest `slot_index`) to `is_front_row = true` and returns them; otherwise returns `null`.
+static func advance_party_back_row_if_needed(combatants: Array[Combatant]) -> Combatant:
+	var first_living_back: Combatant = null
+	for c: Combatant in combatants:
+		if not c.is_player or c.current_hp <= 0:
+			continue
+		if c.is_front_row:
+			return null
+		if first_living_back == null or c.slot_index < first_living_back.slot_index:
+			first_living_back = c
+	if first_living_back != null:
+		first_living_back.is_front_row = true
+	return first_living_back

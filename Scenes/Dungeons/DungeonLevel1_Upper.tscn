@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://pwvrre2qwmwm"]
+[gd_scene load_steps=22 format=3 uid="uid://pwvrre2qwmwm"]
 
 [ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_script"]
 [ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_init"]
@@ -18,6 +18,8 @@
 [ext_resource type="Resource" uid="uid://bb7x20wwbb0ou" path="res://Data/Enemies/EnZombieGuard.tres" id="17_enemydata0"]
 [ext_resource type="Resource" uid="uid://b3472gtr5bafr" path="res://Data/Enemies/EnZombieKnight.tres" id="18_enemydata1"]
 [ext_resource type="Resource" uid="uid://b5pcgltvaqu3y" path="res://Data/Enemies/EnZombieSaber.tres" id="19_enemydata2"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_dungeon"]
 background_mode = 1
@@ -200,3 +202,7 @@ data = ExtResource("18_enemydata1")
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
 enemy_type = "zombie"
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

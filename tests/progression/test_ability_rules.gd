@@ -20,9 +20,16 @@ func _ids(list: Array) -> Array[String]:
 
 func test_library_loads_everything() -> void:
 	AbilityLibrary.reload()
-	assert_eq(AbilityLibrary.all_spells().size(), 22)
-	assert_eq(AbilityLibrary.all_skills().size(), 19)
+	assert_eq(AbilityLibrary.all_spells().size(), 24)
+	assert_eq(AbilityLibrary.all_skills().size(), 22)
 	assert_not_null(AbilityLibrary.spell_by_id("sp_plasma_dart"))
+	assert_not_null(AbilityLibrary.spell_by_id("sp_cleanse"))
+	assert_not_null(AbilityLibrary.spell_by_id("sp_dispel"))
+	var second_strike: SkillData = AbilityLibrary.skill_by_id("sk_second_strike")
+	assert_not_null(second_strike)
+	assert_eq(second_strike.skill_type, SkillData.SkillType.PASSIVE)
+	assert_true(AbilityRules.can_learn_skill(_cat("Spartan"), second_strike))
+	assert_true(AbilityRules.can_learn_skill(_cat("Shade"), second_strike))
 	assert_eq(AbilityLibrary.all_spells()[0].tier, 1)
 
 

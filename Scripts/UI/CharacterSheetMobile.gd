@@ -568,7 +568,8 @@ func _refresh_targets() -> void:
 		target_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		target_button.clip_text = true
 		if is_instance_valid(cat):
-			target_button.text = "%d. %s (%d/%d)" % [i + 1, cat.name.to_upper(), cat.current_hp, cat.max_hp]
+			var status_tag: String = " [POISON]" if cat.has_method("has_persistent_status") and cat.has_persistent_status("eff_poison") else ""
+			target_button.text = "%d. %s (%d/%d)%s" % [i + 1, cat.name.to_upper(), cat.current_hp, cat.max_hp, status_tag]
 			target_button.button_group = group
 			target_button.set_pressed_no_signal(cat == _selected_target)
 			target_button.pressed.connect(_on_target_pressed.bind(cat))

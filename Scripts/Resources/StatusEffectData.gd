@@ -3,7 +3,7 @@ class_name StatusEffectData
 
 enum EffectType { POSITIVE, NEGATIVE }
 enum EffectElement { NONE, NATURE, ARCANE, BIO, FIRE, WATER }
-enum ModifierStat { NONE, DEF, ATK, ACC, DEX, MAG, SPD, HP }
+enum ModifierStat { NONE, DEF, ATK, ACC, DEX, MAG, SPD, HP, EVA }
 enum ModifierType {
 	MULTIPLIER,
 	PERCENT_MAX_HP_HEAL,
@@ -11,7 +11,8 @@ enum ModifierType {
 	PERCENT_MAGIC_SHIELD,
 	PERCENT_MAX_HP_TICK,
 	CC_SKIP_TURN,
-	CC_LOCK_MAGIC
+	CC_LOCK_MAGIC,
+	FLAT
 }
 
 @export var effect_id: String = ""

@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_rp4mf"]
 [ext_resource type="Script" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_v4qxe"]
@@ -39,6 +39,8 @@
 [ext_resource type="Resource" path="res://Data/Enemies/EnZombieSaber.tres" id="35_bf1fs"]
 [ext_resource type="Resource" path="res://Data/Enemies/EnOculatStriker.tres" id="36_gyffx"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/ArcanumShard.tscn" id="99_arcshard"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_thwxb"]
 background_mode = 1
@@ -344,3 +346,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 0, -21)
 shard_id = "verowood_dungeon"
 level_name = "Vero Wood Dungeon"
 boss = NodePath("../Rooms/BossChamber/Boss")
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Enemies/world_enemy.gd" id="1_script"]
 [ext_resource type="Resource" path="res://Data/Enemies/MinotaurPixel.tres" id="2_data"]
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/minotaur_pixel.glb" id="3_mesh"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/minotaur/minotaur.glb" id="3_mesh"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_enemy"]
 height = 3.0

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://88e45r3hqxfl"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://88e45r3hqxfl"]
 
 [ext_resource type="PackedScene" uid="uid://cvp5tl7sdodgi" path="res://resources/Enemies/beast.glb" id="1_vsoxm"]
 [ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_u07li"]
@@ -21,6 +21,10 @@ defense = 7
 speed = 14.3
 initiative_speed = 10
 weakness_element = 2
+resist_elements = {
+5: 0.35
+}
+immune_statuses = Array[String](["STUN", "FREEZE"])
 attack_element = 2
 occurs_in_groups = false
 max_group_size = 1

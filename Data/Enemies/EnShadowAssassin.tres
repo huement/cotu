@@ -1,15 +1,15 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://m55v32vbh83u"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://m55v32vbh83u"]
 
-[ext_resource type="PackedScene" uid="uid://dbpfa5rks5ywn" path="res://resources/Enemies/generated/shadow_assassin_pixel.glb" id="1_mesh"]
-[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/generated/shadow_assassin_pixel.glb" id="1_xjq1v"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_ickup"]
 
 [resource]
-script = ExtResource("2_script")
+script = ExtResource("2_ickup")
 enemy_id = "en_shadow_assassin"
 enemy_type = "smilodon"
 enemy_name = "Shadow Assassin"
 model_path = "res://resources/Enemies/generated/shadow_assassin_pixel.glb"
-model_scene = ExtResource("1_mesh")
+model_scene = ExtResource("1_xjq1v")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4
 base_level = 6

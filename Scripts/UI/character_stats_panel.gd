@@ -90,14 +90,20 @@ func _update_all_stats() -> void:
 	_update_stat_label(stat_dex, base_dex, int(eq_bonuses.get("dexterity", 0)))
 	_update_stat_label(stat_spd, base_spd, int(eq_bonuses.get("speed", 0)))
 	_update_stat_label(stat_per, base_per, int(eq_bonuses.get("personality", 0)))
-	if stat_kar:
-		stat_kar.text = "10"
 
 	# Calculate Effective Stat Totals
 	var eff_str: int = base_str + int(eq_bonuses.get("strength", 0))
 	var eff_dex: int = base_dex + int(eq_bonuses.get("dexterity", 0))
 	var eff_spd: int = base_spd + int(eq_bonuses.get("speed", 0))
 	var eff_per: int = base_per + int(eq_bonuses.get("personality", 0))
+
+	# Repurpose legacy unused KAR row to show live Evasion (base DEX/SPD + shield/parry bonuses)
+	var kar_label: Label = get_node_or_null("MarginContainer/HBoxContainer/StatColumn/StatGrid/Label_Kar") as Label
+	if is_instance_valid(kar_label):
+		kar_label.text = "EVA:"
+	if stat_kar:
+		var base_eva: int = CombatMath.base_player_evasion(eff_dex, eff_spd, 0)
+		_update_stat_label(stat_kar, base_eva, int(eq_bonuses.get("evasion", 0)))
 
 	# --- FIGHT Column (Derived Combat Metrics) ---
 	# Accuracy: (DEX + PER) / 2
@@ -107,14 +113,27 @@ func _update_all_stats() -> void:
 		fight_acc.text = "%d%%" % (80 + eff_acc_bonus)
 		_apply_bonus_color(fight_acc, eff_acc_bonus - base_acc_bonus)
 
-	# Left Hand Damage
+	# Left Hand Damage / Shield / 2H Occupied
 	var left_weapon: ItemData = _get_equipped_item_in_slot(_current_cat, "LEFT_HAND")
+	var is_2h: bool = _current_cat.has_method("is_wielding_two_handed") and bool(_current_cat.call("is_wielding_two_handed"))
+	var has_second_strike: bool = _current_cat.has_method("has_skill") and bool(_current_cat.call("has_skill", "sk_second_strike"))
 	if fight_lh:
-		var base_lh_dmg: int = max(1, floori(eff_str / 2.0))
-		if is_instance_valid(left_weapon) and left_weapon.attack_bonus > 0:
-			fight_lh.text = "1d%d (+%d)" % [base_lh_dmg, left_weapon.attack_bonus]
+		if is_2h:
+			fight_lh.text = "(2H OCCUPIED)"
+			fight_lh.add_theme_color_override("font_color", COLOR_NEUTRAL)
+		elif is_instance_valid(left_weapon) and left_weapon.is_weapon() and not CombatMath.is_ammo_item(left_weapon):
+			var base_lh_dmg: int = max(1, floori(eff_dex / 2.0))
+			if has_second_strike:
+				fight_lh.text = "1d%d (+%d)" % [base_lh_dmg, left_weapon.attack_bonus]
+				fight_lh.add_theme_color_override("font_color", COLOR_BONUS)
+			else:
+				fight_lh.text = "PASSIVE ONLY"
+				fight_lh.add_theme_color_override("font_color", COLOR_NEUTRAL)
+		elif is_instance_valid(left_weapon) and (left_weapon.defense_bonus > 0 or left_weapon.evasion_bonus > 0):
+			fight_lh.text = "+%d DEF +%d EVA" % [left_weapon.defense_bonus, left_weapon.evasion_bonus]
 			fight_lh.add_theme_color_override("font_color", COLOR_BONUS)
 		else:
+			var base_lh_dmg: int = max(1, floori(eff_dex / 2.0))
 			fight_lh.text = "1d%d" % base_lh_dmg
 			fight_lh.add_theme_color_override("font_color", COLOR_NEUTRAL)
 
@@ -158,13 +177,15 @@ func _update_all_stats() -> void:
 	elif "defense" in _current_cat:
 		base_defense = int(_current_cat.get("defense"))
 	var eq_defense_bonus: int = int(eq_bonuses.get("defense", 0))
+	var eq_evasion_bonus: int = int(eq_bonuses.get("evasion", 0))
 	var total_defense: int = base_defense + eq_defense_bonus
 	if fight_arm:
+		var eva_tag: String = " E+%d" % eq_evasion_bonus if eq_evasion_bonus > 0 else ""
 		if eq_defense_bonus > 0:
-			fight_arm.text = "%d (+%d)" % [total_defense, eq_defense_bonus]
+			fight_arm.text = "%d (+%d)%s" % [total_defense, eq_defense_bonus, eva_tag]
 		else:
-			fight_arm.text = "%d" % total_defense
-		_apply_bonus_color(fight_arm, eq_defense_bonus)
+			fight_arm.text = "%d%s" % [total_defense, eva_tag]
+		_apply_bonus_color(fight_arm, eq_defense_bonus + eq_evasion_bonus)
 
 
 ## Updates attribute labels showing `Total (+Bonus)` or `Total (-Penalty)` with color formatting.
@@ -197,26 +218,34 @@ func _apply_bonus_color(label: Label, diff: int) -> void:
 
 ## Safely computes total equipment bonuses for all attributes and combat metrics
 func _calculate_equipment_bonuses(cat: Resource) -> Dictionary:
-	var bonuses: Dictionary = { "strength": 0, "intelligence": 0, "piety": 0, "vitality": 0, "dexterity": 0, "speed": 0, "personality": 0, "karma": 0, "attack": 0, "defense": 0 }
+	var bonuses: Dictionary = { "strength": 0, "intelligence": 0, "piety": 0, "vitality": 0, "dexterity": 0, "speed": 0, "personality": 0, "karma": 0, "attack": 0, "defense": 0, "evasion": 0 }
 
-	var equipped_items: Array = []
+	var slot_entries: Array[Dictionary] = []
 	if "equipment" in cat and cat.get("equipment") is Dictionary:
-		equipped_items = (cat.get("equipment") as Dictionary).values()
+		var eq_dict: Dictionary = cat.get("equipment") as Dictionary
+		for slot_key_var: Variant in eq_dict.keys():
+			slot_entries.append({ "slot": str(slot_key_var), "item": eq_dict[slot_key_var] })
 	elif "equipped_items" in cat and cat.get("equipped_items") is Array:
-		equipped_items = cat.get("equipped_items") as Array
+		for raw_item: Variant in (cat.get("equipped_items") as Array):
+			slot_entries.append({ "slot": "", "item": raw_item })
 	elif cat.has_method("get_equipped_items"):
 		var raw_list: Variant = cat.call("get_equipped_items")
 		if raw_list is Array:
-			equipped_items = raw_list as Array
+			for raw_item: Variant in (raw_list as Array):
+				slot_entries.append({ "slot": "", "item": raw_item })
 
-	for item_var in equipped_items:
-		var item: ItemData = item_var as ItemData
+	for entry: Dictionary in slot_entries:
+		var slot_key: String = str(entry["slot"])
+		var item: ItemData = entry["item"] as ItemData
 		if not is_instance_valid(item):
 			continue
 
-		bonuses["attack"] += item.attack_bonus
+		var is_offhand_weapon: bool = slot_key == "LEFT_HAND" and item.is_weapon() and not CombatMath.is_ammo_item(item)
+		if not is_offhand_weapon:
+			bonuses["attack"] += item.attack_bonus
 		bonuses["defense"] += item.defense_bonus
 		bonuses["speed"] += item.speed_bonus
+		bonuses["evasion"] += item.evasion_bonus
 
 		var eff_stat: String = str(item.effect_stat).to_lower().strip_edges()
 		var eff_amt: int = int(item.effect_amount)

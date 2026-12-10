@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dn261vpmv2h6o"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_3tj12"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/mana_stim.png" id="1_xg4xj"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_rmp3s"]
 
 [resource]
-script = ExtResource("1_3tj12")
+script = ExtResource("2_rmp3s")
 item_id = "pot_mana_stim"
 item_name = "Mana-Stim"
 description = "Injectable liquid mana. Tastes like ozone."

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_l8iww"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_7ds3a"]
+
+[resource]
+script = ExtResource("2_7ds3a")
+item_id = "acc_ring_iron_might"
+item_name = "Iron Band of Might"
+description = "A forged iron ring that steadies the grip. +2 Strength, +2 Attack."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_l8iww")
+item_type = 5
+equipment_slot = 9
+attack_bonus = 2
+credit_value = 120
+effect_amount = 2.0
+effect_stat = "strength"

@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://p8o4h2oud4v6"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://p8o4h2oud4v6"]
 
-[ext_resource type="PackedScene" uid="uid://ibhe863mm30m" path="res://resources/Enemies/generated/minotaur_pixel.glb" id="1_qdcu6"]
+[ext_resource type="PackedScene" uid="uid://dcsj46x1dkluo" path="res://resources/Enemies/minotaur/minotaur.glb" id="1_qdcu6"]
 [ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_o5s7o"]
 
 [resource]
@@ -8,8 +8,7 @@ script = ExtResource("2_o5s7o")
 enemy_id = "minotaur_base"
 enemy_type = "minotaur"
 enemy_name = "Minotaur"
-model_path = "res://resources/Enemies/generated/minotaur_pixel.glb"
-battle_anim_dir = "res://resources/Enemies/minotaur"
+model_path = "res://resources/Enemies/minotaur/minotaur.glb"
 model_scene = ExtResource("1_qdcu6")
 model_scale = Vector3(1.3, 1.3, 1.3)
 combat_forward_distance = 3.2
@@ -21,6 +20,10 @@ defense = 8
 speed = 9.8
 initiative_speed = 3
 weakness_element = 1
+resist_elements = {
+5: 0.35
+}
+immune_statuses = Array[String](["STUN"])
 can_cast_spells = true
 spell_ids = Array[String](["sk_super_strike"])
 max_mana = 12

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_17kxi"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_xb2q0"]
+
+[resource]
+script = ExtResource("2_xb2q0")
+item_id = "acc_ring_keen_edge"
+item_name = "Keen Eye Ring"
+description = "Etched with targeting lines for swift strikes. +2 Dexterity, +1 Speed, +2 Evasion."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_17kxi")
+item_type = 5
+equipment_slot = 9
+speed_bonus = 1
+evasion_bonus = 2
+credit_value = 130
+effect_amount = 2.0
+effect_stat = "dexterity"

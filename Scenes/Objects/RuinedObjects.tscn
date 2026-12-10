@@ -4,11 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://536wrroe8qd1" path="res://resources/tile_sets/nature/statue_column.glb" id="2_7a6pn"]
 [ext_resource type="PackedScene" uid="uid://c0ld04qlchvlq" path="res://resources/tile_sets/nature/statue_obelisk.glb" id="3_k00c7"]
 [ext_resource type="PackedScene" uid="uid://demr70juh0cua" path="res://resources/tile_sets/nature/statue_ring.glb" id="4_tek8d"]
+[ext_resource type="Script" path="res://Scripts/Environment/ruined_objects.gd" id="5_ruin_script"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lfon0"]
 size = Vector3(0.8815918, 1.4608154, 0.782959)
 
 [node name="RuinedObjects" type="Node3D" unique_id=1347279413]
+script = ExtResource("5_ruin_script")
+ruin_type = 3
 
 [node name="statue_block_model" parent="." unique_id=537203825 instance=ExtResource("1_oddun")]
 visible = false

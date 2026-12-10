@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://sus3oi2lsu3d"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/holo_visor.png" id="1_l3ag8"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_w6u15"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_5m3hl"]
 
 [resource]
-script = ExtResource("1_w6u15")
+script = ExtResource("2_5m3hl")
 item_id = "armor_holo_visor"
 item_name = "Holo-Visor"
 description = "Projects tactical spell-trajectories directly into the retina."

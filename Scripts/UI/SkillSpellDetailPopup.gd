@@ -82,9 +82,19 @@ func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> voi
 				open_detail(res, cat)
 
 
-## False for skills that work on the party's supplies instead of a party member (no target page).
+## False for skills that work on the party's supplies or surroundings instead of a party member (no target page).
 static func needs_target(res: Resource) -> bool:
-	return not (res is SkillData and str((res as SkillData).skill_id) in ["sk_craft_ammo", "sk_flask_brew"])
+	if res is SkillData:
+		var sid: String = str((res as SkillData).skill_id)
+		return not (sid in [
+			"sk_craft_ammo",
+			"sk_flask_brew",
+			"sk_craft_throwable",
+			"sk_alchemy",
+			"sk_lockpicking",
+			"sk_stealth_search",
+		])
+	return true
 
 
 ## Uses the ability right away without showing the popup. The touch character sheet picks the
@@ -93,12 +103,10 @@ func cast_now(res: Resource, cat: CatCharacter, target: CatCharacter) -> void:
 	_active_resource = res
 	_active_cat = cat
 	_selected_target_cat = target
-	if res is SkillData and str((res as SkillData).skill_id) == "sk_craft_ammo":
-		_execute_craft_ammo(res as SkillData)
-	elif res is SkillData and str((res as SkillData).skill_id) == "sk_flask_brew":
-		_execute_flask_brew(res as SkillData)
-	else:
-		_execute_field_ability()
+	if res is SkillData and _try_execute_direct_skill(res as SkillData):
+		_hide_popup()
+		return
+	_execute_field_ability()
 	_hide_popup()
 
 
@@ -199,7 +207,7 @@ func _populate_ability_stats() -> void:
 
 		var is_class_ok: bool = skill.is_class_allowed(char_class_name)
 		var is_race_ok: bool = skill.is_race_allowed(char_race_name)
-		var is_field_castable: bool = skill.skill_type != SkillData.SkillType.COMBAT
+		var is_field_castable: bool = skill.skill_type in [SkillData.SkillType.ENVIRONMENT, SkillData.SkillType.INVENTORY]
 
 		_configure_bottom_bar(is_class_ok and is_race_ok, true, is_field_castable, 1, "[ USE ]")
 
@@ -263,15 +271,8 @@ func _configure_bottom_bar(is_allowed: bool, meets_req: bool, is_field_usable: b
 
 ## Page 2: Target Selection Page
 func _go_to_target_page() -> void:
-	if _active_resource is SkillData:
-		var skill := _active_resource as SkillData
-		var sid: String = str(skill.skill_id)
-		if sid == "sk_craft_ammo":
-			_execute_craft_ammo(skill)
-			return
-		if sid == "sk_flask_brew":
-			_execute_flask_brew(skill)
-			return
+	if _active_resource is SkillData and _try_execute_direct_skill(_active_resource as SkillData):
+		return
 
 	if page_detail:
 		page_detail.hide()
@@ -301,6 +302,8 @@ func _create_target_card(cat: CatCharacter) -> Button:
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var text_val: String = "%s\nHP: %d/%d" % [cat.name.to_upper(), cat.current_hp, cat.max_hp]
+	if cat.has_method("has_persistent_status") and cat.has_persistent_status("eff_poison"):
+		text_val += " [POISON]"
 	btn.text = text_val
 	btn.add_theme_font_size_override("font_size", 11)
 
@@ -337,15 +340,33 @@ func _execute_field_ability() -> void:
 	if _active_resource is SpellData:
 		var spell := _active_resource as SpellData
 		if spell.effect_type == SpellData.EffectType.HEAL:
-			var heal_amount: int = spell.calculate_potency(_active_cat.intelligence if "intelligence" in _active_cat else 10)
+			var stat_key: String = spell.stat_scaling.to_lower() if not spell.stat_scaling.is_empty() else "intelligence"
+			var caster_stat: int = CombatMath.cat_attribute(_active_cat, StringName(stat_key), 10) if is_instance_valid(_active_cat) else 10
+			var rank: int = _active_cat.get_ability_rank(spell.spell_id) if is_instance_valid(_active_cat) and _active_cat.has_method("get_ability_rank") else 1
+			var heal_amount: int = maxi(1, roundi(float(spell.calculate_potency(caster_stat)) * CombatMath.ability_rank_multiplier(rank)))
 			_selected_target_cat.current_hp = min(_selected_target_cat.max_hp, _selected_target_cat.current_hp + heal_amount)
+			if spell.spell_id == "sp_nano_repair" and _selected_target_cat.has_method("cure_persistent_statuses"):
+				var cured_poison: Array[String] = _selected_target_cat.cure_persistent_statuses("ANTIDOTE")
+				if not cured_poison.is_empty():
+					_emit_toast("Cured %s on %s!" % [", ".join(cured_poison), _selected_target_cat.name], false)
+			if spell.spell_id == "sp_stimulant_mist":
+				var mp_gain: int = maxi(1, roundi(float(heal_amount) * 0.5))
+				_selected_target_cat.current_energy = clampi(_selected_target_cat.current_energy + mp_gain, 0, _selected_target_cat.max_energy)
+		elif spell.spell_id == "sp_cleanse" and _selected_target_cat.has_method("cure_persistent_statuses"):
+			var cured: Array[String] = _selected_target_cat.cure_persistent_statuses("CLEANSE")
+			if cured.is_empty():
+				_emit_toast("%s has no ailments to cleanse." % _selected_target_cat.name, false)
+			else:
+				_emit_toast("Cleansed %s from %s!" % [", ".join(cured), _selected_target_cat.name], false)
 
 		if is_instance_valid(AudioManager):
 			AudioManager.play_spell_sound(spell.animation if not spell.animation.is_empty() else spell.spell_name)
 
 	elif _active_resource is SkillData:
 		var skill := _active_resource as SkillData
-		if is_instance_valid(AudioManager):
+		if skill.effect_type == SkillData.EffectType.ENCHANT_EQUIPMENT or skill.skill_id == "sk_enchant_gear":
+			_execute_enchant_gear(skill, _selected_target_cat)
+		elif is_instance_valid(AudioManager):
 			AudioManager.play_skill_sound(skill.skill_name)
 
 	# Determine edge flash color based on element or skill type
@@ -362,9 +383,17 @@ func _execute_field_ability() -> void:
 			"LOCKPICK", "UTILITY", "DEX":
 				flash_color = Color("f1c40f") # Lockpick / Utility (Gold)
 
-	# Emit the edge flash signal
+	# Emit the edge flash + vitals signals so HUD & CharacterSheet stay in sync
 	if is_instance_valid(SignalBus):
 		SignalBus.edge_flash_requested.emit(flash_color, 0.4)
+		if is_instance_valid(GameState) and GameState.current_party != null:
+			var caster_slot: int = GameState.current_party.slots.find(_active_cat)
+			if caster_slot >= 0 and is_instance_valid(_active_cat):
+				SignalBus.character_mana_changed.emit(caster_slot, _active_cat.current_energy, _active_cat.max_energy)
+			var target_slot: int = GameState.current_party.slots.find(_selected_target_cat)
+			if target_slot >= 0 and is_instance_valid(_selected_target_cat):
+				SignalBus.character_health_changed.emit(target_slot, _selected_target_cat.current_hp)
+				SignalBus.character_mana_changed.emit(target_slot, _selected_target_cat.current_energy, _selected_target_cat.max_energy)
 
 	_emit_field_action_log()
 	_hide_popup()
@@ -466,4 +495,209 @@ func _execute_flask_brew(skill: SkillData) -> void:
 		AudioManager.play_skill_sound(skill.skill_name)
 	GameLogger.info("%s crushed %s into gunpowder and brewed %d flasks!" % [
 		_active_cat.name.to_upper() if is_instance_valid(_active_cat) else "MAESTER", gem_name, amount])
+	_hide_popup()
+
+
+func _try_execute_direct_skill(skill: SkillData) -> bool:
+	if not is_instance_valid(skill):
+		return false
+	var sid: String = str(skill.skill_id)
+	match sid:
+		"sk_craft_ammo":
+			_execute_craft_ammo(skill)
+			return true
+		"sk_flask_brew":
+			_execute_flask_brew(skill)
+			return true
+		"sk_craft_throwable":
+			_execute_craft_throwable(skill)
+			return true
+		"sk_alchemy":
+			_execute_alchemy(skill)
+			return true
+		"sk_stealth_search":
+			_execute_stealth_search(skill)
+			return true
+		"sk_lockpicking":
+			_execute_lockpicking(skill)
+			return true
+	return false
+
+
+func _spend_skill_energy(skill: SkillData) -> bool:
+	var cost: int = skill.energy_cost if "energy_cost" in skill else 0
+	if cost <= 0 or not is_instance_valid(_active_cat):
+		return true
+	if _active_cat.current_energy < cost:
+		_emit_toast("%s does not have enough Energy!" % _active_cat.name, true)
+		return false
+	_active_cat.current_energy -= cost
+	if is_instance_valid(SignalBus) and is_instance_valid(GameState) and GameState.current_party != null:
+		var slot: int = GameState.current_party.slots.find(_active_cat)
+		if slot >= 0:
+			SignalBus.character_mana_changed.emit(slot, _active_cat.current_energy, _active_cat.max_energy)
+	return true
+
+
+func _emit_toast(msg: String, is_error: bool) -> void:
+	GameLogger.info(msg)
+	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"show_toast"):
+		SignalBus.show_toast.emit(msg, is_error)
+
+
+func _execute_craft_throwable(skill: SkillData) -> void:
+	if not _spend_skill_energy(skill):
+		return
+	var inv: Inventory = GameState.inventory if is_instance_valid(GameState) else null
+	if not is_instance_valid(inv):
+		return
+	var rank: int = _active_cat.get_ability_rank(skill.skill_id) if is_instance_valid(_active_cat) else 1
+	var item_path: String = "res://Data/Items/Equipment/WeapKunai.tres" if rank >= 2 else "res://Data/Items/Equipment/WeapThrowingKnife.tres"
+	var crafted: ItemData = load(item_path) as ItemData if ResourceLoader.exists(item_path) else null
+	if not is_instance_valid(crafted):
+		return
+	var amount: int = maxi(1, skill.effect_amount) + (rank - 1)
+	if inv.add_item(crafted, amount):
+		if is_instance_valid(AudioManager):
+			AudioManager.play_skill_sound(skill.skill_name)
+		_emit_toast("%s crafted %d x %s!" % [_active_cat.name if is_instance_valid(_active_cat) else "Party", amount, crafted.item_name], false)
+	else:
+		_emit_toast("Inventory full — could not craft %s." % crafted.item_name, true)
+	_hide_popup()
+
+
+func _execute_alchemy(skill: SkillData) -> void:
+	if not _spend_skill_energy(skill):
+		return
+	var inv: Inventory = GameState.inventory if is_instance_valid(GameState) else null
+	if not is_instance_valid(inv):
+		return
+	var rank: int = _active_cat.get_ability_rank(skill.skill_id) if is_instance_valid(_active_cat) else 1
+	var item_path: String = "res://Data/Items/Consumables/PotHp50.tres" if rank >= 3 else "res://Data/Items/Consumables/PotCatnip.tres"
+	var brewed: ItemData = load(item_path) as ItemData if ResourceLoader.exists(item_path) else null
+	if not is_instance_valid(brewed):
+		return
+	var amount: int = maxi(1, skill.effect_amount) + ((rank - 1) / 2)
+	if inv.add_item(brewed, amount):
+		if is_instance_valid(AudioManager):
+			AudioManager.play_skill_sound(skill.skill_name)
+		_emit_toast("%s brewed %d x %s!" % [_active_cat.name if is_instance_valid(_active_cat) else "Alchemist", amount, brewed.item_name], false)
+	else:
+		_emit_toast("Inventory full — could not brew %s." % brewed.item_name, true)
+	_hide_popup()
+
+
+## Permanently imbues a target character's equipped weapon (+ATK) or body armor (+DEF) once.
+## Returns a user-facing result message (empty string on failure).
+static func enchant_character_gear(target_cat: CatCharacter, bonus: int) -> String:
+	if not is_instance_valid(target_cat) or bonus <= 0:
+		return ""
+	for slot_name: String in ["RIGHT_HAND", "BODY", "LEFT_HAND"]:
+		var item: ItemData = target_cat.get_equipped_item(slot_name) as ItemData
+		if not is_instance_valid(item):
+			continue
+		if "(Runed)" in item.item_name:
+			continue
+		if item.item_type not in [ItemData.ItemType.WEAPON, ItemData.ItemType.ARMOR, ItemData.ItemType.EQUIPMENT]:
+			continue
+		if CombatMath.is_ammo_item(item):
+			continue
+		var imbued: ItemData = item.duplicate(true) as ItemData
+		imbued.item_name = "%s (Runed)" % imbued.item_name
+		var stat_text: String = ""
+		if imbued.is_weapon():
+			imbued.attack_bonus += bonus
+			stat_text = "+%d ATK" % bonus
+		else:
+			imbued.defense_bonus += bonus
+			stat_text = "+%d DEF" % bonus
+		target_cat.equipment[slot_name] = imbued
+		target_cat._recalculate_equipment_stats()
+		return "Imbued %s on %s (%s)!" % [imbued.item_name, target_cat.name, stat_text]
+	return ""
+
+
+func _execute_enchant_gear(skill: SkillData, target_cat: CatCharacter) -> void:
+	if not is_instance_valid(target_cat):
+		return
+	var rank: int = _active_cat.get_ability_rank(skill.skill_id) if is_instance_valid(_active_cat) else 1
+	var bonus: int = maxi(1, skill.effect_amount) + (rank - 1)
+	var msg: String = enchant_character_gear(target_cat, bonus)
+	if msg.is_empty():
+		_emit_toast("%s has no un-enchanted weapon or armor equipped." % target_cat.name, true)
+	else:
+		if is_instance_valid(AudioManager):
+			AudioManager.play_skill_sound(skill.skill_name)
+		if is_instance_valid(GameState) and GameState.has_method("save_game"):
+			GameState.save_game()
+		_emit_toast(msg, false)
+
+
+func _execute_stealth_search(skill: SkillData) -> void:
+	if not _spend_skill_energy(skill):
+		return
+	var rank: int = _active_cat.get_ability_rank(skill.skill_id) if is_instance_valid(_active_cat) else 1
+	var stealth_duration: float = 25.0 + float(rank) * 5.0
+	if is_instance_valid(GameState) and GameState.has_method("lock_encounters"):
+		GameState.lock_encounters(stealth_duration)
+
+	var found: Array[String] = []
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if is_instance_valid(player) and "current_grid_pos" in player:
+		var p_cell: Vector2i = player.get("current_grid_pos") as Vector2i
+		for wall_node: Node in get_tree().get_nodes_in_group(&"secret_walls"):
+			if is_instance_valid(wall_node) and not bool(wall_node.get("is_revealed")) and wall_node.has_method("get_grid_pos") and wall_node.has_method("reveal"):
+				var w_cell: Vector2i = wall_node.call("get_grid_pos") as Vector2i
+				if absi(w_cell.x - p_cell.x) + absi(w_cell.y - p_cell.y) <= 3:
+					if bool(wall_node.call("reveal")):
+						found.append("Secret Passage")
+		for obj: Node in get_tree().get_nodes_in_group(&"dungeon_interactables"):
+			if is_instance_valid(obj) and obj.has_method("get_grid_pos"):
+				var o_cell: Vector2i = obj.call("get_grid_pos") as Vector2i
+				var dist: int = absi(o_cell.x - p_cell.x) + absi(o_cell.y - p_cell.y)
+				if dist <= 4:
+					var label: String = str(obj.get("object_id")).capitalize() if "object_id" in obj else obj.name
+					found.append("%s (%d tiles)" % [label, dist])
+
+	if is_instance_valid(AudioManager):
+		AudioManager.play_skill_sound(skill.skill_name)
+	var scan_summary: String = (" Detected: " + ", ".join(found)) if not found.is_empty() else " No hidden objects nearby."
+	_emit_toast("Silent Scan active (%ds stealth).%s" % [int(stealth_duration), scan_summary], false)
+	_hide_popup()
+
+
+func _execute_lockpicking(skill: SkillData) -> void:
+	if not _spend_skill_energy(skill):
+		return
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	var target_obj: Node = null
+	if is_instance_valid(player) and "current_grid_pos" in player:
+		var p_cell: Vector2i = player.get("current_grid_pos") as Vector2i
+		for obj: Node in get_tree().get_nodes_in_group(&"dungeon_interactables"):
+			if not is_instance_valid(obj) or not ("is_locked" in obj) or not bool(obj.get("is_locked")):
+				continue
+			if obj.has_method("get_grid_pos"):
+				var o_cell: Vector2i = obj.call("get_grid_pos") as Vector2i
+				if absi(o_cell.x - p_cell.x) + absi(o_cell.y - p_cell.y) <= 2:
+					target_obj = obj
+					break
+
+	if not is_instance_valid(target_obj):
+		_emit_toast("No locked door or chest within reach.", true)
+		_hide_popup()
+		return
+
+	var rank: int = _active_cat.get_ability_rank(skill.skill_id) if is_instance_valid(_active_cat) else 1
+	var dex: int = CombatMath.cat_attribute(_active_cat, &"dexterity", 10) if is_instance_valid(_active_cat) else 10
+	var chance: int = clampi(skill.accuracy + (dex - 10) * 2 + (rank - 1) * 5, 25, 100)
+	if is_instance_valid(AudioManager):
+		AudioManager.play_skill_sound(skill.skill_name)
+	if randi_range(1, 100) <= chance:
+		if target_obj.has_method("unlock"):
+			target_obj.call("unlock")
+		else:
+			target_obj.set("is_locked", false)
+		_emit_toast("%s picked the lock!" % (_active_cat.name if is_instance_valid(_active_cat) else "Party"), false)
+	else:
+		_emit_toast("%s failed to pick the lock (%d%% chance)." % [_active_cat.name if is_instance_valid(_active_cat) else "Party", chance], true)
 	_hide_popup()

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_fs5ji"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_sjg60"]
+
+[resource]
+script = ExtResource("2_sjg60")
+item_id = "acc_ring_vitality"
+item_name = "Ring of Vitality"
+description = "A warm amber-set band that fortifies the wearer's stamina. +10% Max HP."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_fs5ji")
+item_type = 5
+equipment_slot = 9
+credit_value = 125
+effect_amount = 10.0
+effect_stat = "max_hp_pct"

@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://b2td4prin1aqa"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/ignis_blade.png" id="1_af44r"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_j5e08"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_sm4e8"]
 
 [resource]
-script = ExtResource("1_j5e08")
+script = ExtResource("2_sm4e8")
 item_id = "weap_ignis_blade"
 item_name = "Ignis Monomolecular Sword"
 description = "A molecule-thin blade that constantly bursts into magical flames."

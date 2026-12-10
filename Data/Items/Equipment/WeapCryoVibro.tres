@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bg3j6c2kdd7ii"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_6lbil"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/cryo_vibro.png" id="1_w2fo3"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_rfhnx"]
 
 [resource]
-script = ExtResource("1_6lbil")
+script = ExtResource("2_rfhnx")
 item_id = "weap_cryo_vibro"
 item_name = "Cryo-Vibroblade"
 description = "High-frequency oscillations paired with a localized absolute-zero enchantment."

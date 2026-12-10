@@ -1,4 +1,4 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/ShopMenu.gd" id="1_shop"]
 
@@ -9,6 +9,14 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0, 0.78431374, 0.654902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_detail"]
+bg_color = Color(0.05, 0.095, 0.12, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.55, 0.48, 0.7)
 
 [node name="ShopMenu" type="CanvasLayer"]
 layer = 85
@@ -30,8 +38,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.04, 0.82)
 mouse_filter = 2
+color = Color(0.02, 0.03, 0.04, 0.82)
 
 [node name="Frame" type="PanelContainer" parent="OverlayPanel"]
 layout_mode = 1
@@ -40,10 +48,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -220.0
-offset_right = 280.0
-offset_bottom = 220.0
+offset_left = -340.0
+offset_top = -255.0
+offset_right = 340.0
+offset_bottom = 255.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
@@ -57,7 +65,7 @@ theme_override_constants/margin_bottom = 12
 
 [node name="VBox" type="VBoxContainer" parent="OverlayPanel/Frame/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="OverlayPanel/Frame/Margin/VBox"]
 layout_mode = 2
@@ -68,14 +76,21 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0, 1, 0.78431374, 1)
 theme_override_font_sizes/font_size = 20
-text = "QUARTERMASTER"
+text = "VENDING MACHINE"
 
 [node name="GoldLabel" type="Label" parent="OverlayPanel/Frame/Margin/VBox/Header"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
 theme_override_font_sizes/font_size = 18
-text = "₡ 0"
+text = "GOLD: 0 G"
+
+[node name="SubtitleLabel" type="Label" parent="OverlayPanel/Frame/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+text = "Select an item to dispense."
 
 [node name="Tabs" type="HBoxContainer" parent="OverlayPanel/Frame/Margin/VBox"]
 layout_mode = 2
@@ -93,7 +108,7 @@ text = "[ SELL ]"
 
 [node name="BuyScroll" type="ScrollContainer" parent="OverlayPanel/Frame/Margin/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 280)
+custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -106,7 +121,7 @@ theme_override_constants/separation = 6
 [node name="SellScroll" type="ScrollContainer" parent="OverlayPanel/Frame/Margin/VBox"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(0, 280)
+custom_minimum_size = Vector2(0, 260)
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -115,6 +130,71 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
+
+[node name="DetailPanel" type="PanelContainer" parent="OverlayPanel/Frame/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 74)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_detail")
+
+[node name="DetailMargin" type="MarginContainer" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="DetailHBox" type="HBoxContainer" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="DetailIcon" type="TextureRect" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox"]
+unique_name_in_owner = true
+texture_filter = 1
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailTextVBox" type="VBoxContainer" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="DetailHeader" type="HBoxContainer" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox/DetailTextVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailName" type="Label" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox/DetailTextVBox/DetailHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 1, 0.78431374, 1)
+theme_override_font_sizes/font_size = 14
+text = "Select an item"
+
+[node name="DetailStats" type="Label" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox/DetailTextVBox/DetailHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+
+[node name="DetailOwned" type="Label" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox/DetailTextVBox/DetailHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.78, 0.74, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+
+[node name="DetailDesc" type="Label" parent="OverlayPanel/Frame/Margin/VBox/DetailPanel/DetailMargin/DetailHBox/DetailTextVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.92, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "Hover or select an item to inspect its details."
+autowrap_mode = 3
 
 [node name="CloseButton" type="Button" parent="OverlayPanel/Frame/Margin/VBox"]
 unique_name_in_owner = true

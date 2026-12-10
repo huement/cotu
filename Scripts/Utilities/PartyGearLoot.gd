@@ -8,8 +8,32 @@ extends RefCounted
 const CSV_PATH: String = "res://Data/basic_items.csv"
 const EQUIP_DIR: String = "res://Data/Items/Equipment/"
 
+const LOW_LEVEL_RING_PATHS: Array[String] = [
+	"res://Data/Items/Equipment/AccRingIronMight.tres",
+	"res://Data/Items/Equipment/AccRingKeenEdge.tres",
+	"res://Data/Items/Equipment/AccRingIronclad.tres",
+	"res://Data/Items/Equipment/AccRingArcanist.tres",
+	"res://Data/Items/Equipment/AccRingDevotion.tres",
+	"res://Data/Items/Equipment/AccRingSpellweave.tres",
+	"res://Data/Items/Equipment/AccRingVitality.tres",
+	"res://Data/Items/Equipment/AccRingEnergy.tres",
+	"res://Data/Items/Equipment/AccRingHarmony.tres",
+]
+
 ## Cache key "{class}|{tier}|armor|weapons" -> Array[String] of .tres paths
 static var _pool_cache: Dictionary = {}
+
+
+## Rolls a single random low-level accessory ring (fighter, caster, or vitals %).
+static func roll_low_level_ring() -> ItemData:
+	var valid_paths: Array[String] = []
+	for path: String in LOW_LEVEL_RING_PATHS:
+		if ResourceLoader.exists(path):
+			valid_paths.append(path)
+	if valid_paths.is_empty():
+		return null
+	var chosen: ItemData = load(valid_paths.pick_random()) as ItemData
+	return chosen.duplicate() as ItemData if is_instance_valid(chosen) else null
 
 
 ## Active profession names for every filled party slot (duplicates kept).

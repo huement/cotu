@@ -235,8 +235,10 @@ func _input(event: InputEvent) -> void:
 
 	# Rotations remain on discrete button presses
 	if event.is_action_pressed("turn_left"):
+		_emit_predicted_turn(90.0)
 		grid_movement.try_turn(self, 90.0)
 	elif event.is_action_pressed("turn_right"):
+		_emit_predicted_turn(-90.0)
 		grid_movement.try_turn(self, -90.0)
 
 
@@ -255,6 +257,7 @@ func _process(delta: float) -> void:
 				
 				if is_instance_valid(AudioManager) and AudioManager.has_method("play_turn_around_sound"):
 					AudioManager.play_turn_around_sound()
+				_emit_predicted_turn(180.0)
 				grid_movement.try_turn(self, 180.0)
 	# -------------------------------------------------------------------------
 
@@ -370,6 +373,8 @@ func _execute_grid_step(input_direction: Vector3) -> void:
 	current_grid_pos = target_grid_pos
 	_apply_canonical_transform()
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 
 	if is_instance_valid(SignalBus):
 		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
@@ -402,6 +407,8 @@ func _execute_grid_rotation(angle_offset: float) -> void:
 			current_facing = Facing.EAST
 
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 
 
 func _apply_canonical_transform() -> void:
@@ -563,6 +570,9 @@ func _on_grid_step_completed(grid_3d: Vector3i = Vector3i.ZERO) -> void:
 	# 2. Check nearby enemy distance and evaluate proximity alerts
 	_check_enemy_proximity()
 
+	if is_instance_valid(GameState) and GameState.has_method(&"tick_persistent_statuses_on_step"):
+		GameState.tick_persistent_statuses_on_step()
+
 	if _is_enemy_adjacent():
 		GameLogger.combat("_is_enemy_adjacent")
 		SignalBus.edge_flash_requested.emit(Color(1.0, 0.15, 0.15), 0.35)
@@ -573,6 +583,24 @@ func _on_step_completed(target_grid_pos: Vector3i) -> void:
 	var surface_type: String = _get_surface_type_at_position(target_grid_pos)
 	GameLogger.info("_on_step_completed surface_type: " + surface_type	)
 	AudioManager.play_walking_sound(map_type, surface_type)
+
+
+func _emit_predicted_turn(angle_offset: float) -> void:
+	if not is_instance_valid(grid_movement) or grid_movement.is_moving:
+		return
+	var predicted_angle: int = roundi(wrapf(rotation_degrees.y + angle_offset, 0.0, 360.0))
+	var predicted_facing: String = "NORTH"
+	match predicted_angle:
+		0, 360:
+			predicted_facing = "NORTH"
+		90:
+			predicted_facing = "WEST"
+		180:
+			predicted_facing = "SOUTH"
+		270:
+			predicted_facing = "EAST"
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), predicted_facing)
 
 
 func _on_component_turn_completed(_direction: Vector3) -> void:
@@ -586,6 +614,8 @@ func _on_component_turn_completed(_direction: Vector3) -> void:
 			current_facing = Facing.SOUTH
 		270:
 			current_facing = Facing.EAST
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 
 
 ## Queries MapManager and 3D physics for an interactable object in the facing tile or current tile
@@ -603,11 +633,13 @@ func _try_interact_facing_tile() -> bool:
 		var interactable: Object = map_mgr.get_interactable_at_grid_pos(target_3d)
 		if is_instance_valid(interactable):
 			if interactable.has_method(&"interact"):
-				interactable.call("interact", self)
-				return true
+				var res_a: Variant = interactable.call("interact", self)
+				if typeof(res_a) != TYPE_BOOL or bool(res_a):
+					return true
 			elif interactable.has_method(&"inspect"):
-				interactable.call("inspect", self)
-				return true
+				var res_b: Variant = interactable.call("inspect", self)
+				if typeof(res_b) != TYPE_BOOL or bool(res_b):
+					return true
 
 	# 2. Check 3D Physics Volume in facing cell (detects placed 3D objects like Windmill & Masoleum)
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
@@ -629,11 +661,13 @@ func _try_interact_facing_tile() -> bool:
 				var candidate: Node = collider as Node
 				while is_instance_valid(candidate) and candidate != get_tree().current_scene:
 					if candidate.has_method(&"interact"):
-						candidate.call("interact", self)
-						return true
+						var res_c: Variant = candidate.call("interact", self)
+						if typeof(res_c) != TYPE_BOOL or bool(res_c):
+							return true
 					elif candidate.has_method(&"inspect"):
-						candidate.call("inspect", self)
-						return true
+						var res_d: Variant = candidate.call("inspect", self)
+						if typeof(res_d) != TYPE_BOOL or bool(res_d):
+							return true
 					candidate = candidate.get_parent()
 
 	# 3. Fallback check: Current standing cell
@@ -642,11 +676,13 @@ func _try_interact_facing_tile() -> bool:
 		var interactable: Object = map_mgr.get_interactable_at_grid_pos(current_3d)
 		if is_instance_valid(interactable):
 			if interactable.has_method(&"interact"):
-				interactable.call("interact", self)
-				return true
+				var res_e: Variant = interactable.call("interact", self)
+				if typeof(res_e) != TYPE_BOOL or bool(res_e):
+					return true
 			elif interactable.has_method(&"inspect"):
-				interactable.call("inspect", self)
-				return true
+				var res_f: Variant = interactable.call("inspect", self)
+				if typeof(res_f) != TYPE_BOOL or bool(res_f):
+					return true
 
 	return false
 
@@ -807,6 +843,8 @@ func teleport_to(world_pos: Vector3, look_at_world: Vector3 = Vector3.INF) -> vo
 		if Vector2(dir.x, dir.z).length_squared() > 0.0001:
 			current_facing = _angle_to_facing(rad_to_deg(atan2(-dir.x, -dir.z)))
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 	_apply_canonical_transform()
 	var grid_comp: Node = get_node_or_null("%GridMovementComponent")
 	if is_instance_valid(grid_comp) and "current_grid_pos" in grid_comp:
@@ -820,6 +858,8 @@ func move_to_marker(marker: Node3D) -> void:
 	current_grid_pos = _world_to_cell(marker.global_position)
 	current_facing = _angle_to_facing(marker.global_rotation_degrees.y)
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 	_apply_canonical_transform()
 
 
@@ -835,6 +875,8 @@ func restore_location(cell: Vector2i, facing_name: String) -> void:
 		_:
 			current_facing = Facing.NORTH
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 	_apply_canonical_transform()
 	var grid_comp: Node = get_node_or_null("%GridMovementComponent")
 	if is_instance_valid(grid_comp) and "current_grid_pos" in grid_comp:
@@ -852,6 +894,8 @@ func get_facing_name() -> String:
 func enter_battle_view(world_pos: Vector3, yaw_radians: float) -> void:
 	battle_position_override = true
 	is_moving = false
+	if is_instance_valid(SignalBus):
+		SignalBus.party_moved.emit(Vector3i(current_grid_pos.x, 0, current_grid_pos.y), _get_cardinal_string())
 	global_position = world_pos
 	rotation = Vector3(0.0, yaw_radians, 0.0)
 

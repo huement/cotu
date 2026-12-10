@@ -1,0 +1,26 @@
+In battle
+----------
+- remove change row button from battle hud. they can only change rows after battle. make in battle changes automatic, 1 person must always be in front row. if all your front rows die, the first backrow moves up. 
+- main menu button doesnt work
+
+
+out of battle
+----------
+- no poison indicator unless you go to the menu
+- need more icons, wooden staff has word icon
+
+- something is wrong with the "big_timber.gd" trees, the trunk doesnt connect to the top part (leaves).
+	- Detailed Dark
+	- Oak Fall
+	- Oak Dark
+	- Plateau Dark
+
+- make the "big_bushes.gd" pixel art
+
+- RuinedObjects.tscn does not allow selecting alternate models. its supposed to work like "bigTimber" or "bigShrooms" where you can toggle the model. THe models are available but the script to togggle them is missing. 
+	- when allowing toggle between block / column / obelisk / ring ALSO add an optional way to include some text and make it searchable. so i can "inspect it" for info. 
+
+
+Spells
+- nano repair should cure poison. or some kinda spells cures poison.
+

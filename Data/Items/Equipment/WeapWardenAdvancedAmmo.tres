@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ciobre31407n3"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_dk2as"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/ammo.png" id="1_r0xoj"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_0wqve"]
 
 [resource]
-script = ExtResource("1_dk2as")
+script = ExtResource("2_0wqve")
 item_id = "weap_warden_advanced_ammo"
 item_name = "Plasma Bolts"
 description = "Ammunition for the Warden."
@@ -13,6 +13,7 @@ icon = ExtResource("1_r0xoj")
 item_type = 1
 equipment_slot = 5
 weapon_type = 3
+reach = "L"
 attack_bonus = 9
 credit_value = 35
 is_consumable = true

@@ -30,6 +30,7 @@ const TEST_PARTY_REVIVE_POTIONS: int = 5
 const STARTER_BONUS_ITEMS: Array[String] = [
 	"res://Data/Items/Equipment/WeapKatIronBroadsword.tres",
 	"res://Data/Items/Equipment/WeapKatIronBroadsword.tres",
+	"res://Data/Items/Consumables/ItemCampKit.tres",
 ]
 
 var current_mode: Mode = Mode.EXPLORING:
@@ -82,6 +83,7 @@ var save_slot: int = 1
 var active_character_index: int = 0
 var post_combat_immunity_timer: float = 0.0
 var encounter_lock_timer: float = 0.0
+var _poison_step_counter: int = 0
 
 ## Seconds after ANY battle ends before another can start (also covers fleeing and defeat).
 const POST_BATTLE_COOLDOWN: float = 5.0
@@ -299,10 +301,15 @@ func _apply_test_party_loadout() -> void:
 			var cat: CatCharacter = member as CatCharacter
 			if cat == null or not cat.can_equip_item(weapon):
 				continue
-			var replaced: ItemData = cat.get_equipped_item(slot) as ItemData
+			var conflict_slots: Array[String] = cat.get_conflicting_slots(slot, weapon)
+			var replaced_items: Array[ItemData] = []
+			for c_slot: String in conflict_slots:
+				var prev: ItemData = cat.get_equipped_item(c_slot) as ItemData
+				if prev != null:
+					replaced_items.append(prev)
 			if cat.equip_item(slot, weapon.duplicate(true)):
-				if replaced != null:
-					inventory.add_item(replaced, 1)
+				for prev_item: ItemData in replaced_items:
+					inventory.add_item(prev_item, 1)
 				cat.equipment_changed.emit()
 	var revive: ItemData = load(TEST_PARTY_REVIVE_PATH) as ItemData
 	if revive != null and TEST_PARTY_REVIVE_POTIONS > 0:
@@ -743,13 +750,19 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 	var recover_fraction: float = clampf((delta_hours / 8.0) * camp_bonus, 0.1, 1.0)
 	var party_slots: Array = current_party.slots
 
+	var cured_any_ailment: bool = false
 	for i in range(party_slots.size()):
 		var cat: CatCharacter = party_slots[i] as CatCharacter
 		if is_instance_valid(cat) and cat.current_hp > 0:
+			if cat.max_energy <= 0 and cat.has_method(&"_calculate_vitals"):
+				cat._calculate_vitals()
 			var hp_gain: int = maxi(1, roundi(float(cat.max_hp) * recover_fraction))
 			cat.heal(hp_gain)
 			var mp_gain: int = maxi(1, roundi(float(cat.max_energy) * recover_fraction))
-			cat.current_energy = mini(cat.max_energy, cat.current_energy + mp_gain)
+			cat.current_energy = clampi(cat.current_energy + mp_gain, 0, cat.max_energy)
+			if not cat.persistent_statuses.is_empty():
+				cat.clear_persistent_statuses()
+				cured_any_ailment = true
 
 			# Broadcast live HUD updates
 			if sb:
@@ -774,11 +787,51 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 	if sb and sb.has_signal("show_toast"):
 		var pct: int = roundi(recover_fraction * 100.0)
 		var toast_msg: String = "Rested for %d hours (%d%% HP & Energy recovered)." % [hours, pct]
+		if cured_any_ailment:
+			toast_msg += " Status ailments cleared."
 		if burned_out_temp_camp:
 			toast_msg += " Your makeshift campfire burns down."
 		sb.show_toast.emit(toast_msg, false)
 
 	save_game()
+
+
+## Called on each exploration grid step: every 3 steps, poisoned living party members take tick damage (down to min 1 HP).
+func tick_persistent_statuses_on_step() -> void:
+	if current_party == null:
+		return
+	_poison_step_counter += 1
+	if _poison_step_counter < 3:
+		return
+	_poison_step_counter = 0
+
+	var sb: Node = get_tree().root.get_node_or_null("SignalBus")
+	var any_ticked: bool = false
+	for i: int in range(current_party.slots.size()):
+		var cat: CatCharacter = current_party.slots[i] as CatCharacter
+		if not is_instance_valid(cat) or cat.current_hp <= 1:
+			continue
+		var tick_dmg: int = 0
+		if cat.has_persistent_status("eff_poison_3"):
+			tick_dmg = 3
+		elif cat.has_persistent_status("eff_poison_2"):
+			tick_dmg = 2
+		elif cat.has_persistent_status("eff_poison"):
+			tick_dmg = 1
+		if tick_dmg <= 0:
+			continue
+		var actual: int = mini(tick_dmg, cat.current_hp - 1)
+		if actual <= 0:
+			continue
+		cat.take_damage(actual)
+		any_ticked = true
+		if is_instance_valid(sb):
+			if sb.has_signal(&"character_health_changed"):
+				sb.character_health_changed.emit(i, cat.current_hp)
+			if sb.has_signal(&"show_toast"):
+				sb.show_toast.emit("%s suffers %d poison damage!" % [cat.name, actual], true)
+	if any_ticked and is_instance_valid(sb) and sb.has_signal(&"edge_flash_requested"):
+		sb.edge_flash_requested.emit(Color(0.2, 0.9, 0.25, 0.65), 0.35)
 
 
 ## -------------------- ENVIRONMENT STUFF --------------------

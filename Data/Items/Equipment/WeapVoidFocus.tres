@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://xu1y07anvcwj"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_2lhue"]
 [ext_resource type="Texture2D" path="res://ui/icons/items/void_focus.png" id="1_ix07a"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_ik1cr"]
 
 [resource]
-script = ExtResource("1_2lhue")
+script = ExtResource("2_ik1cr")
 item_id = "weap_void_focus"
 item_name = "Void-Tether Focus"
 description = "A dark matter sphere that channels devastating sorcery."
@@ -13,6 +13,7 @@ icon = ExtResource("1_ix07a")
 item_type = 1
 target_type = 2
 equipment_slot = 5
+reach = "L"
 attack_bonus = 25
 credit_value = 1200
 effects = "Amplify"

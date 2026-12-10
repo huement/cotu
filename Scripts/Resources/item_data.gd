@@ -82,9 +82,12 @@ enum ElementalBase {
 @export_group("Equipment & Combat Specifications")
 @export var equipment_slot: EquipmentSlot = EquipmentSlot.NONE
 @export var weapon_type: WeaponType = WeaponType.NONE
+## Weapon reach: S = short melee (front->front), M = extended (lances/staves: back->front & front->back), L = long/ranged (any row).
+@export_enum("S", "M", "L") var reach: String = "S"
 @export var attack_bonus: int = 0
 @export var defense_bonus: int = 0
 @export var speed_bonus: int = 0
+@export var evasion_bonus: int = 0
 @export var credit_value: int = 0
 @export var max_durability: int = 100
 @export var current_durability: int = 100
@@ -167,6 +170,16 @@ func get_battle_target_type() -> TargetType:
 	if is_throwable and target_type != TargetType.ALL_ENEMIES:
 		return TargetType.SINGLE_ENEMY
 	return target_type
+
+
+## True when this item occupies both hands (stored in RIGHT_HAND, blocks LEFT_HAND).
+func is_two_handed() -> bool:
+	return equipment_slot == EquipmentSlot.BOTH_HANDS
+
+
+## True when this item is a weapon (explicit weapon_type or ItemType.WEAPON).
+func is_weapon() -> bool:
+	return weapon_type != WeaponType.NONE or item_type == ItemType.WEAPON
 
 
 ## Base power of a thrown item (before STR / defence): attack_bonus, else effect_amount, else 1.

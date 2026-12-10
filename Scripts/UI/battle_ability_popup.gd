@@ -223,6 +223,8 @@ func _is_ability_allowed_for_character(ability_res: Resource, cat: CatCharacter)
 
 	if ability_res is SkillData:
 		var skill := ability_res as SkillData
+		if skill.skill_type == SkillData.SkillType.PASSIVE:
+			return false
 		var is_class_ok: bool = skill.is_class_allowed(char_class_name) if skill.has_method("is_class_allowed") else true
 		var is_race_ok: bool = skill.is_race_allowed(char_race_name) if skill.has_method("is_race_allowed") else true
 		var req_level: int = int(skill.get("requirement")) if "requirement" in skill else 1

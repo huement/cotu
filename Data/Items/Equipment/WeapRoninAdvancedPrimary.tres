@@ -1,18 +1,18 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dx3iqnawpi44y"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_2hg4t"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_6iu1w"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/katana.png" id="1_2hg4t"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_3yrr8"]
 
 [resource]
-script = ExtResource("1_6iu1w")
+script = ExtResource("2_3yrr8")
 item_id = "weap_ronin_advanced_primary"
 item_name = "Mono-Katana"
 description = "Advanced primary weapon for the Ronin."
-icon_path = "res://ui/icons/items/weapon.png"
+icon_path = "res://ui/icons/items/katana.png"
 icon = ExtResource("1_2hg4t")
 item_type = 1
 equipment_slot = 8
 weapon_type = 1
-attack_bonus = 18
+attack_bonus = 26
 credit_value = 350
 swing_anim = "katana_swing"

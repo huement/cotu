@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://ddq8d660onfxk"]
 
 [ext_resource type="Texture2D" path="res://ui/icons/items/dagger.png" id="1_du6oa"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_seg27"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_ql3mc"]
 
 [resource]
-script = ExtResource("1_seg27")
+script = ExtResource("2_ql3mc")
 item_id = "weap_shade_regular_offhand"
 item_name = "Steel Parrying Dagger"
 description = "Offhand weapon for the Shade."
@@ -16,4 +16,6 @@ weapon_type = 1
 attack_bonus = 6
 defense_bonus = 1
 speed_bonus = 1
+evasion_bonus = 5
 credit_value = 60
+swing_anim = "dagger_swing"

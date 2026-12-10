@@ -1,18 +1,19 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://56gtrchejtkw"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_28c8o"]
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_m81q4"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/lute.png" id="1_m81q4"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_jbyig"]
 
 [resource]
-script = ExtResource("1_28c8o")
+script = ExtResource("2_jbyig")
 item_id = "weap_echo_regular_primary"
 item_name = "Lute"
 description = "Regular primary weapon for the Echo."
-icon_path = "res://ui/icons/items/weapon.png"
+icon_path = "res://ui/icons/items/lute.png"
 icon = ExtResource("1_m81q4")
 item_type = 1
 equipment_slot = 8
 weapon_type = 2
-attack_bonus = 8
+reach = "L"
+attack_bonus = 11
 credit_value = 80
 swing_anim = "lute_swing"

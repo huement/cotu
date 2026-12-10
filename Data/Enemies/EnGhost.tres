@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://dtllye1aoin33"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dtllye1aoin33"]
 
-[ext_resource type="PackedScene" uid="uid://cxtuxauq6u7qk" path="res://resources/Enemies/ghost.glb" id="1_xfoff"]
-[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_m77h0"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/ghost.glb" id="1_xfoff"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_m77h0"]
 
 [resource]
 script = ExtResource("2_m77h0")
@@ -21,6 +21,10 @@ defense = 7
 speed = 13.9
 initiative_speed = 17
 weakness_element = 2
+resist_elements = {
+5: 0.5
+}
+immune_statuses = Array[String](["POISON"])
 attack_element = 1
 can_cast_spells = true
 spell_ids = Array[String](["sp_plasma_dart"])

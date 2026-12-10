@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/shield.png" id="1_vn37u"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_5xgqy"]
+
+[resource]
+script = ExtResource("2_5xgqy")
+item_id = "armor_shield_buckler"
+item_name = "Buckler"
+description = "A light agile buckler that improves defense and evasion without slowing you down."
+icon_path = "res://ui/icons/items/shield.png"
+icon = ExtResource("1_vn37u")
+item_type = 2
+equipment_slot = 5
+defense_bonus = 3
+evasion_bonus = 6
+credit_value = 55

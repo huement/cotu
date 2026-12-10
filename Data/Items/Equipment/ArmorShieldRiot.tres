@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/shield.png" id="1_8vmnu"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_hk5nw"]
+
+[resource]
+script = ExtResource("2_hk5nw")
+item_id = "armor_shield_riot"
+item_name = "Riot Shield"
+description = "A reinforced ballistic riot shield offering heavy protection and deflection."
+icon_path = "res://ui/icons/items/shield.png"
+icon = ExtResource("1_8vmnu")
+item_type = 2
+equipment_slot = 5
+defense_bonus = 11
+speed_bonus = -2
+evasion_bonus = 6
+credit_value = 320

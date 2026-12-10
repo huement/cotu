@@ -40,10 +40,12 @@ signal party_flee_attempted(success: bool)
 signal enemy_attack_started(enemy_id: String)
 signal enemy_special_attack_started(enemy_id: String)
 signal enemy_damaged_visual(enemy_id: String, damage: int)
+signal enemy_charging_changed(enemy_id: String, is_charging: bool, attack_label: String)
 
 # Vitals & Visual FX
 signal character_health_changed(target_slot: int, current_hp: int)
 signal character_mana_changed(target_slot: int, current_mana: int, max_mana: int)
+signal character_status_changed(character: Resource)
 signal enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int)
 signal chevron_flash_requested(is_player_hit: bool)
 signal character_damage_flash_requested(target_slot: int, intensity: float, duration: float)

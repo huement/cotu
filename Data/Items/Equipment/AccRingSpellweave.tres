@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_4bfcx"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_pw3jw"]
+
+[resource]
+script = ExtResource("2_pw3jw")
+item_id = "acc_ring_spellweave"
+item_name = "Spellweave Ring"
+description = "A glowing conduit ring that amplifies channeled spells. +10% Spell Power, +1 Speed, Magic Up I."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_4bfcx")
+item_type = 5
+equipment_slot = 9
+defense_bonus = 1
+speed_bonus = 1
+credit_value = 160
+effects = "Amplify"
+effect_amount = 1.1
+effect_element = 1
+granted_status_effects = Array[String](["eff_magic_up_1"])

@@ -1,17 +1,21 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://twu2x3ywf6e2"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_kp3n6"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_ty6wa"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/holo_staff.png" id="1_kp3n6"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_mcd4q"]
 
 [resource]
-script = ExtResource("1_ty6wa")
+script = ExtResource("2_mcd4q")
 item_id = "weap_soulwright_advanced_primary"
 item_name = "Consecrated Staff"
-description = "Advanced primary weapon for the Soulwright."
-icon_path = "res://ui/icons/items/weapon.png"
+description = "Advanced primary staff for the Soulwright (+30% spell power)."
+icon_path = "res://ui/icons/items/holo_staff.png"
 icon = ExtResource("1_kp3n6")
 item_type = 1
 equipment_slot = 8
 weapon_type = 2
-attack_bonus = 18
+reach = "M"
+attack_bonus = 22
 credit_value = 350
+effects = "Amplify"
+effect_amount = 1.3
+effect_element = 1

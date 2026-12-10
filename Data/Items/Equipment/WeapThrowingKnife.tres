@@ -1,18 +1,19 @@
 [gd_resource type="Resource" script_class="ItemData" format=3]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/ammo.png" id="1_3pau0"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_q2non"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/throwing_knife.png" id="1_3pau0"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_7k35c"]
 
 [resource]
-script = ExtResource("1_q2non")
+script = ExtResource("2_7k35c")
 item_id = "weap_throwing_knife"
 item_name = "Throwing Knife"
 description = "A balanced steel knife made for throwing."
-icon_path = "res://ui/icons/items/ammo.png"
+icon_path = "res://ui/icons/items/throwing_knife.png"
 icon = ExtResource("1_3pau0")
 item_type = 1
 target_type = 2
 weapon_type = 3
+reach = "L"
 attack_bonus = 6
 credit_value = 12
 is_consumable = true

@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3 uid="uid://bwdxpphry601f"]
+[gd_scene load_steps=35 format=3 uid="uid://bwdxpphry601f"]
 
 [ext_resource type="MeshLibrary" uid="uid://w6j6ksydupt" path="res://resources/mesh_library/knature_mesh_library.tres" id="1_v8io7"]
 [ext_resource type="MeshLibrary" uid="uid://314njkh1wc56" path="res://resources/mesh_library/forestwall_mesh_library.tres" id="2_gnjea"]
@@ -28,6 +28,8 @@
 [ext_resource type="Material" uid="uid://bjbofmwkwtk0u" path="res://resources/Environment/pixel_sky_cloudy.tres" id="90_pixelsky"]
 [ext_resource type="PackedScene" uid="uid://dwuewtnrvx4qm" path="res://Scenes/Enemies/Malviathan.tscn" id="91_malvi"]
 [ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_marsh.tres" id="fog_cfg_1"]
 
 [sub_resource type="Sky" id="Sky_f7xvt"]
 sky_material = ExtResource("90_pixelsky")
@@ -310,3 +312,7 @@ snap_to_floor_center = false
 [node name="LevelTitle" parent="." instance=ExtResource("25_p6bkk")]
 level_title = "Vero
 Wood"
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

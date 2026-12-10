@@ -1,17 +1,21 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dliwp8wnu50md"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_cwcr7"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_j60wa"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/wooden_staff.png" id="1_cwcr7"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_6v1di"]
 
 [resource]
-script = ExtResource("1_j60wa")
+script = ExtResource("2_6v1di")
 item_id = "weap_wizard_regular_primary"
 item_name = "Elder Staff"
-description = "Regular primary weapon for the Wizard."
-icon_path = "res://ui/icons/items/weapon.png"
+description = "Regular primary staff for the Wizard (+20% spell power)."
+icon_path = "res://ui/icons/items/wooden_staff.png"
 icon = ExtResource("1_cwcr7")
 item_type = 1
 equipment_slot = 8
 weapon_type = 2
-attack_bonus = 8
+reach = "M"
+attack_bonus = 10
 credit_value = 80
+effects = "Amplify"
+effect_amount = 1.2
+effect_element = 1

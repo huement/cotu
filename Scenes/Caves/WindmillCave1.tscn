@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Environment/CaveLevel.gd" id="1_1ttxi"]
 [ext_resource type="Script" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_drpn4"]
@@ -27,6 +27,9 @@
 [ext_resource type="Resource" path="res://Data/Items/Consumables/PotMana5.tres" id="25_mqu67"]
 [ext_resource type="Resource" uid="uid://dtllye1aoin33" path="res://Data/Enemies/EnGhost.tres" id="26_ghost"]
 [ext_resource type="Script" uid="uid://cdkuyybx3dwf0" path="res://Scripts/Enemies/GhostAmbushComponent.gd" id="27_ambush"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_cave.tres" id="fog_cfg_1"]
+[ext_resource type="Script" path="res://Scripts/Environment/SecretWall.gd" id="39_secretwall"]
 
 [sub_resource type="Environment" id="Environment_acbmu"]
 background_mode = 1
@@ -203,6 +206,9 @@ transform = Transform3D(-0.5, 0, -4.37114e-08, 0, 0.5, 0, 4.37114e-08, 0, -0.5, 
 script = ExtResource("17_61cgl")
 guaranteed_items = Array[ExtResource("18_sjju0")]([ExtResource("19_shy1t"), ExtResource("19_shy1t")])
 gold_amount = 30
+is_locked = true
+trap_type = "POISON"
+lock_difficulty = 1
 object_id = "windmill_cave_1_chest_1"
 
 [node name="Chest2" type="Node3D" parent="Chests" instance=ExtResource("16_ms35w")]
@@ -217,6 +223,9 @@ transform = Transform3D(5.96244e-09, 0, -0.5, 0, 0.5, 0, 0.5, 0, 5.96244e-09, 51
 script = ExtResource("17_61cgl")
 guaranteed_items = Array[ExtResource("18_sjju0")]([ExtResource("19_shy1t"), ExtResource("22_syc0c")])
 gold_amount = 40
+is_locked = true
+trap_type = "DART"
+lock_difficulty = 2
 object_id = "windmill_cave_1_chest_3"
 
 [node name="Chest4" type="Node3D" parent="Chests" instance=ExtResource("16_ms35w")]
@@ -233,6 +242,13 @@ guaranteed_items = Array[ExtResource("18_sjju0")]([ExtResource("24_fsb0c"), ExtR
 gold_amount = 50
 object_id = "windmill_cave_1_chest_5"
 
+[node name="SecretCaveWall1" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, 55)
+script = ExtResource("39_secretwall")
+wall_style = "CAVE_OPENING"
+reveal_message = "Loose cave rocks crumble away, revealing a hidden opening!"
+object_id = "windmill_cave_1_secret_wall_1"
+
 [node name="Ghosts" type="Node3D" parent="."]
 
 [node name="Ghost1" parent="Ghosts" instance=ExtResource("11_ipfr0")]
@@ -247,3 +263,7 @@ stat_multiplier = 0.6
 [node name="GhostAmbushComponent" type="Node" parent="Ghosts/Ghost1"]
 script = ExtResource("27_ambush")
 haunt_radius_tiles = 15
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")

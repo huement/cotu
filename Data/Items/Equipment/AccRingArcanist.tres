@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ring.png" id="1_eknqu"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_bal6v"]
+
+[resource]
+script = ExtResource("2_bal6v")
+item_id = "acc_ring_arcanist"
+item_name = "Arcanist's Band"
+description = "A copper-filament band tuned for arcane focus. +3 Intelligence, +1 Defense."
+icon_path = "res://ui/icons/items/ring.png"
+icon = ExtResource("1_eknqu")
+item_type = 5
+equipment_slot = 9
+defense_bonus = 1
+credit_value = 130
+effect_amount = 3.0
+effect_stat = "intelligence"

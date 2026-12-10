@@ -1,17 +1,21 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cruv7r5y7jfvd"]
 
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="1_upg00"]
-[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_vylnm"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/holo_staff.png" id="1_vylnm"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_exp2j"]
 
 [resource]
-script = ExtResource("1_upg00")
+script = ExtResource("2_exp2j")
 item_id = "weap_archanist_advanced_primary"
 item_name = "Holo-Staff"
-description = "Advanced primary weapon for the Archanist."
-icon_path = "res://ui/icons/items/weapon.png"
+description = "Advanced primary staff for the Archanist (+30% spell power)."
+icon_path = "res://ui/icons/items/holo_staff.png"
 icon = ExtResource("1_vylnm")
 item_type = 1
 equipment_slot = 8
 weapon_type = 2
-attack_bonus = 18
+reach = "M"
+attack_bonus = 22
 credit_value = 350
+effects = "Amplify"
+effect_amount = 1.3
+effect_element = 1

@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://bb7x20wwbb0ou"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bb7x20wwbb0ou"]
 
-[ext_resource type="PackedScene" uid="uid://bhgr2n45j80vg" path="res://resources/Enemies/generated/corrupted_pilot.glb" id="1_40l8l"]
-[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_7eev3"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/generated/corrupted_pilot.glb" id="1_40l8l"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_7eev3"]
 
 [resource]
 script = ExtResource("2_7eev3")
@@ -17,6 +17,7 @@ current_health = 47
 attack_damage = 19
 defense = 12
 speed = 10.7
+immune_statuses = Array[String](["POISON"])
 attack_element = 2
 equipped_weapon_id = "wpn_plasma_katana"
 max_group_size = 4

@@ -32,6 +32,10 @@ static func compile_enemies() -> int:
 	var col_magic_power: int = header.find("magic_power")
 	var col_pushback: int = header.find("combat_camera_pushback")
 	var col_battle_anim_dir: int = header.find("battle_anim_dir")
+	var col_on_hit_status: int = header.find("on_hit_status")
+	var col_on_hit_chance: int = header.find("on_hit_status_chance")
+	var col_resist_elements: int = header.find("resist_elements")
+	var col_immune_statuses: int = header.find("immune_statuses")
 	var count: int = 0
 
 	while not file.eof_reached():
@@ -102,6 +106,19 @@ static func compile_enemies() -> int:
 			enemy.combat_camera_pushback = line[col_pushback].strip_edges().to_lower() == "true"
 		if col_battle_anim_dir >= 0 and line.size() > col_battle_anim_dir and not line[col_battle_anim_dir].strip_edges().is_empty():
 			enemy.battle_anim_dir = line[col_battle_anim_dir].strip_edges()
+		if col_on_hit_status >= 0 and line.size() > col_on_hit_status and not line[col_on_hit_status].strip_edges().is_empty():
+			enemy.on_hit_status_id = line[col_on_hit_status].strip_edges()
+		if col_on_hit_chance >= 0 and line.size() > col_on_hit_chance and not line[col_on_hit_chance].strip_edges().is_empty():
+			enemy.on_hit_status_chance = CombatMath.as_fraction(float(line[col_on_hit_chance]))
+		if col_resist_elements >= 0 and line.size() > col_resist_elements and not line[col_resist_elements].strip_edges().is_empty():
+			enemy.resist_elements = _parse_resist_elements(line[col_resist_elements].strip_edges())
+			if enemy.resist_elements.has(ItemData.EffectElement.MAGIC):
+				enemy.magic_resist = maxf(enemy.magic_resist, float(enemy.resist_elements[ItemData.EffectElement.MAGIC]))
+		if col_immune_statuses >= 0 and line.size() > col_immune_statuses and not line[col_immune_statuses].strip_edges().is_empty():
+			var imm: Array[String] = []
+			for tag: String in _parse_string_list(line[col_immune_statuses].strip_edges()):
+				imm.append(tag.to_upper())
+			enemy.immune_statuses = imm
 
 		# Load 3D GLB mesh
 		if not enemy.model_path.is_empty() and ResourceLoader.exists(enemy.model_path):
@@ -180,4 +197,26 @@ static func _parse_string_list(s: String) -> Array[String]:
 		var trimmed: String = part.strip_edges()
 		if not trimmed.is_empty():
 			result.append(trimmed)
+	return result
+
+
+## Parses pipe-separated elemental resists: "BLADE|BASH" (default 0.50 each) or "BLADE:0.5|MAGIC:0.3".
+static func _parse_resist_elements(s: String) -> Dictionary:
+	var result: Dictionary = {}
+	if s.is_empty() or s.to_upper() == "NONE":
+		return result
+	for part: String in s.split("|"):
+		var trimmed: String = part.strip_edges()
+		if trimmed.is_empty():
+			continue
+		var elem_name: String = trimmed
+		var amount: float = 0.5
+		if ":" in trimmed:
+			var pieces: PackedStringArray = trimmed.split(":", false, 1)
+			elem_name = pieces[0].strip_edges()
+			if pieces.size() > 1:
+				amount = clampf(CombatMath.as_fraction(float(pieces[1].strip_edges())), 0.0, 0.9)
+		var elem: ItemData.EffectElement = _parse_element(elem_name)
+		if elem != ItemData.EffectElement.NONE:
+			result[elem] = amount
 	return result

@@ -3,8 +3,8 @@
 [ext_resource type="MeshLibrary" uid="uid://dqts13bsdlync" path="res://resources/mesh_library/blackmarsh_mesh_library.tres" id="1_d2xv8"]
 [ext_resource type="MeshLibrary" uid="uid://314njkh1wc56" path="res://resources/mesh_library/forestwall_mesh_library.tres" id="2_8d3q7"]
 [ext_resource type="Script" uid="uid://cblxdfhaelypp" path="res://Scripts/Environment/forest_grid_map_replacer.gd" id="3_13pgn"]
-[ext_resource type="PackedScene" path="res://Scenes/Environment/marsh_wall_chunk_thick.tscn" id="4_osq7p"]
 [ext_resource type="PackedScene" path="res://Scenes/Environment/marsh_wall_mixed_chunk.tscn" id="4_marshmix"]
+[ext_resource type="PackedScene" path="res://Scenes/Environment/marsh_wall_chunk_thick.tscn" id="4_osq7p"]
 [ext_resource type="PackedScene" uid="uid://s3t6jra7nox3" path="res://Scenes/Objects/BigShroom.tscn" id="5_d2xv8"]
 [ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="5_el5s5"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/MarshTimber.tscn" id="5_ibfws"]
@@ -22,8 +22,8 @@
 [ext_resource type="Script" uid="uid://co4g3bvthj4xk" path="res://Scripts/Environment/StoneGate.gd" id="20_mj1w0"]
 [ext_resource type="Resource" uid="uid://bitt1s0menqci" path="res://Data/Items/Consumables/PotHp25.tres" id="21_cxvml"]
 [ext_resource type="PackedScene" uid="uid://cltube2ajn7vj" path="res://Scenes/Environment/CryptHole.tscn" id="21_mj1w0"]
-[ext_resource type="PackedScene" path="res://puzzles/scenes/PetalsRosePuzzle.tscn" id="22_petals"]
 [ext_resource type="PackedScene" uid="uid://2888qpfm161f" path="res://Scenes/Environment/SignPost.tscn" id="22_be6jw"]
+[ext_resource type="PackedScene" path="res://puzzles/scenes/PetalsRosePuzzle.tscn" id="22_petals"]
 [ext_resource type="Resource" uid="uid://cuketg4iwfcf0" path="res://Data/Items/Consumables/PotGroupHp50.tres" id="22_xlp46"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="23_sywan"]
 [ext_resource type="Shader" uid="uid://cfdeopc8skgfy" path="res://Shaders/arcanum_shard.gdshader" id="26_fgxj0"]
@@ -36,8 +36,8 @@
 [ext_resource type="Script" uid="uid://464km5lxyytl" path="res://Scripts/Environment/night_enemy_spawner.gd" id="92_nightspawn"]
 [ext_resource type="PackedScene" path="res://Scenes/Enemies/BeastWorldEnemy.tscn" id="93_beastworld"]
 [ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="99_arcshard"]
-[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
 [ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrassWorn.tres" id="pga_grass"]
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
 
 [sub_resource type="Sky" id="Sky_qymnt"]
 sky_material = ExtResource("90_pixelsky")
@@ -48,24 +48,10 @@ sky = SubResource("Sky_qymnt")
 ambient_light_source = 3
 ambient_light_color = Color(0.62, 1, 0.85, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i5slm"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.45, 0.55, 0.5, 0.18)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="QuadMesh_l82p5"]
-material = SubResource("StandardMaterial3D_i5slm")
-size = Vector2(6, 6)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_cuobu"]
 size = Vector3(9.493042, 1, 5.0509033)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mg7br"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xlp46"]
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("26_fgxj0")
@@ -406,20 +392,6 @@ setup_dark_retro_environment = false
 attach_torch_to_player = false
 particle_color = Color(0.94, 1.01, 0.77, 0.4)
 
-[node name="GroundMist" type="CPUParticles3D" parent="." unique_id=1985198323]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, -109.058365)
-visible = false
-emitting = false
-amount = 60
-lifetime = 8.0
-mesh = SubResource("QuadMesh_l82p5")
-emission_shape = 3
-emission_box_extents = Vector3(35, 0.3, 35)
-gravity = Vector3(0, -0.02, 0)
-scale_amount_min = 0.8
-scale_amount_max = 1.6
-color = Color(0.7, 0.8, 0.75, 0.3)
-
 [node name="DayLightCycle" type="Node3D" parent="." unique_id=1831008615 node_paths=PackedStringArray("sun_light", "moon_light", "world_environment", "moon_mesh_node")]
 script = ExtResource("11_pamow")
 sun_light = NodePath("../SunLight")
@@ -443,9 +415,9 @@ script = ExtResource("13_3tb6n")
 floor_map = NodePath("../FloorMap")
 valid_floor_item_ids = Array[int]([1, 46])
 tufts_per_tile = 3
-kind_weights = PackedFloat32Array(2.0, 2.0, 2.2, 0.1, 0.15, 0.5, 2.2, 0.6)
+kind_weights = PackedFloat32Array(2, 2, 2.2, 0.1, 0.15, 0.5, 2.2, 0.6)
 
-[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
+[node name="PixelGroundApplier" parent="." unique_id=1889468157 instance=ExtResource("pga_ground")]
 surface_overrides = Dictionary[String, Material]({
 "grass": ExtResource("pga_grass")
 })
@@ -531,7 +503,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.75, 0, 58.94)
 shard_id = "brokenbonemarsh_beast"
 level_name = "Broken Bone Marsh"
 boss = NodePath("../BeastKing")
-shard_material = SubResource("ShaderMaterial_mg7br")
+shard_material = SubResource("ShaderMaterial_xlp46")
 
 [node name="DungeonExitArrival" type="Marker3D" parent="." unique_id=2025345371]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -13, 0, 33)

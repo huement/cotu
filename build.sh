@@ -40,11 +40,25 @@ build_mac() {
 
 build_android() {
 	echo "==> Android build"
-	if [[ ! -f "$KEYSTORE" ]]; then
-		echo "    Missing signing key: $KEYSTORE" >&2
-		exit 1
-	fi
 	mkdir -p build/android
+	if [[ ! -f "$KEYSTORE" ]]; then
+		echo "    Generating playtest signing key: $KEYSTORE"
+		KEYTOOL="$(command -v keytool || true)"
+		if [[ -z "$KEYTOOL" && -x "/Users/eris/Library/Java/JavaVirtualMachines/jbr-21.0.11/Contents/Home/bin/keytool" ]]; then
+			KEYTOOL="/Users/eris/Library/Java/JavaVirtualMachines/jbr-21.0.11/Contents/Home/bin/keytool"
+		fi
+		if [[ -z "$KEYTOOL" ]]; then
+			echo "    Missing signing key ($KEYSTORE) and 'keytool' not found to generate one." >&2
+			exit 1
+		fi
+		"$KEYTOOL" -genkeypair -v \
+			-keystore "$KEYSTORE" \
+			-alias "$KEYSTORE_USER" \
+			-keyalg RSA -keysize 2048 -validity 10000 \
+			-storepass "$KEYSTORE_PASSWORD" \
+			-keypass "$KEYSTORE_PASSWORD" \
+			-dname "CN=Shards Playtest, OU=Dev, O=Huement, L=Austin, S=TX, C=US" >/dev/null 2>&1
+	fi
 	GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYSTORE" \
 	GODOT_ANDROID_KEYSTORE_RELEASE_USER="$KEYSTORE_USER" \
 	GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KEYSTORE_PASSWORD" \

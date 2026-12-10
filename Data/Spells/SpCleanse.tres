@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/spells/nano_repair.png" id="1_ttnif"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="2_ndai7"]
+[ext_resource type="Resource" path="res://vfx/sequences/nano_repair.tres" id="3_sc5xn"]
+
+[resource]
+script = ExtResource("2_ndai7")
+spell_id = "sp_cleanse"
+spell_name = "Cleanse"
+spellbook = 1
+tier = 2
+description = "Purges negative status ailments (poison, burn, stun, freeze, silence, debuffs) from an ally."
+icon_path = "res://ui/icons/spells/nano_repair.png"
+icon = ExtResource("1_ttnif")
+energy_cost = 6
+target_type = 2
+element = 5
+requirement = 1
+effect_type = 4
+base_amount = 0
+var_multiplier = 0.0
+stat_scaling = "PIE"
+animation = "LIFE"
+vfx_sequence = ExtResource("3_sc5xn")

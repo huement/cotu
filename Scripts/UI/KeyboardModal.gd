@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 		else:
 			_open_stack.erase(self)
 			_release_focus_inside()
-	if not open or not _is_top():
+	if not open or not _host.can_process() or not _is_top():
 		return
 
 	_scan_timer -= delta
@@ -127,7 +127,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not _was_open or not _is_top() or event is InputEventMouse:
+	if not _was_open or not is_instance_valid(_host) or not _host.can_process() or not _is_top() or event is InputEventMouse:
 		return
 	if event.is_action_pressed(&"ui_cancel") and not event.is_echo():
 		if cancel_callable.is_valid():

@@ -181,6 +181,24 @@ func use_item(index: int, target_character: Resource) -> bool:
 			_learn_from_item(item, learner, learn_kind)
 		return false
 
+	# Status-cure consumables cure persistent exploration ailments (poison, burn, silence).
+	if item.effects.strip_edges().to_upper() == "CURESTATUS":
+		var sb: Node = Engine.get_main_loop().root.get_node_or_null("SignalBus") if Engine.get_main_loop() else null
+		var cat_target: CatCharacter = target_character as CatCharacter
+		if is_instance_valid(cat_target) and cat_target.has_method("cure_persistent_statuses"):
+			var cured: Array[String] = cat_target.cure_persistent_statuses(item.effect_stat)
+			if not cured.is_empty():
+				item_used.emit(item)
+				if is_instance_valid(AudioManager):
+					AudioManager.play_potion_sound()
+				consume_one(index)
+				if is_instance_valid(sb) and sb.has_signal(&"show_toast"):
+					sb.show_toast.emit("%s cured %s on %s!" % [item.item_name, ", ".join(cured), cat_target.name], false)
+				return true
+		if is_instance_valid(sb) and sb.has_signal(&"show_toast"):
+			sb.show_toast.emit("%s has no matching ailment to cure." % (target_character.get("name") if "name" in target_character else "Target"), false)
+		return false
+
 	# Usability check: CONSUMABLE, POTION, or marked is_consumable
 	var is_usable: bool = item.is_consumable or item.item_type == ItemData.ItemType.CONSUMABLE or item.item_type == ItemData.ItemType.POTION
 	if is_usable:

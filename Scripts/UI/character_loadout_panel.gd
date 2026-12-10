@@ -114,6 +114,7 @@ func _update_slot(slot_name: String, item: ItemData) -> void:
 
 	if is_instance_valid(item):
 		# --- EQUIPPED ITEM STATE ---
+		slot_button.modulate = Color.WHITE
 		if name_label:
 			name_label.text = item.item_name
 
@@ -122,7 +123,7 @@ func _update_slot(slot_name: String, item: ItemData) -> void:
 		if status_label:
 			if item_qty > 1:
 				status_label.text = "QTY: %d" % item_qty
-			elif "current_durability" in item and "max_durability" in item and int(item.get("max_durability")) > 0:
+			elif "current_durability" in item and "max_durability" in item and int(item.get("max_durability")) > 0 and int(item.get("current_durability")) < int(item.get("max_durability")):
 				status_label.text = "DUR: %d/%d" % [int(item.get("current_durability")), int(item.get("max_durability"))]
 			else:
 				status_label.text = "EQUIPPED"
@@ -135,8 +136,19 @@ func _update_slot(slot_name: String, item: ItemData) -> void:
 				tex = load(str(item.get("icon_path"))) as Texture2D
 
 			icon_node.texture = tex if tex else _default_icons.get(slot_name, null)
+	elif slot_name == "LEFT_HAND" and is_instance_valid(_current_cat) and _current_cat.is_wielding_two_handed():
+		# --- OCCUPIED BY TWO-HANDED WEAPON ---
+		var rh_item: ItemData = _current_cat.get_equipped_item("RIGHT_HAND") as ItemData
+		slot_button.modulate = Color(0.6, 0.65, 0.7, 0.85)
+		if name_label:
+			name_label.text = "(2H OCCUPIED)"
+		if status_label:
+			status_label.text = "2H: %s" % (rh_item.item_name if is_instance_valid(rh_item) else "TWO-HANDED")
+		if icon_node:
+			icon_node.texture = _default_icons.get(slot_name, null)
 	else:
 		# --- EMPTY SLOT STATE ---
+		slot_button.modulate = Color.WHITE
 		if name_label:
 			name_label.text = _default_titles.get(slot_name, _get_fallback_slot_title(slot_name))
 		if status_label:

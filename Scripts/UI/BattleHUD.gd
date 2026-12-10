@@ -58,6 +58,8 @@ var _active_slot_index: int = -1
 var _selected_action: StringName = &""
 var _pending_target_action: StringName = &""
 var _is_auto_battle_on: bool = false
+## Per-party-slot last action memory for AUTO repeat (slot_index -> Dictionary).
+var _last_actions: Dictionary = {}
 var _buttons_bound: bool = false
 var current_turn_slot_index: int = -1
 
@@ -533,10 +535,151 @@ func _connect_to_signal_bus() -> void:
 		sb.spell_vfx_requested.connect(_on_spell_vfx_requested)
 
 
-func _on_player_action_selected(_slot_index: int, _action: StringName, _target_index: int) -> void:
+func _on_player_action_selected(slot_index: int, action: StringName, target_index: int) -> void:
+	_record_last_action(slot_index, action, target_index)
 	_reset_state()
 	if is_instance_valid(AudioManager):
 		AudioManager.play_ui_sound("hud-button-press")
+
+
+func _record_last_action(slot_index: int, action: StringName, target_index: int) -> void:
+	if slot_index < 0:
+		return
+	match action:
+		&"RUN", &"FLEE", &"FLEED":
+			return
+		&"DEFEND", &"GUARD":
+			_last_actions[slot_index] = { "action": &"DEFEND", "target": -1 }
+		&"SPELL", &"SKILL":
+			var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
+			var ability: Resource = target_mgr.call("get_pending_ability") as Resource if is_instance_valid(target_mgr) and target_mgr.has_method("get_pending_ability") else null
+			if is_instance_valid(ability):
+				_last_actions[slot_index] = {
+					"action": action,
+					"target": target_index,
+					"ability": ability,
+				}
+		&"ITEM":
+			var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
+			var item: ItemData = target_mgr.call("get_pending_item") as ItemData if is_instance_valid(target_mgr) and target_mgr.has_method("get_pending_item") else null
+			if is_instance_valid(item):
+				_last_actions[slot_index] = {
+					"action": &"ITEM",
+					"target": target_index,
+					"item_id": item.item_id,
+					"item_name": item.item_name,
+				}
+		_:
+			_last_actions[slot_index] = { "action": ACTION_ATTACK, "target": target_index }
+
+
+func _execute_auto_action(slot_index: int) -> void:
+	var alive_enemies: Array[int] = _get_alive_enemy_indices()
+	var fallback_enemy: int = alive_enemies[0] if not alive_enemies.is_empty() else 0
+	var last: Dictionary = _last_actions.get(slot_index, {}) as Dictionary
+	if last.is_empty():
+		SignalBus.player_action_selected.emit(slot_index, ACTION_ATTACK, fallback_enemy)
+		return
+
+	var action: StringName = last.get("action", ACTION_ATTACK) as StringName
+	var saved_target: int = int(last.get("target", -1))
+
+	match action:
+		&"DEFEND", &"GUARD":
+			SignalBus.player_action_selected.emit(slot_index, &"DEFEND", -1)
+			return
+
+		&"SPELL", &"SKILL":
+			var ability: Resource = last.get("ability", null) as Resource
+			if _can_repeat_ability(slot_index, action, ability):
+				var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
+				if is_instance_valid(target_mgr) and target_mgr.has_method("set_pending_ability"):
+					target_mgr.call("set_pending_ability", ability)
+				var resolved_target: int = _resolve_auto_ability_target(slot_index, ability, saved_target, alive_enemies)
+				SignalBus.player_action_selected.emit(slot_index, action, resolved_target)
+				return
+
+		&"ITEM":
+			var item_id: String = str(last.get("item_id", ""))
+			var item_name: String = str(last.get("item_name", ""))
+			var found: Dictionary = _find_inventory_item_for_auto(item_id, item_name)
+			if not found.is_empty():
+				var inv_item: ItemData = found["item"] as ItemData
+				var inv_slot_idx: int = int(found["index"])
+				var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
+				if is_instance_valid(target_mgr) and target_mgr.has_method("set_pending_item"):
+					target_mgr.call("set_pending_item", inv_item, inv_slot_idx, slot_index)
+				var resolved_target: int = _resolve_auto_item_target(slot_index, inv_item, saved_target, alive_enemies)
+				SignalBus.player_action_selected.emit(slot_index, &"ITEM", resolved_target)
+				return
+
+		_:
+			var resolved_enemy: int = saved_target if alive_enemies.has(saved_target) else fallback_enemy
+			SignalBus.player_action_selected.emit(slot_index, ACTION_ATTACK, resolved_enemy)
+			return
+
+	# Fallback when ability is out of MP/silenced or item stack is depleted
+	SignalBus.player_action_selected.emit(slot_index, ACTION_ATTACK, fallback_enemy)
+
+
+func _can_repeat_ability(slot_index: int, action: StringName, ability: Resource) -> bool:
+	if not is_instance_valid(ability):
+		return false
+	var combatant: Combatant = _get_combatant_for_slot(slot_index)
+	if not is_instance_valid(combatant):
+		return false
+	if action == &"SPELL" and combatant.has_effect_type(&"LOCK_MAGIC"):
+		return false
+	var cost: int = int(ability.get("energy_cost")) if "energy_cost" in ability else 0
+	return combatant.current_mp >= cost
+
+
+func _resolve_auto_ability_target(slot_index: int, ability: Resource, saved_target: int, alive_enemies: Array[int]) -> int:
+	var raw_type: Variant = ability.get("target_type") if "target_type" in ability else (ability.get("target") if "target" in ability else "")
+	var type_str: String = str(raw_type).to_upper()
+	if "ALL_" in type_str or type_str == "SELF":
+		return slot_index if type_str == "SELF" else -1
+	var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
+	var targets_ally: bool = false
+	if is_instance_valid(target_mgr) and target_mgr.has_method("is_ally_targeting"):
+		target_mgr.call("set_pending_ability", ability)
+		targets_ally = bool(target_mgr.call("is_ally_targeting", raw_type))
+	if targets_ally:
+		var ally: Combatant = _get_combatant_for_slot(saved_target)
+		if is_instance_valid(ally) and ally.current_hp > 0:
+			return saved_target
+		return slot_index
+	return saved_target if alive_enemies.has(saved_target) else (alive_enemies[0] if not alive_enemies.is_empty() else 0)
+
+
+func _find_inventory_item_for_auto(item_id: String, item_name: String) -> Dictionary:
+	var gs: Node = get_tree().root.get_node_or_null("GameState")
+	if not is_instance_valid(gs) or not ("inventory" in gs) or gs.inventory == null:
+		return {}
+	var inv: Inventory = gs.inventory as Inventory
+	if not is_instance_valid(inv):
+		return {}
+	var items: Array = inv.get_items()
+	for i: int in range(items.size()):
+		var it: ItemData = items[i] as ItemData
+		if not is_instance_valid(it) or it.quantity <= 0:
+			continue
+		if (not item_id.is_empty() and it.item_id == item_id) or (not item_name.is_empty() and it.item_name == item_name):
+			return { "item": it, "index": i }
+	return {}
+
+
+func _resolve_auto_item_target(slot_index: int, item: ItemData, saved_target: int, alive_enemies: Array[int]) -> int:
+	match item.get_battle_target_type():
+		ItemData.TargetType.NONE, ItemData.TargetType.ALL_PARTY, ItemData.TargetType.ALL_ENEMIES:
+			return -1
+		ItemData.TargetType.SINGLE_ENEMY:
+			return saved_target if alive_enemies.has(saved_target) else (alive_enemies[0] if not alive_enemies.is_empty() else 0)
+		_:
+			var ally: Combatant = _get_combatant_for_slot(saved_target)
+			if is_instance_valid(ally):
+				return saved_target
+			return slot_index
 
 
 func _get_alive_enemy_indices() -> Array[int]:
@@ -555,9 +698,7 @@ func _on_combatant_turn_ready(combatant_id: String, slot_index: int) -> void:
 		return
 
 	if _is_auto_battle_on:
-		var alive_enemies: Array[int] = _get_alive_enemy_indices()
-		var auto_target: int = alive_enemies[0] if not alive_enemies.is_empty() else 0
-		SignalBus.player_action_selected.emit(slot_index, ACTION_ATTACK, auto_target)
+		_execute_auto_action(slot_index)
 		return
 
 	_state = CombatState.AWAITING_ACTION
@@ -695,9 +836,20 @@ func _unhandled_input(event: InputEvent) -> void:
 ## after someone else dies. "Scavenger Cyclops" in slot C stays "Scavenge... C".
 func _target_button_label(enemy_idx: int) -> String:
 	var label: String = _enemy_name_at(enemy_idx).left(8) + "..."
-	if _current_enemy_resources.size() <= 1:
-		return label
-	return "%s %c" % [label, 65 + enemy_idx]
+	if _current_enemy_resources.size() > 1:
+		label = "%s %c" % [label, 65 + enemy_idx]
+	var cm: Node = get_tree().root.get_node_or_null("CombatManager")
+	if is_instance_valid(cm) and "combatants" in cm:
+		var target_id: String = "enemy_%d" % enemy_idx
+		for c_var: Variant in (cm.get("combatants") as Array):
+			var c: Combatant = c_var as Combatant
+			if c != null and c.id == target_id:
+				if not c.is_front_row:
+					label += " [BACK]"
+				if c.is_charging:
+					label += " ⚠"
+				break
+	return label
 
 
 func _enemy_name_at(enemy_idx: int) -> String:
@@ -877,6 +1029,11 @@ func _on_auto_button_toggled(is_on: bool) -> void:
 	_is_auto_battle_on = is_on
 	if is_instance_valid(auto_button):
 		auto_button.modulate = Color.GREEN if is_on else Color.WHITE
+	if is_on and _active_slot_index >= 0 and (_state == CombatState.AWAITING_ACTION or _state == CombatState.SELECTING_TARGET):
+		var slot_to_act: int = _active_slot_index
+		if _state == CombatState.SELECTING_TARGET:
+			_cancel_target_selection()
+		_execute_auto_action(slot_to_act)
 
 
 func _on_chevron_flash(is_player_hit: bool) -> void:
@@ -1182,6 +1339,11 @@ func _on_vfx_animation_finished() -> void:
 func _on_combat_ended(_victory: bool) -> void:
 	hide()
 	_reset_state()
+	_last_actions.clear()
+	_is_auto_battle_on = false
+	if is_instance_valid(auto_button):
+		auto_button.set_pressed_no_signal(false)
+		auto_button.modulate = Color.WHITE
 	_current_enemy_resources.clear()
 	_is_water_encounter = false
 	_is_info_menu_open = false

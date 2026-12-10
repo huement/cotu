@@ -31,7 +31,10 @@ static func compile_items() -> int:
 		printerr("Item Compiler Error: Failed to open CSV file at ", csv_path)
 		return 0
 
-	var _header: PackedStringArray = file.get_csv_line()
+	var header: PackedStringArray = file.get_csv_line()
+	for i: int in range(header.size()):
+		header[i] = header[i].strip_edges().to_lower()
+	var col_reach: int = header.find("reach")
 	var count: int = 0
 
 	while not file.eof_reached():
@@ -82,6 +85,14 @@ static func compile_items() -> int:
 				item.granted_status_effects = granted
 		if line.size() >= 23:
 			item.swing_anim = line[22].strip_edges()
+		if line.size() >= 24:
+			item.evasion_bonus = int(line[23])
+		var reach_raw: String = ""
+		if col_reach >= 0 and line.size() > col_reach:
+			reach_raw = line[col_reach].strip_edges().to_upper()
+		elif line.size() >= 25:
+			reach_raw = line[24].strip_edges().to_upper()
+		item.reach = _resolve_reach(reach_raw, item)
 
 		item.stat_effect = {}
 		if item.heal_amount > 0:
@@ -201,6 +212,23 @@ static func _parse_weapon_type(wp_str: String) -> ItemData.WeaponType:
 			return ItemData.WeaponType.RANGED
 		_:
 			return ItemData.WeaponType.NONE
+
+
+static func _resolve_reach(raw: String, item: ItemData) -> String:
+	if raw in ["S", "M", "L"]:
+		return raw
+	if item.item_type != ItemData.ItemType.WEAPON:
+		return "S"
+	if item.weapon_type == ItemData.WeaponType.RANGED or item.is_throwable:
+		return "L"
+	var key: String = (item.item_name + " " + item.item_id).to_lower()
+	for long_word: String in ["bow", "railgun", "caster", "focus", "amplifier", "lute"]:
+		if long_word in key:
+			return "L"
+	for med_word: String in ["lance", "spear", "polearm", "halberd", "staff", "hammer"]:
+		if med_word in key:
+			return "M"
+	return "S"
 
 
 static func _parse_effect_element(elem_str: String) -> ItemData.EffectElement:

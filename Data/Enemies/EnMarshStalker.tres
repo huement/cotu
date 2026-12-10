@@ -1,14 +1,13 @@
-[gd_resource type="Resource" script_class="EnemyData" load_steps=3 format=3 uid="uid://bpd3qp6ued54v"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bpd3qp6ued54v"]
 
-[ext_resource type="PackedScene" uid="uid://d4kyr36dh7mwr" path="res://resources/Enemies/generated/marsh_stalker_pixel.glb" id="1_tauo1"]
+[ext_resource type="PackedScene" uid="uid://clu2odur1ju58" path="res://resources/Enemies/marsh_stalker/marsh_stalker.glb" id="1_tauo1"]
 [ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="2_tous0"]
 
 [resource]
 script = ExtResource("2_tous0")
 enemy_id = "en_marsh_stalker"
 enemy_name = "Marsh Stalker"
-model_path = "res://resources/Enemies/generated/marsh_stalker_pixel.glb"
-battle_anim_dir = "res://resources/Enemies/marsh_stalker"
+model_path = "res://resources/Enemies/marsh_stalker/marsh_stalker.glb"
 model_scene = ExtResource("1_tauo1")
 model_scale = Vector3(1.15, 1.15, 1.15)
 combat_forward_distance = 2.4

@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://dkdrjrx7ahw1n"]
+[gd_scene load_steps=25 format=3 uid="uid://dkdrjrx7ahw1n"]
 
 [ext_resource type="Script" uid="uid://bcvr81rbuqpc2" path="res://Scripts/Dungeon/DungeonLevel.gd" id="1_cgxme"]
 [ext_resource type="Script" uid="uid://co7xlukyxktxc" path="res://Scripts/Environment/EditorWorkLight.gd" id="2_han63"]
@@ -21,6 +21,8 @@
 [ext_resource type="Resource" uid="uid://b3472gtr5bafr" path="res://Data/Enemies/EnZombieKnight.tres" id="19_otny4"]
 [ext_resource type="Resource" uid="uid://b5pcgltvaqu3y" path="res://Data/Enemies/EnZombieSaber.tres" id="20_0n62b"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="21_leveltitle"]
+[ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
 
 [sub_resource type="Environment" id="Environment_h1014"]
 background_mode = 1
@@ -224,3 +226,7 @@ enemy_type = "zombie"
 level_title = "Gloom
 Dungeon L2"
 play_new_area_sound = true
+
+[node name="MapFogProfile" type="Node" parent="."]
+script = ExtResource("fog_script_1")
+fog_config = ExtResource("fog_cfg_1")
