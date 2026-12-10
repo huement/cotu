@@ -448,6 +448,79 @@ func is_wielding_two_handed() -> bool:
 	return is_instance_valid(rh) and rh.equipment_slot == ItemData.EquipmentSlot.BOTH_HANDS
 
 
+const HAND_SLOTS: Array[String] = ["RIGHT_HAND", "LEFT_HAND"]
+const ACCESSORY_SLOTS: Array[String] = ["ACCESSORY_1", "ACCESSORY_2"]
+
+
+## True for a one-handed weapon that may go in either hand (a katana, a dagger, a mace).
+## Two-handed weapons, shields, ammo and throwables keep their own slot.
+static func fits_either_hand(item: Resource) -> bool:
+	var item_data: ItemData = item as ItemData
+	if not is_instance_valid(item_data) or not item_data.is_weapon():
+		return false
+	if item_data.is_two_handed() or item_data.is_shield() or item_data.is_throwable:
+		return false
+	if CombatMath.is_ammo_item(item_data):
+		return false
+	return item_data.equipment_slot == ItemData.EquipmentSlot.RIGHT_HAND or item_data.equipment_slot == ItemData.EquipmentSlot.LEFT_HAND
+
+
+## Every slot `item` could be worn in, its own slot first: both hands for a one-handed
+## weapon, both accessory slots for a relic / ring, otherwise just its one slot.
+func get_candidate_slots(item: Resource) -> Array[String]:
+	var item_data: ItemData = item as ItemData
+	if not is_instance_valid(item_data):
+		return []
+	var own: String = item_data.get_slot_string()
+	if own in ACCESSORY_SLOTS:
+		return ACCESSORY_SLOTS.duplicate()
+	if fits_either_hand(item_data):
+		var other: String = "LEFT_HAND" if own == "RIGHT_HAND" else "RIGHT_HAND"
+		return [own, other] as Array[String]
+	if own.is_empty():
+		return []
+	return [own] as Array[String]
+
+
+## True when `slot_name` holds nothing (LEFT_HAND counts as full under a two-handed weapon).
+func is_slot_free(slot_name: String) -> bool:
+	if slot_name == "LEFT_HAND" and is_wielding_two_handed():
+		return false
+	return not is_instance_valid(equipment.get(slot_name))
+
+
+## Slots to offer when equipping `item`. One entry means "just equip it there":
+## the first free slot it fits (so a dagger fills the empty off hand, a second ring
+## the empty accessory slot). Several entries mean every slot it fits is taken and
+## the player picks which piece to replace. Under a two-handed weapon a one-handed
+## weapon only offers its own slot, since either choice frees both hands.
+func get_equip_slot_options(item: Resource) -> Array[String]:
+	var candidates: Array[String] = get_candidate_slots(item)
+	if candidates.size() <= 1:
+		return candidates
+	if candidates[0] in HAND_SLOTS and is_wielding_two_handed():
+		return [candidates[0]] as Array[String]
+	for slot_name: String in candidates:
+		if is_slot_free(slot_name):
+			return [slot_name] as Array[String]
+	return candidates
+
+
+## Player-facing name of an equipment slot, for equip choices.
+static func slot_display_name(slot_name: String) -> String:
+	match slot_name:
+		"RIGHT_HAND":
+			return "RIGHT HAND"
+		"LEFT_HAND":
+			return "LEFT HAND"
+		"ACCESSORY_1":
+			return "ACCESSORY 1"
+		"ACCESSORY_2":
+			return "ACCESSORY 2"
+		_:
+			return slot_name.replace("_", " ")
+
+
 ## Slots whose existing items must be unequipped before placing `item` in `slot_name`.
 func get_conflicting_slots(slot_name: String, item: Resource) -> Array[String]:
 	var normalized: String = "RIGHT_HAND" if slot_name == "BOTH_HANDS" else slot_name

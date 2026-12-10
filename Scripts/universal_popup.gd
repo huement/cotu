@@ -920,17 +920,10 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 							_close_modal()
 							return
 
+						# The slot comes from the EQUIP button (see get_equip_slot_options below).
 						var target_slot: String = explicit_slot if not explicit_slot.is_empty() else item.get_slot_string()
 						if target_slot.is_empty():
 							target_slot = "LEFT_HAND"
-						elif explicit_slot.is_empty() and (target_slot == "ACCESSORY_1" or target_slot == "ACCESSORY_2"):
-							if cat.has_method("get_equipped_item"):
-								if cat.call("get_equipped_item", "ACCESSORY_1") == null:
-									target_slot = "ACCESSORY_1"
-								elif cat.call("get_equipped_item", "ACCESSORY_2") == null:
-									target_slot = "ACCESSORY_2"
-								else:
-									target_slot = "ACCESSORY_1"
 
 						# Ammo / throwables: merge matching stacks into the equipped hand.
 						# Weapons / armor: equip only this one piece (never merge duplicates).
@@ -987,13 +980,21 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 						AudioManager.play_ui_sound("button-confirm")
 					_refresh_party_ui()
 
-				var is_accessory_item: bool = item.equipment_slot == ItemData.EquipmentSlot.ACCESSORY_1 or item.equipment_slot == ItemData.EquipmentSlot.ACCESSORY_2
-				var both_acc_full: bool = is_accessory_item and is_instance_valid(cat) and cat.has_method("get_equipped_item") and cat.call("get_equipped_item", "ACCESSORY_1") != null and cat.call("get_equipped_item", "ACCESSORY_2") != null
-				if both_acc_full:
-					_add_action_button("[ EQUIP (SLOT 1) ]", func() -> void: perform_equip.call("ACCESSORY_1"))
-					_add_action_button("[ EQUIP (SLOT 2) ]", func() -> void: perform_equip.call("ACCESSORY_2"))
+				# One shared rule for both hands and both accessory slots: fill the free slot,
+				# or, when every slot the item fits is taken, let the player pick which to replace.
+				var slot_options: Array[String] = []
+				if is_instance_valid(cat) and cat.has_method("get_equip_slot_options"):
+					slot_options = cat.call("get_equip_slot_options", item) as Array[String]
+				if slot_options.size() > 1:
+					for option_slot: String in slot_options:
+						var held: ItemData = cat.call("get_equipped_item", option_slot) as ItemData
+						var label: String = "[ EQUIP: %s ]" % CatCharacter.slot_display_name(option_slot)
+						if is_instance_valid(held):
+							label = "[ %s: REPLACE %s ]" % [CatCharacter.slot_display_name(option_slot), held.item_name.to_upper()]
+						_add_action_button(label, perform_equip.bind(option_slot))
 				else:
-					_add_action_button("[ EQUIP ]", func() -> void: perform_equip.call(""))
+					var only_slot: String = slot_options[0] if slot_options.size() == 1 else ""
+					_add_action_button("[ EQUIP ]", perform_equip.bind(only_slot))
 
 			# 🧪 USE Action (Consumables / Potions)
 			elif item.item_type == ItemData.ItemType.CONSUMABLE or item.item_type == ItemData.ItemType.POTION or item.is_consumable:
