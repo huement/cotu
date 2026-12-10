@@ -1,11 +1,13 @@
-[gd_scene load_steps=24 format=3 uid="uid://d1rfhycwotsyq"]
+[gd_scene format=3 uid="uid://d1rfhycwotsyq"]
 
 [ext_resource type="Script" uid="uid://dr1mlle0su820" path="res://Scripts/3D/weapon_animatior.gd" id="1_scqai"]
 [ext_resource type="PackedScene" uid="uid://cq53qqwsvdoyy" path="res://resources/Weapons/low_poly_sword.glb" id="2_t7gix"]
-[ext_resource type="PackedScene" uid="uid://gqp3kvg6bjo8" path="res://resources/Weapons/Wood_staff.glb" id="3_b102c"]
+[ext_resource type="PackedScene" uid="uid://oy42v0vh3esf" path="res://resources/Weapons/throwing_knife.glb" id="3_aq0gv"]
 [ext_resource type="PackedScene" uid="uid://d1o72diadvrig" path="res://resources/Weapons/bamboo_katana.glb" id="3_fen5s"]
-[ext_resource type="PackedScene" uid="uid://d001ky0u2d238" path="res://resources/Weapons/Wood_arrow.glb" id="4_8cfq0"]
+[ext_resource type="PackedScene" uid="uid://2sjnd3x4qo6g" path="res://resources/Weapons/bloody_ax.glb" id="3_n47lq"]
+[ext_resource type="PackedScene" uid="uid://bb1h64rq1inr1" path="res://resources/Weapons/Wood_arrow.glb" id="4_8cfq0"]
 [ext_resource type="PackedScene" uid="uid://dvshfij6hipis" path="res://resources/Weapons/potion.glb" id="5_3ud87"]
+[ext_resource type="PackedScene" uid="uid://xdgswak8inr5" path="res://resources/Weapons/wooden_staff.glb" id="6_n47lq"]
 [ext_resource type="Texture2D" uid="uid://c714wyhxnd4pq" path="res://resources/Weapons/explosion/explosion_spritesheet.png" id="6_t7gix"]
 [ext_resource type="PackedScene" uid="uid://nva4dmbooh47" path="res://resources/Weapons/claws.glb" id="7_qw4aw"]
 [ext_resource type="PackedScene" uid="uid://b2bjvcot1dqqv" path="res://resources/Weapons/neospear.glb" id="8_a7kvb"]
@@ -98,6 +100,111 @@ tracks/6/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 1,
 "values": [0]
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Pivot:rotation:x")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.006981313, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Pivot:rotation:y")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-1.9198622, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/9/type = "bezier"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Pivot:rotation:z")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-0.013962626, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/10/type = "bezier"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Pivot:position:x")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.4, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/11/type = "bezier"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Pivot:position:y")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-0.15, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/12/type = "bezier"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Pivot:position:z")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-0.9, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="Animation" id="Animation_t8hey"]
+resource_name = "ax_swing"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.100898325, 0.2008794, 0.30086046, 0.4003829),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.6, 0.5, 0.15), Vector3(0.8, 0.35, 0.15), Vector3(0.8, 0.35, -0.5), Vector3(0.8, 0.35, -1.5), Vector3(0.8, 0.35, 0.5)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Pivot:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.100898325, 0.2008794, 0.30086046, 0.4003829),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.5846853, -0.42935097, 0.5532694), Vector3(0.25830874, -1.3281956, -0.17627825), Vector3(-0.06806784, -1.5725417, 0.47298422), Vector3(-0.06806784, -1.5725417, 1.3648474), Vector3(0.42062435, -1.7348573, 0.06806784)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Pivot:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
 }
 
 [sub_resource type="Animation" id="Animation_t7gix"]
@@ -220,6 +327,45 @@ tracks/2/keys = {
 "values": [true, true, true, true]
 }
 
+[sub_resource type="Animation" id="Animation_f4n31"]
+resource_name = "knife_swing"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Pivot:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.16666667, 0.2536217, 0.35039237, 0.43333334),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.4, 0.05, -0.15), Vector3(0.4, 0.05, -1.2), Vector3(0.4, -0.25, -1.2), Vector3(0.4, -0.25, -1), Vector3(0.4, -0.25, 0.2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Pivot:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.16666667, 0.2536217, 0.35039237, 0.43333334),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.5846853, -0.429351, 0.5532694), Vector3(-0.29496065, -2.1031218, -0.09773844), Vector3(0.68416905, -1.2060225, 0.30717796), Vector3(-0.9477138, -2.7558749, 0.87441), Vector3(0.27576202, 0.019198623, 0.95644045)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Pivot:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.43340415, 0.44945616),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, true, false]
+}
+
 [sub_resource type="Animation" id="Animation_6rmrp"]
 resource_name = "lance_swing"
 length = 0.4
@@ -230,7 +376,7 @@ tracks/0/path = NodePath("Pivot:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.14982341, 0.3, 0.37535742),
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.37535742),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
 "values": [Vector3(0.4, 0.35, -0.9), Vector3(0, 0.2, -1), Vector3(0, 0, -1.8), Vector3(0, 0, -0.9)]
@@ -242,10 +388,10 @@ tracks/1/path = NodePath("Pivot:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.14982341, 0.3, 0.37535742),
+"times": PackedFloat32Array(0, 0.1, 0.3, 0.37535742),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(0.0052359877, -2.1816616, 1.4643313), Vector3(0.008726646, -2.0315633, 1.3124876), Vector3(0.008726646, -2.0315633, 0.90931654)]
+"values": [Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(0.65798914, -1.282817, 1.9512781), Vector3(0.008726646, -1.2967796, 1.4748032), Vector3(0.008726646, -2.0315633, 0.90931654)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -254,7 +400,7 @@ tracks/2/path = NodePath("Pivot:visible")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.14982341, 0.3007286, 0.4),
+"times": PackedFloat32Array(0, 0.1, 0.3007286, 0.4),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [true, true, true, false]
@@ -270,10 +416,10 @@ tracks/0/path = NodePath("Pivot:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.2, 0.23333333),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.2, 0.23333333, 0.35543728),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0.4, 0.35000002, -0.9), Vector3(0.6, 0.15, -0.9), Vector3(0.4, 0.35000002, -0.9), Vector3(0.2, 0.05, -0.9), Vector3(0.4, 0.35000002, -0.9)]
+"values": [Vector3(0.4, 0.35000002, -0.9), Vector3(0.6, 0.15, -0.9), Vector3(0.4, 0.35000002, -0.9), Vector3(0.2, 0.05, -0.9), Vector3(0.4, 0.35000002, -0.9), Vector3(0.4, 0.35000002, -0.9)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -294,10 +440,10 @@ tracks/2/path = NodePath("Pivot:visible")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.23411065),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.23411065, 0.35543728),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [true, false]
+"values": [true, true, false]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -539,9 +685,11 @@ tracks/2/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_3ud87"]
 _data = {
 &"RESET": SubResource("Animation_8cfq0"),
+&"ax_swing": SubResource("Animation_t8hey"),
 &"bow_shot": SubResource("Animation_t7gix"),
 &"claw_swing": SubResource("Animation_a7kvb"),
 &"katana_swing": SubResource("Animation_qw4aw"),
+&"knife_swing": SubResource("Animation_f4n31"),
 &"lance_swing": SubResource("Animation_6rmrp"),
 &"lute_swing": SubResource("Animation_aq0gv"),
 &"potion_throw": SubResource("Animation_fen5s"),
@@ -550,66 +698,77 @@ _data = {
 &"unarmed_swing": SubResource("Animation_n47lq")
 }
 
-[node name="WeaponAnimatior" type="Node3D"]
+[node name="WeaponAnimatior" type="Node3D" unique_id=1891948935]
 script = ExtResource("1_scqai")
 
-[node name="Pivot" type="Node3D" parent="."]
-transform = Transform3D(0.72813827, 0.32399178, 0.6040227, -0.60402256, 0.71984625, 0.3420201, -0.32399172, -0.61388147, 0.71984625, 0.4, -0.6, -0.4)
+[node name="Pivot" type="Node3D" parent="." unique_id=822664194]
+transform = Transform3D(-0.23932666, -0.007934458, -0.6577688, -0.009773283, 0.6999147, -0.0048868796, 0.65774405, 0.007512857, -0.23940824, 0.4, -0.15, -0.9)
 
-[node name="SwordModel" type="Node3D" parent="Pivot"]
+[node name="SwordModel" type="Node3D" parent="Pivot" unique_id=1461125814]
 visible = false
 
-[node name="Broadsword" parent="Pivot/SwordModel" instance=ExtResource("2_t7gix")]
+[node name="Broadsword" parent="Pivot/SwordModel" unique_id=1212577259 instance=ExtResource("2_t7gix")]
 transform = Transform3D(0.39999995, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 
-[node name="KatanaModel" type="Node3D" parent="Pivot"]
+[node name="AxModel" type="Node3D" parent="Pivot" unique_id=1812356679]
 visible = false
 
-[node name="bamboo_katana" parent="Pivot/KatanaModel" instance=ExtResource("3_fen5s")]
+[node name="bloody_ax" parent="Pivot/AxModel" unique_id=373881110 instance=ExtResource("3_n47lq")]
+transform = Transform3D(1.8, 0, 0, 0, 1.8, 0, 0, 0, 1.8, 0, 0, 0)
+
+[node name="KnifeModel" type="Node3D" parent="Pivot" unique_id=1073563737]
+visible = false
+
+[node name="throwing_knife" parent="Pivot/KnifeModel" unique_id=1141002712 instance=ExtResource("3_aq0gv")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
+
+[node name="KatanaModel" type="Node3D" parent="Pivot" unique_id=2116515252]
+visible = false
+
+[node name="bamboo_katana" parent="Pivot/KatanaModel" unique_id=1215704093 instance=ExtResource("3_fen5s")]
 transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 
-[node name="StaffModel" type="Node3D" parent="Pivot"]
-visible = false
+[node name="StaffModel" type="Node3D" parent="Pivot" unique_id=489738685]
 
-[node name="Wood_staff" parent="Pivot/StaffModel" instance=ExtResource("3_b102c")]
-transform = Transform3D(0.1325131, 0.06783103, 0.01841817, -0.036276713, 0.09966945, -0.10606602, -0.060201976, 0.08924657, 0.10445464, 0.2, 0.5, -0.3)
+[node name="wooden_staff" parent="Pivot/StaffModel" unique_id=437263900 instance=ExtResource("6_n47lq")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 
-[node name="BowModel" type="Node3D" parent="Pivot"]
+[node name="BowModel" type="Node3D" parent="Pivot" unique_id=1177596561]
 transform = Transform3D(0.9460844, 0.17868933, -0.27017537, 0.017502874, 0.8046597, 0.5934782, 0.3234474, -0.56620914, 0.7581483, 0, 0, 0)
 visible = false
 
-[node name="Wood_arrow" parent="Pivot/BowModel" instance=ExtResource("4_8cfq0")]
+[node name="Wood_arrow" parent="Pivot/BowModel" unique_id=723320537 instance=ExtResource("4_8cfq0")]
 
-[node name="PotionModel" type="Node3D" parent="Pivot"]
+[node name="PotionModel" type="Node3D" parent="Pivot" unique_id=323277593]
 visible = false
 
-[node name="potion" parent="Pivot/PotionModel" instance=ExtResource("5_3ud87")]
+[node name="potion" parent="Pivot/PotionModel" unique_id=1390719255 instance=ExtResource("5_3ud87")]
 transform = Transform3D(0.4, 0, 0, 0, 0.4, 0, 0, 0, 0.4, 0, 0, 0)
 
-[node name="ClawModel" type="Node3D" parent="Pivot"]
+[node name="ClawModel" type="Node3D" parent="Pivot" unique_id=91380596]
 visible = false
 
-[node name="claws" parent="Pivot/ClawModel" instance=ExtResource("7_qw4aw")]
+[node name="claws" parent="Pivot/ClawModel" unique_id=468226220 instance=ExtResource("7_qw4aw")]
 transform = Transform3D(0.13956365, 0.09367916, -0.5759741, 0.23113377, 0.5349079, 0.1430057, 0.5358163, -0.25514242, 0.088335514, -0.012647629, -0.00014446303, 0.004603535)
 
-[node name="LanceModel" type="Node3D" parent="Pivot"]
+[node name="LanceModel" type="Node3D" parent="Pivot" unique_id=180728854]
 visible = false
 
-[node name="neospear" parent="Pivot/LanceModel" instance=ExtResource("8_a7kvb")]
+[node name="neospear" parent="Pivot/LanceModel" unique_id=760782319 instance=ExtResource("8_a7kvb")]
 
-[node name="LuteModel" type="Node3D" parent="Pivot"]
+[node name="LuteModel" type="Node3D" parent="Pivot" unique_id=784175052]
 visible = false
 
-[node name="lute" parent="Pivot/LuteModel" instance=ExtResource("9_afu4u")]
+[node name="lute" parent="Pivot/LuteModel" unique_id=595839871 instance=ExtResource("9_afu4u")]
 transform = Transform3D(-0.46862757, 0.29933923, -0.8311343, -0.86499643, 0.035533518, 0.5005183, 0.17935781, 0.9534848, 0.24227509, 0, 0, 0)
+
+[node name="UnarmedModel" type="Node3D" parent="Pivot" unique_id=1490815646]
 visible = false
 
-[node name="UnarmedModel" type="Node3D" parent="Pivot"]
-
-[node name="CatHand" parent="Pivot/UnarmedModel" instance=ExtResource("10_kc0kj")]
+[node name="CatHand" parent="Pivot/UnarmedModel" unique_id=1580796487 instance=ExtResource("10_kc0kj")]
 transform = Transform3D(-0.2334011, -0.2655021, 0.18716992, -0.19005604, 0.29851982, 0.18645284, -0.26344392, 0.019863784, -0.3003378, 0, 0, 0)
 
-[node name="ExplosionSprite" type="Sprite3D" parent="."]
+[node name="ExplosionSprite" type="Sprite3D" parent="." unique_id=1056471872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 visible = false
 billboard = 1
@@ -618,7 +777,7 @@ texture_filter = 0
 texture = ExtResource("6_t7gix")
 hframes = 8
 
-[node name="AudioSprite" type="Sprite3D" parent="."]
+[node name="AudioSprite" type="Sprite3D" parent="." unique_id=1094463785]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.2)
 visible = false
 billboard = 1
@@ -627,8 +786,6 @@ texture_filter = 0
 texture = ExtResource("11_kc0kj")
 hframes = 8
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=495430647]
 unique_name_in_owner = true
-libraries = {
-&"": SubResource("AnimationLibrary_3ud87")
-}
+libraries/ = SubResource("AnimationLibrary_3ud87")

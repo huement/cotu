@@ -54,4 +54,4 @@ Master checklist comparing **Shards** against standard blobber (*Wizardry*, *Etr
 - [x] **Repeat Last Turn:** Battle HUD `AUTO` button remembers and re-executes each party member's previous turn action (Attack, Defend, Spell, Skill, Item) with safe fallbacks when targets fall or MP/items run out.
 - [ ] **Inventory Sorting / Category Tabs & Quick Field Heal:** Filter/sort tabs (Weapons, Armor, Consumables, Quest/Loot) and an out-of-combat "Heal Party" shortcut.
 - [ ] **Bestiary / Monster Compendium:** Ledger tracking defeated enemies and revealing HP, weaknesses, and loot drops.
-- [ ] **Unified Party Formation Screen:** 6-slot quick-swap formation & row toggle view.
+- [ ] ~~**Unified Party Formation Screen:** 6-slot quick-swap formation & row toggle view~~.

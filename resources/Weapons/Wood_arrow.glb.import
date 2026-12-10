@@ -3,7 +3,7 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://d001ky0u2d238"
+uid="uid://bb1h64rq1inr1"
 path="res://.godot/imported/Wood_arrow.glb-5d93863e892c858f0eb4fcface8c4d10.scn"
 
 [deps]
@@ -42,4 +42,4 @@ materials/extract_path=""
 _subresources={}
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=0
+gltf/texture_map_mode=1

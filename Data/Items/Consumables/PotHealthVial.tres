@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cn8h2dwulil7"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/health_vial.png" id="1_u6eru"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_x4tc5"]
+[ext_resource type="Texture2D" uid="uid://rcokm2ionvr0" path="res://ui/icons/items/health_vial.png" id="1_u6eru"]
+[ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="2_x4tc5"]
 
 [resource]
 script = ExtResource("2_x4tc5")

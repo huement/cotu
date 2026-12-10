@@ -2,21 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkrcb1xdcuws5"
-path.s3tc="res://.godot/imported/Wood_arrow_1.png-5c0076a5e8c6871d3c7aa9104f637250.s3tc.ctex"
-path.etc2="res://.godot/imported/Wood_arrow_1.png-5c0076a5e8c6871d3c7aa9104f637250.etc2.ctex"
+uid="uid://dfok64wlyohb4"
+path.s3tc="res://.godot/imported/shield_Image_0.png-2a0e0714156c8820d0b59f07976a6430.s3tc.ctex"
+path.etc2="res://.godot/imported/shield_Image_0.png-2a0e0714156c8820d0b59f07976a6430.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 generator_parameters={
-"md5": "dd1cf515e19812d086a335e4bc2b9ab5"
+"md5": "8c90030555044ce2acfce154592a45a5"
 }
 
 [deps]
 
-source_file="res://resources/Weapons/Wood_arrow_1.png"
-dest_files=["res://.godot/imported/Wood_arrow_1.png-5c0076a5e8c6871d3c7aa9104f637250.s3tc.ctex", "res://.godot/imported/Wood_arrow_1.png-5c0076a5e8c6871d3c7aa9104f637250.etc2.ctex"]
+source_file="res://resources/Weapons/shield_Image_0.png"
+dest_files=["res://.godot/imported/shield_Image_0.png-2a0e0714156c8820d0b59f07976a6430.s3tc.ctex", "res://.godot/imported/shield_Image_0.png-2a0e0714156c8820d0b59f07976a6430.etc2.ctex"]
 
 [params]
 
@@ -30,8 +30,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=8
-roughness/src_normal="res://resources/Weapons/Wood_arrow_2.png"
+roughness/mode=0
+roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
