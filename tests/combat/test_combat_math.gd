@@ -368,7 +368,7 @@ func test_base_player_evasion_and_compiled_gear_resources() -> void:
 	var dagger: ItemData = load("res://Data/Items/Equipment/WeapShadeRegularOffhand.tres") as ItemData
 	assert_not_null(dagger)
 	assert_eq(dagger.evasion_bonus, 5)
-	assert_eq(dagger.swing_anim, "dagger_swing")
+	assert_eq(dagger.swing_anim, "knife_swing")
 
 	var staff: ItemData = load("res://Data/Items/Equipment/WeapWizardAdvancedPrimary.tres") as ItemData
 	assert_not_null(staff)

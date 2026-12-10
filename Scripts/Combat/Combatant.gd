@@ -56,6 +56,8 @@ var offhand_attack_type: String = "UNARMED"
 var offhand_pierce: float = 0.0
 var offhand_on_hit_statuses: Array[Dictionary] = []
 var offhand_swing_anim: String = ""
+## A shield in the off hand (ItemData.is_shield): Defend / blocked hits raise it in first person.
+var has_shield: bool = false
 ## Weapon reach ("S" = short melee, "M" = polearms/staves, "L" = ranged/long).
 var reach: String = "S"
 var offhand_reach: String = "S"

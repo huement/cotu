@@ -18,4 +18,4 @@ defense_bonus = 1
 speed_bonus = 1
 evasion_bonus = 8
 credit_value = 330
-swing_anim = "katana_swing"
+swing_anim = "knife_swing"

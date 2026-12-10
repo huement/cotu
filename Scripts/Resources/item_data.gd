@@ -182,6 +182,26 @@ func is_weapon() -> bool:
 	return weapon_type != WeaponType.NONE or item_type == ItemType.WEAPON
 
 
+## True for a shield (an off-hand non-weapon whose id or name says shield / buckler).
+## Drives the first-person shield raise on Defend and on blocked hits.
+func is_shield() -> bool:
+	if is_weapon() or equipment_slot != EquipmentSlot.LEFT_HAND:
+		return false
+	var key: String = (item_id + " " + item_name).to_lower()
+	return key.contains("shield") or key.contains("buckler")
+
+
+## True for knives, daggers and short swords: they swing with the "knife_swing" clip by default.
+func is_knife() -> bool:
+	if weapon_type != WeaponType.BLADE or is_two_handed():
+		return false
+	var key: String = (item_id + " " + item_name).to_lower()
+	for word: String in ["dagger", "knife", "wakizashi", "short sword", "shortsword", "dirk", "stiletto"]:
+		if key.contains(word):
+			return true
+	return false
+
+
 ## Base power of a thrown item (before STR / defence): attack_bonus, else effect_amount, else 1.
 func get_throw_power() -> int:
 	if attack_bonus > 0:

@@ -1,7 +1,7 @@
 # System map — what is built and where it lives
 
 **Read this first.** It lists every gameplay system, the files that own it, and whether it is done,
-partial or missing. Last checked against `main` on **2026-12-05** (commit `ce1f4f7`).
+partial or missing. Last checked against `main` on **2026-12-10** (commit `49bf55c`).
 
 If an analysis (yours or another tool's) says a system is missing, check this page and `grep` the
 named files before believing it. Older notes and AI summaries often cite files that no longer exist.
@@ -47,7 +47,8 @@ Docs: `COMBAT_README.md`, `BATTLE_SYSTEM.md`, `BATTLES.md`.
 | Damage / flee / meter formulas | Done | `Scripts/Combat/CombatMath.gd` (tests: `tests/combat/`) |
 | Targeting (single / all / self / ally) | Done | `Scripts/Combat/CombatTargeting.gd` |
 | Rows in combat | **Partial** | Rows change damage: back-row melee attackers and back-row defenders take ×0.5 (`CombatMath.physical_damage`). Enemies still pick a **random** living cat (`CombatTargeting.pick_opponent`), and melee is not blocked from reaching the back row. No row indicator on the battle HUD (`STATUS_AUDIT.md`). |
-| Equipment in combat | Done | Equipped stats summed into the combatant; item effects RESIST / PIERCE / BURN. One physical hit per attack. |
+| Equipment in combat | Done | Equipped stats summed into the combatant; item effects RESIST / PIERCE / BURN. 2nd Strike (`sk_second_strike`): off-hand hit when dual-wielding, 75% follow-up with a 2H weapon (`CombatManager._execute_second_strike`). |
+| First-person weapon swings / shield | Done | `Scripts/3D/weapon_animatior.gd` + `Scenes/3D/weapon_animatior.tscn`: one swing per hit (repeated clip restarts), clip per `ItemData.swing_anim` (knives/daggers default `knife_swing`, spears `lance_swing`, Bloody Ax `ax_swing`), missing clips fall back to `sword_swing`. Shield raise on Defend / guarded hits with a shield (`SignalBus.shield_raise_requested`). |
 | Enemy spells / AI | Done | `CombatManager._run_enemy_turn`, `_choose_enemy_spell`; `Scripts/Enemies/` |
 | Battle UI | Done | `Scripts/UI/BattleHUD.gd`, `BattleActionBar.gd`, `battle_ability_popup.gd`, `battle_victory_popup.gd` |
 | Auto / default actions | Missing | Listed in `STATUS_AUDIT.md` priority 3. |
@@ -92,7 +93,8 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
 | Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd` |
-| Two-handed weapons blocking the off hand | **Partial** | `BOTH_HANDS` is stored in `RIGHT_HAND`; nothing blocks `LEFT_HAND`. No off-hand second hit. |
+| Two-handed weapons blocking the off hand | Done | `CatCharacter.get_conflicting_slots` / `equip_item`: a `BOTH_HANDS` weapon clears and blocks `LEFT_HAND`. |
+| Boss trophy weapon (Bloody Ax) | Done | `CombatManager._grant_boss_rewards` drops `WeapBloodyAx.tres` after a boss until the party owns one. |
 
 ### Economy, loot & shops
 
@@ -133,6 +135,5 @@ Doc: `ITEMS_AND_LOOT.md`.
 2. Row indicator on the battle HUD; auto/default battle actions.
 3. Sleep and hypnosis statuses; breed resistances wired into combat.
 4. A town with real vendors (only the FeroShaw Quartermaster today).
-5. Two-handed weapons blocking the off hand.
 
 Keep this page current: when you add, move or remove a system, update its row and the date at the top.

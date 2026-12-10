@@ -91,6 +91,8 @@ signal hazard_slash_requested()
 signal weapon_impact_occurred
 signal weapon_animation_finished
 signal weapon_swing_requested(anim_name: String)
+## WeaponAnimator: raise the equipped shield (Defend, or blocking a hit while guarding with one).
+signal shield_raise_requested()
 ## ThrowAnimator clips: "big_potion_throw", "knife_throw", "star_throw".
 signal throw_requested(anim_name: String)
 signal throw_animation_finished

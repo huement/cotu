@@ -23,6 +23,8 @@ const DEV_SAVE_PATH: String = "user://save_game_dev.tres"
 ## Test party loadout (dev start / debug Quick Start / boot fallback only - real new games skip it).
 ## Weapon equipped on every starter who can wield it; it grants Attack Up I (eff_attack_up_1).
 const TEST_PARTY_WEAPON_PATH: String = "res://Data/Items/Equipment/Broadsword.tres"
+## Class weapons the test-party weapon never replaces (spear / lance classes: Amazon, Crusader).
+const TEST_PARTY_KEEP_CLASS_SWING_ANIMS: Array[String] = ["lance_swing"]
 const TEST_PARTY_REVIVE_PATH: String = "res://Data/Items/Consumables/PotRevive.tres"
 ## Revive Potions added to the pack on top of default_save.tres's supplies.
 const TEST_PARTY_REVIVE_POTIONS: int = 5
@@ -290,7 +292,8 @@ func _load_default_save(equip_starters: bool = true, persist: bool = true) -> vo
 
 
 ## Test party extras: the TEST_PARTY_WEAPON in the main hand of everyone whose class can use it
-## (the class weapon it replaces goes to the pack) and TEST_PARTY_REVIVE_POTIONS Revive Potions.
+## (the class weapon it replaces goes to the pack; spear classes keep theirs, see
+## TEST_PARTY_KEEP_CLASS_SWING_ANIMS) and TEST_PARTY_REVIVE_POTIONS Revive Potions.
 func _apply_test_party_loadout() -> void:
 	var weapon: ItemData = load(TEST_PARTY_WEAPON_PATH) as ItemData
 	if weapon == null:
@@ -300,6 +303,9 @@ func _apply_test_party_loadout() -> void:
 		for member: Variant in current_party.slots:
 			var cat: CatCharacter = member as CatCharacter
 			if cat == null or not cat.can_equip_item(weapon):
+				continue
+			var class_weapon: ItemData = cat.get_equipped_item("RIGHT_HAND") as ItemData
+			if class_weapon != null and TEST_PARTY_KEEP_CLASS_SWING_ANIMS.has(class_weapon.swing_anim.strip_edges()):
 				continue
 			var conflict_slots: Array[String] = cat.get_conflicting_slots(slot, weapon)
 			var replaced_items: Array[ItemData] = []
