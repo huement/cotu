@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/weapon.png" id="1_jwi4v"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_juu0x"]
+
+[resource]
+script = ExtResource("2_juu0x")
+item_id = "weap_bloody_ax"
+item_name = "Bloody Ax"
+description = "A huge two-handed ax still wet from its last owner. Boss trophy. +6 Strength and Attack Up II while equipped."
+icon_path = "res://ui/icons/items/weapon.png"
+icon = ExtResource("1_jwi4v")
+item_type = 1
+equipment_slot = 8
+weapon_type = 1
+attack_bonus = 40
+speed_bonus = -1
+credit_value = 2500
+effect_amount = 6.0
+effect_stat = "strength"
+swing_anim = "ax_swing"
+granted_status_effects = Array[String](["eff_attack_up_2"])

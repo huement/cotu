@@ -55,6 +55,8 @@ var _is_water_battle: bool = false
 ## Set when every party member is down, so _finish_battle can tell a wipe from fleeing.
 var _party_wiped: bool = false
 const BOSS_SPELL_BOOK_PATH: String = "res://Data/Items/Loot/LrnSpellBook.tres"
+## Special 2H boss trophy (+STR, Attack Up II). Drops from a boss until the party owns one.
+const BOSS_TROPHY_WEAPON_PATH: String = "res://Data/Items/Equipment/WeapBloodyAx.tres"
 const BOSS_SKILL_CRYSTAL_PATH: String = "res://Data/Items/Loot/LrnSkillCrystal.tres"
 
 
@@ -252,6 +254,7 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 	var offhand_pierce: float = 0.0
 	var offhand_on_hit: Array[Dictionary] = []
 	var offhand_swing_anim: String = ""
+	var has_shield: bool = false
 
 	var equipped: Array[Dictionary] = _get_equipped_items(cat)
 	for entry: Dictionary in equipped:
@@ -264,6 +267,8 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 
 		if slot_name in ["RIGHT_HAND", "BOTH_HANDS"] and is_instance_valid(item_data) and item_data.is_two_handed():
 			is_two_handed = true
+		if slot_name == "LEFT_HAND" and is_instance_valid(item_data) and item_data.is_shield():
+			has_shield = true
 
 		# Passive bonuses always apply from every equipped piece (including off-hand weapons without 2nd Strike).
 		equip_def += int(item.get("defense_bonus")) if "defense_bonus" in item else 0
@@ -338,6 +343,7 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 	c.offhand_pierce = clampf(offhand_pierce, 0.0, 1.0) if c.has_offhand_weapon else 0.0
 	c.offhand_on_hit_statuses = offhand_on_hit if c.has_offhand_weapon else ([] as Array[Dictionary])
 	c.offhand_swing_anim = offhand_swing_anim if c.has_offhand_weapon else ""
+	c.has_shield = has_shield and not is_two_handed
 	c.attack_type = str(cat.call("get_attack_type_string")) if cat.has_method("get_attack_type_string") else "UNARMED"
 	c.reach = _resolve_hand_reach(cat, "RIGHT_HAND", c.attack_type)
 	c.offhand_reach = _resolve_hand_reach(cat, "LEFT_HAND", c.offhand_attack_type) if c.has_offhand_weapon else "S"
@@ -823,6 +829,9 @@ func execute_guard_action(caster_index: int) -> void:
 	if not guarding_characters.has(caster_index):
 		guarding_characters.append(caster_index)
 	SignalBus.character_guarded.emit(caster_index)
+	var guard_cat: Combatant = _party_combatant_at(caster_index)
+	if guard_cat != null and guard_cat.has_shield:
+		SignalBus.shield_raise_requested.emit()
 	GameLogger.combat("Slot %d raises their defense!" % (caster_index + 1))
 	_toast("Slot %d guards!" % (caster_index + 1), false)
 
@@ -946,6 +955,8 @@ func _execute_charged_assault(attacker: Combatant, serial: int) -> void:
 		if t.current_hp <= 0:
 			continue
 		var is_guarding: bool = guarding_characters.has(t.slot_index)
+		if is_guarding:
+			_emit_shield_block(t)
 		var dmg: int = CombatMath.physical_damage(attacker, t, attacker.attack_type, is_guarding, weakness_multiplier, 1.55)
 		if t.has_effect_type(&"PARRY"):
 			dmg = maxi(1, roundi(float(dmg) * 0.5))
@@ -1116,6 +1127,14 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 				for _hit: int in range(hit_count):
 					if t.current_hp <= 0:
 						break
+					if _hit > 0 and caster.is_player:
+						# Each extra hit gets its own swing / throw.
+						_emit_extra_hit_swing(caster, anim_name, ability_name)
+						await _wait(player_attack_windup)
+						if not _is_same_battle(serial):
+							return
+						if t.current_hp <= 0:
+							break
 					var damage: int = _calculate_ability_damage(caster, t, ability, kind, power)
 					GameLogger.combat("%s used %s on %s for %d damage" % [caster.name, ability_name, t.name, damage])
 					_apply_damage_to_combatant(t, damage, caster, ability, kind == &"SPELL", "SPELL" if kind == &"SPELL" else caster.attack_type)
@@ -1560,6 +1579,7 @@ func _calculate_physical_damage(attacker: Combatant, defender: Combatant, attack
 		return 1
 	if _is_guarding(defender):
 		GameLogger.combat("%s is guarding! (50%% damage)" % defender.name)
+		_emit_shield_block(defender)
 	if CombatMath.is_weak_to(defender, CombatMath.element_for_attack_type(attack_type)):
 		GameLogger.combat("%s is weak to %s!" % [defender.name, attack_type])
 	return CombatMath.physical_damage(attacker, defender, attack_type, _is_guarding(defender), weakness_multiplier, power_multiplier)
@@ -1568,6 +1588,20 @@ func _calculate_physical_damage(attacker: Combatant, defender: Combatant, attack
 ## Guarding party members take half damage until their next turn.
 func _is_guarding(target: Combatant) -> bool:
 	return target.is_player and guarding_characters.has(target.slot_index)
+
+
+## A guarding cat with a shield blocks with it: raise the first-person shield (WeaponAnimator).
+func _emit_shield_block(defender: Combatant) -> void:
+	if defender != null and defender.is_player and defender.has_shield:
+		SignalBus.shield_raise_requested.emit()
+
+
+## Living-or-not party combatant in formation slot `slot_index` (null if none).
+func _party_combatant_at(slot_index: int) -> Combatant:
+	for c: Combatant in combatants:
+		if c.is_player and c.slot_index == slot_index:
+			return c
+	return null
 
 
 ## Smallest hit an enemy can land on a party member (see _apply_damage_to_combatant).
@@ -1708,6 +1742,16 @@ func _default_skill_anim(ability: Resource, category: String) -> String:
 	return "OVERDRIVE"
 
 
+## Swing / throw for the 2nd+ hit of a multi-hit skill (same clip the first hit used).
+func _emit_extra_hit_swing(caster: Combatant, anim_name: String, ability_name: String) -> void:
+	if ThrowAnimator.has_clip(anim_name):
+		SignalBus.throw_requested.emit(anim_name)
+	elif anim_name == "potion_throw" or ability_name == "Alchemy Bomb":
+		SignalBus.weapon_swing_requested.emit("potion_throw")
+	else:
+		_emit_skill_weapon_swing(caster, anim_name)
+
+
 func _emit_skill_weapon_swing(caster: Combatant, anim_name: String) -> void:
 	match anim_name.strip_edges().to_upper():
 		"ACID_SPIT":
@@ -1733,6 +1777,9 @@ func _emit_weapon_swing(attacker: Combatant, attack_type: String) -> void:
 		if not custom.is_empty():
 			SignalBus.weapon_swing_requested.emit(custom)
 			return
+	if weapon is ItemData and (weapon as ItemData).is_knife():
+		SignalBus.weapon_swing_requested.emit("knife_swing")
+		return
 	match attack_type:
 		"BASH", "MAGIC":
 			SignalBus.weapon_swing_requested.emit("staff_bash")
@@ -1755,7 +1802,11 @@ func _emit_offhand_weapon_swing(attacker: Combatant) -> void:
 		"RANGED":
 			SignalBus.weapon_swing_requested.emit("bow_shot")
 		_:
-			SignalBus.weapon_swing_requested.emit("dagger_swing")
+			# Off-hand blades are usually knives / daggers / short swords.
+			var offhand: Resource = _get_offhand_weapon_resource(attacker)
+			var is_long_blade: bool = offhand is ItemData and not (offhand as ItemData).is_knife() \
+				and (offhand as ItemData).item_name.to_lower().contains("sword")
+			SignalBus.weapon_swing_requested.emit("sword_swing" if is_long_blade else "knife_swing")
 
 
 ## Impact feedback at the moment damage lands.
@@ -2001,7 +2052,42 @@ func _grant_boss_rewards(had_boss: bool = false) -> Array[ItemData]:
 				GameState.inventory.add_item(ring, 1)
 			granted.append(ring)
 			GameLogger.combat("Boss ring drop: %s" % ring.item_name)
+
+	if had_boss:
+		var trophy: ItemData = _roll_boss_trophy_weapon()
+		if trophy != null:
+			if GameState.inventory != null:
+				GameState.inventory.add_item(trophy, 1)
+			granted.append(trophy)
+			GameLogger.combat("Boss trophy weapon: %s" % trophy.item_name)
 	return granted
+
+
+## The Bloody Ax, unless someone in the party already carries one (pack or equipped).
+func _roll_boss_trophy_weapon() -> ItemData:
+	if not ResourceLoader.exists(BOSS_TROPHY_WEAPON_PATH):
+		return null
+	var trophy: ItemData = load(BOSS_TROPHY_WEAPON_PATH) as ItemData
+	if trophy == null or _party_owns_item(trophy.item_id):
+		return null
+	return trophy.duplicate(true) as ItemData
+
+
+func _party_owns_item(item_id: String) -> bool:
+	if GameState.inventory != null:
+		for it: ItemData in GameState.inventory.get_items():
+			if is_instance_valid(it) and it.item_id == item_id:
+				return true
+	if GameState.current_party != null:
+		for member: Variant in GameState.current_party.slots:
+			var cat: CatCharacter = member as CatCharacter
+			if cat == null:
+				continue
+			for equipped: Variant in cat.equipment.values():
+				var eq: ItemData = equipped as ItemData
+				if eq != null and eq.item_id == item_id:
+					return true
+	return false
 
 
 func _resolve_enemy_loot(enemy_ref: Resource) -> Array[ItemData]:

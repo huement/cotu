@@ -1,17 +1,19 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://br6v1uxip4ffa"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/cyber_sword.png" id="1_etrbl"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/lance.png" id="1_etrbl"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_mxmhf"]
 
 [resource]
 script = ExtResource("2_mxmhf")
 item_id = "weap_crusader_advanced_primary"
-item_name = "Power Sword"
-description = "Advanced primary weapon for the Crusader."
-icon_path = "res://ui/icons/items/cyber_sword.png"
+item_name = "Arc Lance"
+description = "A plasma-edged lance for the Crusader; light enough to wield with a shield. Advanced primary weapon."
+icon_path = "res://ui/icons/items/lance.png"
 icon = ExtResource("1_etrbl")
 item_type = 1
 equipment_slot = 6
 weapon_type = 1
+reach = "M"
 attack_bonus = 18
 credit_value = 350
+swing_anim = "lance_swing"

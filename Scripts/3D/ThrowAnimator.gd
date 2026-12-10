@@ -56,6 +56,9 @@ func play_throw(anim_name: String) -> void:
 	if is_instance_valid(model):
 		model.visible = true
 	visible = true
+	# Same clip still playing (multi-hit throw such as Dual Flask): restart it for each hit.
+	if animation_player.is_playing():
+		animation_player.stop()
 	animation_player.play(anim_name)
 
 

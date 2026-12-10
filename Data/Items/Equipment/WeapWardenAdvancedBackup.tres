@@ -16,3 +16,4 @@ weapon_type = 1
 attack_bonus = 12
 speed_bonus = 1
 credit_value = 175
+swing_anim = "knife_swing"

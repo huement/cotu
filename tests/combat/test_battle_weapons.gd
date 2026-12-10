@@ -1,0 +1,80 @@
+# res://tests/combat/test_battle_weapons.gd
+extends GutTest
+## Battle weapon data + first-person swing clips: Bloody Ax, knives, shields, spears, multi-hit.
+
+const ANIMATOR_SCENE: String = "res://Scenes/3D/weapon_animatior.tscn"
+
+
+func test_bloody_ax_is_two_handed_boss_trophy() -> void:
+	var ax: ItemData = load("res://Data/Items/Equipment/WeapBloodyAx.tres") as ItemData
+	assert_not_null(ax)
+	assert_true(ax.is_two_handed())
+	assert_eq(ax.swing_anim, "ax_swing")
+	assert_eq(ax.effect_stat, "strength")
+	assert_gt(ax.effect_amount, 0.0)
+	assert_true(ax.granted_status_effects.has("eff_attack_up_2"))
+	assert_true(ResourceLoader.exists(CombatManager.BOSS_TROPHY_WEAPON_PATH))
+
+
+func test_daggers_and_short_swords_use_knife_swing() -> void:
+	for path: String in [
+		"res://Data/Items/Equipment/WeapShadeRegularOffhand.tres",
+		"res://Data/Items/Equipment/WeapShadeAdvancedOffhand.tres",
+		"res://Data/Items/Equipment/WeapShadeAdvancedPrimary.tres",
+		"res://Data/Items/Equipment/WeapWardenRegularBackup.tres",
+		"res://Data/Items/Equipment/WeapGhostbladeAdvancedBackup.tres",
+	]:
+		var item: ItemData = load(path) as ItemData
+		assert_eq(item.swing_anim, "knife_swing", path)
+
+
+func test_is_knife_and_is_shield() -> void:
+	var dagger := ItemData.new()
+	dagger.item_name = "Rusty Dagger"
+	dagger.item_type = ItemData.ItemType.WEAPON
+	dagger.weapon_type = ItemData.WeaponType.BLADE
+	dagger.equipment_slot = ItemData.EquipmentSlot.LEFT_HAND
+	assert_true(dagger.is_knife())
+	assert_false(dagger.is_shield())
+
+	var sword := ItemData.new()
+	sword.item_name = "Longsword"
+	sword.item_type = ItemData.ItemType.WEAPON
+	sword.weapon_type = ItemData.WeaponType.BLADE
+	assert_false(sword.is_knife())
+
+	var buckler: ItemData = load("res://Data/Items/Equipment/ArmorShieldBuckler.tres") as ItemData
+	assert_true(buckler.is_shield())
+	var kite: ItemData = load("res://Data/Items/Equipment/ArmorCrusaderRegularShield.tres") as ItemData
+	assert_true(kite.is_shield())
+
+
+func test_amazon_and_crusader_start_with_spears() -> void:
+	for cls: String in ["Amazon", "Crusader"]:
+		var found_spear: bool = false
+		for item: ItemData in StarterKit.items_for_class(cls):
+			if item.is_weapon() and item.swing_anim == "lance_swing":
+				found_spear = true
+		assert_true(found_spear, "%s starter kit has a spear / lance" % cls)
+	assert_true(GameState.TEST_PARTY_KEEP_CLASS_SWING_ANIMS.has("lance_swing"))
+
+
+func test_animator_falls_back_and_restarts_repeated_clip() -> void:
+	var animator: WeaponAnimator = (load(ANIMATOR_SCENE) as PackedScene).instantiate() as WeaponAnimator
+	add_child_autofree(animator)
+	var player: AnimationPlayer = animator.animation_player
+
+	# Missing clips fall back instead of doing nothing.
+	if not player.has_animation("ax_swing"):
+		assert_eq(animator.resolve_clip("ax_swing"), "sword_swing")
+	if not player.has_animation("knife_swing") and not player.has_animation("dagger_swing"):
+		assert_eq(animator.resolve_clip("knife_swing"), "katana_swing")
+	assert_eq(animator.resolve_clip("lance_swing"), "lance_swing")
+
+	# A second strike with the same clip restarts it.
+	animator.play_swing("sword_swing")
+	player.advance(0.2)
+	assert_gt(player.current_animation_position, 0.1)
+	animator.play_swing("sword_swing")
+	assert_almost_eq(player.current_animation_position, 0.0, 0.001)
+	assert_true(animator.visible)
