@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Environment/VendingMachine.gd" id="1_vm_script"]
 [ext_resource type="Script" path="res://Scripts/Resources/ShopStockEntry.gd" id="2_entry_script"]
@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://Data/Items/Consumables/PotGroupHp25.tres" id="6_group_hp"]
 [ext_resource type="Resource" path="res://Data/Items/Consumables/PotAntidote.tres" id="7_antidote"]
 [ext_resource type="Resource" path="res://Data/Items/Consumables/PotRevive.tres" id="8_revive"]
+[ext_resource type="PackedScene" path="res://resources/Objects/rusted_vending.glb" id="9_model"]
+[ext_resource type="Shader" path="res://Shaders/environment/vending_screen.gdshader" id="10_screen_shader"]
+[ext_resource type="Script" path="res://Scripts/Environment/VendingScreenGlow.gd" id="11_screen_glow"]
 
 [sub_resource type="Resource" id="StockEntry_hp_vial"]
 script = ExtResource("2_entry_script")
@@ -45,28 +48,19 @@ item = ExtResource("8_revive")
 stock = 2
 price_override = 0
 
-[sub_resource type="BoxMesh" id="BoxMesh_cabinet"]
-size = Vector3(1.2, 2.0, 0.9)
-
-[sub_resource type="StandardMaterial3D" id="Mat_cabinet"]
-albedo_color = Color(0.12, 0.17, 0.22, 1)
-metallic = 0.45
-roughness = 0.55
-
-[sub_resource type="BoxMesh" id="BoxMesh_screen"]
-size = Vector3(0.85, 0.9, 0.06)
-
-[sub_resource type="StandardMaterial3D" id="Mat_screen"]
-albedo_color = Color(0.05, 0.35, 0.32, 1)
-emission_enabled = true
-emission = Color(0, 0.85, 0.72, 1)
-emission_energy_multiplier = 0.85
-
-[sub_resource type="BoxMesh" id="BoxMesh_slot"]
-size = Vector3(0.75, 0.25, 0.08)
-
-[sub_resource type="StandardMaterial3D" id="Mat_slot"]
-albedo_color = Color(0.04, 0.05, 0.06, 1)
+[sub_resource type="ShaderMaterial" id="Mat_vending_screen"]
+render_priority = 1
+shader = ExtResource("10_screen_shader")
+shader_parameter/screen_color = Color(0.25, 1, 0.82, 1)
+shader_parameter/intensity = 0.14
+shader_parameter/power = 1.0
+shader_parameter/scanline_count = 48.0
+shader_parameter/scanline_strength = 0.5
+shader_parameter/scanline_speed = 2.0
+shader_parameter/roll_bar_strength = 0.6
+shader_parameter/roll_bar_period = 3.5
+shader_parameter/edge_softness = 0.12
+shader_parameter/center_boost = 0.25
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_interact"]
 size = Vector3(2.2, 2.2, 2.2)
@@ -78,22 +72,20 @@ machine_name = "VENDING MACHINE"
 greeting_text = "Insert gold. Select an item to dispense."
 stock_entries = Array[ExtResource("2_entry_script")]([SubResource("StockEntry_hp_vial"), SubResource("StockEntry_mp_vial"), SubResource("StockEntry_catnip"), SubResource("StockEntry_group_hp"), SubResource("StockEntry_antidote"), SubResource("StockEntry_revive")])
 
-[node name="VisualPlaceholder" type="Node3D" parent="."]
+[node name="Model" parent="." instance=ExtResource("9_model")]
 
-[node name="Cabinet" type="MeshInstance3D" parent="VisualPlaceholder"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("BoxMesh_cabinet")
-surface_material_override/0 = SubResource("Mat_cabinet")
+[node name="ScreenGlow" type="Node3D" parent="." node_paths=PackedStringArray("model_root", "light")]
+script = ExtResource("11_screen_glow")
+model_root = NodePath("../Model")
+screen_material = SubResource("Mat_vending_screen")
+light = NodePath("KeypadLight")
 
-[node name="Screen" type="MeshInstance3D" parent="VisualPlaceholder"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0.45)
-mesh = SubResource("BoxMesh_screen")
-surface_material_override/0 = SubResource("Mat_screen")
-
-[node name="DispenseSlot" type="MeshInstance3D" parent="VisualPlaceholder"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0.44)
-mesh = SubResource("BoxMesh_slot")
-surface_material_override/0 = SubResource("Mat_slot")
+[node name="KeypadLight" type="OmniLight3D" parent="ScreenGlow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, 1.15, 0.75)
+light_color = Color(0.35, 1, 0.85, 1)
+light_energy = 0.45
+omni_range = 1.3
+omni_attenuation = 1.6
 
 [node name="InteractionArea" type="Area3D" parent="."]
 collision_layer = 4

@@ -197,3 +197,13 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3
 Known: in the preview, thin blue slivers show at the open ends of path pieces that have no
 neighbour. This is the Kenney mesh topology (open bank faces at tile edges, `cull_back` like the
 originals). It is not a shader gap.
+
+## Vending machine screens (`vending_screen.gdshader`)
+
+Additive, unshaded glow for the keypad planes on `resources/Objects/rusted_vending.glb`
+(Blender objects `KeypadTop` / `KeypadBottom`). `Scripts/Environment/VendingScreenGlow.gd`
+(node `ScreenGlow` in `Scenes/Objects/VendingMachine.tscn`) finds the planes by name, gives each
+its own material copy and drives `power` + the `KeypadLight` OmniLight3D with one flicker curve
+(hum, stutters, rare blackouts). Tune colour/brightness on the ShaderMaterial and flicker timing on
+`ScreenGlow` in the Inspector. Untick `powered` for a dead machine. If you rename the planes in
+Blender, update `screen_node_names`.
