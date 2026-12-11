@@ -125,6 +125,18 @@ Revisits skip the scripted beat; ambient random storms still apply.
 
 While outdoors and weather is clear, `WeatherController` counts down a random interval (**3–8 min** by default). When it fires: roll in → hold → clear → roll a new interval. Paused indoors / while a storm (or the Fero Shaw first-visit delay) is already in progress. Tunable under the **Ambient Random Storms** inspector group.
 
+### Per-map storm frequency & rain amount (`MapFogProfile`)
+
+A map's `MapFogProfile` node can override the global weather while the party is on that map
+(`WeatherController.set_map_storm_override`, cleared when the map unloads):
+
+| Export | What it does |
+|---|---|
+| `enable_frequent_storms` + `storm_*` / `arrival_storm_delay_*` | Replaces the ambient interval / roll-in / hold / clear timings (Broken Bone Marsh: a storm every 25–60 s) |
+| `override_rain_amount` + `rain_amount` | Caps how hard storms rain here. `0` = storms never roll in on this map (an active one clears on arrival); `0.3` ≈ drizzle (stays under the lightning threshold); `1` = full downpour. The rolled storm level is scaled to `lerp(storm_rain_threshold, 1, rain_amount)`, so the rain overlay peaks at `rain_amount`. Also caps the Fero Shaw first-visit storm |
+
+`Scripts/Utilities/forest_level_generator.gd` sets both from its `rain_amount` / `frequent_storms` options.
+
 ### Map swaps & indoor isolation
 
 During map transitions, `MapManager._rebind_weather()` calls `weather_controller.bind_map_context(root_we, active_cycle)`:

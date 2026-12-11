@@ -4,7 +4,7 @@ extends Node
 
 ## Drop this node into any outdoor, cave, or dungeon scene and assign a PixelFogConfig
 ## resource to drive the camera's retro pixel-art depth + ground-mist fog shader.
-## Optionally configures frequent storms on outdoor maps via WeatherController.
+## Optionally configures frequent storms and the peak rain amount on outdoor maps via WeatherController.
 
 @export var fog_config: PixelFogConfig = null
 
@@ -20,6 +20,13 @@ extends Node
 @export_range(15.0, 240.0, 1.0) var storm_hold_sec: float = 55.0
 @export_range(8.0, 90.0, 1.0) var storm_clear_sec: float = 25.0
 
+@export_group("Rain Amount (Outdoors)")
+## When true, storms on this map peak at rain_amount instead of the global random 0.75-1.0 roll.
+@export var override_rain_amount: bool = false
+## Peak rain while on this map: 0 = no storms at all, 0.3 = light drizzle (no lightning),
+## 1 = full downpour with lightning. Converted to a storm level by WeatherController.
+@export_range(0.0, 1.0, 0.05) var rain_amount: float = 1.0
+
 
 func _ready() -> void:
 	call_deferred("_apply_to_controllers")
@@ -29,7 +36,7 @@ func _exit_tree() -> void:
 	var fog_ctrl: Node = _find_fog_controller()
 	if is_instance_valid(fog_ctrl) and fog_ctrl.has_method("clear_fog"):
 		fog_ctrl.call("clear_fog")
-	if enable_frequent_storms:
+	if enable_frequent_storms or override_rain_amount:
 		var weather_ctrl: Node = _find_weather_controller()
 		if is_instance_valid(weather_ctrl) and weather_ctrl.has_method("clear_map_storm_override"):
 			weather_ctrl.call("clear_map_storm_override")
@@ -42,18 +49,25 @@ func _apply_to_controllers() -> void:
 	if is_instance_valid(fog_ctrl) and fog_ctrl.has_method("apply_config"):
 		fog_ctrl.call("apply_config", fog_config)
 
-	if enable_frequent_storms:
+	if enable_frequent_storms or override_rain_amount:
 		var weather_ctrl: Node = _find_weather_controller()
 		if is_instance_valid(weather_ctrl) and weather_ctrl.has_method("set_map_storm_override"):
-			weather_ctrl.call("set_map_storm_override", {
-				"min_interval": storm_min_interval_sec,
-				"max_interval": storm_max_interval_sec,
-				"roll_in": storm_roll_in_sec,
-				"hold": storm_hold_sec,
-				"clear": storm_clear_sec,
-				"arrival_min": arrival_storm_delay_min,
-				"arrival_max": arrival_storm_delay_max,
-			})
+			weather_ctrl.call("set_map_storm_override", _build_storm_override())
+
+
+func _build_storm_override() -> Dictionary:
+	var cfg: Dictionary = {}
+	if enable_frequent_storms:
+		cfg["min_interval"] = storm_min_interval_sec
+		cfg["max_interval"] = storm_max_interval_sec
+		cfg["roll_in"] = storm_roll_in_sec
+		cfg["hold"] = storm_hold_sec
+		cfg["clear"] = storm_clear_sec
+		cfg["arrival_min"] = arrival_storm_delay_min
+		cfg["arrival_max"] = arrival_storm_delay_max
+	if override_rain_amount:
+		cfg["rain_amount"] = rain_amount
+	return cfg
 
 
 func _find_fog_controller() -> Node:

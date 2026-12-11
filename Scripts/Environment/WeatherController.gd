@@ -250,10 +250,17 @@ func _refresh_outdoor_state() -> void:
 		_scripted_storm_pending = false
 		_notify_weather(0.0)
 
-## Lets an outdoor map (e.g. BrokenBoneMarsh via MapFogProfile) override storm frequency.
+## Lets an outdoor map (e.g. BrokenBoneMarsh via MapFogProfile) override storm frequency
+## and/or the peak rain amount (keys: min_interval, max_interval, roll_in, hold, clear,
+## arrival_min, arrival_max, rain_amount).
 func set_map_storm_override(cfg: Dictionary) -> void:
 	_map_storm_override = cfg.duplicate()
 	if not _is_outdoor_active:
+		return
+	if _map_has_no_rain():
+		_hold_timer_sec = -1.0
+		if storm_amount > 0.05:
+			clear_weather(8.0)
 		return
 	var arr_min: float = float(_map_storm_override.get("arrival_min", 0.0))
 	var arr_max: float = float(_map_storm_override.get("arrival_max", 0.0))
@@ -261,6 +268,24 @@ func set_map_storm_override(cfg: Dictionary) -> void:
 		_ambient_timer_sec = _rng.randf_range(minf(arr_min, arr_max), maxf(arr_min, arr_max))
 	else:
 		_reset_ambient_timer()
+
+
+## True when the current map's MapFogProfile set rain_amount to 0 (no storms on this map).
+func _map_has_no_rain() -> bool:
+	return _map_storm_override.has("rain_amount") and float(_map_storm_override["rain_amount"]) <= 0.001
+
+
+## Scales a rolled storm level (0.75-1.0) so its rain peaks at the map's rain_amount.
+## rain_amount maps onto the storm range above storm_rain_threshold, so 1.0 = full storm.
+func _cap_storm_for_map(rolled: float) -> float:
+	if not _map_storm_override.has("rain_amount"):
+		return rolled
+	var rain: float = clampf(float(_map_storm_override["rain_amount"]), 0.0, 1.0)
+	var threshold: float = storm_rain_threshold
+	if is_instance_valid(rain_overlay):
+		threshold = rain_overlay.storm_rain_threshold
+	var peak: float = lerpf(threshold, 1.0, rain)
+	return clampf(rolled * peak, 0.0, 1.0)
 
 
 func clear_map_storm_override() -> void:
@@ -326,7 +351,9 @@ func _maybe_schedule_first_visit_storm() -> void:
 		if is_instance_valid(GameState) and GameState.has_method("set_object_state_flag"):
 			GameState.set_object_state_flag(map_id, first_visit_storm_object_id, "fired", true)
 		_scripted_storm_pending = false
-		_begin_timed_storm(1.0, first_visit_roll_in_sec, first_visit_hold_sec)
+		if _map_has_no_rain():
+			return
+		_begin_timed_storm(_cap_storm_for_map(1.0), first_visit_roll_in_sec, first_visit_hold_sec)
 	)
 
 func _update_ambient_weather(delta: float) -> void:
@@ -340,7 +367,9 @@ func _update_ambient_weather(delta: float) -> void:
 			_reset_ambient_timer()
 		return
 
-	if not ambient_storms_enabled and _map_storm_override.is_empty():
+	if not ambient_storms_enabled and not _map_storm_override.has("min_interval"):
+		return
+	if _map_has_no_rain():
 		return
 	if _is_storm_busy():
 		return
@@ -349,7 +378,7 @@ func _update_ambient_weather(delta: float) -> void:
 	if _ambient_timer_sec > 0.0:
 		return
 
-	var intensity: float = _rng.randf_range(0.75, 1.0)
+	var intensity: float = _cap_storm_for_map(_rng.randf_range(0.75, 1.0))
 	var roll_s: float = float(_map_storm_override.get("roll_in", ambient_roll_in_sec))
 	var hold_s: float = float(_map_storm_override.get("hold", ambient_hold_sec))
 	_begin_timed_storm(intensity, roll_s, hold_s)

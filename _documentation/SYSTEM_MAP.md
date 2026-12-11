@@ -1,7 +1,7 @@
 # System map — what is built and where it lives
 
 **Read this first.** It lists every gameplay system, the files that own it, and whether it is done,
-partial or missing. Last checked against `main` on **2026-12-10** (commit `49bf55c`).
+partial or missing. Last checked against `main` on **2026-12-11** (commit `b8b8964`).
 
 If an analysis (yours or another tool's) says a system is missing, check this page and `grep` the
 named files before believing it. Older notes and AI summaries often cite files that no longer exist.
@@ -127,6 +127,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
 | Resting, campfires | Done | `GameState.can_party_rest` / `_process_party_rest`, `CatCharacter.rest` |
 | Day/night, weather, sky | Done | `SKY_AND_DAYLIGHT.md`, `WEATHER.md` |
+| New forest map generator | Done | `Scripts/Utilities/forest_level_generator.gd` (EditorScript; mixes VeroWood / FeroShaw / BrokenBoneMarsh features, eye height, fog profile, per-map rain amount) |
 | Door puzzles + clues | Done | `puzzles/`, `world/clues/` |
 | Lore | Done | `Scripts/Singletons/LoreManager.gd`, `Data/Lore/` |
 
