@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://cruv7r5y7jfvd"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/holo_staff.png" id="1_vylnm"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/staff.png" id="1_vylnm"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_exp2j"]
 
 [resource]
@@ -8,7 +8,7 @@ script = ExtResource("2_exp2j")
 item_id = "weap_archanist_advanced_primary"
 item_name = "Holo-Staff"
 description = "Advanced primary staff for the Archanist (+30% spell power)."
-icon_path = "res://ui/icons/items/holo_staff.png"
+icon_path = "res://ui/icons/items/staff.png"
 icon = ExtResource("1_vylnm")
 item_type = 1
 equipment_slot = 8

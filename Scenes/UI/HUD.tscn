@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3 uid="uid://dqkr2j65k83yc"]
+[gd_scene format=3 uid="uid://dqkr2j65k83yc"]
 
 [ext_resource type="Script" uid="uid://bxkfs62e26vou" path="res://Scripts/hud.gd" id="1_cn5rm"]
 [ext_resource type="Texture2D" uid="uid://dn0f5ac8pbppq" path="res://ui/HUD/sidebar.png" id="2_ako3u"]
@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://be14sjxl48syt" path="res://ui/HUD/edge_vignette.png" id="20_p5q14"]
 [ext_resource type="FontFile" uid="uid://cx1vfygfe1ymt" path="res://ui/fonts/RedditMono-Bold.ttf" id="21_khvou"]
 [ext_resource type="Shader" uid="uid://ddae7co6523v3" path="res://Shaders/screen_slice.gdshader" id="23_55bpt"]
+[ext_resource type="Texture2D" uid="uid://7y8gg02pkns0" path="res://ui/HUD/nine_menu.png" id="24_nine"]
+[ext_resource type="Texture2D" uid="uid://28npkk1er4fr" path="res://ui/HUD/nine_menu_pressed.png" id="25_ninep"]
+[ext_resource type="Texture2D" uid="uid://cerc6huplp12s" path="res://ui/HUD/nine_menu_hover.png" id="26_nineh"]
 [ext_resource type="Texture2D" uid="uid://cl0yy0wv0yfx4" path="res://ui/HUD/toolbar/toolbar_bg.png" id="tb_bg"]
 [ext_resource type="Texture2D" uid="uid://3715bat1pi2m" path="res://ui/HUD/toolbar/items.png" id="tb_items"]
 [ext_resource type="Texture2D" uid="uid://djotaahg74qj6" path="res://ui/HUD/toolbar/items_hover.png" id="tb_items_h"]
@@ -52,10 +55,10 @@ shader_parameter/line_width = 0.10000000405148
 shader_parameter/line_color = Color(0.9041508, 0, 0.075268306, 1)
 shader_parameter/glow_color = Color(0.9983018, 0.48437268, 0.44557494, 0.8)
 
-[node name="HUD" type="CanvasLayer"]
+[node name="HUD" type="CanvasLayer" unique_id=565290754]
 script = ExtResource("1_cn5rm")
 
-[node name="MainHUDLayout" type="Control" parent="."]
+[node name="MainHUDLayout" type="Control" parent="." unique_id=346657816]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
@@ -64,7 +67,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CockpitBackground" type="TextureRect" parent="MainHUDLayout"]
+[node name="CockpitBackground" type="TextureRect" parent="MainHUDLayout" unique_id=1609723949]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -78,7 +81,7 @@ grow_horizontal = 0
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("2_ako3u")
 
-[node name="TopBar" type="TextureRect" parent="MainHUDLayout"]
+[node name="TopBar" type="TextureRect" parent="MainHUDLayout" unique_id=852170048]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -91,7 +94,7 @@ grow_horizontal = 0
 scale = Vector2(0.6, 0.6)
 texture = ExtResource("3_khvou")
 
-[node name="EnemyInRange" type="ColorRect" parent="MainHUDLayout"]
+[node name="EnemyInRange" type="ColorRect" parent="MainHUDLayout" unique_id=1936007814]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 1
@@ -107,10 +110,9 @@ mouse_filter = 2
 mouse_behavior_recursive = 1
 color = Color(1, 1, 0.3254902, 1)
 
-[node name="RightSidebarAnchor" type="Control" parent="MainHUDLayout"]
+[node name="RightSidebarAnchor" type="Control" parent="MainHUDLayout" unique_id=20488168]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -88.0
@@ -119,7 +121,7 @@ offset_right = -6.0
 offset_bottom = 641.0
 grow_horizontal = 0
 
-[node name="PartyContainer" type="VBoxContainer" parent="MainHUDLayout/RightSidebarAnchor"]
+[node name="PartyContainer" type="VBoxContainer" parent="MainHUDLayout/RightSidebarAnchor" unique_id=1730047776]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
@@ -133,40 +135,40 @@ offset_right = 54.038
 offset_bottom = 520.035
 theme_override_constants/separation = 10
 
-[node name="Slot0_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot0_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=402814173 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="Slot1_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot1_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=2067400852 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 slot_index = 1
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="Slot2_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot2_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=1899290563 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 slot_index = 2
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="Slot3_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot3_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=1486436168 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 slot_index = 3
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="Slot4_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot4_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=164846694 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
@@ -174,9 +176,9 @@ slot_index = 4
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="Slot5_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" instance=ExtResource("4_55bpt")]
+[node name="Slot5_Portrait" parent="MainHUDLayout/RightSidebarAnchor/PartyContainer" unique_id=1977016035 instance=ExtResource("4_55bpt")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(54, 62)
+custom_minimum_size = Vector2(54, 66)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
@@ -184,7 +186,7 @@ slot_index = 5
 portrait_size = Vector2(54, 54)
 show_atb_bar = false
 
-[node name="ActionBarAnchor" type="Control" parent="MainHUDLayout"]
+[node name="ActionBarAnchor" type="Control" parent="MainHUDLayout" unique_id=1611183647]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 2
@@ -196,7 +198,7 @@ offset_right = 213.0
 offset_bottom = -12.0
 grow_vertical = 0
 
-[node name="ActionToolbar" type="Control" parent="MainHUDLayout/ActionBarAnchor"]
+[node name="ActionToolbar" type="Control" parent="MainHUDLayout/ActionBarAnchor" unique_id=1810697566]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(201, 93)
 anchors_preset = 0
@@ -204,14 +206,14 @@ offset_right = 201.0
 offset_bottom = 93.0
 mouse_filter = 2
 
-[node name="ToolbarBackground" type="TextureRect" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar"]
+[node name="ToolbarBackground" type="TextureRect" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar" unique_id=811224527]
 layout_mode = 0
 offset_right = 201.0
 offset_bottom = 93.0
 mouse_filter = 2
 texture = ExtResource("tb_bg")
 
-[node name="ActionButtons" type="HBoxContainer" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar"]
+[node name="ActionButtons" type="HBoxContainer" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar" unique_id=2066639547]
 layout_mode = 0
 offset_left = 16.0
 offset_top = 27.0
@@ -219,7 +221,7 @@ offset_right = 185.0
 offset_bottom = 68.0
 theme_override_constants/separation = 23
 
-[node name="SearchButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons"]
+[node name="SearchButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons" unique_id=1207621183]
 unique_name_in_owner = true
 layout_mode = 2
 texture_normal = ExtResource("tb_search")
@@ -227,7 +229,7 @@ texture_pressed = ExtResource("tb_search_p")
 texture_hover = ExtResource("tb_search_h")
 script = ExtResource("7_5h4o4")
 
-[node name="RestButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons"]
+[node name="RestButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons" unique_id=1971112948]
 unique_name_in_owner = true
 layout_mode = 2
 texture_normal = ExtResource("tb_rest")
@@ -235,7 +237,7 @@ texture_pressed = ExtResource("tb_rest_p")
 texture_hover = ExtResource("tb_rest_h")
 script = ExtResource("13_iub3o")
 
-[node name="ItemButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons"]
+[node name="ItemButton" type="TextureButton" parent="MainHUDLayout/ActionBarAnchor/ActionToolbar/ActionButtons" unique_id=1529743609]
 unique_name_in_owner = true
 layout_mode = 2
 texture_normal = ExtResource("tb_items")
@@ -243,21 +245,21 @@ texture_pressed = ExtResource("tb_items_p")
 texture_hover = ExtResource("tb_items_h")
 script = ExtResource("10_k3th7")
 
-[node name="BattleHUD" parent="MainHUDLayout" instance=ExtResource("14_eedsi")]
+[node name="BattleHUD" parent="MainHUDLayout" unique_id=319050791 instance=ExtResource("14_eedsi")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="GameMenuAnchor" type="Control" parent="MainHUDLayout"]
+[node name="GameMenuAnchor" type="Control" parent="MainHUDLayout" unique_id=1291103570]
 unique_name_in_owner = true
 anchors_preset = 0
 offset_left = 176.0
-offset_top = 17.0
+offset_top = 8.0
 offset_right = 234.0
-offset_bottom = 77.0
+offset_bottom = 68.0
 mouse_filter = 2
 
-[node name="GameMenuButton" type="TextureButton" parent="MainHUDLayout/GameMenuAnchor"]
+[node name="GameMenuButton" type="TextureButton" parent="MainHUDLayout/GameMenuAnchor" unique_id=1218756492]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 3.0
@@ -268,7 +270,7 @@ texture_normal = ExtResource("15_yd1yt")
 texture_pressed = ExtResource("16_5h4o4")
 texture_hover = ExtResource("17_p4bpa")
 
-[node name="GameMenuButtonLabel" type="Label" parent="MainHUDLayout/GameMenuAnchor"]
+[node name="GameMenuButtonLabel" type="Label" parent="MainHUDLayout/GameMenuAnchor" unique_id=1975098821]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 46.0
@@ -277,16 +279,16 @@ offset_right = 142.0
 offset_bottom = 41.0
 text = "MAIN MENU"
 
-[node name="ShardMenuAnchor" type="Control" parent="MainHUDLayout"]
+[node name="ShardMenuAnchor" type="Control" parent="MainHUDLayout" unique_id=653548928]
 unique_name_in_owner = true
 anchors_preset = 0
 offset_left = 176.0
-offset_top = 93.0
+offset_top = 69.0
 offset_right = 234.0
-offset_bottom = 144.0
+offset_bottom = 120.0
 mouse_filter = 2
 
-[node name="ShardMenuButton" type="TextureButton" parent="MainHUDLayout/ShardMenuAnchor"]
+[node name="ShardMenuButton" type="TextureButton" parent="MainHUDLayout/ShardMenuAnchor" unique_id=1883029113]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 7.0
@@ -296,7 +298,7 @@ texture_normal = ExtResource("18_k3th7")
 texture_pressed = ExtResource("19_dlptc")
 texture_hover = ExtResource("20_cg6gh")
 
-[node name="ShardMenuButtonLabel" type="Label" parent="MainHUDLayout/ShardMenuAnchor"]
+[node name="ShardMenuButtonLabel" type="Label" parent="MainHUDLayout/ShardMenuAnchor" unique_id=402570226]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 50.0
@@ -305,14 +307,42 @@ offset_right = 146.0
 offset_bottom = 34.0
 text = "SHARDS"
 
-[node name="MinimapAnchor" type="Control" parent="."]
+[node name="NineMenuAnchor" type="Control" parent="MainHUDLayout" unique_id=639373292]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 176.0
+offset_top = 125.0
+offset_right = 234.0
+offset_bottom = 176.0
+mouse_filter = 2
+
+[node name="NineMenuButton" type="TextureButton" parent="MainHUDLayout/NineMenuAnchor" unique_id=754200809]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 7.0
+offset_right = 53.0
+offset_bottom = 51.0
+texture_normal = ExtResource("24_nine")
+texture_pressed = ExtResource("25_ninep")
+texture_hover = ExtResource("26_nineh")
+
+[node name="NineMenuButtonLabel" type="Label" parent="MainHUDLayout/NineMenuAnchor" unique_id=800509445]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 11.0
+offset_right = 160.0
+offset_bottom = 34.0
+text = "ASK NINE"
+
+[node name="MinimapAnchor" type="Control" parent="." unique_id=160023894]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="MinimapAnchor"]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="MinimapAnchor" unique_id=293793851]
 unique_name_in_owner = true
 material = SubResource("ShaderMaterial_r0ikl")
 layout_mode = 0
@@ -322,12 +352,12 @@ offset_right = 173.0
 offset_bottom = 169.0
 stretch = true
 
-[node name="SubViewport" type="SubViewport" parent="MinimapAnchor/SubViewportContainer"]
+[node name="SubViewport" type="SubViewport" parent="MinimapAnchor/SubViewportContainer" unique_id=397728306]
 handle_input_locally = false
 size = Vector2i(150, 150)
 render_target_update_mode = 4
 
-[node name="MinimapCamera" type="Camera3D" parent="MinimapAnchor/SubViewportContainer/SubViewport"]
+[node name="MinimapCamera" type="Camera3D" parent="MinimapAnchor/SubViewportContainer/SubViewport" unique_id=1919159360]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 15, 0)
 cull_mask = 1048573
 environment = SubResource("Environment_r0ikl")
@@ -335,7 +365,7 @@ projection = 1
 size = 15.0
 script = ExtResource("16_wjwn1")
 
-[node name="MinimapIndicator" type="TextureRect" parent="MinimapAnchor"]
+[node name="MinimapIndicator" type="TextureRect" parent="MinimapAnchor" unique_id=1816092823]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -353,7 +383,7 @@ scale = Vector2(0.8, 0.8)
 pivot_offset = Vector2(16.5, 16.5)
 texture = ExtResource("17_lyj15")
 
-[node name="MinimapBackground" type="TextureRect" parent="MinimapAnchor"]
+[node name="MinimapBackground" type="TextureRect" parent="MinimapAnchor" unique_id=65678897]
 layout_mode = 0
 offset_left = 9.0
 offset_top = 12.0
@@ -362,7 +392,7 @@ offset_bottom = 206.0
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("18_ako3u")
 
-[node name="NineHud" parent="." instance=ExtResource("19_ako3u")]
+[node name="NineHud" parent="." unique_id=86938626 instance=ExtResource("19_ako3u")]
 unique_name_in_owner = true
 anchors_preset = 0
 anchor_left = 0.0
@@ -378,7 +408,7 @@ grow_vertical = 1
 scale = Vector2(0.8, 0.8)
 size_flags_horizontal = 2
 
-[node name="CompassLabel" type="Label" parent="."]
+[node name="CompassLabel" type="Label" parent="." unique_id=452674868]
 unique_name_in_owner = true
 offset_left = 14.0
 offset_top = 156.0
@@ -391,7 +421,7 @@ horizontal_alignment = 1
 clip_text = true
 text_overrun_behavior = 1
 
-[node name="DaytimeLabel" type="Label" parent="."]
+[node name="DaytimeLabel" type="Label" parent="." unique_id=835494195]
 unique_name_in_owner = true
 anchors_preset = 1
 anchor_left = 1.0
@@ -406,7 +436,7 @@ theme_override_fonts/font = ExtResource("21_khvou")
 theme_override_font_sizes/font_size = 16
 text = "MORN"
 
-[node name="GoldControl" type="Control" parent="."]
+[node name="GoldControl" type="Control" parent="." unique_id=1784007888]
 unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 1
@@ -419,7 +449,7 @@ offset_bottom = 81.0
 grow_horizontal = 0
 size_flags_horizontal = 10
 
-[node name="GoldLabel" type="Label" parent="GoldControl"]
+[node name="GoldLabel" type="Label" parent="GoldControl" unique_id=128676495]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 1
@@ -436,7 +466,7 @@ theme_override_font_sizes/font_size = 16
 text = "0"
 horizontal_alignment = 2
 
-[node name="GoldIcon" type="Label" parent="GoldControl"]
+[node name="GoldIcon" type="Label" parent="GoldControl" unique_id=1645547108]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 1
@@ -453,7 +483,7 @@ theme_override_font_sizes/font_size = 18
 text = "₡"
 horizontal_alignment = 2
 
-[node name="EdgeFlash" type="TextureRect" parent="."]
+[node name="EdgeFlash" type="TextureRect" parent="." unique_id=1862746804]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 15
@@ -463,7 +493,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("20_p5q14")
 
-[node name="SliceOverlay" type="ColorRect" parent="."]
+[node name="SliceOverlay" type="ColorRect" parent="." unique_id=2021779788]
 unique_name_in_owner = true
 visible = false
 z_index = 128

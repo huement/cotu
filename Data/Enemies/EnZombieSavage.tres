@@ -1,13 +1,13 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ych5aq6i31pi"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/savage_pixel.glb" id="1_vhbnj"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/savage/savage.glb" id="1_vhbnj"]
 [ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_6efj3"]
 
 [resource]
 script = ExtResource("2_6efj3")
 enemy_id = "en_zombie_savage"
 enemy_name = "Savage Corrupted"
-model_path = "res://resources/Enemies/generated/savage_pixel.glb"
+model_path = "res://resources/Enemies/savage/savage.glb"
 model_scene = ExtResource("1_vhbnj")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4

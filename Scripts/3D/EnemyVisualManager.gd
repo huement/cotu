@@ -17,8 +17,15 @@ const _AnimPack = preload("res://Scripts/3D/EnemyAnimPackLoader.gd")
 ## Distance in front of camera (-Z vector) for formation slot 1 (front center).
 @export var forward_distance: float = 3.4
 
-## Vertical offset (-Y vector). Lower to ground feet onto the floor plane.
+## Fallback when an enemy has no authored vertical_offset. Almost every enemy
+## uses this same value; see _planted_height for how it becomes a floor height.
 @export var vertical_offset: float = -0.85
+
+## Authored offset shared by the standing roster (savage, stalker, minotaur, …).
+const SHARED_BATTLE_OFFSET: float = -0.85
+## Rig origins sit at the soles, but the toe bones rest a few centimetres above
+## that during fight-idle. This drop tucks those toes onto the walk plane.
+const FEET_PLANT: float = 0.12
 
 ## Closest a spawned mesh is allowed to sit to the camera after layout.
 @export var min_camera_clearance: float = 1.8
@@ -63,9 +70,6 @@ const ANIM_MAPPINGS: Dictionary = {
 }
 
 var enemy_group: Array[Resource]
-## Per-level height correction for battle models, read from the active map's SpawnPoint
-## metadata "battle_vertical_offset". Use it with a taller eye_height so enemies stay on the ground.
-var _level_battle_offset: float = 0.0
 ## Formation slot (1–5) per enemy_group index for the current fight.
 var _formation_slots: PackedInt32Array = PackedInt32Array()
 ## Avoid spamming layout logs across deferred / timed relayouts of the same fight.
@@ -227,7 +231,6 @@ func _on_combat_started(enemy_payload: Variant, _player_party: Array, _enemy_fac
 	_clear_all_enemies()
 	visible = true
 	_logged_layout = false
-	_level_battle_offset = _read_level_battle_offset()
 
 	enemy_group = _resolve_enemy_resources(enemy_payload)
 	_formation_slots = _Formation.get_best_slots(enemy_group)
@@ -264,18 +267,6 @@ func _on_combat_started(enemy_payload: Variant, _player_party: Array, _enemy_fac
 func _relayout_if_fighting() -> void:
 	if visible and not _spawned_enemies.is_empty():
 		layout_combat_models()
-
-
-func _read_level_battle_offset() -> float:
-	var map_mgr: Node = get_tree().root.find_child("MapManager", true, false)
-	if not is_instance_valid(map_mgr) or not "active_map_instance" in map_mgr:
-		return 0.0
-	var map_root: Node = map_mgr.get("active_map_instance") as Node
-	if not is_instance_valid(map_root):
-		return 0.0
-	if map_root.has_meta("battle_vertical_offset"):
-		return float(map_root.get_meta("battle_vertical_offset"))
-	return 0.0
 
 
 func _uses_world_combat_node(e_data: Resource) -> bool:
@@ -352,10 +343,9 @@ func _position_enemy(enemy_node: Node3D, form_slot: int, e_data: Resource = null
 	var lateral: float = offset.x
 	var depth_delta: float = offset.y
 
-	var v_offset: float = vertical_offset
+	var data_offset: float = vertical_offset
 	if is_instance_valid(e_data) and "vertical_offset" in e_data:
-		v_offset = float(e_data.get("vertical_offset"))
-	v_offset += _level_battle_offset
+		data_offset = float(e_data.get("vertical_offset"))
 
 	if not is_world_model:
 		var target_scale: Vector3 = model_scale
@@ -373,8 +363,8 @@ func _position_enemy(enemy_node: Node3D, form_slot: int, e_data: Resource = null
 	var cam_transform: Transform3D = camera_node.global_transform
 	var spawn_pos: Vector3 = cam_transform.origin \
 			- (cam_transform.basis.z * cam_distance) \
-			+ (cam_transform.basis.x * lateral) \
-			+ (cam_transform.basis.y * v_offset)
+			+ (cam_transform.basis.x * lateral)
+	spawn_pos.y = _planted_height(data_offset)
 
 	enemy_node.global_position = spawn_pos
 
@@ -429,6 +419,16 @@ func _log_formation_layout() -> void:
 				lateral, cam_dist,
 				pos.x, pos.y, pos.z,
 			])
+
+
+## World Y of the model origin. The shared roster stands on the party's feet.
+## Hand-tuned offsets (ghost −1.6, slime drone −1) keep the height they were
+## authored at, when eye height plus the map's battle_vertical_offset equals 1.
+func _planted_height(data_offset: float) -> float:
+	var feet_y: float = camera_node.global_position.y - camera_node.position.y
+	if is_equal_approx(data_offset, SHARED_BATTLE_OFFSET):
+		return feet_y - FEET_PLANT
+	return feet_y + 1.0 + data_offset
 
 
 func _push_back_from_camera(enemy_node: Node3D) -> void:

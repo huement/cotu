@@ -46,7 +46,8 @@ var low_health_alert: LowHealthAlert = null
 # In-game menu (Quit / Settings / Save / Party / Load / Help)
 const HUD_GAME_MENU_SCENE: PackedScene = preload("res://Scenes/GameMenus/HudGameMenu.tscn")
 const HUD_SHARD_MENU_SCENE: PackedScene = preload("res://Scenes/GameMenus/HudShardMenu.tscn")
-## Seconds before the "MAIN MENU" / "SHARDS" hint next to the menu buttons fades out.
+const NINE_MENU_SCENE: PackedScene = preload("res://Scenes/GameMenus/HudNineMenu.tscn")
+## Seconds before the "MAIN MENU" / "SHARDS" / "ASK NINE" hint next to a menu button fades out.
 const GAME_MENU_LABEL_DELAY: float = 5.0
 const GAME_MENU_LABEL_FADE: float = 1.0
 ## Exploration-only menu button group (hidden in battle; BattleHUD has its own %GameMenuButton).
@@ -54,14 +55,18 @@ const GAME_MENU_LABEL_FADE: float = 1.0
 @onready var game_menu_button: TextureButton = %GameMenuButton as TextureButton
 @onready var game_menu_button_label: Label = %GameMenuButtonLabel as Label
 var game_menu: HudGameMenu = null
-var _game_menu_label_tween: Tween = null
 ## Exploration-only shard progress menu (not on BattleHUD).
 @onready var shard_menu_anchor: Control = %ShardMenuAnchor as Control
 @onready var shard_menu_button: TextureButton = %ShardMenuButton as TextureButton
 @onready var shard_menu_button_label: Label = %ShardMenuButtonLabel as Label
 var shard_menu: HudShardMenu = null
-var _shard_menu_label_tween: Tween = null
-
+## Exploration-only Ask Nine codex (spells, skills, stats, status). Not on BattleHUD.
+@onready var nine_menu_anchor: Control = %NineMenuAnchor as Control
+@onready var nine_menu_button: TextureButton = %NineMenuButton as TextureButton
+@onready var nine_menu_button_label: Label = %NineMenuButtonLabel as Label
+var nine_menu: HudNineMenu = null
+## One tween per hint label (MAIN MENU, SHARDS, ASK NINE).
+var _menu_label_tweens: Dictionary = {}
 ## Centre of the %EnemyInRange bar, in px from the right screen edge (inside the top bar art).
 const ENEMY_IN_RANGE_CENTER_FROM_RIGHT: float = 282.0
 
@@ -110,6 +115,7 @@ func _ready() -> void:
 	_connect_game_state()
 	_setup_game_menu()
 	_setup_shard_menu()
+	_setup_nine_menu()
 	mobile_hud = MobileHUD.new()
 	mobile_hud.name = "MobileHUDController"
 	add_child(mobile_hud)
@@ -143,7 +149,7 @@ func _setup_game_menu() -> void:
 		_hook_game_menu_button(battle_hud.get_node_or_null(^"GameMenuButton") as TextureButton, false)
 	if is_instance_valid(game_menu_button_label):
 		game_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fade_game_menu_label(0.0, GAME_MENU_LABEL_DELAY)
+		_fade_menu_label(game_menu_button_label, 0.0, GAME_MENU_LABEL_DELAY)
 
 
 func _hook_game_menu_button(button: TextureButton, shows_hint_label: bool) -> void:
@@ -160,19 +166,7 @@ func _hook_game_menu_button(button: TextureButton, shows_hint_label: bool) -> vo
 func _on_game_menu_button_hover(button: TextureButton, hovered: bool, shows_hint_label: bool) -> void:
 	button.modulate = Color(1.25, 1.25, 1.25) if hovered else Color.WHITE
 	if shows_hint_label:
-		_fade_game_menu_label(1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
-
-
-func _fade_game_menu_label(target_alpha: float, delay: float) -> void:
-	if not is_instance_valid(game_menu_button_label):
-		return
-	if _game_menu_label_tween != null:
-		_game_menu_label_tween.kill()
-	_game_menu_label_tween = create_tween()
-	if delay > 0.0:
-		_game_menu_label_tween.tween_interval(delay)
-	var duration: float = GAME_MENU_LABEL_FADE if target_alpha <= 0.0 else 0.15
-	_game_menu_label_tween.tween_property(game_menu_button_label, "modulate:a", target_alpha, duration)
+		_fade_menu_label(game_menu_button_label, 1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
 
 
 ## Creates the exploration-only shard menu and wires %ShardMenuButton (+ hint label).
@@ -183,7 +177,7 @@ func _setup_shard_menu() -> void:
 	_hook_shard_menu_button(shard_menu_button)
 	if is_instance_valid(shard_menu_button_label):
 		shard_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_fade_shard_menu_label(0.0, GAME_MENU_LABEL_DELAY)
+		_fade_menu_label(shard_menu_button_label, 0.0, GAME_MENU_LABEL_DELAY)
 
 
 func _hook_shard_menu_button(button: TextureButton) -> void:
@@ -198,19 +192,60 @@ func _hook_shard_menu_button(button: TextureButton) -> void:
 
 func _on_shard_menu_button_hover(button: TextureButton, hovered: bool) -> void:
 	button.modulate = Color(1.25, 1.25, 1.25) if hovered else Color.WHITE
-	_fade_shard_menu_label(1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
+	_fade_menu_label(shard_menu_button_label, 1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
 
 
-func _fade_shard_menu_label(target_alpha: float, delay: float) -> void:
-	if not is_instance_valid(shard_menu_button_label):
+## Creates the exploration-only Ask Nine codex and wires %NineMenuButton (+ hint label).
+func _setup_nine_menu() -> void:
+	nine_menu = NINE_MENU_SCENE.instantiate() as HudNineMenu
+	add_child(nine_menu)
+	_hook_nine_menu_button(nine_menu_button)
+	if is_instance_valid(nine_menu_button_label):
+		nine_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade_menu_label(nine_menu_button_label, 0.0, GAME_MENU_LABEL_DELAY)
+
+
+func _hook_nine_menu_button(button: TextureButton) -> void:
+	if not is_instance_valid(button):
 		return
-	if _shard_menu_label_tween != null:
-		_shard_menu_label_tween.kill()
-	_shard_menu_label_tween = create_tween()
+	button.tooltip_text = "Ask Nine"
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.pressed.connect(_on_nine_menu_button_pressed)
+	button.mouse_entered.connect(_on_nine_menu_button_hover.bind(button, true))
+	button.mouse_exited.connect(_on_nine_menu_button_hover.bind(button, false))
+
+
+func _on_nine_menu_button_pressed() -> void:
+	if not is_instance_valid(nine_menu):
+		return
+	if nine_menu.is_open:
+		nine_menu.close_menu()
+		return
+	if is_instance_valid(game_menu) and game_menu.is_open:
+		game_menu.close_menu()
+	if is_instance_valid(shard_menu) and shard_menu.is_open:
+		shard_menu.close_menu()
+	nine_menu.open_menu()
+
+
+func _on_nine_menu_button_hover(button: TextureButton, hovered: bool) -> void:
+	button.modulate = Color(1.25, 1.25, 1.25) if hovered else Color.WHITE
+	_fade_menu_label(nine_menu_button_label, 1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
+
+
+## Fades one menu hint label in or out. Used for MAIN MENU, SHARDS, and ASK NINE.
+func _fade_menu_label(label: Label, target_alpha: float, delay: float) -> void:
+	if not is_instance_valid(label):
+		return
+	var active: Tween = _menu_label_tweens.get(label) as Tween
+	if active != null and active.is_valid():
+		active.kill()
+	var tween: Tween = create_tween()
+	_menu_label_tweens[label] = tween
 	if delay > 0.0:
-		_shard_menu_label_tween.tween_interval(delay)
+		tween.tween_interval(delay)
 	var duration: float = GAME_MENU_LABEL_FADE if target_alpha <= 0.0 else 0.15
-	_shard_menu_label_tween.tween_property(shard_menu_button_label, "modulate:a", target_alpha, duration)
+	tween.tween_property(label, "modulate:a", target_alpha, duration)
 
 
 ## Initial visual defaults for HUD components
@@ -315,6 +350,7 @@ func _cache_exploration_ui_nodes() -> void:
 		action_bar_anchor,
 		game_menu_anchor,
 		shard_menu_anchor,
+		nine_menu_anchor,
 		time_label, # %DaytimeLabel — must not float over BattleHUD
 		gold_control, # %GoldLabel — exploration wallet readout
 		enemy_in_range,

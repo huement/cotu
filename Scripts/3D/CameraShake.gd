@@ -70,6 +70,8 @@ func _ready() -> void:
 	if is_instance_valid(sb):
 		if not sb.camera_shake_requested.is_connected(add_trauma):
 			sb.camera_shake_requested.connect(add_trauma)
+		if sb.has_signal(&"camera_rumble_requested") and not sb.camera_rumble_requested.is_connected(raise_trauma):
+			sb.camera_rumble_requested.connect(raise_trauma)
 
 
 func _process(delta: float) -> void:
@@ -175,6 +177,11 @@ func _reset_target() -> void:
 ## Adds trauma to the camera shake bucket (clamped between 0.0 and 1.0)
 func add_trauma(amount: float) -> void:
 	trauma = minf(1.0, trauma + amount)
+
+
+## Lifts trauma up to `amount` when the current value is lower. Does not stack.
+func raise_trauma(amount: float) -> void:
+	trauma = clampf(maxf(trauma, amount), 0.0, 1.0)
 
 
 # ==============================================================================

@@ -439,10 +439,8 @@ object_id = "brokenbonemarsh_gate_feroshaw"
 [node name="StoneGate2" parent="." unique_id=212765918 instance=ExtResource("19_el5s5")]
 transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -66.34415, 2.063274, 60.909084)
 script = ExtResource("20_mj1w0")
-target_dungeon_scene = "uid://cts8emds4lj1h"
-prompt_text = "This area is not part of the current demo. Return To Start?"
-locked_message = "This area is not part of the current demo."
-locked_title = "Not In The Demo"
+target_dungeon_scene = "uid://d0y1b01gqdyvs"
+prompt_text = "Leave the Marsh and head into the Ruins of Slyvian? "
 object_id = "brokenbonemarsh_gate_town"
 
 [node name="CryptHole_W" parent="." unique_id=239603214 instance=ExtResource("21_mj1w0")]

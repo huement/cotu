@@ -38,6 +38,8 @@
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="26_leveltitle"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/BigBushes.tscn" id="28_hub8p"]
 [ext_resource type="PackedScene" uid="uid://bejw2lta25cua" path="res://Scenes/Objects/RuinedObjects.tscn" id="29_ponyb"]
+[ext_resource type="PackedScene" uid="uid://0pd2daw71vxk" path="res://Scenes/Enemies/enemy.tscn" id="39_82icw"]
+[ext_resource type="Resource" uid="uid://ych5aq6i31pi" path="res://Data/Enemies/EnZombieSavage.tres" id="40_4qadk"]
 [ext_resource type="Material" uid="uid://bjbofmwkwtk0u" path="res://resources/Environment/pixel_sky_cloudy.tres" id="90_pixelsky"]
 [ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_marsh.tres" id="fog_cfg_1"]
 [ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
@@ -554,6 +556,14 @@ is_night_only = false
 [node name="MinotaurWorldEnemy2" parent="Enemies" unique_id=1731578340 instance=ExtResource("24_ql20s")]
 transform = Transform3D(-0.9680733, 0, -0.25066727, 0, 1, 0, 0.25066727, 0, -0.9680733, 8.032143, 0, 14.904701)
 is_night_only = false
+
+[node name="Enemy1" parent="Enemies" unique_id=751675486 instance=ExtResource("39_82icw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.60454, 0, 71.658585)
+data = ExtResource("40_4qadk")
+pack_size = 1
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+enemy_type = "zombie"
 
 [node name="NightEnemySpawner" type="Node3D" parent="." unique_id=1295355685 node_paths=PackedStringArray("floor_map", "wall_maps", "spawn_point")]
 script = ExtResource("25_5whj4")

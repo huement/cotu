@@ -1,0 +1,192 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Menus/hud_nine_menu.gd" id="1_menu"]
+
+[node name="HudNineMenu" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("1_menu")
+
+[node name="Root" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0, 0, 0, 0.72)
+
+[node name="Frame" type="MarginContainer" parent="Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="Panel" type="PanelContainer" parent="Root/Frame"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 0
+
+[node name="Inner" type="MarginContainer" parent="Root/Frame/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Root/Frame/Panel/Inner"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Root/Frame/Panel/Inner/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Root/Frame/Panel/Inner/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ASK NINE"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Root/Frame/Panel/Inner/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+focus_mode = 2
+tooltip_text = "Close (Esc)"
+text = "CLOSE"
+
+[node name="TabBar" type="HBoxContainer" parent="Root/Frame/Panel/Inner/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Columns" type="HBoxContainer" parent="Root/Frame/Panel/Inner/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+
+[node name="ListColumn" type="VBoxContainer" parent="Root/Frame/Panel/Inner/VBox/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+
+[node name="ListScroll" type="ScrollContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/ListColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="List" type="VBoxContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/ListColumn/ListScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="DetailPanel" type="PanelContainer" parent="Root/Frame/Panel/Inner/VBox/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.7
+
+[node name="DetailMargin" type="MarginContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 14
+
+[node name="DetailScroll" type="ScrollContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="DetailBox" type="VBoxContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="DetailHead" type="HBoxContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="IconFrame" type="PanelContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox/DetailHead"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="DetailIcon" type="TextureRect" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox/DetailHead/IconFrame"]
+unique_name_in_owner = true
+texture_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailMark" type="Label" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox/DetailHead/IconFrame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "STR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailTitle" type="Label" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox/DetailHead"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "ASK NINE"
+autowrap_mode = 3
+vertical_alignment = 1
+
+[node name="DetailBody" type="Label" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Pick an entry."
+autowrap_mode = 3
+
+[node name="DetailFacts" type="VBoxContainer" parent="Root/Frame/Panel/Inner/VBox/Columns/DetailPanel/DetailMargin/DetailScroll/DetailBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8

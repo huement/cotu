@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dnf1njivwh2kt"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/holo_lute.png" id="1_j60ud"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/lute.png" id="1_j60ud"]
 [ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_svc4l"]
 
 [resource]
@@ -8,7 +8,7 @@ script = ExtResource("2_svc4l")
 item_id = "weap_echo_advanced_primary"
 item_name = "Holo-Lute"
 description = "Advanced resonant lute for the Echo class."
-icon_path = "res://ui/icons/items/holo_lute.png"
+icon_path = "res://ui/icons/items/lute.png"
 icon = ExtResource("1_j60ud")
 item_type = 1
 equipment_slot = 8

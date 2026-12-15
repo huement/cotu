@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=3 format=3 uid="uid://wkj1vx74cd3c"]
+[gd_resource type="MeshLibrary" format=3 uid="uid://wkj1vx74cd3c"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nav"]
 transparency = 1

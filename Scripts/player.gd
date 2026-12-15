@@ -58,7 +58,8 @@ var battle_position_override: bool = false
 var _last_proximity_tier: int = 0
 
 ## Heavy enemies whose footsteps shake the camera when they're in range (enemy_type keys).
-const HEAVY_ENEMY_TYPES: Array[String] = ["beast", "minotaur"]
+## Minotaurs shake from their own charge footfalls (see OutdoorEnemy), scaled by distance.
+const HEAVY_ENEMY_TYPES: Array[String] = ["beast"]
 ## Camera trauma per proximity check: nearby (yellow, 3-5 tiles) and close (red, 1-2 tiles).
 const HEAVY_SHAKE_NEARBY: float = 0.25
 const HEAVY_SHAKE_CLOSE: float = 0.4
@@ -83,6 +84,8 @@ func _connect_to_signal_bus() -> void:
 			sb.combat_ended.connect(_on_combat_ended)
 		if not sb.camera_shake_requested.is_connected(add_trauma):
 			sb.camera_shake_requested.connect(add_trauma)
+		if sb.has_signal(&"camera_rumble_requested") and not sb.camera_rumble_requested.is_connected(raise_trauma):
+			sb.camera_rumble_requested.connect(raise_trauma)
 
 
 func _initialize_player() -> void:
@@ -310,6 +313,11 @@ func _on_combat_ended(_victory: bool) -> void:
 
 func add_trauma(amount: float) -> void:
 	_trauma = clampf(_trauma + amount, 0.0, 1.0)
+
+
+## Lifts trauma up to `amount` when the current value is lower. Footfalls; does not stack.
+func raise_trauma(amount: float) -> void:
+	_trauma = clampf(maxf(_trauma, amount), 0.0, 1.0)
 
 
 # ==============================================================================

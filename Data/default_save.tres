@@ -4,21 +4,26 @@
 [ext_resource type="Script" path="res://Scripts/Resources/inventory.gd" id="5_inventory"]
 [ext_resource type="Script" path="res://resources/Party.gd" id="6_party"]
 [ext_resource type="Script" path="res://Scripts/Resources/SaveGame.gd" id="32_save_game"]
-[ext_resource type="Texture2D" path="res://ui/icons/items/health.png" id="50_tex0"]
 [ext_resource type="Resource" path="res://Data/StarterParty/nyx_1794243380_9574.tres" id="60_nyx"]
 [ext_resource type="Resource" path="res://Data/StarterParty/socks_1794243447_6899.tres" id="61_socks"]
 [ext_resource type="Resource" path="res://Data/StarterParty/tigris_1794244210_0865.tres" id="62_tigris"]
 [ext_resource type="Resource" path="res://Data/StarterParty/talon_1794244474_5949.tres" id="63_talon"]
 [ext_resource type="Resource" path="res://Data/StarterParty/sable_1794244548_0439.tres" id="64_sable"]
 [ext_resource type="Resource" path="res://Data/StarterParty/pixel_1794244639_4318.tres" id="65_pixel"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_catnip.png" id="pot_icon_1"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_hp_3.png" id="pot_icon_2"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_mp_2.png" id="pot_icon_3"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_revive.png" id="pot_icon_4"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_group_1.png" id="pot_icon_5"]
+[ext_resource type="Texture2D" path="res://ui/icons/items/potion_group_2.png" id="pot_icon_6"]
 
 [sub_resource type="Resource" id="Resource_stack_0"]
 script = ExtResource("1_item_data")
 item_id = "pot_catnip"
 item_name = "Catnip Potion"
 description = "Concentrated liquid catnip. Restores 15 HP and 5 Energy."
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_catnip.png"
+icon = ExtResource("pot_icon_1")
 item_type = 3
 quantity = 5
 credit_value = 40
@@ -35,8 +40,8 @@ script = ExtResource("1_item_data")
 item_id = "pot_hp_50"
 item_name = "Health Potion (+50)"
 description = "+50 HP RESTORE"
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_hp_3.png"
+icon = ExtResource("pot_icon_2")
 item_type = 3
 quantity = 5
 credit_value = 100
@@ -51,8 +56,8 @@ script = ExtResource("1_item_data")
 item_id = "pot_mana_25"
 item_name = "Mana Potion (+25)"
 description = "+25 MANA RESTORE"
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_mp_2.png"
+icon = ExtResource("pot_icon_3")
 item_type = 3
 quantity = 5
 credit_value = 50
@@ -67,8 +72,8 @@ script = ExtResource("1_item_data")
 item_id = "pot_revive"
 item_name = "Revive Potion"
 description = "Revive Downed Ally"
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_revive.png"
+icon = ExtResource("pot_icon_4")
 item_type = 3
 quantity = 2
 credit_value = 1000
@@ -83,8 +88,8 @@ script = ExtResource("1_item_data")
 item_id = "pot_group_hp_25"
 item_name = "Group Heal Potion (+25)"
 description = "Mist canister. Restores 25 HP to every conscious party member."
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_group_1.png"
+icon = ExtResource("pot_icon_5")
 item_type = 3
 target_type = 1
 quantity = 2
@@ -100,8 +105,8 @@ script = ExtResource("1_item_data")
 item_id = "pot_group_hp_50"
 item_name = "Group Heal Potion (+50)"
 description = "Mist canister. Restores 50 HP to every conscious party member."
-icon_path = "res://ui/icons/items/health.png"
-icon = ExtResource("50_tex0")
+icon_path = "res://ui/icons/items/potion_group_2.png"
+icon = ExtResource("pot_icon_6")
 item_type = 3
 target_type = 1
 credit_value = 300

@@ -70,6 +70,8 @@ signal nine_speak_requested(clip_basename: String)
 
 # JUICE IT
 signal camera_shake_requested(trauma: float)
+## Raises camera trauma to this level when it is lower. Footfalls and approaches; does not stack.
+signal camera_rumble_requested(trauma: float)
 signal elemental_vfx_requested(element: ItemData.ElementalBase)
 signal spell_vfx_requested(anim_name: String, element: ItemData.ElementalBase)
 signal edge_flash_requested(color: Color, duration: float)

@@ -408,7 +408,7 @@ tracks/2/keys = {
 
 [sub_resource type="Animation" id="Animation_aq0gv"]
 resource_name = "lute_swing"
-length = 0.5
+length = 0.55
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -416,7 +416,7 @@ tracks/0/path = NodePath("Pivot:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.2, 0.23333333, 0.35543728),
+"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.16666667, 0.23333333, 0.35543728),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector3(0.4, 0.35000002, -0.9), Vector3(0.6, 0.15, -0.9), Vector3(0.4, 0.35000002, -0.9), Vector3(0.2, 0.05, -0.9), Vector3(0.4, 0.35000002, -0.9), Vector3(0.4, 0.35000002, -0.9)]
@@ -428,7 +428,7 @@ tracks/1/path = NodePath("Pivot:rotation")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.2, 0.23333333),
+"times": PackedFloat32Array(0, 0.06666667, 0.13333334, 0.16666667, 0.2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(-0.5602507, -1.1955506, 0.38920844), Vector3(-0.5602507, -1.1955506, 0.38920844)]
@@ -440,7 +440,7 @@ tracks/2/path = NodePath("Pivot:visible")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.23411065, 0.35543728),
+"times": PackedFloat32Array(0, 0.16666667, 0.2),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [true, true, false]
@@ -452,10 +452,10 @@ tracks/3/path = NodePath("AudioSprite:visible")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.23450084),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(0, 0.2, 0.53333336),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [false, true]
+"values": [false, true, false]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -464,7 +464,7 @@ tracks/4/path = NodePath("AudioSprite:frame")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.23450084, 0.26666668, 0.3, 0.33333334, 0.36666667, 0.40000004, 0.43333337, 0.4666667),
+"times": PackedFloat32Array(0.2, 0.23333333, 0.26666668, 0.33333334, 0.36666667, 0.4, 0.46666667, 0.53333336),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [0, 1, 2, 3, 4, 5, 6, 7]

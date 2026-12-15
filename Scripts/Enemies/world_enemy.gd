@@ -61,6 +61,12 @@ extends Node3D
 ## Optional custom alert sound. Auto-selected by enemy_type if empty.
 @export var alert_sound: AudioStream = null
 
+## Minotaur charge camera rumble. Far = just spotted, close = last stride before contact (see UI.md).
+const MINOTAUR_CHARGE_SHAKE_FAR: float = 0.15
+const MINOTAUR_CHARGE_SHAKE_CLOSE: float = 0.6
+## Seconds between footfalls while sprinting at the party.
+const MINOTAUR_CHARGE_FOOTFALL: float = 0.34
+
 const ALERT_SFX_BY_TYPE: Dictionary = {
 	"minotaur": "res://Audio/Enemies/minotaur_growl.mp3",
 	"beast": "res://Audio/Enemies/beast_attack.mp3",
@@ -101,6 +107,7 @@ var _chase_memory_timer: float = 0.0
 var _alert_pause_timer: float = 0.0
 var _patrol_tween: Tween = null
 var _alert_audio: AudioStreamPlayer3D = null
+var _charge_footfall_timer: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"world_enemies")
@@ -289,6 +296,8 @@ func _process_horror_aggro(delta: float) -> bool:
 			_is_doing_battlecry = false
 		return true
 
+	_thump_minotaur_charge(delta, dist)
+
 	var next_pos: Vector3 = flat_self.move_toward(flat_player, chase_speed * delta)
 	if is_instance_valid(gs) and gs.has_method(&"is_position_in_campfire_safe_zone") and bool(gs.call(&"is_position_in_campfire_safe_zone", next_pos, 0.5)):
 		_exit_chase()
@@ -311,6 +320,7 @@ func _enter_chase(target_pos: Vector3) -> void:
 	_is_returning_home = false
 	_is_chasing = true
 	_chase_memory_timer = aggro_timeout
+	_charge_footfall_timer = MINOTAUR_CHARGE_FOOTFALL
 	_face_model_toward(target_pos)
 	_play_alert_sound()
 	if is_instance_valid(SignalBus) and SignalBus.has_signal(&"camera_shake_requested"):
@@ -332,6 +342,7 @@ func _exit_chase() -> void:
 	_is_chasing = false
 	_is_doing_battlecry = false
 	_alert_pause_timer = 0.0
+	_charge_footfall_timer = 0.0
 	_set_anim_speed(1.0)
 	var flat_home := Vector3(_spawn_world_pos.x, _origin_y, _spawn_world_pos.z)
 	var flat_self := Vector3(global_position.x, _origin_y, global_position.z)
@@ -342,6 +353,22 @@ func _exit_chase() -> void:
 	else:
 		_is_returning_home = false
 		_play_animation(&"idle", true)
+
+
+## Each sprint stride raises camera trauma with how close the minotaur is. Peaks at 0.6 on contact.
+func _thump_minotaur_charge(delta: float, dist: float) -> void:
+	if enemy_type.to_lower() != "minotaur":
+		return
+	if not is_instance_valid(SignalBus) or not SignalBus.has_signal(&"camera_rumble_requested"):
+		return
+	_charge_footfall_timer -= delta
+	if _charge_footfall_timer > 0.0:
+		return
+	_charge_footfall_timer = MINOTAUR_CHARGE_FOOTFALL
+	var span: float = maxf(0.5, aggro_range - encounter_radius)
+	var closeness: float = 1.0 - clampf((dist - encounter_radius) / span, 0.0, 1.0)
+	var trauma: float = lerpf(MINOTAUR_CHARGE_SHAKE_FAR, MINOTAUR_CHARGE_SHAKE_CLOSE, closeness * closeness)
+	SignalBus.camera_rumble_requested.emit(trauma)
 
 
 func _face_model_toward(target_pos: Vector3) -> void:

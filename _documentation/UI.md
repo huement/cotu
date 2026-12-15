@@ -22,6 +22,9 @@ $$ \text{Shake Amount} = \text{Trauma}^2 $$
   - `0.2 - 0.3`: Light physical hits or basic attacks.
   - `0.4 - 0.6`: Heavy spells, elemental bursts, critical hits.
   - `0.7 - 1.0`: Boss attacks or party wipe events.
+- `SignalBus.camera_rumble_requested.emit(trauma_amount: float)`
+  - Raises trauma to this level when it is lower. Used for repeating footfalls so they do not stack.
+  - Minotaur charge: about `0.15` when he starts running, up to `0.6` in the last stride before he reaches the party.
 
 ---
 

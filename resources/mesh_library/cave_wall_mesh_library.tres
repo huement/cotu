@@ -1,4 +1,4 @@
-[gd_resource type="MeshLibrary" load_steps=37 format=4 uid="uid://du6r5md5opplr"]
+[gd_resource type="MeshLibrary" format=4 uid="uid://du6r5md5opplr"]
 
 [ext_resource type="Texture2D" uid="uid://bhsnklia5nenr" path="res://resources/tile_sets/cave/Textures/colormap.png" id="1_fdbxn"]
 

@@ -104,7 +104,21 @@ Item taps (inventory or load out) still open the normal item action popup; the l
 
 ---
 
-## 5. Adding another mobile layout
+## 5. Ask Nine — `HudNineMenu` (`Scripts/UI/Menus/hud_nine_menu.gd`)
+
+Same screen on desktop and touch: tabs on top, list on the left (30%), detail on the right (70%). Phones in this game are wider than the 1152×648 view, so the split stays side by side. When `MobileUI.is_wanted()`:
+
+| Tweak | Where |
+|---|---|
+| Tab bar, header, and detail text ×1.25 | `MobileUI.scale_fonts` |
+| List rows ×1.45 (taller hit target, larger icon and type) | `NineCodexRow.set_ui_scale` |
+| Frame padding includes the notch / home-indicator inset | `MobileUI.safe_insets` |
+
+Tapping a row selects it (there is no hover-only detail). Esc or CLOSE leaves the menu.
+
+---
+
+## 6. Adding another mobile layout
 
 1. Write a small controller node (like `MobileHUD` / `CharacterSheetMobile`) owned by the screen it changes.
 2. Ask `MobileUI.is_wanted()`; re-parent existing nodes instead of building a second copy of the screen.
@@ -114,7 +128,7 @@ Item taps (inventory or load out) still open the normal item action popup; the l
 
 ---
 
-## 6. Known gaps (from `Mobile_FIX/snotes.md`, not done yet)
+## 7. Known gaps (from `Mobile_FIX/snotes.md`, not done yet)
 
 - HUD: toolbar buttons and portraits too small; D-pad buttons want a little more spacing.
 - HUD: Nine voice panel position on wide screens (re-anchored by hand, needs a check).

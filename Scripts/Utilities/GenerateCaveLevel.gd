@@ -262,7 +262,7 @@ func _cell_transform(cell: Vector2i, angle_degrees: int) -> Transform3D:
 	return Transform3D(Basis(Vector3.UP, deg_to_rad(float(angle_degrees))), _cell_center(cell, 0.0))
 
 
-## Owns every node except the insides of instanced sub-scenes (same as forest_level_generator).
+## Owns every node except the insides of instanced sub-scenes (same as GenerateForestLevel).
 func _set_owner_recursive(node: Node, root_node: Node) -> void:
 	for child: Node in node.get_children():
 		child.owner = root_node

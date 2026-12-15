@@ -157,18 +157,20 @@ Tests: `tests/combat/test_combat_formation.gd`.
 
 ```
 distance = (EnemyData.combat_forward_distance > 0 ? that : forward_distance 3.4) + depth
-position = camera.origin
-         − camera.basis.z × distance          (in front)
-         + camera.basis.x × lateral           (sideways)
-         + camera.basis.y × vertical_offset   (EnemyData.vertical_offset or −0.85,
-                                               + map SpawnPoint meta "battle_vertical_offset")
-scale    = EnemyData.model_scale (default 0.4 if zero)
+position.xz = camera.origin
+            − camera.basis.z × distance       (in front)
+            + camera.basis.x × lateral        (sideways)
+position.y  = party's feet − 0.12            (enemies whose vertical_offset is −0.85)
+            = party's feet + 1 + vertical_offset   (hand-tuned: ghost −1.6, slime −1)
+scale       = EnemyData.model_scale (default 0.4 if zero)
 ```
+
+Height is measured from the party origin (the walk plane), not from the camera. The old camera-relative offset left every −0.85 model about 0.2 m up on eye-1.0 maps and higher still wherever the eye sat at 1.6 with no `battle_vertical_offset`. That map meta is no longer added. Ghosts stay at the height they were tuned for: robe tip on the floor.
 
 Then the model looks at the camera (flat), turns by `combat_yaw_offset_degrees` (180 by default, 0 for meshes that already face +Z), and `_push_back_from_camera()` pushes it away until no part of its mesh is closer than `min_camera_clearance` (1.8 m).
 
 Inspector knobs on EnemyVisualManager: `forward_distance`, `vertical_offset`, `min_camera_clearance`, `model_scale`, `formation_spacing` (1.8), `back_row_pull` (0.75).
-Per enemy (EnemyData / `Data/Enemies.csv`): `model_scale`, `combat_forward_distance`, `combat_yaw_offset_degrees`, `vertical_offset`. Ghosts use scale 1.15 and stand at 2.4 m. Battle height is pinned to `vertical_offset` -1.6 in `EnemyVisualManager` (plus the map's battle offset of -0.5) so the robe tip sits on the floor at the top of the idle bob.
+Per enemy (EnemyData / `Data/Enemies.csv`): `model_scale`, `combat_forward_distance`, `combat_yaw_offset_degrees`, `vertical_offset`. Ghosts use scale 1.15 and stand at 2.4 m. Battle height for the ghost stays `party feet + 1 + (−1.6)` so the robe tip sits on the floor at the top of the idle bob.
 
 **Models sunk into the floor or lying down** usually mean the GLB isn't Y-up or has its origin in the middle. Wrap it in a small scene that rotates/raises it and point `model_scene` at that. Examples: `Scenes/Enemies/SlimeDroneModel.tscn`, `Scripts/Utilities/blobby_post_import.gd`.
 

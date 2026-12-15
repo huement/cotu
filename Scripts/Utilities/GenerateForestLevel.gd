@@ -1,4 +1,4 @@
-# res://Scripts/Utilities/forest_level_generator.gd
+# res://Scripts/Utilities/GenerateForestLevel.gd
 @tool
 extends EditorScript
 
@@ -13,7 +13,8 @@ extends EditorScript
 ##
 ## What it matches in the current levels (Dec 2026):
 ## - Fog: a MapFogProfile node + PixelFogConfig resource drives the pixel depth / ground-mist
-##   shader. The old GroundMist CPUParticles3D is off by default (only VeroWood still has it).
+##   shader. Vero, Fero and Marsh all ship with fog_broken_bone_marsh.tres; set fog_config
+##   to another resource, or "" for none. Legacy GroundMist particles are on for a Vero base only.
 ## - Eye height: stored as `eye_height` metadata on the level ROOT node (player.gd reads the
 ##   active map root). Bridge tiles add player.bridge_eye_lift on top automatically.
 ## - Rain: MapFogProfile.rain_amount caps how hard storms rain on this map (0 = never rains).
@@ -27,11 +28,13 @@ const NONE: String = ""
 
 func _run() -> void:
 	# --- CONFIGURATION (edit, then File -> Run) ---------------------------------------------
+	# Prefer Scripts/Utilities/generate_green_grove.gd for the starter clearing
+	# (painted floor, 3-sided tree wall, stone gate, return-visit slime drones).
+
 	var config: Dictionary = {
 		"scene_name": "NewForest",            # Saved to res://Scenes/<scene_name>.tscn
 		"level_title": "New\nForest",         # LevelTitle banner text ("" = no LevelTitle node)
 		"overwrite_existing": false,          # Safety: refuse to replace an existing scene
-
 		# Every feature below that you leave out (or comment out) comes from this forest.
 		"base": FERO,
 
@@ -50,8 +53,8 @@ func _run() -> void:
 		# "eye_height": 1.6,                  # Camera height on this map (Vero 1.0, Fero/Marsh 1.6)
 		# "rain_amount": 0.5,                 # 0 = no rain, 1 = full downpour, -1 = global weather
 		# "frequent_storms": true,            # Marsh-style storms every 25-60 s
-		# "fog_config": "res://resources/Environment/fog_broken_bone_marsh.tres",
-		# "ground_mist_particles": false,     # Legacy GroundMist particles (pre fog-shader)
+		# "fog_config": "",                    # Replaces the base profile. "" turns fog off.
+		# "ground_mist_particles": false,     # Legacy GroundMist particles (on for a Vero base)
 		# "chests": true,
 		# "spawn_cell": Vector2i(0, 0),       # Grid cell the SpawnPoint stands on
 		# "starter_floor_radius": 4,          # Paint a (2r+1)^2 grass patch around spawn (0 = none)
@@ -187,27 +190,31 @@ const NIGHT_ENEMY_PRESETS: Dictionary = {
 	},
 }
 
+## The one outdoor PixelFogConfig. VeroWood, FeroShaw and BrokenBoneMarsh all use it.
+const OUTDOOR_FOG: String = "res://resources/Environment/fog_broken_bone_marsh.tres"
+
 ## Values every forest gets when "base" is set to it.
 const BASE_DEFAULTS: Dictionary = {
 	VERO: {
 		"bridges": false, "night_enemies": NONE, "tree_ambush": false, "day_minotaurs": 0,
 		"eye_height": 1.0, "rain_amount": -1.0, "frequent_storms": false,
+		"fog_config": OUTDOOR_FOG, "ground_mist_particles": true,
 	},
 	FERO: {
 		"bridges": true, "night_enemies": FERO, "tree_ambush": false, "day_minotaurs": 1,
 		"eye_height": 1.6, "rain_amount": -1.0, "frequent_storms": false,
+		"fog_config": OUTDOOR_FOG, "ground_mist_particles": false,
 	},
 	MARSH: {
 		"bridges": true, "night_enemies": MARSH, "tree_ambush": true, "day_minotaurs": 0,
 		"eye_height": 1.6, "rain_amount": -1.0, "frequent_storms": true,
+		"fog_config": OUTDOOR_FOG, "ground_mist_particles": false,
 	},
 }
 
 const COMMON_DEFAULTS: Dictionary = {
 	"level_title": "",
 	"overwrite_existing": false,
-	"fog_config": "res://resources/Environment/fog_broken_bone_marsh.tres",
-	"ground_mist_particles": false,
 	"chests": true,
 	"spawn_cell": Vector2i(0, 0),
 	"starter_floor_radius": 4,
@@ -269,6 +276,10 @@ func _create_forest_level(cfg: Dictionary) -> void:
 	# --- Tile layers -------------------------------------------------------------------------
 	var ground: Dictionary = GROUND_PRESETS[cfg["ground"]]
 	var floor_lib: MeshLibrary = _load_or_null(ground["mesh_library"]) as MeshLibrary
+	var spawn_point := Marker3D.new()
+	spawn_point.name = "SpawnPoint"
+	spawn_point.unique_name_in_owner = true
+	root.add_child(spawn_point)
 
 	var floor_map := GridMap.new()
 	floor_map.name = "FloorMap"
@@ -294,16 +305,12 @@ func _create_forest_level(cfg: Dictionary) -> void:
 
 	# --- Spawn + starter floor ---------------------------------------------------------------
 	var spawn_cell: Vector2i = cfg["spawn_cell"]
-	var radius: int = int(cfg["starter_floor_radius"])
-	for x: int in range(spawn_cell.x - radius, spawn_cell.x + radius + 1):
-		for z: int in range(spawn_cell.y - radius, spawn_cell.y + radius + 1):
-			floor_map.set_cell_item(Vector3i(x, 0, z), FLOOR_GRASS_ID)
-
-	var spawn_point := Marker3D.new()
-	spawn_point.name = "SpawnPoint"
-	spawn_point.unique_name_in_owner = true
 	spawn_point.position = _cell_to_world(floor_map, spawn_cell)
-	root.add_child(spawn_point)
+	var radius: int = int(cfg["starter_floor_radius"])
+	if radius > 0:
+		for x: int in range(spawn_cell.x - radius, spawn_cell.x + radius + 1):
+			for z: int in range(spawn_cell.y - radius, spawn_cell.y + radius + 1):
+				floor_map.set_cell_item(Vector3i(x, 0, z), FLOOR_GRASS_ID)
 
 	# --- Object containers -------------------------------------------------------------------
 	var wood_paths := Node3D.new()
@@ -325,10 +332,11 @@ func _create_forest_level(cfg: Dictionary) -> void:
 
 	var initializer := Node3D.new()
 	initializer.name = "WorldSceneInitializer"
-	if _try_set_script(initializer, "res://Scripts/WorldSceneInitializerModule.gd"):
-		initializer.set("create_floor", false)
+	if ResourceLoader.exists("res://Scripts/WorldSceneInitializerModule.gd"):
+		initializer.set_script(load("res://Scripts/WorldSceneInitializerModule.gd"))
+		initializer.set("create_floor", true)
 		initializer.set("create_ceiling", false)
-		initializer.set("setup_dark_retro_environment", false)
+		initializer.set("setup_dark_retro_environment", true)
 		initializer.set("attach_torch_to_player", false)
 		initializer.set("particle_color", Color(0.94, 1.01, 0.77, 0.4))
 	root.add_child(initializer)

@@ -20,6 +20,7 @@ Start with repo-root **`AGENTS.md`**, then **[SYSTEM_MAP.md](SYSTEM_MAP.md)** (e
 | [NINE_HUD.md](NINE_HUD.md) / [UI.md](UI.md) | HUD / UI |
 | [MOBILE_UI.md](MOBILE_UI.md) | Every touch-screen tweak (MobileHUD, tabbed character sheet), the MobileUI switch, phone preview flag |
 | [TILE_PIPELINE_README.md](TILE_PIPELINE_README.md) | Mesh libraries / tiles |
+| [MIXAMO.md](MIXAMO.md) | Mixamo enemy clip naming & merging into a single `.glb` |
 | [AUDIO.md](AUDIO.md) | SFX checklist |
 | [STATUS_AUDIT.md](STATUS_AUDIT.md) | 2026-11 audit: what's broken / missing, prioritized |
 | [TODO.md](TODO.md) | Backlog |
