@@ -156,8 +156,10 @@ Buffs/debuffs apply on top: flat first, then percent.
 hit_chance = clamp((attacker_accuracy − defender_evasion) / 100, 0.35, 0.98)
 
 damage = max(1, max(ATK × 0.25, ATK − DEF × (1 − pierce))) × power_multiplier
-       × 0.5 if melee attacker is in the back row
-       × 0.5 if the defender is in the back row
+       × row multiplier from weapon reach (`CombatMath.reach_row_multiplier`):
+           S  short melee        0.5 if attacker is in back, 0.5 if defender is in back (0.25 for both)
+           M  lances, staves     0.5 only back row to back row
+           L  ranged, foci       always 1.0
        × 0.5 if the defender is Guarding
        × 1.5 if the attack type matches the defender's weakness
        × (1 − defender's resist to that type)
@@ -178,9 +180,11 @@ Spells ignore physical defense, rows and guard.
 
 ### Physical skill
 ```
-damage = effect_amount × row × guard × weakness × (1 − resist)
+power  = (effect_amount + bonus) × ability rank
+         bonus: melee 0.5 × effective ATK; ranged 0.5 × DEX + 0.5 × weapon ATK; none for MAGIC-element skills
+damage = power × row (same reach rule) × guard × weakness × (1 − resist)
 ```
-(Skills don't use ATK/DEF; their damage is the skill's own number.)
+(Skills ignore the target's DEF.)
 
 ---
 
@@ -195,7 +199,7 @@ damage = effect_amount × row × guard × weakness × (1 − resist)
 
 Listeners: the HUD hides, EnemyVisualManager clears models, world enemies/bosses despawn on victory or reset on false, player movement unlocks.
 
-⚠️ **Defeat and fleeing are the same signal (`victory = false`)**: there's no game-over screen yet; a wiped party just leaves battle.
+⚠️ **Defeat and fleeing both send `victory = false`.** A wipe also emits `SignalBus.party_defeated`, which opens the Game Over screen (`Scripts/UI/GameOverScreen.gd`), and is not saved.
 
 ---
 
@@ -250,11 +254,8 @@ The battle log (`GameLogger.combat`) prints every combatant's final ATK / DEF / 
 
 ## 9. Known gaps (not implemented yet)
 
-- No game-over on party wipe (see §6).
-- Items with **ALL_PARTY** / **ALL_ENEMIES** targets only affect the user (TargetSelectionManager sends target −1).
-- DEX and accuracy don't affect normal attacks (no hit/miss or crits for ATTACK); only skills roll accuracy.
-- Every party member defaults to `is_front_row = true`, so back-row rules only matter if you set rows.
-- Skills don't scale with STR / weapons, and spells ignore physical DEF (by design above; change in `_calculate_ability_damage` if you want otherwise).
+- Rows live on each cat as `CatCharacter.is_front_row` (default true). The roster sets slots 0–2 front and 3–5 back when it builds a party; the character sheet changes it later.
+- Spells ignore physical DEF and rows by design (`CombatMath.ability_damage`).
 
 ## Pure helpers (`Scripts/Combat/`)
 

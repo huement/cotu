@@ -34,6 +34,8 @@ It aims to provide a `Blobber` Style RPG with a Retro feel. Using traditional D&
 
 - [AGENTS.md](AGENTS.md): project briefing (architecture, rules, how to run).
 - [_documentation/SYSTEM_MAP.md](_documentation/SYSTEM_MAP.md): every game system, the files that own it, and whether it is done, partial or missing. Party combat, spells, XP and leveling, gold, loot, shops, inventory, equipment and full saves are all built; check this page before assuming otherwise.
+- [_documentation/AGENT_HANDOFF.md](_documentation/AGENT_HANDOFF.md): first session guide: setup, recipes, known traps, open work.
+- [_documentation/TOOLS.md](_documentation/TOOLS.md): every script, compiler, generator and build command.
 - [_documentation/INDEX.md](_documentation/INDEX.md): all system docs.
 
 ## MORE DETAILS

@@ -1,9 +1,14 @@
 # BATTLE SYSTEM
 
-| **Row Position** | **Blade / Bash (Melee)** | **Ranged Weapons** | **Spells** | **Damage Taken (Physical)** |
+Physical damage by weapon reach and row (`CombatMath.reach_row_multiplier`). Spells ignore rows.
+
+| Reach | Front → front | Back → front | Front → back | Back → back |
 |---|---|---|---|---|
-| **Front Row** | Full Damage | Full Damage | Full Damage | 100% (Standard) |
-| **Back Row** | Disabled *(or 50% penalty)* | Full Damage | Full Damage | 50% (Protected) |
+| **S** (short melee, unarmed) | 100% | 50% | 50% | 25% |
+| **M** (lances, staves) | 100% | 100% | 100% | 50% |
+| **L** (ranged, foci) | 100% | 100% | 100% | 100% |
+
+Enemies aim at the front row 75% of the time while both rows have living cats, and always at a taunting cat. If the front row falls, a back-row cat steps up.
 
 
 ## COMBAT MANAGER

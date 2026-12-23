@@ -1,7 +1,8 @@
 # System map — what is built and where it lives
 
 **Read this first.** It lists every gameplay system, the files that own it, and whether it is done,
-partial or missing. Last checked against `main` on **2026-12-11** (commit `b8b8964`).
+partial or missing. Combat rows, shops, exploration and debug rows re-checked against `main` on **2026-12-23** (commit `6613ee8`);
+the other rows date from 2026-12-11. Scripts and commands are listed separately in [TOOLS.md](TOOLS.md).
 
 If an analysis (yours or another tool's) says a system is missing, check this page and `grep` the
 named files before believing it. Older notes and AI summaries often cite files that no longer exist.
@@ -32,7 +33,7 @@ named files before believing it. Older notes and AI summaries often cite files t
 |---|---|---|
 | 6-slot party, front row 0–2 / back row 3–5 | Done | `resources/Party.gd` (`DungeonParty`, formation only) |
 | Character (stats, HP, energy, level, XP, gear, known abilities) | Done | `resources/CatCharacter.gd`, `resources/CatStats.gd`, `resources/character_stats.gd` |
-| Breeds (races) and professions (classes) | Done | `resources/CatBreed.gd`, `resources/ProfessionData.gd`, `Data/Character_Races.csv`, `Data/Character_Classes.csv` (`RaceCompiler`, `ClassCompiler`) |
+| Breeds (races) and professions (classes) | Done | `resources/CatBreed.gd`, `resources/ProfessionData.gd`, `Data/Character_Races.csv`, `Data/Character_Classes.csv` (`ClassCompiler`; `RaceCompiler` is broken, see `TOOLS.md`) |
 | Character creation + roster pool | Done | `Scripts/Progression/CharacterCreation.gd`, `CharacterRoster.gd`, `Scripts/UI/CharacterCreator/`, `Scripts/Utilities/RosterSaveSystem.gd` (`user://character_pool/`) |
 
 ### Combat (ATB)
@@ -46,12 +47,12 @@ Docs: `COMBAT_README.md`, `BATTLE_SYSTEM.md`, `BATTLES.md`.
 | Actions: attack, guard, run, skill, spell, item, throw | Done | `CombatManager` (`_execute_physical_attack`, `execute_guard_action`, `execute_run_action`, `_execute_ability`, `_execute_item_use_in_combat`, `_throw_item`) |
 | Damage / flee / meter formulas | Done | `Scripts/Combat/CombatMath.gd` (tests: `tests/combat/`) |
 | Targeting (single / all / self / ally) | Done | `Scripts/Combat/CombatTargeting.gd` |
-| Rows in combat | **Partial** | Rows change damage: back-row melee attackers and back-row defenders take ×0.5 (`CombatMath.physical_damage`). Enemies still pick a **random** living cat (`CombatTargeting.pick_opponent`), and melee is not blocked from reaching the back row. No row indicator on the battle HUD (`STATUS_AUDIT.md`). |
+| Rows in combat | Done | Enemies attack the front row 75% of the time when both rows have living cats, and always go for a taunting cat (`CombatTargeting.pick_opponent`). Damage depends on weapon reach S / M / L (`CombatMath.reach_row_multiplier`): short melee takes ×0.5 from or into the back row, medium only back to back, long never. When the front row falls, the back row steps up (`CombatManager._advance_party_back_row_if_needed`, `_advance_enemy_back_row_if_needed`). Back-row enemies show `[BACK]` on their target button. Party rows are changed on the character sheet. |
 | Equipment in combat | Done | Equipped stats summed into the combatant; item effects RESIST / PIERCE / BURN. 2nd Strike (`sk_second_strike`): off-hand hit when dual-wielding, 75% follow-up with a 2H weapon (`CombatManager._execute_second_strike`). |
 | First-person weapon swings / shield | Done | `Scripts/3D/weapon_animatior.gd` + `Scenes/3D/weapon_animatior.tscn`: one swing per hit (repeated clip restarts), clip per `ItemData.swing_anim` (knives/daggers default `knife_swing`, spears `lance_swing`, Bloody Ax `ax_swing`), missing clips fall back to `sword_swing`. Shield raise on Defend / guarded hits with a shield (`SignalBus.shield_raise_requested`). |
 | Enemy spells / AI | Done | `CombatManager._run_enemy_turn`, `_choose_enemy_spell`; `Scripts/Enemies/` |
 | Battle UI | Done | `Scripts/UI/BattleHUD.gd`, `BattleActionBar.gd`, `battle_ability_popup.gd`, `battle_victory_popup.gd` |
-| Auto / default actions | Missing | Listed in `STATUS_AUDIT.md` priority 3. |
+| Auto battle | Done | `AUTO` button on the battle HUD repeats each cat's last action (`BattleHUD._execute_auto_action`). |
 
 ### Magic, skills & status effects
 
@@ -106,8 +107,8 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Gold + XP from battles | Done | `EnemyData.gold_value`, `CombatManager._collect_victory_rewards` |
 | Enemy loot drops | Done | `EnemyData.loot_table` (`Scripts/Resources/loot_table.gd`, `loot_item.gd`), `Data/Loot.csv` → `LootCompiler`; `CombatManager._resolve_enemy_loot` / `_generate_fallback_loot` |
 | Boss rewards (spell books, skill crystals) | Done | `CombatManager._grant_boss_rewards`, `GameState.register_boss_rewards` |
-| Treasure chests | Done | `Scripts/Environment/DungeonChest.gd`, `HypeChest.gd`, `Scripts/UI/LootPopup.gd`; chest gold also from lore rows (`LoreManager`) |
-| Shop | **Partial** | `Scripts/UI/ShopMenu.gd` works (buy/sell, saves). The only vendor is the field `Quartermaster` in `Scenes/FeroShaw.tscn` (`Scripts/Environment/Quartermaster.gd`). The planned town (Sylvania) does not exist yet. |
+| Treasure chests (locks and traps included) | Done | `Scripts/Environment/DungeonChest.gd`, `HypeChest.gd`, `Scripts/UI/LootPopup.gd`; chest gold also from lore rows (`LoreManager`) |
+| Shop | **Partial** | `Scripts/UI/ShopMenu.gd` works (buy/sell, saves). Two vendor types: the field `Quartermaster` (`Scripts/Environment/Quartermaster.gd`, in `Scenes/FeroShaw.tscn`) and `VendingMachine` (`Scripts/Environment/VendingMachine.gd`, own stock and prices). The only map with a vending machine is `Scenes/SylvianRuins.tscn`, which no other map links to yet. |
 
 ### Save / load
 
@@ -126,6 +127,10 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Map swaps | Done | `Scripts/MapManager.gd`, `Scripts/Environment/MapTransition.gd`, `OVERWORLD_TOPOLOGY.md` |
 | Caves / dungeons | Done | `Scripts/Utilities/CaveGenerator.gd`, `Scripts/Dungeon/`, `CAVE_LEVELS.md`, `DUNGEON_LEVELS.md` |
 | World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
+| Automap, full map, fog of war | Done | `Scripts/UI/AutomapOverlay.gd`, `Scripts/Progression/MapExplorationLedger.gd` |
+| Secret walls | Done | `Scripts/Environment/SecretWall.gd` |
+| Lasting status effects after battle | Done | `CatCharacter.persistent_statuses`, `GameState.tick_persistent_statuses_on_step` |
+| Debug menu (backtick, debug builds) | Done | `Scripts/Testing/DebugMenu.gd` |
 | Resting, campfires | Done | `GameState.can_party_rest` / `_process_party_rest`, `CatCharacter.rest` |
 | Day/night, weather, sky | Done | `SKY_AND_DAYLIGHT.md`, `WEATHER.md` |
 | New forest map generator | Done | `Scripts/Utilities/GenerateForestLevel.gd` (EditorScript; mixes VeroWood / FeroShaw / BrokenBoneMarsh features, eye height, fog profile, per-map rain amount) |
@@ -134,9 +139,9 @@ Doc: `ITEMS_AND_LOOT.md`.
 
 ## Genuinely missing or partial (short list)
 
-1. Row-aware enemy targeting and melee reach (enemies hit a random cat; rows only halve damage).
-2. Row indicator on the battle HUD; auto/default battle actions.
-3. Sleep and hypnosis statuses; breed resistances wired into combat.
-4. A town with real vendors (only the FeroShaw Quartermaster today).
+1. Sleep and hypnosis statuses; breed resistances wired into combat.
+2. A town the player can reach, with real vendors (today: the FeroShaw Quartermaster only).
+3. Bestiary tab in the Ask Nine codex.
+4. Dungeon floor hazards: trap plates, keyed doors, spinners, teleporters (`TODO_FIXES.md`, section 2).
 
 Keep this page current: when you add, move or remove a system, update its row and the date at the top.
