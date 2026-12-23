@@ -1,9 +1,15 @@
-# AGENTS.md — Shards (Godot 4.5)
+# AGENTS.md — Shards (Godot 4.7)
 
 Blobber / Wizardry-style first-person grid crawler. Space-cat party, ATB combat, CRT HUD.
-Engine: **Godot 4.5.1**. Language: **GDScript 2.0**, strictly typed.
+Engine: **Godot 4.7** (`config/features` in `project.godot`; checked with 4.7.1), GL Compatibility renderer. Language: **GDScript 2.0**, strictly typed.
 
-This file is the shared briefing for every agent. Deep system docs live in `_documentation/`. Prefer those over guessing.
+This file is the shared briefing for every AI agent (Claude, Codex, Cursor, Copilot, Gemini…). `CLAUDE.md` and
+`GEMINI.md` only point here, so edit this file, not those. Deep system docs live in `_documentation/`. Prefer those over guessing.
+
+**New to the project?** Read this file, then [`_documentation/AGENT_HANDOFF.md`](_documentation/AGENT_HANDOFF.md)
+(setup from a fresh clone, step-by-step recipes, known traps, open work).
+**Need a script, compiler, generator or build command?** [`_documentation/TOOLS.md`](_documentation/TOOLS.md) lists every one,
+what it writes, and which ones overwrite hand-made work.
 
 > **Before claiming a system is missing, read [`_documentation/SYSTEM_MAP.md`](_documentation/SYSTEM_MAP.md).**
 > It lists every system (combat, spells, XP/leveling, gold, loot, shops, inventory, saves…), the files that own it,
@@ -20,8 +26,10 @@ This file is the shared briefing for every agent. Deep system docs live in `_doc
 4. **Grid movement**: `Vector2i` / cell math + Tweens + RayCast3D / GridMap. Never `CharacterBody3D` physics for party steps.
 5. **Cardinal facings** on the wire are uppercase strings: `"NORTH" | "SOUTH" | "EAST" | "WEST"` (enums exist in code; convert at signal / save boundaries).
 6. **Do not guess visual bugs** from source. Run the game, read logs, take a screenshot.
-7. **Do not invent Godot 4.5 APIs** from memory. Query Context7 (`/godotengine/godot-docs`, branch `4.5`) or read engine docs.
+7. **Do not invent Godot 4.7 APIs** from memory. Query Context7 (`/godotengine/godot-docs`, 4.7 or latest stable) or read engine docs.
 8. Prefer editing existing scripts/scenes over creating parallel systems.
+9. **Never re-run a level generator on a shipped map** without reading its row in `_documentation/TOOLS.md`. They overwrite the whole scene, hand-placed nodes included.
+10. **Folder names are case-sensitive in exports** but not on the owner's Mac. Use the existing `Shaders/`, never a new `shaders/`.
 
 ---
 
@@ -36,8 +44,10 @@ This file is the shared briefing for every agent. Deep system docs live in `_doc
 | `GameLogger` | `Core/GameLogger.gd` | Log plumbing |
 | `AudioManager` | `Core/AudioManager.gd` | BGM / SFX / voice |
 | `VFXManager` | `vfx/VFXManager.gd` | Shader attack/magic VFX, hit-stop, chromatic pulse (`vfx/README.md`) |
-| `LoreManager` | `Scripts/Singletons/LoreManager.gd` | Lore unlocks |
+| `LoreManager` | `Scripts/Singletons/LoreManager.gd` | Boss / lore rows from `Data/Lore/Bosses.csv` |
+| `DebugMenu` | `Scripts/Testing/DebugMenu.gd` | Backtick (`` ` ``) debug menu: map jumps, level up, items, weather, battle arena. Removes itself in release builds |
 | Menu / settings addons | `addons/...` | MenuKit, PulseLiteUI, SettingsManager |
+| `_mcp_game_helper` | `addons/godot_ai/runtime/game_helper.gd` | Lets the Godot AI MCP plugin talk to the running game |
 
 ---
 
@@ -58,14 +68,20 @@ Scripts/
   Resources/          ItemData, SpellData, SkillData, EnemyData, SaveGame…
   Grid/               GridDefinitions, GridCommand
   3D/                 Enemy visuals, camera shake, weapon animator, boss juice
-  Utilities/          Generators, compilers (CSV → .tres), loot helpers
+  Progression/        Character creation, roster, ability rules, class XP sheet, shard + automap ledgers
+  Cutscenes/          Boss cutscenes
+  Testing/            DebugMenu
+  Utilities/          Generators, compilers (CSV → .tres), loot helpers (all listed in _documentation/TOOLS.md)
 resources/            CatCharacter, DungeonParty, breeds, professions, mesh libs
 Data/                 CSV sources + compiled .tres (Items, Enemies, Spells, Skills…)
+puzzles/              Door lock puzzles (puzzles/README.md)
+world/clues/          Clue props that hint at puzzle answers
+tools/                Python / capture tools for the pixel grass art
 vfx/                  Shader VFX: VFXManager autoload, effect scenes, demo bench (shaders in Shaders/vfx/)
 Scenes/               world.tscn, maps, UI, dungeons, caves, menus
 ui/                   Shared UI scenes / frames
   icons/              ALL game icons, one subfolder per kind: items/, loot/, spells/, skills/, status/, menu/ (SVG)
-addons/               gut, game_menu_kit, pulselite_ui, settings_menu
+addons/               gut, godot_ai (MCP), dice_roller, game_menu_kit, pulselite_ui, settings_menu
 _documentation/       System docs (source of truth for agents)
 tests/                GUT unit tests (tests/combat/ = pure combat helpers)
 ```
@@ -85,6 +101,7 @@ icon references; new icons are generated and placed by the sibling `../icon_buil
 - Exactly **6 slots**.
 - **Front row**: indices `0, 1, 2` (melee-exposed).
 - **Back row**: indices `3, 4, 5` (melee-safe; ranged / spells / claws).
+- The row that combat reads is `CatCharacter.is_front_row`, not the slot number. Keep the two in step.
 - At least one living member should remain front-row when reorganizing.
 - Identity resource: `CatCharacter` → bridges vitals through `CharacterStats` getters/setters. Do not flatten that boundary.
 
@@ -113,7 +130,7 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 
 ### Data
 
-- Author in CSV under `Data/` when a compiler exists; compile to `.tres` (see Utilities `*Compiler.gd`).
+- Author in CSV under `Data/` when a compiler exists; then compile to `.tres`. Commands per sheet: `_documentation/TOOLS.md`. Commit the CSV and the `.tres` together.
 - Do not hand-edit huge generated `.translation` sidecars.
 - Default save template (test party): `Data/default_save.tres`. Runtime saves: 5 slots, `user://saves/slot_1.tres` … `slot_5.tres`; the session uses `GameState.save_slot` (set from the main menu; an old `user://save_game.tres` is moved into slot 1). Dev-start sessions: `user://save_game_dev.tres`; always go through `GameState.get_save_path()`).
 
@@ -122,7 +139,7 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 - Main scene: `Scenes/Boot.tscn` → main menu. New Game → roster → `IntroVideo.tscn` → `world.tscn` (GreenGrove @ `SpawnPointNewGame`).
 - **Dev start**: tick **Dev Start Override** on `world.tscn` → MapManager. Editor runs then skip the menu and load the test party on MapManager's **Default Map Scene**. Untick to play like a player. Exported builds ignore it.
 - `world.tscn` opened without a session (`GameState.session_active`) redirects to the main menu.
-- Export presets: `export_presets.cfg` (Android, macOS, Windows, Linux → `build/`). Files read with `FileAccess` (CSV, markdown, ascii art) must be covered by the presets' include filter.
+- Export presets: `export_presets.cfg` (Android, Android Play AAB, macOS, Windows, Linux, Web → `build/`). `./build.sh` wraps Mac, Android and Web. Files read with `FileAccess` (CSV, markdown, ascii art) must be covered by the presets' include filter.
 
 ### Arcanum Shards (collectibles)
 
@@ -145,7 +162,13 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 | Task | Read first |
 |---|---|
 | What exists / where a system lives | `_documentation/SYSTEM_MAP.md` |
-| Combat formulas / targeting | `Scripts/Combat/*.gd` (each ≤ 210 LOC) + `tests/combat/` — not CombatManager |
+| First session, recipes, traps, open work | `_documentation/AGENT_HANDOFF.md` |
+| Any script, compiler, generator, build or capture tool | `_documentation/TOOLS.md` |
+| Door puzzles / clues | `puzzles/README.md` |
+| Shader VFX for skills and spells | `vfx/README.md` |
+| Pixel ground / grass shaders | `Shaders/environment/README.md` |
+| Enemy models and Mixamo clips | `_documentation/MIXAMO.md` |
+| Combat formulas / targeting | `Scripts/Combat/*.gd` + `tests/combat/` — not CombatManager |
 | Combat flow / abilities / turn meters | `_documentation/COMBAT_README.md`, `BATTLES.md` |
 | Skills / spells data shape | `_documentation/SKILLS_AND_SPELLS.md` |
 | XP / level-up / point grants | `_documentation/LEVELING.md`, `Data/Class_Progression.csv` |
@@ -172,7 +195,10 @@ Do not open them for code, data-balance, level-building or UI work — they are 
 Use the project skill `.cursor/skills/godot-shards` and the game runner:
 
 ```bash
-# Preferred look loop (from repo root)
+# Fresh clone only: build the .godot cache first, or class_name types will not resolve
+godot --headless --path . --import
+
+# Preferred look loop on the owner's Mac (from repo root)
 node /Users/eris/.claude/skills/game-development/game.mjs run
 node /Users/eris/.claude/skills/game-development/game.mjs logs --errors
 node /Users/eris/.claude/skills/game-development/game.mjs shot
@@ -186,7 +212,10 @@ godot --path . --editor
 ```
 
 Godot binary: `/Applications/Godot.app/Contents/MacOS/Godot` (also `godot` on PATH).
-Godot MCP (`godot` namespace) is configured in `.cursor/mcp.json` — prefer it for launch / debug output / scene node edits when connected.
+Those paths exist only on the owner's Mac. Anywhere else, see "Set up" in `_documentation/AGENT_HANDOFF.md`.
+GUT needs `-gdir`; without it no tests run.
+Two optional MCP servers: `godot` (configured in `.cursor/mcp.json`; launch, debug output, scene node edits) and the
+in-editor **Godot AI** plugin (`addons/godot_ai`, works while the editor is open). Prefer them when connected.
 
 `SCRIPT ERROR:` lines with `res://…` map 1:1 to workspace files.
 
@@ -219,12 +248,12 @@ CombatManager.get_node("…/BattleHUD").show()
 
 | File | ~LOC | Notes |
 |---|---|---|
-| `Scripts/Managers/CombatManager.gd` | ~1350 | Combat state + orchestration. For formulas read `Scripts/Combat/` instead |
-| `Scripts/UI/BattleHUD.gd` | ~950 | Battle presentation |
-| `Scripts/player.gd` | ~770 | Movement / facing / proximity |
-| `Scripts/MapManager.gd` | ~475 | Map swaps |
-| `Core/GameState.gd` | ~340 | Mode + save |
-| `Core/SignalBus.gd` | ~80 | Add signals here |
+| `Scripts/Managers/CombatManager.gd` | ~2300 | Combat state + orchestration. For formulas read `Scripts/Combat/` instead |
+| `Scripts/UI/BattleHUD.gd` | ~1450 | Battle presentation |
+| `Scripts/player.gd` | ~920 | Movement / facing / proximity |
+| `Scripts/MapManager.gd` | ~680 | Map swaps |
+| `Core/GameState.gd` | ~940 | Mode + save |
+| `Core/SignalBus.gd` | ~140 | Add signals here |
 
 ---
 
@@ -233,5 +262,7 @@ CombatManager.get_node("…/BattleHUD").show()
 1. Find the owning system in `_documentation/SYSTEM_MAP.md` and the table above; open the matching `_documentation/` page.
 2. Grep `SignalBus` + the manager before adding a new coupling path.
 3. Keep changes scoped; no drive-by refactors of CombatManager/BattleHUD unless asked.
-4. After gameplay / UI changes: smoke or run + `logs --errors` (+ `shot` for visuals).
-5. Do not commit unless the user asks. Do not edit `.godot/` or mass-regenerate `.import` files.
+4. After gameplay / UI changes: run GUT, then smoke or run + `logs --errors` (+ `shot` for visuals).
+5. Update the docs in the same change: the `SYSTEM_MAP.md` row when a system is added, moved or removed; `TOOLS.md` when a script in
+   `Scripts/Utilities/`, `tools/`, `vfx/tools/` or the repo root is added, renamed or removed.
+6. Do not commit unless the user asks. Do not edit `.godot/` or mass-regenerate `.import` files.

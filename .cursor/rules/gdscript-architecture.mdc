@@ -23,5 +23,5 @@ Full briefing: `AGENTS.md`. System details: `_documentation/`.
 
 - Untyped GDScript
 - New parallel event buses or direct CombatManager→UI calls
-- Invent Godot 4.5 APIs — use Context7 `/godotengine/godot-docs` (4.5)
+- Invent Godot 4.7 APIs — use Context7 `/godotengine/godot-docs` (4.7)
 - Guess visual bugs — run game / logs / screenshot

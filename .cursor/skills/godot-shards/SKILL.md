@@ -1,11 +1,11 @@
 ---
 name: godot-shards
-description: Run Shards in Godot 4.5, capture logs/screenshots, query Godot docs, and use the Godot MCP. Use when launching the game, debugging GDScript, inspecting scenes, running GUT, or looking up Godot 4.x APIs.
+description: Run Shards in Godot 4.7, capture logs/screenshots, query Godot docs, and use the Godot MCP. Use when launching the game, debugging GDScript, inspecting scenes, running GUT, or looking up Godot 4.x APIs.
 ---
 
-# Shards / Godot 4.5 workflow
+# Shards / Godot 4.7 workflow
 
-Project briefing: repo-root `AGENTS.md`. Docs index: `_documentation/INDEX.md`.
+Project briefing: repo-root `AGENTS.md`. Docs index: `_documentation/INDEX.md`. All project scripts: `_documentation/TOOLS.md`.
 
 ## Binaries
 
@@ -31,15 +31,15 @@ node /Users/eris/.claude/skills/game-development/game.mjs stop
 godot --path . --editor
 godot --path .
 godot --path . --headless --quit-after 2
-godot --path . --headless -s addons/gut/gut_cmdln.gd
+godot --path . --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit
 ```
 
 ## Docs
 
-Use Context7, not training-data guesses for Godot 4.5 APIs:
+Use Context7, not training-data guesses for Godot 4.7 APIs:
 
 1. `resolve-library-id` only if needed
-2. `query-docs` with `libraryId` `/godotengine/godot-docs` (or `/godotengine/godot-docs/__branch__4.5`) and `language` `gdscript`
+2. `query-docs` with `libraryId` `/godotengine/godot-docs` (the 4.7 branch if listed) and `language` `gdscript`
 
 ## Godot MCP
 

@@ -1,9 +1,10 @@
-# Claude / agent entry
+# Claude entry
 
-Use **[`AGENTS.md`](AGENTS.md)** as the project briefing (architecture, paths, run loop, docs index).
+The project briefing is shared by every AI agent and lives in `AGENTS.md`, imported here:
 
-**What exists and where:** [`_documentation/SYSTEM_MAP.md`](_documentation/SYSTEM_MAP.md). Check it before saying a system is missing.
+@AGENTS.md
 
-Tooling paths and MCP: `.cursor/rules/godot-tooling.mdc`  
-Godot run/look skill: `.cursor/skills/godot-shards/SKILL.md`  
-Deep docs: `_documentation/`
+Also useful: [`_documentation/SYSTEM_MAP.md`](_documentation/SYSTEM_MAP.md) (check it before saying a system is missing),
+[`_documentation/AGENT_HANDOFF.md`](_documentation/AGENT_HANDOFF.md) (setup, recipes, traps, open work),
+[`_documentation/TOOLS.md`](_documentation/TOOLS.md) (every script and command).
+Godot run/look skill: `.cursor/skills/godot-shards/SKILL.md`.
