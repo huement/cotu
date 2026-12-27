@@ -50,3 +50,10 @@ const CURRENT_VERSION: int = 2
 @export var enemies_killed: int = 0
 ## Arcanum Shards the party holds: shard_id -> { "level", "map_id" } (see ShardLedger).
 @export var collected_shards: Dictionary = {}
+
+@export_group("Auto Battler")
+@export var auto_battle_enabled: bool = false
+## True when the game switched Auto off itself (two party members fell).
+@export var auto_battle_stopped: bool = false
+## Character key -> settings (see AutoBattle.default_config()).
+@export var auto_battle_configs: Dictionary = {}

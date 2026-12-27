@@ -398,6 +398,11 @@ func _build_bottom_bar(column: VBoxContainer) -> void:
 	_picker.item_selected.connect(_on_picker_selected)
 	bar.add_child(_picker)
 
+	var auto_button: Button = _button("AUTO", TEAL, 18)
+	auto_button.custom_minimum_size = Vector2(84.0, BAR_HEIGHT)
+	auto_button.pressed.connect(func() -> void: _menu.open_auto_battler())
+	bar.add_child(auto_button)
+
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE

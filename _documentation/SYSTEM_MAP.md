@@ -52,7 +52,7 @@ Docs: `COMBAT_README.md`, `BATTLE_SYSTEM.md`, `BATTLES.md`.
 | First-person weapon swings / shield | Done | `Scripts/3D/weapon_animatior.gd` + `Scenes/3D/weapon_animatior.tscn`: one swing per hit (repeated clip restarts), clip per `ItemData.swing_anim` (knives/daggers default `knife_swing`, spears `lance_swing`, Bloody Ax `ax_swing`), missing clips fall back to `sword_swing`. Shield raise on Defend / guarded hits with a shield (`SignalBus.shield_raise_requested`). |
 | Enemy spells / AI | Done | `CombatManager._run_enemy_turn`, `_choose_enemy_spell`; `Scripts/Enemies/` |
 | Battle UI | Done | `Scripts/UI/BattleHUD.gd`, `BattleActionBar.gd`, `battle_ability_popup.gd`, `battle_victory_popup.gd` |
-| Auto battle | Done | `AUTO` button on the battle HUD repeats each cat's last action (`BattleHUD._execute_auto_action`). |
+| Auto Battler | Done | Per-character rules menu (world HUD, battle HUD, character sheet, `B`). Rules in `Scripts/Combat/AutoBattle.gd`, menu in `Scripts/UI/Menus/AutoBattler/`, settings in `GameState` / each save slot. See `AUTO_BATTLER.md`. |
 
 ### Magic, skills & status effects
 

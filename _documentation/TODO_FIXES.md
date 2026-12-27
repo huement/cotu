@@ -51,7 +51,7 @@ Master checklist comparing **Shards** against standard blobber (*Wizardry*, *Etr
 
 - [ ] **Equipment Stat Comparison Diff:** Side-by-side green/red stat deltas (`ATK`, `DEF`, `SPD`, `EVA`) when inspecting equippable items in `universal_popup.gd`.
 - [ ] **Scrollable Battle Log & Turn-Order Strip:** Persistent scrollable combat log in `BattleHUD` plus a compact ATB turn-order preview.
-- [x] **Repeat Last Turn:** Battle HUD `AUTO` button remembers and re-executes each party member's previous turn action (Attack, Defend, Spell, Skill, Item) with safe fallbacks when targets fall or MP/items run out.
+- [x] **Repeat Last Turn:** Battle HUD `AUTO` button remembers and re-executes each party member's previous turn action (Attack, Defend, Spell, Skill, Item) with safe fallbacks when targets fall or MP/items run out. *(Replaced 2026-12-27 by the Auto Battler menu, see `AUTO_BATTLER.md`.)*
 - [ ] **Inventory Sorting / Category Tabs & Quick Field Heal:** Filter/sort tabs (Weapons, Armor, Consumables, Quest/Loot) and an out-of-combat "Heal Party" shortcut.
 - [ ] **Bestiary / Monster Compendium:** Ledger tracking defeated enemies and revealing HP, weaknesses, and loot drops.
 - [ ] ~~**Unified Party Formation Screen:** 6-slot quick-swap formation & row toggle view~~.
