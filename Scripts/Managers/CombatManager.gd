@@ -89,6 +89,10 @@ var _watchdog_timer: float = 0.0
 var _hud_missing_time: float = 0.0
 var _battle_payload: Variant = null
 var _battle_party: Array = []
+## Decided when the battle starts (AutoBattle.is_hard_battle). Read by the Auto Battler.
+var is_hard_battle: bool = false
+## Party slots that fell during this battle: slot -> true. Two of them switch Auto off.
+var _fallen_slots: Dictionary = {}
 var _battle_hud_node: Control = null
 
 
@@ -167,6 +171,7 @@ func _on_combat_started(enemy_data_or_group: Variant, player_party: Array, _enem
 				ec.is_front_row = formation_slots[e_idx] <= 3
 			combatants.append(ec)
 
+	is_hard_battle = AutoBattle.is_hard_battle(combatants)
 	_is_water_battle = _detect_water_battle()
 	is_combat_active = true
 
@@ -203,6 +208,8 @@ func _reset_battle_state() -> void:
 	turn_queue.clear()
 	active_combatant = null
 	guarding_characters.clear()
+	is_hard_battle = false
+	_fallen_slots.clear()
 	is_combat_active = false
 	is_paused_for_input = false
 	is_transitioning_out = false
@@ -568,6 +575,7 @@ func _tick_effects_at_turn_start(c: Combatant) -> bool:
 func _end_action(actor: Combatant, serial: int) -> void:
 	if serial != _battle_serial:
 		return
+	actor.turns_taken += 1
 	_reset_combatant_meter(actor)
 	if _check_battle_state():
 		return
@@ -1082,7 +1090,7 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 			return
 		throw_anim_override = "big_potion_throw"
 
-	var is_revive: bool = category == "HEAL" and ("revive" in ability_name.to_lower() or "revive" in str(ability.get("spell_id") if "spell_id" in ability else "").to_lower())
+	var is_revive: bool = AbilityInfo.is_revive(ability)
 	var targets: Array[Combatant] = _resolve_ability_targets(caster, ability, target_index, is_revive)
 	if targets.is_empty():
 		GameLogger.combat("%s used %s, but there was no valid target." % [caster.name, ability_name])
@@ -1547,6 +1555,16 @@ func _has_flask_ammo(acting_char: Combatant, amount: int) -> bool:
 
 
 ## Spends `amount` flask ammo from either hand. Returns false when not enough.
+## True unless the ability throws knives / flasks the party member doesn't have. Used by the Auto Battler.
+func has_ability_ammo(acting_char: Combatant, ability: Resource) -> bool:
+	match AbilityInfo.id(ability):
+		"sk_deadly_throw":
+			return is_instance_valid(_find_throw_blade_or_star(acting_char))
+		"sk_dual_flask":
+			return _has_flask_ammo(acting_char, 2)
+	return true
+
+
 func _consume_flask_ammo(acting_char: Combatant, amount: int) -> bool:
 	if amount <= 0:
 		return true
@@ -1672,6 +1690,9 @@ func _on_combatant_defeated(target: Combatant) -> void:
 		GameLogger.combat(death_msg)
 		_toast(death_msg, true)
 		_advance_party_back_row_if_needed(false)
+		_fallen_slots[target.slot_index] = true
+		if _fallen_slots.size() >= AutoBattle.FALLEN_TO_STOP:
+			GameState.stop_auto_battle()
 		return
 
 	if target.is_charging:

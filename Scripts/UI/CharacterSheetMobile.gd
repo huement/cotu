@@ -390,13 +390,18 @@ func _build_bottom_bar(column: VBoxContainer) -> void:
 	_picker.fit_to_longest_item = false
 	_picker.clip_text = true
 	_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_style_button(_picker, TEAL, 17)
+	_style_button(_picker, TEAL, 14)
 	var picker_menu: PopupMenu = _picker.get_popup()
 	picker_menu.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)
 	picker_menu.add_theme_font_size_override("font_size", 20)
 	picker_menu.add_theme_constant_override("v_separation", 16)
 	_picker.item_selected.connect(_on_picker_selected)
 	bar.add_child(_picker)
+
+	var auto_button: Button = _button("AUTO", TEAL, 18)
+	auto_button.custom_minimum_size = Vector2(84.0, BAR_HEIGHT)
+	auto_button.pressed.connect(func() -> void: _menu.open_auto_battler())
+	bar.add_child(auto_button)
 
 	var gap := Control.new()
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -405,7 +410,7 @@ func _build_bottom_bar(column: VBoxContainer) -> void:
 
 	var tab_group := ButtonGroup.new()
 	for i: int in TAB_TITLES.size():
-		var tab_button: Button = _button(TAB_TITLES[i], TEAL, 18, true)
+		var tab_button: Button = _button(TAB_TITLES[i], TEAL, 15, true)
 		tab_button.button_group = tab_group
 		tab_button.custom_minimum_size = Vector2(150.0, BAR_HEIGHT)
 		tab_button.pressed.connect(_on_tab_pressed.bind(i))

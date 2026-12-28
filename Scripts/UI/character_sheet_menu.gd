@@ -20,6 +20,8 @@ class_name CharacterSheetMenu
 @onready var energy_val_label: Label = %EnergyValLabel as Label
 @onready var close_button: Button = %CloseButton as Button
 @onready var spend_points_button: Button = %SpendPointsButton as Button
+## Opens the Auto Battler menu on the character being shown.
+@onready var auto_battler_button: Button = %AutoBattlerButton as Button
 @onready var portrait_texture: TextureRect = %PortraitTexture as TextureRect
 
 # SceneUniqueNodes for Attack Type and Row Toggle
@@ -78,6 +80,8 @@ func _ready() -> void:
 		KeyboardModal.set_default(close_button) # Enter on open = close, never an accidental row swap
 	if spend_points_button:
 		spend_points_button.pressed.connect(_on_spend_points_pressed)
+	if auto_battler_button:
+		auto_battler_button.pressed.connect(open_auto_battler)
 
 	if prev_character_button:
 		prev_character_button.pressed.connect(_on_prev_character_pressed)
@@ -245,6 +249,11 @@ func _update_spend_points_button(character: CatCharacter) -> void:
 			character.unspent_skill_points,
 			character.unspent_spell_points,
 		]
+
+
+func open_auto_battler() -> void:
+	if is_instance_valid(_current_character) and GameState.current_party != null:
+		SignalBus.auto_battle_menu_requested.emit(GameState.current_party.slots.find(_current_character))
 
 
 func _on_spend_points_pressed() -> void:

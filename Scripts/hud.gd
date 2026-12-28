@@ -16,7 +16,7 @@ extends CanvasLayer
 @onready var right_sidebar_anchor: Control = %RightSidebarAnchor as Control
 
 # Battle HUD Overlay Reference
-@onready var battle_hud: Control = %BattleHUD as Control
+@onready var battle_hud: BattleHUD = %BattleHUD as BattleHUD
 @onready var action_bar_anchor: Control = %ActionBarAnchor as Control
 @onready var edge_flash: TextureRect = %EdgeFlash as TextureRect
 var _edge_pulse_tween: Tween = null
@@ -65,6 +65,12 @@ var shard_menu: HudShardMenu = null
 @onready var nine_menu_button: TextureButton = %NineMenuButton as TextureButton
 @onready var nine_menu_button_label: Label = %NineMenuButtonLabel as Label
 var nine_menu: HudNineMenu = null
+## Exploration button for the Auto Battler menu. BattleHUD's AUTO button, the character sheet and the
+## B key open the same menu through SignalBus.auto_battle_menu_requested.
+@onready var auto_menu_anchor: Control = %AutoMenuAnchor as Control
+@onready var auto_menu_button: TextureButton = %AutoMenuButton as TextureButton
+@onready var auto_menu_button_label: Label = %AutoMenuButtonLabel as Label
+var auto_menu: AutoBattleMenu = null
 ## One tween per hint label (MAIN MENU, SHARDS, ASK NINE).
 var _menu_label_tweens: Dictionary = {}
 ## Centre of the %EnemyInRange bar, in px from the right screen edge (inside the top bar art).
@@ -89,6 +95,11 @@ var mobile_hud: MobileHUD = null
 ## character sheet (or switch it to that character) / pick that ally as a target in battle.
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey) or event.is_echo() or not event.is_pressed():
+		return
+	if event.is_action_pressed(&"auto_battle_menu"):
+		if _can_open_auto_menu_by_key():
+			get_viewport().set_input_as_handled()
+			SignalBus.auto_battle_menu_requested.emit(battle_hud.active_slot() if GameState.current_mode == GameState.Mode.BATTLE else -1)
 		return
 	for i: int in 6:
 		if not event.is_action_pressed(StringName("party_slot_%d" % (i + 1))):
@@ -116,6 +127,7 @@ func _ready() -> void:
 	_setup_game_menu()
 	_setup_shard_menu()
 	_setup_nine_menu()
+	_setup_auto_menu()
 	mobile_hud = MobileHUD.new()
 	mobile_hud.name = "MobileHUDController"
 	add_child(mobile_hud)
@@ -213,6 +225,43 @@ func _hook_nine_menu_button(button: TextureButton) -> void:
 	button.pressed.connect(_on_nine_menu_button_pressed)
 	button.mouse_entered.connect(_on_nine_menu_button_hover.bind(button, true))
 	button.mouse_exited.connect(_on_nine_menu_button_hover.bind(button, false))
+
+
+## Creates the one Auto Battler menu and wires the exploration button (+ hint label).
+func _setup_auto_menu() -> void:
+	auto_menu = AutoBattleMenu.new()
+	auto_menu.name = "AutoBattleMenu"
+	add_child(auto_menu)
+	SignalBus.auto_battle_menu_requested.connect(auto_menu.open_menu)
+	if is_instance_valid(battle_hud):
+		auto_menu.menu_closed.connect(battle_hud.resume_auto)
+	if is_instance_valid(auto_menu_button):
+		auto_menu_button.tooltip_text = "Auto Battler (B)"
+		auto_menu_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		auto_menu_button.pressed.connect(auto_menu.open_menu)
+		auto_menu_button.mouse_entered.connect(_on_auto_menu_button_hover.bind(true))
+		auto_menu_button.mouse_exited.connect(_on_auto_menu_button_hover.bind(false))
+	if is_instance_valid(auto_menu_button_label):
+		auto_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade_menu_label(auto_menu_button_label, 0.0, GAME_MENU_LABEL_DELAY)
+
+
+func _on_auto_menu_button_hover(hovered: bool) -> void:
+	auto_menu_button.modulate = Color(1.25, 1.25, 1.25) if hovered else Color.WHITE
+	_fade_menu_label(auto_menu_button_label, 1.0 if hovered else 0.0, 0.0 if hovered else 0.6)
+
+
+## B works while walking and in battle, but not over another panel, in a text field or in a cutscene.
+func _can_open_auto_menu_by_key() -> bool:
+	if get_tree().paused or not KeyboardModal.party_hotkeys_allowed():
+		return false
+	var focus: Control = get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		return false
+	if GameState.current_mode == GameState.Mode.BATTLE:
+		return is_instance_valid(battle_hud) and battle_hud.is_visible_in_tree()
+	var player: DungeonPlayer = get_tree().get_first_node_in_group(&"player") as DungeonPlayer
+	return GameState.current_mode == GameState.Mode.EXPLORING and not (is_instance_valid(player) and player.is_locked())
 
 
 func _on_nine_menu_button_pressed() -> void:
@@ -351,6 +400,7 @@ func _cache_exploration_ui_nodes() -> void:
 		game_menu_anchor,
 		shard_menu_anchor,
 		nine_menu_anchor,
+		auto_menu_anchor,
 		time_label, # %DaytimeLabel — must not float over BattleHUD
 		gold_control, # %GoldLabel — exploration wallet readout
 		enemy_in_range,

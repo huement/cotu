@@ -1,9 +1,9 @@
 [gd_scene load_steps=5 format=3 uid="uid://cmwr8bojorjvt"]
 
 [ext_resource type="Script" uid="uid://b3cwdwigdxmpr" path="res://Scripts/UI/character_stats_panel.gd" id="1_c482o"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="2_ygjfl"]
-[ext_resource type="FontFile" uid="uid://c1112jnjnfk4y" path="res://ui/fonts/RedditMono-Regular.ttf" id="4_2y8tk"]
-[ext_resource type="FontFile" uid="uid://cx1vfygfe1ymt" path="res://ui/fonts/RedditMono-Bold.ttf" id="5_38au5"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="2_ygjfl"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="4_2y8tk"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="5_38au5"]
 
 [node name="CharacterStatsPanel" type="PanelContainer"]
 custom_minimum_size = Vector2(380, 270)

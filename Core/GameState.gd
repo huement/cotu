@@ -64,6 +64,12 @@ var total_world_hours: float = 6.0
 var play_time_seconds: float = 0.0
 ## Enemies defeated in combat across this save. Counted when they fall, then written with the save.
 var enemies_killed: int = 0
+## Auto Battler switch for the whole party. Stays as set across battles; change it with set_auto_battle().
+var auto_battle_enabled: bool = false
+## True after the game switched Auto off itself, until the player turns it back on.
+var auto_battle_stopped: bool = false
+## Auto Battler settings: AutoBattle.key_for(cat) -> settings. Read / write with auto_battle_config().
+var auto_battle_configs: Dictionary = {}
 ## Where the last loaded save left the party: { map_scene_path, player_cell, player_facing, location_name }.
 ## MapManager consumes it once when the world starts (consume_pending_location()).
 var pending_location: Dictionary = {}
@@ -289,6 +295,7 @@ func _load_default_save(equip_starters: bool = true, persist: bool = true) -> vo
 			current_time_period = "MORNING"
 			play_time_seconds = 0.0
 			enemies_killed = 0
+			_restore_auto_battle(null)
 			pending_location = {}
 			_last_location = {}
 			_sync_party_references()
@@ -407,6 +414,9 @@ func save_game(include_location: bool = true) -> bool:
 	save.time_period = current_time_period
 	save.play_time_seconds = play_time_seconds
 	save.enemies_killed = enemies_killed
+	save.auto_battle_enabled = auto_battle_enabled
+	save.auto_battle_stopped = auto_battle_stopped
+	save.auto_battle_configs = auto_battle_configs.duplicate(true)
 	var loc: Dictionary = capture_location() if include_location else _last_location
 	save.map_scene_path = str(loc.get("map_scene_path", ""))
 	save.location_name = str(loc.get("location_name", ""))
@@ -451,6 +461,7 @@ func load_game() -> bool:
 	total_world_hours = save.total_world_hours if save.total_world_hours > 0.0 else (world_time * 24.0)
 	play_time_seconds = save.play_time_seconds
 	enemies_killed = maxi(0, save.enemies_killed)
+	_restore_auto_battle(save)
 	if not save.time_period.is_empty():
 		current_time_period = save.time_period
 	pending_location = {}
@@ -468,6 +479,45 @@ func load_game() -> bool:
 	_sync_party_references()
 	GameLogger.info("GameState: Successfully loaded saved session with %d cats from %s" % [valid_cat_count, get_save_path()])
 	return true
+
+
+# ==============================================================================
+# Auto Battler
+# ==============================================================================
+## The live settings of one character (edit the returned Dictionary in place).
+func auto_battle_config(cat: Resource) -> Dictionary:
+	var key: String = AutoBattle.key_for(cat)
+	if not auto_battle_configs.has(key):
+		auto_battle_configs[key] = AutoBattle.default_config()
+	return auto_battle_configs[key] as Dictionary
+
+
+func set_auto_battle(enabled: bool) -> void:
+	auto_battle_enabled = enabled
+	auto_battle_stopped = false
+	SignalBus.auto_battle_changed.emit(enabled)
+
+
+## Called by CombatManager when too many party members have fallen. Does nothing if Auto is off.
+func stop_auto_battle() -> void:
+	if not auto_battle_enabled:
+		return
+	auto_battle_enabled = false
+	auto_battle_stopped = true
+	GameLogger.combat("Auto was switched off: two party members have fallen.")
+	SignalBus.show_toast.emit("AUTO is off: two party members have fallen!", true)
+	SignalBus.auto_battle_changed.emit(false)
+
+
+## Loads the Auto Battler part of a save (null = a fresh game).
+func _restore_auto_battle(save: SaveGame) -> void:
+	auto_battle_enabled = save != null and save.auto_battle_enabled
+	auto_battle_stopped = save != null and save.auto_battle_stopped
+	auto_battle_configs = {}
+	if save != null:
+		for key: Variant in save.auto_battle_configs:
+			auto_battle_configs[str(key)] = AutoBattle.sanitized(save.auto_battle_configs[key])
+	SignalBus.auto_battle_changed.emit(auto_battle_enabled)
 
 
 ## Where the party is right now: map path, cell, facing (falls back to the last known place).

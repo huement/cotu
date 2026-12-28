@@ -30,7 +30,7 @@ const CLOSE_ON_BATTLE_TYPES: Array[StringName] = [
 	&"REST", &"SEARCH", &"LEAVE_DUNGEON", &"CONFIRMATION",
 ]
 
-const GALAXIA_FONT: Font = preload("res://ui/fonts/GALAXIA.otf")
+const GALAXIA_FONT: Font = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 ## Side of the square boss avatar on a BOSS_DIALOG popup (half of it hangs outside the panel).
 const BOSS_AVATAR_SIZE: float = 112.0
 
@@ -957,9 +957,14 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 									):
 										total_qty += inv_item.quantity
 										items_to_remove.append(inv_item)
-								item.quantity = maxi(1, total_qty)
 								for r_item in items_to_remove:
 									inv.remove_item(r_item)
+								# A hand holds one full stack at most; the rest stays in the pack.
+								item.quantity = clampi(total_qty, 1, Inventory.MAX_STACK)
+								if total_qty > item.quantity:
+									var rest: ItemData = item.duplicate() as ItemData
+									rest.quantity = total_qty - item.quantity
+									inv.add_item(rest)
 							else:
 								item.quantity = 1
 								inv.remove_item(item)

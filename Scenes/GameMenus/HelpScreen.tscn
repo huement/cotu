@@ -1,10 +1,10 @@
 [gd_scene load_steps=7 format=3 uid="uid://dogikevynw47f"]
 
 [ext_resource type="PackedScene" path="res://Scenes/GameMenus/MenuScreenTemplate.tscn" id="1_tmpl"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="2_kal78"]
-[ext_resource type="FontFile" uid="uid://cfaddimieokwo" path="res://ui/fonts/Nexa-Heavy.otf" id="3_cp1nw"]
-[ext_resource type="FontFile" uid="uid://d0ksagavyqlt7" path="res://ui/fonts/Nexa-ExtraLight.otf" id="4_5qu8d"]
-[ext_resource type="FontFile" uid="uid://c1112jnjnfk4y" path="res://ui/fonts/RedditMono-Regular.ttf" id="5_uu5sb"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="2_kal78"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="3_cp1nw"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidSans.ttf" id="4_5qu8d"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="5_uu5sb"]
 
 [sub_resource type="Theme" id="Theme_176av"]
 default_font = ExtResource("5_uu5sb")

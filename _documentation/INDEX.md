@@ -8,6 +8,7 @@ New here? Read **[AGENT_HANDOFF.md](AGENT_HANDOFF.md)**. Looking for a script or
 | [AGENT_HANDOFF.md](AGENT_HANDOFF.md) | Setup from a fresh clone, step-by-step recipes, known traps, open work |
 | [TOOLS.md](TOOLS.md) | Every compiler, generator, build, capture and test command, and what each overwrites |
 | [COMBAT_README.md](COMBAT_README.md) | ATB combat pipeline (canonical) |
+| [AUTO_BATTLER.md](AUTO_BATTLER.md) | Auto Battler menu: decision order, settings, where it is saved |
 | [BATTLE_SYSTEM.md](BATTLE_SYSTEM.md) | How battles start, the dungeon battle room, enemy formation, Scripts/Combat helpers |
 | `Scripts/Combat/` | Pure combat formulas / targeting (tested in `tests/combat/`) |
 | [BATTLES.md](BATTLES.md) | Row rules, ability execution, targets |

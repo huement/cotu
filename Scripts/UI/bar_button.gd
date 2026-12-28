@@ -13,7 +13,7 @@ enum Shape { STRETCH, SQUARE }
 enum IconKind { NONE, BACK, FORWARD }
 
 const SHINE_SHADER: Shader = preload("res://Shaders/portrait_shine.gdshader")
-const FONT: Font = preload("res://ui/fonts/RedditMono-Bold.ttf")
+const FONT: Font = preload("res://resources/Fonts/PixeloidMono.ttf")
 const ARROW_BACK: Texture2D = preload("res://ui/icons/menu/chevron_back_24.png")
 const ARROW_FORWARD: Texture2D = preload("res://ui/kbtns/arrow_forward.png")
 

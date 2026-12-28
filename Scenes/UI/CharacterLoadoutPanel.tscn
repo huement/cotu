@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://b4n0j4k1s2w7x"]
 
 [ext_resource type="Script" uid="uid://d14gxjgaqmnhs" path="res://Scripts/UI/character_loadout_panel.gd" id="1_abcde"]
-[ext_resource type="FontFile" path="res://ui/fonts/AnonymousPro-Regular.ttf" id="2_qfyrq"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="2_qfyrq"]
 [ext_resource type="Texture2D" uid="uid://7h0awl3rn8fw" path="res://ui/HUD/load-out.png" id="2_tt2k6"]
 [ext_resource type="Texture2D" uid="uid://bsjd6pdfqbolc" path="res://ui/HUD/hexagon.png" id="4_tt2k6"]
 

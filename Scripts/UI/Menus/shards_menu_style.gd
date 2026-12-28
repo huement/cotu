@@ -16,8 +16,8 @@ const COLOR_TEXT: Color = Color(0.88, 0.88, 0.88)
 const COLOR_MUTED: Color = Color(0.55, 0.57, 0.62)
 const COLOR_DISABLED: Color = Color(0.28, 0.29, 0.31)
 
-const TITLE_FONT: FontFile = preload("res://ui/fonts/Nexa-Heavy.otf")
-const BODY_FONT: FontFile = preload("res://ui/fonts/RedditMono-Bold.ttf")
+const TITLE_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
+const BODY_FONT: FontFile = preload("res://resources/Fonts/PixeloidMono.ttf")
 
 const TILE_MIN_SIZE: Vector2 = Vector2(118.0, 118.0)
 const TILE_ICON_SIZE: int = 44

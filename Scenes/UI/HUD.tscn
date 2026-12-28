@@ -18,14 +18,17 @@
 [ext_resource type="Texture2D" uid="uid://cwdkwsykhlspg" path="res://ui/HUD/shard_menu_button.png" id="18_k3th7"]
 [ext_resource type="PackedScene" uid="uid://c7djkhvfbkv60" path="res://Scenes/UI/NineHUD.tscn" id="19_ako3u"]
 [ext_resource type="Texture2D" uid="uid://sbgtkm8juot8" path="res://ui/HUD/shard_menu_button_pressed.png" id="19_dlptc"]
-[ext_resource type="FontFile" uid="uid://cfaddimieokwo" path="res://ui/fonts/Nexa-Heavy.otf" id="19_ralih"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="19_ralih"]
 [ext_resource type="Texture2D" uid="uid://4rntwjnu04is" path="res://ui/HUD/shard_menu_button_hover.png" id="20_cg6gh"]
 [ext_resource type="Texture2D" uid="uid://be14sjxl48syt" path="res://ui/HUD/edge_vignette.png" id="20_p5q14"]
-[ext_resource type="FontFile" uid="uid://cx1vfygfe1ymt" path="res://ui/fonts/RedditMono-Bold.ttf" id="21_khvou"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="21_khvou"]
 [ext_resource type="Shader" uid="uid://ddae7co6523v3" path="res://Shaders/screen_slice.gdshader" id="23_55bpt"]
 [ext_resource type="Texture2D" uid="uid://7y8gg02pkns0" path="res://ui/HUD/nine_menu.png" id="24_nine"]
 [ext_resource type="Texture2D" uid="uid://28npkk1er4fr" path="res://ui/HUD/nine_menu_pressed.png" id="25_ninep"]
 [ext_resource type="Texture2D" uid="uid://cerc6huplp12s" path="res://ui/HUD/nine_menu_hover.png" id="26_nineh"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu.png" id="auto_n"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu_pressed.png" id="auto_p"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu_hover.png" id="auto_h"]
 [ext_resource type="Texture2D" uid="uid://cl0yy0wv0yfx4" path="res://ui/HUD/toolbar/toolbar_bg.png" id="tb_bg"]
 [ext_resource type="Texture2D" uid="uid://3715bat1pi2m" path="res://ui/HUD/toolbar/items.png" id="tb_items"]
 [ext_resource type="Texture2D" uid="uid://djotaahg74qj6" path="res://ui/HUD/toolbar/items_hover.png" id="tb_items_h"]
@@ -334,6 +337,34 @@ offset_top = 11.0
 offset_right = 160.0
 offset_bottom = 34.0
 text = "ASK NINE"
+
+[node name="AutoMenuAnchor" type="Control" parent="MainHUDLayout"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 176.0
+offset_top = 181.0
+offset_right = 234.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="AutoMenuButton" type="TextureButton" parent="MainHUDLayout/AutoMenuAnchor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 7.0
+offset_right = 53.0
+offset_bottom = 51.0
+texture_normal = ExtResource("auto_n")
+texture_pressed = ExtResource("auto_p")
+texture_hover = ExtResource("auto_h")
+
+[node name="AutoMenuButtonLabel" type="Label" parent="MainHUDLayout/AutoMenuAnchor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 11.0
+offset_right = 200.0
+offset_bottom = 34.0
+text = "AUTO BATTLER"
 
 [node name="MinimapAnchor" type="Control" parent="." unique_id=160023894]
 unique_name_in_owner = true

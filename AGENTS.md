@@ -150,6 +150,8 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 
 ### UI / CRT
 
+- **Fonts**: only the Pixeloid pixel fonts in `resources/Fonts/`. Titles and buttons: `PixeloidSans-Bold`. Text: `PixeloidSans` (the
+  project default, so leave it unset). Monospace: `PixeloidMono`. They run wider than normal fonts; multiples of 9 px are sharpest.
 - Layered `Control` modules; Scene Unique Nodes via `%Name`.
 - PNG frames: `TextureRect`, Expand Mode **Ignore Size**, filter **Nearest**.
 - Minimap `SubViewport` cameras stay decoupled from the FP camera.
@@ -170,6 +172,7 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 | Enemy models and Mixamo clips | `_documentation/MIXAMO.md` |
 | Combat formulas / targeting | `Scripts/Combat/*.gd` + `tests/combat/` — not CombatManager |
 | Combat flow / abilities / turn meters | `_documentation/COMBAT_README.md`, `BATTLES.md` |
+| Auto Battler menu and rules | `_documentation/AUTO_BATTLER.md` |
 | Skills / spells data shape | `_documentation/SKILLS_AND_SPELLS.md` |
 | XP / level-up / point grants | `_documentation/LEVELING.md`, `Data/Class_Progression.csv` |
 | Items / loot | `_documentation/ITEMS_AND_LOOT.md` |
