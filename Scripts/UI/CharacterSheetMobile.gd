@@ -390,7 +390,7 @@ func _build_bottom_bar(column: VBoxContainer) -> void:
 	_picker.fit_to_longest_item = false
 	_picker.clip_text = true
 	_picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_style_button(_picker, TEAL, 17)
+	_style_button(_picker, TEAL, 14)
 	var picker_menu: PopupMenu = _picker.get_popup()
 	picker_menu.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)
 	picker_menu.add_theme_font_size_override("font_size", 20)
@@ -410,7 +410,7 @@ func _build_bottom_bar(column: VBoxContainer) -> void:
 
 	var tab_group := ButtonGroup.new()
 	for i: int in TAB_TITLES.size():
-		var tab_button: Button = _button(TAB_TITLES[i], TEAL, 18, true)
+		var tab_button: Button = _button(TAB_TITLES[i], TEAL, 15, true)
 		tab_button.button_group = tab_group
 		tab_button.custom_minimum_size = Vector2(150.0, BAR_HEIGHT)
 		tab_button.pressed.connect(_on_tab_pressed.bind(i))

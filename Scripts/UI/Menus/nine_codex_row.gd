@@ -10,7 +10,7 @@ const TITLE_SIZE: int = 14
 const DETAIL_SIZE: int = 12
 
 const COLOR_DETAIL: Color = Color(0.72, 0.78, 0.8)
-const DETAIL_FONT: FontFile = preload("res://ui/fonts/RedditMono-Regular.ttf")
+const DETAIL_FONT: FontFile = preload("res://resources/Fonts/PixeloidMono.ttf")
 
 var entry: NineCodexEntry = null
 

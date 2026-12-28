@@ -78,7 +78,7 @@ func _build_ui() -> void:
 	var inventory_grid_scene: PackedScene = load("res://Scenes/UI/CharacterInventoryGrid.tscn") as PackedScene
 	if is_instance_valid(inventory_grid_scene):
 		_items_grid_instance = inventory_grid_scene.instantiate() as CharacterInventoryGrid
-		_items_grid_instance.custom_minimum_size = Vector2(360, 240)
+		_items_grid_instance.custom_minimum_size = Vector2(680, 270)
 		GameLogger.ui(str("[DEBUG] UniversalPopup: Inventory grid instance created: ", 		_items_grid_instance))
 		add_child(_items_grid_instance)
 

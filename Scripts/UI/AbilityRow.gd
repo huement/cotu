@@ -48,7 +48,7 @@ const COLOR_WARN: Color = Color(1.0, 0.42, 0.38)        # ShardsMenuStyle.COLOR_
 const HUD_ALPHA: float = 0.72
 const MENU_ALPHA: float = 0.95
 
-const DETAIL_FONT: FontFile = preload("res://ui/fonts/RedditMono-Regular.ttf")
+const DETAIL_FONT: FontFile = preload("res://resources/Fonts/PixeloidMono.ttf")
 
 static var _icon_cache: Dictionary = {}
 

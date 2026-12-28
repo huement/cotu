@@ -15,15 +15,15 @@ texture = ExtResource("2_f25si")
 stretch_mode = 5
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
-custom_minimum_size = Vector2(0, 220)
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+horizontal_scroll_mode = 3
 
 [node name="GridContainer" type="GridContainer" parent="ScrollContainer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 220)
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-columns = 8
+size_flags_horizontal = 6
+columns = 12

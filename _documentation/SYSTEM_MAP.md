@@ -91,7 +91,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | System | Status | Key files |
 |---|---|---|
 | Item data (~250 items) | Done | `Scripts/Resources/item_data.gd` (`ItemData`), `Data/basic_items.csv` → `ItemCompiler` → `Data/Items/` |
-| Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
+| Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd`. Stacks hold 99 (`Inventory.MAX_STACK`), more starts another stack. Shown by `CharacterInventoryGrid` (sheet, items popup, battle items) made of `Scripts/UI/inventory_slot.gd` squares |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
 | Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd`. The character sheet pauses the world while open, and it (plus overworld popups, game/shard menus, shop) closes itself on `combat_started`; `GameState` unpauses if a battle ever starts paused. Tests: `tests/ui/test_menu_battle_safety.gd` |
 | Ask Nine codex | Done | Exploration HUD `%NineMenuButton`. `Scripts/UI/Menus/hud_nine_menu.gd`, `nine_codex.gd`. Spells, skills, and status come from the compiled sheets (`Data/Spells.csv`, `Data/Skills.csv`, `Data/status_effects.csv`). The seven stats match the character sheet. Bestiary is not in yet. Tests: `tests/ui/test_nine_codex.gd` |

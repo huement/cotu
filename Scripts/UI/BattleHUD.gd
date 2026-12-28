@@ -379,8 +379,8 @@ func _rebuild_enemy_info_rows() -> void:
 
 	# Load monospaced font for HP numbers and status text
 	var mono_font: Font = null
-	if ResourceLoader.exists("res://ui/fonts/RedditMono-Regular.ttf"):
-		mono_font = load("res://ui/fonts/RedditMono-Regular.ttf") as Font
+	if ResourceLoader.exists("res://resources/Fonts/PixeloidMono.ttf"):
+		mono_font = load("res://resources/Fonts/PixeloidMono.ttf") as Font
 
 	for i in range(_current_enemy_resources.size()):
 		var res: Resource = _current_enemy_resources[i]

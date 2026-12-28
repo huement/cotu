@@ -12,7 +12,7 @@ signal menu_closed
 const COLOR_BG: Color = Color(0.29, 0.29, 0.29, 1.0) # #4A4A4A
 const COLOR_MAGENTA: Color = Color(1.0, 0.267, 0.533, 1.0) # #FF4488
 const COLOR_WHITE: Color = Color(1.0, 1.0, 1.0, 1.0)
-const TITLE_FONT: FontFile = preload("res://ui/fonts/Nexa-Heavy.otf")
+const TITLE_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 const BACK_ICON: Texture2D = preload("res://ui/icons/menu/arrow_left.svg")
 
 @onready var _root: Control = %Root as Control

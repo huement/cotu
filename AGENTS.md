@@ -150,6 +150,8 @@ Targets in CSV / resources: `SINGLE_ENEMY | SINGLE_ALLY | ALL_ENEMY | ALL_ALLY |
 
 ### UI / CRT
 
+- **Fonts**: only the Pixeloid pixel fonts in `resources/Fonts/`. Titles and buttons: `PixeloidSans-Bold`. Text: `PixeloidSans` (the
+  project default, so leave it unset). Monospace: `PixeloidMono`. They run wider than normal fonts; multiples of 9 px are sharpest.
 - Layered `Control` modules; Scene Unique Nodes via `%Name`.
 - PNG frames: `TextureRect`, Expand Mode **Ignore Size**, filter **Nearest**.
 - Minimap `SubViewport` cameras stay decoupled from the FP camera.

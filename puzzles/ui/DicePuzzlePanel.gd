@@ -42,7 +42,7 @@ class Spec:
 	var practice_roller: Callable = Callable()
 
 
-const DIGIT_FONT: FontFile = preload("res://ui/fonts/GALAXIA.otf")
+const DIGIT_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 const ARROW_UP: Texture2D = preload("res://ui/icons/menu/arrow_up.svg")
 const ARROW_DOWN: Texture2D = preload("res://ui/icons/menu/arrow_down.svg")
 const COLOR_WRONG: Color = Color(1.0, 0.25, 0.3)
