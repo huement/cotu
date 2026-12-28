@@ -93,4 +93,4 @@ pack), **Throwing Knife** (seeded for Deadly Throw classes), and **Kunai**.
 - Equipping ammo or throwables fills the hand to 99 and leaves the rest in the pack.
 - Every inventory grid is `Scenes/UI/CharacterInventoryGrid.tscn`: 12 x 4 squares, or 5 columns on phones. One square is
   `Scripts/UI/inventory_slot.gd`: border, 2 px gap, icon, and the amount badge in the bottom-right corner. The badge covers that corner of the icon,
-  so don't put numbers there in new icon art.
+  so potion strength numbers are drawn in the top-left corner. Keep that for new icon art.
