@@ -53,3 +53,10 @@ const CURRENT_VERSION: int = 2
 ## item_id of the torch the party carries ("" = none picked) and whether it is burning.
 @export var active_torch_id: String = ""
 @export var torch_lit: bool = false
+
+@export_group("Auto Battler")
+@export var auto_battle_enabled: bool = false
+## True when the game switched Auto off itself (two party members fell).
+@export var auto_battle_stopped: bool = false
+## Character key -> settings (see AutoBattle.default_config()).
+@export var auto_battle_configs: Dictionary = {}

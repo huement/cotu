@@ -23,6 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://7y8gg02pkns0" path="res://ui/HUD/nine_menu.png" id="24_nine"]
 [ext_resource type="Texture2D" uid="uid://28npkk1er4fr" path="res://ui/HUD/nine_menu_pressed.png" id="25_ninep"]
 [ext_resource type="Texture2D" uid="uid://cerc6huplp12s" path="res://ui/HUD/nine_menu_hover.png" id="26_nineh"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu.png" id="auto_n"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu_pressed.png" id="auto_p"]
+[ext_resource type="Texture2D" path="res://ui/HUD/auto_menu_hover.png" id="auto_h"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_r0ikl"]
 shader = ExtResource("15_u1rxn")
@@ -278,6 +281,34 @@ offset_top = 11.0
 offset_right = 160.0
 offset_bottom = 34.0
 text = "ASK NINE"
+
+[node name="AutoMenuAnchor" type="Control" parent="MainHUDLayout"]
+unique_name_in_owner = true
+anchors_preset = 0
+offset_left = 176.0
+offset_top = 181.0
+offset_right = 234.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="AutoMenuButton" type="TextureButton" parent="MainHUDLayout/AutoMenuAnchor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 7.0
+offset_right = 53.0
+offset_bottom = 51.0
+texture_normal = ExtResource("auto_n")
+texture_pressed = ExtResource("auto_p")
+texture_hover = ExtResource("auto_h")
+
+[node name="AutoMenuButtonLabel" type="Label" parent="MainHUDLayout/AutoMenuAnchor"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 50.0
+offset_top = 11.0
+offset_right = 200.0
+offset_bottom = 34.0
+text = "AUTO BATTLER"
 
 [node name="MinimapAnchor" type="Control" parent="." unique_id=160023894]
 unique_name_in_owner = true

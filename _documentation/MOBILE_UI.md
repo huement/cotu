@@ -85,7 +85,7 @@ blocks at once; on mobile the **same panels** are moved into three tabs (nothing
 | **SKILLS/SPELLS** | Skill / spell list | Caster vitals, ability details, target picker, cast button |
 
 Bottom bar on every tab: `[ CLOSE ]`, character picker (`1. NYX — LVL 1 SPARTAN`, replaces the small
-`< 1 | 6 >` arrows), the three tab buttons. It sits 14 px above the screen edge so swipe-home gestures don't eat taps.
+`< 1 | 6 >` arrows), `AUTO` (opens the Auto Battler), the three tab buttons. It sits 14 px above the screen edge so swipe-home gestures don't eat taps.
 
 What is different from desktop, and where it lives:
 

@@ -197,48 +197,7 @@ func _has_valid_abilities(cat: CatCharacter, tab: AbilityTab) -> bool:
 
 
 func _is_ability_allowed_for_character(ability_res: Resource, cat: CatCharacter) -> bool:
-	if not is_instance_valid(ability_res) or not is_instance_valid(cat):
-		return false
-
-	var char_class_name: String = ""
-	var char_race_name: String = ""
-	var char_level: int = 1
-
-	if "level" in cat:
-		char_level = int(cat.get("level"))
-
-	if "profession" in cat and cat.profession:
-		char_class_name = str(cat.profession.get("profession_name")) if "profession_name" in cat.profession else ""
-	elif "character_class" in cat and cat.character_class:
-		char_class_name = str(cat.character_class.get("class_name")) if "class_name" in cat.character_class else ""
-
-	if "breed" in cat and cat.breed:
-		char_race_name = str(cat.breed.get("breed_name")) if "breed_name" in cat.breed else ""
-	elif "character_race" in cat and cat.character_race:
-		char_race_name = str(cat.character_race.get("race_name")) if "race_name" in cat.character_race else ""
-
-	if ability_res is SpellData:
-		var spell := ability_res as SpellData
-		var is_class_ok: bool = spell.is_class_allowed(char_class_name) if spell.has_method("is_class_allowed") else true
-		var req_level: int = int(spell.get("requirement")) if "requirement" in spell else (int(spell.get("tier")) if "tier" in spell else 1)
-		var meets_level: bool = char_level >= req_level
-		return is_class_ok and meets_level
-
-	if ability_res is SkillData:
-		var skill := ability_res as SkillData
-		if skill.skill_type == SkillData.SkillType.PASSIVE:
-			return false
-		var is_class_ok: bool = skill.is_class_allowed(char_class_name) if skill.has_method("is_class_allowed") else true
-		var is_race_ok: bool = skill.is_race_allowed(char_race_name) if skill.has_method("is_race_allowed") else true
-		var req_level: int = int(skill.get("requirement")) if "requirement" in skill else 1
-		var meets_level: bool = char_level >= req_level
-		return is_class_ok and is_race_ok and meets_level
-
-	var is_class_ok: bool = ability_res.is_class_allowed(char_class_name) if ability_res.has_method("is_class_allowed") else true
-	var is_race_ok: bool = ability_res.is_race_allowed(char_race_name) if ability_res.has_method("is_race_allowed") else true
-	var req_level: int = int(ability_res.get("requirement")) if "requirement" in ability_res else 1
-	var meets_level: bool = char_level >= req_level
-	return is_class_ok and is_race_ok and meets_level
+	return AbilityInfo.is_allowed_for(ability_res, cat)
 
 
 func _render_ability_list() -> void:

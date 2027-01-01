@@ -53,7 +53,7 @@ Docs: `COMBAT_README.md`, `BATTLE_SYSTEM.md`, `BATTLES.md`.
 | First-person weapon swings / shield | Done | `Scripts/3D/weapon_animatior.gd` + `Scenes/3D/weapon_animatior.tscn`: one swing per hit (repeated clip restarts), clip per `ItemData.swing_anim` (knives/daggers default `knife_swing`, spears `lance_swing`, Bloody Ax `ax_swing`), missing clips fall back to `sword_swing`. Shield raise on Defend / guarded hits with a shield (`SignalBus.shield_raise_requested`). |
 | Enemy spells / AI | Done | `CombatManager._run_enemy_turn`, `_choose_enemy_spell`; `Scripts/Enemies/` |
 | Battle UI | Done | `Scripts/UI/BattleHUD.gd`, `BattleActionBar.gd`, `battle_ability_popup.gd`, `battle_victory_popup.gd` |
-| Auto battle | Done | `AUTO` button on the battle HUD repeats each cat's last action (`BattleHUD._execute_auto_action`). |
+| Auto Battler | Done | Per-character rules menu (world HUD, battle HUD, character sheet, `B`). Rules in `Scripts/Combat/AutoBattle.gd`, menu in `Scripts/UI/Menus/AutoBattler/`, settings in `GameState` / each save slot. See `AUTO_BATTLER.md`. |
 
 ### Magic, skills & status effects
 
@@ -92,7 +92,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | System | Status | Key files |
 |---|---|---|
 | Item data (~250 items) | Done | `Scripts/Resources/item_data.gd` (`ItemData`), `Data/basic_items.csv` → `ItemCompiler` → `Data/Items/` |
-| Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
+| Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd`. Stacks hold 99 (`Inventory.MAX_STACK`), more starts another stack. Shown by `CharacterInventoryGrid` (sheet, items popup, battle items) made of `Scripts/UI/inventory_slot.gd` squares |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
 | Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd`. The character sheet pauses the world while open, and it (plus overworld popups, game/shard menus, shop) closes itself on `combat_started`; `GameState` unpauses if a battle ever starts paused. Tests: `tests/ui/test_menu_battle_safety.gd` |
 | Nine dialogue | Done | `Scenes/UI/NineHUD.tscn`, `Scripts/UI/NineHUD.gd`, `NineFace.gd`, `NineLines.gd`. Timed captions and Yes/No questions via SignalBus. See `NINE_HUD.md`. |

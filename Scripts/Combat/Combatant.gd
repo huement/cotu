@@ -70,6 +70,8 @@ var immune_statuses: Array[String] = []
 var is_charging: bool = false
 var charged_ability: Resource = null
 var charge_label: String = ""
+## Turns this combatant has finished in this battle (skipped turns don't count).
+var turns_taken: int = 0
 
 
 func _init(
@@ -306,6 +308,24 @@ func cleanse_effects(cure_tag: String = "CLEANSE", limit: int = 0) -> Array[Stri
 	return removed
 
 
+## True while dispel_positive_effects() would remove something.
+func has_dispellable_effect() -> bool:
+	for eff: ActiveEffect in active_effects:
+		if _is_dispellable(eff):
+			return true
+	return false
+
+
+func _is_dispellable(eff: ActiveEffect) -> bool:
+	if not is_instance_valid(eff) or eff.duration < 0:
+		return false
+	var lookup_id: String = eff.id.split("@")[0] if not eff.id.is_empty() else ""
+	var data: StatusEffectData = StatusEffectDatabase.get_effect(lookup_id) if not lookup_id.is_empty() else null
+	if is_instance_valid(data):
+		return data.type == StatusEffectData.EffectType.POSITIVE and data.is_dispellable
+	return not _is_negative_effect(eff)
+
+
 ## Strips active dispellable positive buffs and shields (never permanent gear buffs with duration < 0).
 ## Returns removed effect names.
 func dispel_positive_effects() -> Array[String]:
@@ -313,18 +333,7 @@ func dispel_positive_effects() -> Array[String]:
 	var kept: Array[ActiveEffect] = []
 
 	for eff: ActiveEffect in active_effects:
-		if not is_instance_valid(eff) or eff.duration < 0:
-			kept.append(eff)
-			continue
-		var matches: bool = false
-		var lookup_id: String = eff.id.split("@")[0] if not eff.id.is_empty() else ""
-		var data: StatusEffectData = StatusEffectDatabase.get_effect(lookup_id) if not lookup_id.is_empty() else null
-		if is_instance_valid(data):
-			matches = data.type == StatusEffectData.EffectType.POSITIVE and data.is_dispellable
-		elif not _is_negative_effect(eff):
-			matches = true
-
-		if matches:
+		if _is_dispellable(eff):
 			removed.append(eff.name if not eff.name.is_empty() else eff.id)
 		else:
 			kept.append(eff)

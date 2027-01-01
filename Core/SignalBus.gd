@@ -130,6 +130,11 @@ signal enemy_proximity_changed(min_grid_distance: int, current_tier: int)
 ## Emitted when an enemy alarm or proximity clicker is triggered
 signal proximity_alert_triggered(alert_level: int) # 0 = Safe, 1 = Nearby (Clicker 1), 2 = Close (Clicker 2), 3 = Critical (Alarm)
 
+## Open the Auto Battler menu on this party slot (-1 = the first character). DungeonHUD owns the menu.
+signal auto_battle_menu_requested(slot_index: int)
+## Auto was switched on or off, by the player or by the game (GameState.auto_battle_stopped).
+signal auto_battle_changed(enabled: bool)
+
 ## An Arcanum Shard was collected (Scripts/Objects/ArcanumShard.gd -> ShardLedger.collect).
 signal shard_collected(shard_id: String, level_name: String)
 

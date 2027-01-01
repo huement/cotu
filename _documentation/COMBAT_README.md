@@ -67,7 +67,7 @@ For the next combatant in the queue:
 3. If that killed them → meter reset, skip. If it ended the battle → stop.
 4. **Stunned / frozen** (`SKIP_TURN`) → "unable to act", meter reset, skip.
 5. Otherwise:
-   - **Party member:** `is_paused_for_input = true`, emit `combatant_turn_ready(id, slot)`. HUD shows the action bar (or AUTO picks ATTACK).
+   - **Party member:** `is_paused_for_input = true`, emit `combatant_turn_ready(id, slot)`. HUD shows the action bar (or the Auto Battler acts for a character that is set up, see `AUTO_BATTLER.md`).
    - **Enemy:** `_run_enemy_turn()` starts immediately.
 
 ### 3b. The action

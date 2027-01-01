@@ -6,12 +6,16 @@ signal item_added(item: ItemData)
 signal item_removed(item: ItemData)
 signal item_used(item: ItemData)
 
+## Most of one item a slot can hold. More than this starts another stack.
+const MAX_STACK: int = 99
+
 @export var max_slots: int = 48
 @export var _items: Array[ItemData] = []
 
 
 ## Adds `amount` of an item (default: the item's own quantity, at least 1).
-## Stackable items (potions, consumables, gems, ammo...) merge into the existing stack.
+## Stackable items (potions, consumables, gems, ammo...) top up their stacks to MAX_STACK, the rest
+## starts new stacks. If the pack can't hold all of them, nothing is added and false is returned.
 ## The inventory always stores its OWN copy, never the shared resource loaded from disk,
 ## so stack counts can't leak between slots and are saved with the game.
 func add_item(item: ItemData, amount: int = 1) -> bool:
@@ -21,19 +25,7 @@ func add_item(item: ItemData, amount: int = 1) -> bool:
 	var qty_to_add: int = maxi(1, item.quantity) if amount == 1 else maxi(1, amount)
 
 	if is_stackable(item):
-		var existing: ItemData = find_stack(item)
-		if existing != null:
-			existing.quantity += qty_to_add
-			item_added.emit(existing)
-			return true
-		if _items.size() >= max_slots:
-			push_warning("Inventory full! Could not add: " + item.item_name)
-			return false
-		var stack: ItemData = _make_own_copy(item)
-		stack.quantity = qty_to_add
-		_items.append(stack)
-		item_added.emit(stack)
-		return true
+		return _add_to_stacks(item, qty_to_add)
 
 	# Non-stackable (weapons / armor): one slot per piece
 	for i in range(qty_to_add):
@@ -53,6 +45,49 @@ func add_boss_equipment(item: ItemData) -> void:
 	piece.quantity = 1
 	_items.append(piece)
 	item_added.emit(piece)
+
+
+func _add_to_stacks(item: ItemData, amount: int) -> bool:
+	var key: String = _stack_key(item)
+	var open_stacks: Array[ItemData] = []
+	var overflow: int = amount
+	for existing: ItemData in _items:
+		if is_instance_valid(existing) and _stack_key(existing) == key and existing.quantity < MAX_STACK:
+			open_stacks.append(existing)
+			overflow -= MAX_STACK - maxi(1, existing.quantity)
+	var new_stacks: int = ceili(float(maxi(0, overflow)) / float(MAX_STACK))
+	if new_stacks > 0 and _items.size() + new_stacks > max_slots:
+		push_warning("Inventory full! Could not add: " + item.item_name)
+		return false
+
+	# Change everything first, then tell listeners, so nobody sees a half-added pile.
+	var changed: Array[ItemData] = []
+	var left: int = amount
+	for existing: ItemData in open_stacks:
+		if left <= 0:
+			break
+		var moved: int = mini(left, MAX_STACK - maxi(1, existing.quantity))
+		existing.quantity = maxi(1, existing.quantity) + moved
+		left -= moved
+		changed.append(existing)
+	for stack: ItemData in _split_into_stacks(_make_own_copy(item), left):
+		_items.append(stack)
+		changed.append(stack)
+	for stack: ItemData in changed:
+		item_added.emit(stack)
+	return true
+
+
+## `first` plus as many copies as `amount` needs, each holding at most MAX_STACK.
+func _split_into_stacks(first: ItemData, amount: int) -> Array[ItemData]:
+	var stacks: Array[ItemData] = []
+	var left: int = amount
+	while left > 0:
+		var stack: ItemData = first if stacks.is_empty() else _make_own_copy(first)
+		stack.quantity = mini(left, MAX_STACK)
+		left -= stack.quantity
+		stacks.append(stack)
+	return stacks
 
 
 ## Removes an item stack. amount = -1 removes the whole stack, otherwise that many from it.
@@ -111,7 +146,7 @@ func is_stackable(item: ItemData) -> bool:
 	] or item.is_consumable or item.equipment_slot == ItemData.EquipmentSlot.NONE
 
 
-## The existing stack this item would merge into, or null.
+## The first stack of this item, or null.
 func find_stack(item: ItemData) -> ItemData:
 	var key: String = _stack_key(item)
 	for existing: ItemData in _items:
@@ -120,7 +155,7 @@ func find_stack(item: ItemData) -> ItemData:
 	return null
 
 
-## Merges duplicate entries into single stacks and replaces shared (on-disk) resources with
+## Merges duplicate entries into stacks of at most MAX_STACK and replaces shared (on-disk) resources with
 ## inventory-owned copies. Called by GameState after every load; safe to call any time.
 func normalize_stacks() -> void:
 	var counts: Dictionary = {} # key -> total quantity (stackables)
@@ -148,8 +183,7 @@ func normalize_stacks() -> void:
 			copy = _make_own_copy(it)
 		seen_instances[it.get_instance_id()] = true
 		if is_stackable(it):
-			copy.quantity = int(counts[_stack_key(it)])
-			rebuilt.append(copy)
+			rebuilt.append_array(_split_into_stacks(copy, int(counts[_stack_key(it)])))
 		else:
 			# Gear must be one piece per slot — split any mis-stacked quantity.
 			var pieces: int = maxi(1, it.quantity)

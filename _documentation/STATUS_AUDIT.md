@@ -19,7 +19,7 @@ Still open before testers: first real export + run on each platform; UI scaling 
 
 ## Priority 3 — polish / known TODOs (from `_documentation/TODO.md` + sweep)
 - FeroShaw and VeroWood spawns face a black void at the map edge.
-- Combat: auto/default actions; front/back row indicator on the battle HUD.
+- Combat: ~~auto/default actions~~ (done 2026-12-27, `AUTO_BATTLER.md`); front/back row indicator on the battle HUD.
 - ~~Skill-based world interaction (lockpicking, search, hazards)~~
 - ~~intro movie~~ (done 2026-11-11); 
 - About screen placeholder; 

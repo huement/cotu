@@ -105,3 +105,13 @@ pack), **Throwing Knife** (seeded for Deadly Throw classes), and **Kunai**.
 ## Crescent Staff
 The Sea Monster in VeroWood registers WeapCrescentStaff as a victory prize. Fleeing or losing clears the pending prize. Boss equipment can exceed the pack limit to preserve the prize. Normal pickups still need space.
 Two-handed BASH, medium reach, +36 attack, +4 speed, 1.5× spell damage. The crescent_staff_bash swing selects CrescentStaffModel and resolves to staff_bash. Ordinary staffs use StaffModel.
+
+## Inventory stacks and slots
+
+- A stack holds at most 99 (`Inventory.MAX_STACK`). `add_item()` tops up open stacks, then starts new ones. If a stackable item
+  doesn't fit completely, nothing is added and it returns false. Older saves are split on load (`normalize_stacks()`); a pack
+  that ends up over `max_slots` keeps everything.
+- Equipping ammo or throwables fills the hand to 99 and leaves the rest in the pack.
+- Every inventory grid is `Scenes/UI/CharacterInventoryGrid.tscn`: 12 x 4 squares, or 5 columns on phones. One square is
+  `Scripts/UI/inventory_slot.gd`: border, 2 px gap, icon, and the amount badge in the bottom-right corner. The badge covers that corner of the icon,
+  so potion strength numbers are drawn in the top-left corner. Keep that for new icon art.
