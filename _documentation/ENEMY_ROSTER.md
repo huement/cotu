@@ -139,7 +139,8 @@ Not built yet.
 | Enemy | Level | Pack | Placed | Notes |
 |---|---|---|---|---|
 | Feral Beast | 4 | 2 | 2 | `EnBeast.tres` |
-| Savage Corrupted | 3 | 2 | 2 | `EnZombieSavage.tres` |
+| Savage Corrupted | 3 | 2 | 1 | `EnZombieSavage.tres` |
+| Cyber Lich | 5 | 1 | 1 | `EnCyberLichPrime.tres` |
 | Marsh Stalker | 4 | 1 | 1 | `EnMarshStalker.tres` |
 | Oculat Striker | 3 | 2 | 1 | `EnOculatStriker.tres` |
 | Corrupted Guard | 4 | 2 | 1 | `EnZombieGuard.tres` |
@@ -213,7 +214,8 @@ Not built yet.
 | Corrupted Punk | 4 | 113 | 12.0 | 30 | 42 | 1 | 2 | Boss minion (x2), stat_multiplier x1.5 |
 | Ghost | 3 | 150 | 15.0 | 23 | 28 | 1 | 2 | stat_multiplier x0.75 |
 | Rage Wraith | 2 | 70 | 13.0 | 12 | 14 | 2 | 2 | `EnRageWraith.tres` |
-| Corruptodon | 5 | 52 | 14.0 | 9 | 13 | 2 | 2 | `EnZombieSaber.tres` |
+| Corruptodon | 5 | 52 | 14.0 | 9 | 13 | 2 | 1 | `EnZombieSaber.tres` |
+| Cyber Lich | 5 | 115 | 14.5 | 18 | 29 | 1 | 1 | `EnCyberLichPrime.tres` |
 | Scavenger Cyclops | 1 | 66 | 10.0 | 9 | 11 | 2 | 1 | stat_multiplier x1.1 |
 | Oculat Striker | 3 | 60 | 13.0 | 12 | 14 | 1 | 1 | `EnOculatStriker.tres` |
 
@@ -270,7 +272,8 @@ The sheet values (`Data/Enemies/*.tres`, compiled from `Data/Enemies.csv` where 
 | `EnPlasmaSentinel.tres` | Plasma Sentinel | 8 | 100 | 14.0 | 28 | 8 | 250 | _not placed_ |
 | `EnSlimeLord.tres` | Slime Lord | 8 | 320 | 14.0 | 26 | 12 | 1800 | GloomReach |
 | `EnDreadGolem.tres` | Dread Golem | 9 | 140 | 14.0 | 32 | 12 | 320 | GloomReach, CastleHollow (as the Bridge Warden) |
-| `EnCyberLichPrime.tres` | Cyber Lich Prime | 10 | 160 | 17.0 | 25 | 9 | 400 | CastleHollow (as the Cinder Wizard). `CyberLichWorldEnemy.tscn` is ready to place |
+| `EnCyberLichPrime.tres` | Cyber Lich | 10 | 160 | 17.0 | 25 | 9 | 400 | CastleHollow (as the Cinder Wizard), VeroWoodDungeon (level 5), BrokenBoneMarshDungeon (level 5), GloomReachDungeon_Upper (level 6). `CyberLichWorldEnemy.tscn` is ready to place |
+| `EnArcLich.tres` | Arc Lich | 12 | 205 | 18.0 | 48 | 11 | 525 | GloomReachDungeon_Middle (level 7), GloomReachDungeon (level 8). Green Cyber Lich for higher levels: same `.glb`, `custom_material` = `en_arc_lich_mat.tres`, poison spells. `ArcLichWorldEnemy.tscn` is ready to place |
 
 ## Problems found while building this
 
@@ -300,6 +303,6 @@ Changed in battle (HP / battle attack / XP at the enemy's level, before → afte
 | Void Weaver | 7 → 7 | 80 → 103 | 21 → 27 | 200 → 258 | raised x1.64 power (was 0.46 of a normal level-7) |
 | Archanist Husk | 8 → 8 | 95 → 108 | 27 → 31 | 280 → 316 | raised x1.27 power (was 0.59 of a normal level-8) |
 | Slime Lord | 8 → 8 | 320 → 379 | 31 → 37 | 1800 → 1801 | now fights at its level 8 (was level 1 by accident); a bit tougher |
-| Cyber Lich Prime | 10 → 10 | 160 → 179 | 38 → 42 | 400 → 451 | was weaker than the level-9 Dread Golem |
+| Cyber Lich | 10 → 10 | 160 → 179 | 38 → 42 | 400 → 451 | was weaker than the level-9 Dread Golem |
 
 Everything else: same strength as before, new level-1 sheet numbers. Level-1 enemies' sheet attack went up ×1.2 to replace the old band.

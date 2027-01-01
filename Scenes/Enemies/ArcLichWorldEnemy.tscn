@@ -1,0 +1,42 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/world_enemy.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnArcLich.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/cyber_lich/cyber_lich.glb" id="3_mesh"]
+[ext_resource type="Material" path="res://resources/Enemies/Kenny/Materials/en_arc_lich_mat.tres" id="4_green"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_enemy"]
+height = 2.4
+radius = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blocker"]
+size = Vector3(0.9, 2.4, 0.9)
+
+[node name="ArcLichWorldEnemy" type="Node3D" groups=["world_enemies"]]
+script = ExtResource("1_script")
+enemy_data = ExtResource("2_data")
+enemy_type = "occulat"
+model_scale = Vector3(1.3, 1.3, 1.3)
+is_night_only = false
+encounter_radius = 2.8
+chase_speed = 4.9
+return_home_speed = 1.2
+
+[node name="Model" parent="." instance=ExtResource("3_mesh")]
+
+[node name="CyberLich_node" parent="Model/RootNode/Skeleton3D" index="9"]
+material_override = ExtResource("4_green")
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CylinderShape3D_enemy")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_blocker")
+
+[editable path="Model"]

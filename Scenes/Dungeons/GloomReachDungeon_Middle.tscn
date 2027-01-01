@@ -35,6 +35,7 @@
 [ext_resource type="Resource" path="res://Data/Enemies/EnShadowAssassin.tres" id="33_8wobf"]
 [ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
 [ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnArcLich.tres" id="arc_lich"]
 
 [sub_resource type="Environment" id="Environment_jap1w"]
 background_mode = 1
@@ -362,9 +363,11 @@ vertical_offset = -1.0
 [node name="Enemy5" type="Node3D" parent="Enemies" instance=ExtResource("26_cjb4j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41, 0, -11)
 script = ExtResource("27_wamhx")
-data = ExtResource("30_6762n")
+data = ExtResource("arc_lich")
+pack_size = 1
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
+level = 7
 
 [node name="Enemy6" type="Node3D" parent="Enemies" instance=ExtResource("26_cjb4j")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47, 0, -11)

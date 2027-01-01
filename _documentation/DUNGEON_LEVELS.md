@@ -46,9 +46,9 @@ Each floor's entry stairs lead back UP (to GloomReach / the floor above's ExitAr
 
 | Scene | Seed | Rooms | Enemy groups | Enemies (pack, multiplier) | Ghosts | Chests |
 |---|---|---|---|---|---|---|
-| `GloomReachDungeon_Upper` | 113 | 8 | 7 | Savage 2, Punk 2, **Hazard Cleaner 2 (level 5)**, Guard 2 | 1 | 3 |
-| `GloomReachDungeon_Middle` | 127 | 9 | 8 | Knight 2, Ronin 2, **Hazard Cleaner 2 (level 6)**, Shadow Assassin 1 | 2 | 3 |
-| `GloomReachDungeon` | 139 | 8 + boss | 7 | Ronin 2 ×1.1, Void Weaver 2, Heavy Servitor 2, Shadow Assassin 2, **Hazard Cleaner 2 (level 7)** | 2 | 3 |
+| `GloomReachDungeon_Upper` | 113 | 8 | 7 | Savage 2, Punk 2, **Hazard Cleaner 2 (level 5)**, Guard 2, **Cyber Lich 1 (level 6)** | 1 | 3 |
+| `GloomReachDungeon_Middle` | 127 | 9 | 8 | Knight 2, Ronin 2, **Hazard Cleaner 2 (level 6)**, Shadow Assassin 1, **Arc Lich 1 (level 7)** | 2 | 3 |
+| `GloomReachDungeon` | 139 | 8 + boss | 7 | Ronin 2 ×1.1, Void Weaver 2, Heavy Servitor 2, Shadow Assassin 2, **Hazard Cleaner 2 (level 7)**, **Arc Lich 1 (level 8)** | 2 | 3 |
 
 - **Boss:** **Void Weaver**, level 8 with `boss_multiplier` 2.2 (boss only; ~250 HP / 63 attack), flanked by two level-8 **Hazard Cleaners**. `Bosses.csv` row **13** (reward wall east, exit → GloomReach `DungeonExitArrival`).
 - **Shard:** the generator's `inject` step adds `ArcanumShard` (`shard_id = "gloomreach_dungeon"`) to the boss floor, pointed at the boss. It appears where the boss falls. `ShardLedger.CATALOG` lists it under area "Gloom Reach", so Gloom Reach counts **2** shards (Slime Lord + dungeon).
@@ -65,7 +65,7 @@ BrokenBoneMarsh RockCave (west bank, cell -7,14; StoneGate.gd) ──▶ BrokenB
 
 | Scene | Seed | Rooms | Enemy groups | Enemies (pack, level) | Ghosts | Chests |
 |---|---|---|---|---|---|---|
-| `BrokenBoneMarshDungeon` | 157 | 8 + boss | 7 | Feral Beast 2 (4), Savage Corrupted 2 (3), Marsh Stalker 1 (4), Oculat Striker 2 (3), Corrupted Guard 2 (4) | 2 (×0.7, level 1) | 3 |
+| `BrokenBoneMarshDungeon` | 157 | 8 + boss | 7 | Feral Beast 2 (4), Savage Corrupted 2 (3), Marsh Stalker 1 (4), Oculat Striker 2 (3), Corrupted Guard 2 (4), **Cyber Lich 1 (5)** | 2 (×0.7, level 1) | 3 |
 
 - **Boss:** **Beast King** (`EnBeastKing.tres`, sheet level 7) with `boss_stat_multiplier` 1.2 → about 580 HP / 55 battle attack (the marsh-bridge Beast King is ~484 / 46), flanked by two level-4 **Feral Beasts**. `"level": 0` keeps every sheet level. `Bosses.csv` row **14** (reward wall west, exit → BrokenBoneMarsh `DungeonExitArrival`).
 - **Reward:** west chest 1 holds `TokenPartyGearBoneSet.tres` (`effects = "PartyGear:bone:set"`): a full Bone armor set (head/body/arms/legs/feet) for every party member whose class has Bone gear (Spartan, Shade, Warden, Amazon, Crusader, Ghostblade). Other classes get nothing from it. `LootPopup` leaves pieces that don't fit the 48-slot inventory in the chest (this session only).

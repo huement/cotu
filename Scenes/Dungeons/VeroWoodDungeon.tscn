@@ -41,6 +41,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Objects/ArcanumShard.tscn" id="99_arcshard"]
 [ext_resource type="Script" uid="uid://clv8qycq2qbo7" path="res://Scripts/Environment/MapFogProfile.gd" id="fog_script_1"]
 [ext_resource type="Resource" path="res://resources/Environment/fog_broken_bone_dungeon.tres" id="fog_cfg_1"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnCyberLichPrime.tres" id="cyber_lich"]
 
 [sub_resource type="Environment" id="Environment_thwxb"]
 background_mode = 1
@@ -337,9 +338,11 @@ vertical_offset = -1.0
 [node name="Enemy6" type="Node3D" parent="Enemies" instance=ExtResource("14_rtmk5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 17)
 script = ExtResource("32_evtbc")
-data = ExtResource("35_bf1fs")
+data = ExtResource("cyber_lich")
+pack_size = 1
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
+level = 5
 
 [node name="ArcanumShard" parent="." instance=ExtResource("99_arcshard")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67, 0, -21)
