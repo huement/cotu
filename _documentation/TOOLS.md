@@ -106,7 +106,7 @@ Nodes that disappeared when each generator was re-run on 2026-12-23:
 | `GenerateBattleTestArena.gd` | `BuildBattleTestArena.gd` ✔ | `BattleTestArena.tscn` | No named nodes |
 | `GenerateFeroShawDungeon.gd` | none | `FeroShawDungeon_Upper`, `FeroShawDungeon` | Not tested. Assume hand edits are lost (a secret wall was placed there). |
 | `GenerateWindmillCaves.gd` | none | `Scenes/Caves/WindmillCave1`, `2` | Not tested. Same warning; Cave1 also has a secret wall. |
-| `GenerateStoneTrailCaves.gd` | none | `Scenes/Caves/StoneTrailCave1`–`3` | Not tested. Same warning. |
+| `GenerateStoneTrail.gd` | itself (headless script) | `Scenes/StoneTrail.tscn` and its `Scenes/Environment/StoneTrail*` parts | **Every hand-placed node.** `-- rock` only re-bakes the cliffs around the painted FloorMap and keeps all nodes. `-- caves` rebuilds `StoneTrailCave1`–`3` and `StoneTrailGrotto1`–`3` instead. |
 
 Only node names were compared, so changed properties on surviving nodes can be lost too.
 
@@ -266,6 +266,7 @@ The game or other scripts use these. Do not run them.
 |---|---|
 | `CaveGenerator.gd` | Cave layout and automatic walls |
 | `CaveFloorBuilder.gd` | Builds a cave scene from settings (Windmill and Stone Trail generators) |
+| `StoneTrailLayout.gd`, `StoneTrailBuilder.gd`, `MountainRockBuilder.gd`, `StoneTrailCaveBuilder.gd` | Maze plan, level scene, cliff mesh and caves for `GenerateStoneTrail.gd` |
 | `PartyGearLoot.gd` | Rolls gear that fits the party's classes |
 | `StatusEffectDatabase.gd` | Looks up status effects by id |
 | `RosterSaveSystem.gd` | Old name for `Scripts/Progression/CharacterRoster.gd`. Use that instead |

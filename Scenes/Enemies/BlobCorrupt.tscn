@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://dcfp8a4efrlpf"]
 
 [ext_resource type="Script" path="res://Scripts/Enemies/DungeonBoss.gd" id="1_gt5pd"]
-[ext_resource type="Resource" uid="uid://rmuneiaru3gq" path="res://Data/Enemies/EnBlob.tres" id="2_d8hol"]
+[ext_resource type="Resource" uid="uid://jpnyri5pvsuh" path="res://Data/Enemies/EnBlob.tres" id="2_d8hol"]
 [ext_resource type="Script" uid="uid://bxlxhe0eriek1" path="res://Scripts/3D/BlobBossJuice.gd" id="3_5pl62"]
 [ext_resource type="PackedScene" uid="uid://bbe68ob6fu7bl" path="res://resources/Enemies/blob_corrupt.glb" id="4_l70fr"]
 

@@ -1,0 +1,46 @@
+[gd_resource type="MeshLibrary" format=3]
+
+[ext_resource type="Material" path="res://resources/Environment/stone_trail/M_Rock.tres" id="1_137dr"]
+[ext_resource type="Material" path="res://resources/Environment/stone_trail/M_Path.tres" id="2_sc1xt"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_hjhtc"]
+material = ExtResource("1_137dr")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_fuv2p"]
+material = ExtResource("2_sc1xt")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_qixiu"]
+material = ExtResource("2_sc1xt")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_0i1ne"]
+material = ExtResource("1_137dr")
+
+[resource]
+item/0/name = "grass_forest"
+item/0/mesh = SubResource("PlaneMesh_hjhtc")
+item/0/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/0/mesh_cast_shadow = 1
+item/0/shapes = []
+item/0/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/0/navigation_layers = 1
+item/1/name = "mountain_path"
+item/1/mesh = SubResource("PlaneMesh_fuv2p")
+item/1/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/1/mesh_cast_shadow = 1
+item/1/shapes = []
+item/1/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/1/navigation_layers = 1
+item/2/name = "mountain_path_snow"
+item/2/mesh = SubResource("PlaneMesh_qixiu")
+item/2/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/2/mesh_cast_shadow = 1
+item/2/shapes = []
+item/2/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/2/navigation_layers = 1
+item/3/name = "grass_verge"
+item/3/mesh = SubResource("PlaneMesh_0i1ne")
+item/3/mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/3/mesh_cast_shadow = 1
+item/3/shapes = []
+item/3/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+item/3/navigation_layers = 1

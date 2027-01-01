@@ -37,7 +37,7 @@ func _ready() -> void:
 
 func make_nine_talk(sound_file_name: String) -> void:
 	var clip: String = sound_file_name.get_basename()
-	var immediate: bool = clip in ["grove-gate", "grove-cave", "grove-ready", "cant-sleep-here"]
+	var immediate: bool = clip in ["grove-gate", "grove-cave", "grove-ready", "cant-sleep-here"] or Lines.TEXT_ONLY.has(clip)
 	if immediate and not %Choices.visible and _can_speak():
 		_begin(clip)
 		return
@@ -48,6 +48,10 @@ func _can_speak() -> bool:
 	return not get_tree().paused and not KeyboardModal.is_any_open() and not GameState.is_battle_in_progress()
 
 func _begin(clip: String, confirm: Callable = Callable()) -> void:
+	if Lines.TEXT_ONLY.has(clip):
+		show_message(Lines.TEXT_ONLY[clip], "", confirm)
+		_current_clip = clip
+		return
 	show_message(Lines.CAPTIONS.get(clip, clip.replace("-", " ").capitalize()), clip, confirm)
 
 ## Text-only and voiced cards use the same layout. Passing a callback requires Yes or No.

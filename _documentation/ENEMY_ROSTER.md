@@ -42,13 +42,17 @@ Eight Grove Slime patrols from the first visit (level 1, 34 HP, 15 attack, 3 def
 
 ### StoneTrail
 
-| Enemy | Level | HP | Speed | Attack | Battle ATK | Pack | Placed | Notes |
-|---|---|---|---|---|---|---|---|---|
-| Minotaur | 4 | 108 | 11.0 | 28 | 39 | 1 | 3 | `MinotaurBase.tres` |
-| Pulsing Sac | 1 | 180 | 11.0 | 30 | 36 | - | 7 | Boss, size x3.0, level from scene |
-| Pulsing Sac | 5 | 324 | 12.3 | 44 | 62 | - | 1 | Boss, size x3.0, level from scene |
-| Pulsing Sac | 2 | 72 | 11.3 | 11 | 13 | 2 | 1 | Boss minion (x2) |
-| Enraged Azurian | 1 | 55 | 11.0 | 19 | 23 | 2, 3 | 3 | Rusher (charges the party) |
+Rebuilt 2027-01-01. Levels are set per enemy in `StoneTrailBuilder.gd`. Caves: see `CAVE_LEVELS.md`.
+
+| Enemy | Level | Placed | Where | Notes |
+|---|---|---|---|---|
+| Pulsing Sac | 3 | 6 | Below the cave | `EnBlob.tres`, size x2.4 |
+| Beast | 4 | 7 | Below the cave | `BeastWorldEnemy.tscn` |
+| Corrupted Blob | 5 | 4 | Above the cave | `EnCorruptBlob.tres`, size x2.8 |
+| Cyber Lich | 6 | 5 | Above the cave | `CyberLichWorldEnemy.tscn` |
+| Glowshell Crab | 5 / 7 | 8 / 4 | Below / above | `GlowCrabNightEnemy.tscn`, comes out at night |
+| Pulsing Sac | 7 | 1 | Before the north gate | Boss with minions, guards the Arcanum Shard |
+| Rock tentacle | - | 15 | Cliff foot | Hazard, 5-10 damage below, 8-15 above |
 
 ### FeroShaw
 

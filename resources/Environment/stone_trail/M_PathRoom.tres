@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://Shaders/environment/MountainRock.gdshader" id="1_iw4yc"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_iw4yc")
+shader_parameter/moss_from = null
+shader_parameter/moss_to = null
+shader_parameter/snow_from = null
+shader_parameter/snow_to = null
+shader_parameter/fixed_snow = 0.35
+shader_parameter/path = true

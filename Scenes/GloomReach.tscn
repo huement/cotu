@@ -589,6 +589,7 @@ script = ExtResource("25_mc5bb")
 snap_to_floor_center = false
 initial_cell = Vector2i(-10, 31)
 target_dungeon_scene = "uid://dyftx0kemcc88"
+arrival_point_name = "SpawnPoint_GloomReach"
 prompt_text = "Descend the cliffs to the Stone Trail?"
 
 [node name="MountainWarning" parent="." instance=ExtResource("mountain_warning")]

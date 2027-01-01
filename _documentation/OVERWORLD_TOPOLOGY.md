@@ -82,9 +82,14 @@ Source diagram: `assets/MAP_DIAGRAM-*.png` (chat / Cursor assets). This markdown
 ### Forgotten Ruins — Above-Ground Dungeon (MVP goal)
 - **Connections:** East ← Castle Hollow · South Exit (future)
 
-### Stone Trail — Canyon Switchback (Built)
-- **Scene:** `Scenes/StoneTrail.tscn`
-- **Connections:** Trail Entry(5) ↔ Feroshaw (SW Pass) · Trail Exit(8) → Red Crag
+### Stone Trail — Mountain Maze (Built)
+- **Scene:** `Scenes/StoneTrail.tscn`, built by `GenerateStoneTrail.gd` (layout in `StoneTrailLayout.gd`, one seed)
+- **Connections:** south gate ↔ Feroshaw (`SpawnPoint` / `SpawnPoint_StoneTrail`) · north gate ↔ Gloom Reach (`SpawnPoint_GloomReach`)
+- **Shape:** forest at the bottom → rock maze → main cave → plaza → snowy upper maze → boss → north gate. The two halves touch only through
+  the three-floor cave (`CAVE_LEVELS.md`). Three one-room caves: two below, one above.
+- **Planned shortcut (puzzle not built):** a hidden passage already runs from the plaza (`ShortcutPuzzleSpot`) down to the old camp near the
+  start. It is solid rock until something calls `StoneTrailLevel.unlock_shortcut()`; that is saved.
+- **Fights** use their own room, `Scenes/Environment/StoneTrailBattle.tscn`.
 - **Not connected to Green Grove.**
 
 ### Red Crag — Desert Mesa (Future)

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://resources/Enemies/blobby.glb" id="1_oncgl"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_imc7e"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="3_fckl4"]
+
+[resource]
+script = ExtResource("2_imc7e")
+enemy_id = "en_corrupt_blob"
+enemy_type = "fear"
+enemy_name = "Corrupted Blob"
+model_path = "res://resources/Enemies/blobby.glb"
+model_scene = ExtResource("1_oncgl")
+model_scale = Vector3(3, 3, 3)
+base_level = 4
+max_health = 64
+current_health = 64
+attack_damage = 17
+defense = 13
+speed = 11.5
+initiative_speed = 11
+weakness_element = 4
+immune_statuses = Array[String](["POISON"])
+attack_element = 0
+equipped_item_id = "gem_corrupt_emerald"
+on_hit_status_id = "eff_poison_1"
+on_hit_status_chance = 0.35
+can_cast_spells = true
+spell_ids = Array[String](["sp_corrosive_spray", "sp_plasma_dart"])
+max_mana = 200
+max_group_size = 4
+aggro_range_tiles = 2
+can_be_surprised = false
+xp_value = 240
+gold_value = 20
+drops_loot = false

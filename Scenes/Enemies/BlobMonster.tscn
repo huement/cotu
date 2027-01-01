@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cm4t8ntfsf5p4" path="res://Scripts/Enemies/BlobBossController.gd" id="1_ctrl"]
 [ext_resource type="Script" uid="uid://bxlxhe0eriek1" path="res://Scripts/3D/BlobBossJuice.gd" id="2_juice"]
 [ext_resource type="PackedScene" uid="uid://bbe68ob6fu7bl" path="res://resources/Enemies/blob_corrupt.glb" id="4_5h5ix"]
-[ext_resource type="Resource" uid="uid://rmuneiaru3gq" path="res://Data/Enemies/EnBlob.tres" id="4_data"]
+[ext_resource type="Resource" uid="uid://jpnyri5pvsuh" path="res://Data/Enemies/EnBlob.tres" id="4_data"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wide"]
 size = Vector3(11.994141, 4, 11.741211)

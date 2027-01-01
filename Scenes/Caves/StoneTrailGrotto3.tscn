@@ -1,0 +1,191 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/StoneTrailCave.gd" id="1_5x526"]
+[ext_resource type="Script" path="res://Scripts/WorldSceneInitializerModule.gd" id="2_3ies4"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="3_3f2g0"]
+[ext_resource type="Script" path="res://Scripts/Triggers/level_title_trigger.gd" id="4_su06o"]
+[ext_resource type="MeshLibrary" path="res://resources/mesh_library/cave_floor_mesh_library.tres" id="5_gy6m1"]
+[ext_resource type="MeshLibrary" path="res://resources/mesh_library/cave_wall_mesh_library.tres" id="6_yrwlm"]
+[ext_resource type="PackedScene" path="res://Scenes/Environment/MountainCaveMouthInside.tscn" id="7_y2y0b"]
+[ext_resource type="Script" path="res://Scripts/Environment/StoneGate.gd" id="8_c60ku"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/enemy.tscn" id="9_ymyvu"]
+[ext_resource type="Script" path="res://Scripts/Enemies/enemy.gd" id="10_577l2"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnCyberLichPrime.tres" id="11_mhx1k"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnGlowCrab.tres" id="12_3wm3f"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/chest.tscn" id="13_axlpu"]
+[ext_resource type="Script" path="res://Scripts/Environment/DungeonChest.gd" id="14_6xdgp"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="15_qa2vr"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TokenPartyGearBoneSet.tres" id="16_uxv3i"]
+[ext_resource type="Resource" path="res://Data/Items/Consumables/PotGroupHp50.tres" id="17_qbhjj"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/BoneHeap.tscn" id="18_d1p6n"]
+[ext_resource type="Script" path="res://Scripts/Environment/BoneHeap.gd" id="19_ngidk"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TokenPartyGearAdv.tres" id="20_rwtpr"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/BonePile.gltf" id="21_8jkap"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/bone_charm_totem.glb" id="22_xo68i"]
+
+[sub_resource type="Environment" id="Environment_qokat"]
+background_mode = 1
+background_color = Color(0.012, 0.01, 0.014, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.34, 0.27, 0.24, 1)
+ambient_light_energy = 0.5
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.015, 0.012, 0.016, 1)
+fog_density = 1.0
+fog_depth_begin = 6.0
+fog_depth_end = 24.0
+
+[node name="StoneTrailGrotto3" type="Node3D" unique_id=1064910496]
+script = ExtResource("1_5x526")
+fill_light = 0.3
+den_spots = PackedVector3Array(27, 0, 21)
+eyes = 0.25
+level_seed = 29
+grid_size = Vector2i(17, 17)
+room_count = 1
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=658539140]
+environment = SubResource("Environment_qokat")
+
+[node name="WorldSceneInitializer" type="Node3D" parent="." unique_id=1950211154]
+script = ExtResource("2_3ies4")
+create_floor = false
+create_ceiling = false
+setup_dark_retro_environment = false
+particle_color = Color(1, 0.88, 0.7, 0.35)
+
+[node name="SpawnPoint" type="Marker3D" parent="." unique_id=1645544889]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19, 0, 5)
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
+
+[node name="LevelTitle" type="Node3D" parent="." unique_id=760802259 instance=ExtResource("3_3f2g0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 5)
+script = ExtResource("4_su06o")
+level_title = "FROZEN
+CACHE"
+
+[node name="ExitArrival" type="Marker3D" parent="." unique_id=919372]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 19, 0, 5)
+
+[node name="FloorMap" type="GridMap" parent="." unique_id=1537455899]
+unique_name_in_owner = true
+mesh_library = ExtResource("5_gy6m1")
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(3, 6, 1048576, 3, 7, 0, 4, 4, 1441792, 4, 5, 1441793, 4, 6, 655360, 4, 7, 0, 4, 8, 1048576, 5, 4, 1441793, 5, 5, 0, 5, 6, 0, 5, 7, 1441792, 5, 8, 1048576, 5, 9, 1048577, 5, 10, 1048576, 5, 11, 655360, 6, 3, 1, 6, 4, 0, 6, 5, 1048576, 6, 6, 655360, 6, 7, 1441793, 6, 8, 655360, 6, 9, 0, 6, 10, 1048576, 6, 12, 0, 7, 3, 0, 7, 4, 1441793, 7, 5, 0, 7, 6, 1441792, 7, 7, 1441792, 7, 8, 655361, 7, 9, 1441792, 7, 10, 655360, 7, 11, 1441792, 7, 12, 1441793, 8, 3, 1, 8, 4, 1048577, 8, 5, 1441793, 8, 6, 655360, 8, 7, 1048577, 8, 8, 1441792, 8, 9, 1048576, 8, 10, 1441792, 8, 11, 1, 8, 12, 0, 8, 13, 655360, 9, 1, 0, 9, 2, 655361, 9, 3, 0, 9, 4, 0, 9, 5, 1441793, 9, 6, 655361, 9, 7, 1441793, 9, 8, 0, 9, 9, 1048577, 9, 11, 1, 9, 12, 1441793, 10, 2, 1048577, 10, 3, 655360, 10, 4, 655360, 10, 5, 655360, 10, 6, 0, 10, 7, 0, 10, 9, 1441793, 10, 10, 655360, 10, 11, 0, 11, 2, 0, 11, 3, 1441792, 11, 4, 0, 11, 5, 1048576, 11, 6, 1048577, 11, 7, 1441792, 11, 8, 655360, 11, 9, 1048576, 11, 10, 1441792, 11, 11, 1, 12, 4, 655360, 12, 5, 1441792, 12, 6, 1441792, 12, 7, 1048576, 12, 8, 1441792, 12, 9, 0, 12, 10, 1048577, 12, 11, 0, 13, 3, 1048576, 13, 4, 1048576, 13, 5, 1048576, 13, 6, 1, 13, 7, 1048576, 13, 8, 1441793, 13, 9, 1048576, 13, 10, 1, 14, 4, 655360, 14, 5, 655360, 14, 6, 1441793, 14, 7, 1048576, 14, 8, 655360, 14, 9, 1441793)
+}
+
+[node name="WallMap" type="GridMap" parent="." unique_id=159261236]
+unique_name_in_owner = true
+mesh_library = ExtResource("6_yrwlm")
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(9, 0, 0, 8, 1, 1048578, 10, 1, 1441796, 11, 1, 0, 6, 2, 0, 7, 2, 1, 8, 2, 4, 12, 2, 1441792, 13, 2, 2, 4, 3, 0, 5, 3, 4, 12, 3, 5, 14, 3, 1441796, 3, 4, 1048577, 15, 4, 1441794, 3, 5, 4, 15, 5, 1441793, 2, 6, 1048576, 15, 6, 1441793, 2, 7, 1048577, 15, 7, 1441792, 3, 8, 1048580, 10, 8, 6, 15, 8, 1441794, 4, 9, 1048580, 15, 9, 1441792, 4, 10, 1048578, 9, 10, 6, 14, 10, 655364, 4, 11, 1048577, 6, 11, 6, 13, 11, 655364, 5, 12, 1048580, 10, 12, 655364, 11, 12, 655360, 12, 12, 655360, 6, 13, 655360, 7, 13, 1048580, 9, 13, 655364, 8, 14, 655360, 8, 7, 655367)
+}
+
+[node name="EntryStairs" type="Node3D" parent="." unique_id=1982321299 instance=ExtResource("7_y2y0b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 3)
+script = ExtResource("8_c60ku")
+target_dungeon_scene = "res://Scenes/StoneTrail.tscn"
+arrival_point_name = "SpawnPoint_Grotto3"
+prompt_text = "Crawl back out onto the STONE TRAIL?"
+object_id = "stone_trail_grotto_3_entry_stairs"
+snap_to_floor_center = false
+
+[node name="Lights" type="Node3D" parent="." unique_id=1801904510]
+
+[node name="EntryLight" type="OmniLight3D" parent="Lights" unique_id=652457976]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 1.6, 4.9)
+light_color = Color(0.7, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 7.0
+
+[node name="CrystalLight1" type="OmniLight3D" parent="Lights" unique_id=1950585400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 1.3, 15)
+light_color = Color(0.3, 1, 0.85, 1)
+light_energy = 1.3
+omni_range = 6.0
+
+[node name="DenLight1" type="OmniLight3D" parent="Lights" unique_id=1705541285]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 2.3, 21)
+light_color = Color(1, 0.16, 0.07, 1)
+light_energy = 1.25
+omni_range = 7.0
+
+[node name="Enemies" type="Node3D" parent="." unique_id=1959375027]
+
+[node name="Enemy1" type="Node3D" parent="Enemies" unique_id=1980271507 instance=ExtResource("9_ymyvu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23, 0, 15)
+script = ExtResource("10_577l2")
+data = ExtResource("11_mhx1k")
+pack_size = 1
+model_scale = Vector3(1, 1, 1)
+vertical_offset = -1.0
+enemy_type = "occulat"
+level = 7
+
+[node name="Enemy2" type="Node3D" parent="Enemies" unique_id=638918496 instance=ExtResource("9_ymyvu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 7)
+script = ExtResource("10_577l2")
+data = ExtResource("12_3wm3f")
+model_scale = Vector3(0.65, 0.65, 0.65)
+vertical_offset = -1.0
+enemy_type = "flesh"
+level = 7
+
+[node name="Chests" type="Node3D" parent="." unique_id=1959176626]
+
+[node name="Chest1" type="Node3D" parent="Chests" unique_id=1387083039 instance=ExtResource("13_axlpu")]
+transform = Transform3D(5.9624403e-09, 0, -0.5, 0, 0.5, 0, 0.5, 0, 5.9624403e-09, 23, 0, 9)
+script = ExtResource("14_6xdgp")
+guaranteed_items = Array[ExtResource("15_qa2vr")]([ExtResource("16_uxv3i"), ExtResource("17_qbhjj")])
+gold_amount = 200
+object_id = "stone_trail_grotto_3_chest_1"
+
+[node name="Props" type="Node3D" parent="." unique_id=1924638531]
+
+[node name="BoneHeap1" type="Node3D" parent="Props" unique_id=647894811 instance=ExtResource("18_d1p6n")]
+transform = Transform3D(-0.05734707, 0, -1.2987344, 0, 1.3, 0, 1.2987344, 0, -0.05734707, 27, 0, 21)
+script = ExtResource("19_ngidk")
+guaranteed_items = Array[ExtResource("15_qa2vr")]([ExtResource("20_rwtpr")])
+gold_amount = 45
+bonus_ring_chance = 0.5
+object_id = "stone_trail_grotto_3_bones_1"
+
+[node name="Bones2" type="Node3D" parent="Props" unique_id=124664829 instance=ExtResource("21_8jkap")]
+transform = Transform3D(-0.37362882, 0, 0.21695235, 0, 0.43204957, 0, -0.21695235, 0, -0.37362882, 23.150646, 0, 24.46188)
+
+[node name="Bones6" type="Node3D" parent="Props" unique_id=1551920692 instance=ExtResource("21_8jkap")]
+transform = Transform3D(0.30582207, 0, -0.116501555, 0, 0.327261, 0, 0.116501555, 0, 0.30582207, 22.164465, 0, 16.389086)
+
+[node name="Totem12" type="Node3D" parent="Props" unique_id=698229106 instance=ExtResource("22_xo68i")]
+transform = Transform3D(0.89080244, 0, 0, 0, 0.89080244, 0, 0, 0, 0.89080244, 19, 0, 22.3)
+
+[node name="Bones14" type="Node3D" parent="Props" unique_id=1215101679 instance=ExtResource("21_8jkap")]
+transform = Transform3D(0.41411483, 0, 0.011223967, 0, 0.4142669, 0, -0.011223967, 0, 0.41411483, 29.072987, 0, 16.389053)
+
+[node name="Totem15" type="Node3D" parent="Props" unique_id=1433473065 instance=ExtResource("22_xo68i")]
+transform = Transform3D(-4.5551126e-08, 0, -1.0420883, 0, 1.0420883, 0, 1.0420883, 0, -4.5551126e-08, 29.7, 0, 15)
+
+[node name="Bones26" type="Node3D" parent="Props" unique_id=1043750984 instance=ExtResource("21_8jkap")]
+transform = Transform3D(-0.1251662, 0, 0.27923572, 0, 0.30600515, 0, -0.27923572, 0, -0.1251662, 28.738567, 0, 20.166424)
+
+[node name="Bones28" type="Node3D" parent="Props" unique_id=1399844694 instance=ExtResource("21_8jkap")]
+transform = Transform3D(-0.21237525, 0, -0.074648395, 0, 0.22511248, 0, 0.074648395, 0, -0.21237525, 19.38456, 0, 19.845137)
+
+[node name="Bones30" type="Node3D" parent="Props" unique_id=1796027078 instance=ExtResource("21_8jkap")]
+transform = Transform3D(0.2120981, 0, 0.40578872, 0, 0.45787564, 0, -0.40578872, 0, 0.2120981, 20.115774, 0, 23.819141)
+
+[node name="Bones31" type="Node3D" parent="Props" unique_id=1759332304 instance=ExtResource("21_8jkap")]
+transform = Transform3D(0.28772178, 0, 0.170741, 0, 0.33456886, 0, -0.170741, 0, 0.28772178, 10.373898, 0, 8.164088)
+
+[node name="Bones33" type="Node3D" parent="Props" unique_id=1451957731 instance=ExtResource("21_8jkap")]
+transform = Transform3D(-0.1709407, 0, -0.2828154, 0, 0.33046222, 0, 0.2828154, 0, -0.1709407, 13.645855, 0, 21.516117)
+
+[node name="Bones35" type="Node3D" parent="Props" unique_id=170355241 instance=ExtResource("21_8jkap")]
+transform = Transform3D(0.37113643, 0, -0.0100720925, 0, 0.37127307, 0, 0.0100720925, 0, 0.37113643, 19.920153, 0, 20.426691)

@@ -224,7 +224,7 @@ func emerge_at(world_pos: Vector3) -> void:
 func _uses_data_model_scale() -> bool:
 	if not is_instance_valid(base_data):
 		return false
-	return base_data.enemy_id == "en_blob" or base_data.enemy_id == "en_slime_lord"
+	return base_data.enemy_id in ["en_blob", "en_corrupt_blob", "en_slime_lord"]
 
 
 func _visual_world_scale() -> float:
@@ -447,8 +447,12 @@ func _start_combat_encounter() -> void:
 	if enemy_group.is_empty():
 		_build_runtime_enemy_data()
 
-	_place_centered_on_camera()
 	_is_in_active_combat = true
+	# Tight trails name their own battle room; everywhere else blobs are fought where they rose.
+	var manager: MapManager = get_tree().root.find_child("MapManager", true, false) as MapManager
+	if manager != null and is_instance_valid(manager.active_map_instance) and manager.active_map_instance.has_meta(BattleArena.ROOM_SCENE_META):
+		await BattleArena.prepare_party(get_tree(), global_position)
+	_place_centered_on_camera()
 	visible = true
 	if is_instance_valid(GameState) and GameState.has_method("clear_encounter_lock"):
 		GameState.clear_encounter_lock()

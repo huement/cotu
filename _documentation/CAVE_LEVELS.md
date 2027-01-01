@@ -86,33 +86,36 @@ Outside the starter cave, each cave has a haunt on a treasure chest (`GhostAmbus
 |---|---|
 | `CaveLevel1`, `CaveLevel2`, `WindmillCave1` | 1 |
 | `CaveLevel3`, `WindmillCave2`, `BrokenBoneMarshCave` | 2 |
-| `StoneTrailCave1`, `StoneTrailCave2`, `StoneTrailCave3` | 2 |
+| `StoneTrailCave2` | 7 (not on chests, 7-tile radius) |
 
 Windmill caves keep that split in `GenerateWindmillCaves.gd` (`ghost_count`). Re-running that generator puts a single ghost on the last chest, or two ghosts on the first and last chests.
 
 ## Stone Trail caves
 
-Three floors behind the **RockCave** mouth on Stone Trail, built by
-**`Scripts/Utilities/GenerateStoneTrailCaves.gd`** (File → Run; same `CaveFloorBuilder` settings
-format as the Windmill caves). A step up from the Windmill Cellars.
+Six caves in the Stone Trail mountain, built by `Scripts/Utilities/StoneTrailCaveBuilder.gd`
+(`godot --headless --path . -s Scripts/Utilities/GenerateStoneTrail.gd -- caves`, overwrites all six).
+The main cave goes **up**: stairs forward, a shaft back down.
 
 ```
-StoneTrail RockCave ──▶ StoneTrailCave1 ──crypt hole──▶ StoneTrailCave2 ──crypt hole──▶ StoneTrailCave3
-      ▲  (arrive: SpawnPoint_StoneTrailCave, 2 cells west of the mouth, facing away)          │
-      └──────────────────────────────────── exit stairs ─────────────────────────────────────┘
+StoneTrail MainCave ─▶ StoneTrailCave1 ─stairs up─▶ StoneTrailCave2 ─stairs up─▶ StoneTrailCave3 ─sealed door─▶ StoneTrail CaveTop (plaza)
 ```
 
-| Scene | Size | Rooms | Enemy groups | Enemies (pack, multiplier) | Ghosts | Chests |
-|---|---|---|---|---|---|---|
-| `StoneTrailCave1` | 30×30 | 8 | 6 | Cyclops 2-3 ×1.0, Crab 3-4 ×1.0, Corrupted 1-2 ×0.9, Rage Wraith 1-2 ×0.85 | 2 (×0.85, lvl 2) | 5 |
-| `StoneTrailCave2` | 32×32 | 9 | 7 | Cyclops 2-3 ×1.05, Rage Wraith 1-2 ×1.0, Corrupted 2-3 ×1.0, Oculat 1-2 ×0.9 | 2 (×0.95, lvl 2) | 6 |
-| `StoneTrailCave3` | 34×34 | 10 | 8 | Oculat 2-3 ×1.0, Rage Wraith 2-3 ×1.0, Savage 1-2 ×1.0, Corrupted 2-4 ×1.05 | 2 (×1.0, lvl 3) | 6 |
+| Scene | Size | What is special | Enemies (pack, level) |
+|---|---|---|---|
+| `StoneTrailCave1` | 36×36 | Statue with the old-script message, **lower key half**, 3 bone heaps | Glowshell Crab 2-3 L5, Cyclops 2-3 L5, Savage 1-2 L5 |
+| `StoneTrailCave2` | 46×46 | 5 big caverns, almost no light, torches at 50 %, NINE warns about the damp, 7 ghosts, far-off voices | Glowshell Crab 2-3 L6 |
+| `StoneTrailCave3` | 38×38 | **Upper key half**, 3 bone heaps, the sealed door out | Crab 2-3 L7, Rage Wraith 1-2, Oculat 1-2, Savage 2-3 L6 |
+| `StoneTrailGrotto1`, `2` (lower trail), `3` (upper trail) | 17×17 | One room, one chest, 1-2 bone heaps | Crabs / Cyclops + Savage / Cyber Lich + crabs |
 
-- **Bone gear:** 2 × `TokenPartyGearBone` per floor, in the first and last chest of each list.
-  Those are the two chests the ghosts sit on, so the ghosts guard the gear.
-- **Stone Trail changes:** `RockCave.target_dungeon_scene` → `StoneTrailCave1.tscn` (was the
-  placeholder `DungeonLevel1_Upper`), new marker `SpawnPoint_StoneTrailCave`.
-  Backup: `_extra/StoneTrail.tscn.backup-before-caves`.
+- **Mood**: root script `StoneTrailCave.gd` (extends `CaveLevel`): `fill_light` (share of the world's fill light), `torch_damp`
+  (→ `GameState.torch_damp`), `eyes`, `den_spots`, `arrival_line`, `whisper_seconds`. It puts `Shaders/environment/CaveDread.gdshader`
+  (claw marks, blood near dens, blinking eyes) over its own copy of the wall pieces.
+- **Key**: `StoneKeyHalf.gd` (`Scenes/Objects/StoneKeyHalf.tscn`) saves `key_lower` / `key_upper` under map id `StoneTrail`.
+  `TwinKeyDoor.gd` opens for good with both. The plaza side (`from_outside`) stays shut until it was opened from inside.
+- **Statue**: `OldScriptStatue.gd` + a line in `NineLines.TEXT_ONLY`.
+- **Bone heaps**: `BoneHeap.gd` / `Scenes/Objects/BoneHeap.tscn`, a chest the party digs through.
+- **`CaveFloorBuilder` settings added for these**: `script`, `entry_kind` (`stairs` / `mouth` / `hole`), `room_radius`, `pillar_cells`,
+  `no_exit`, per-enemy `level`, and `decorate` (a Callable that gets the root and the layout before saving).
 
 ## Battle room (cave "battle mode")
 

@@ -66,6 +66,12 @@ const CAVE_FLOORS: Array[Array] = [
 	["Broken Bone Marsh Cave", "res://Scenes/Caves/BrokenBoneMarshCave.tscn"],
 	["Windmill Cellar · Floor 1", "res://Scenes/Caves/WindmillCave1.tscn"],
 	["Windmill Cellar · Floor 2", "res://Scenes/Caves/WindmillCave2.tscn"],
+	["Stone Trail Cave · Floor 1", "res://Scenes/Caves/StoneTrailCave1.tscn"],
+	["Stone Trail Cave · Floor 2", "res://Scenes/Caves/StoneTrailCave2.tscn"],
+	["Stone Trail Cave · Floor 3", "res://Scenes/Caves/StoneTrailCave3.tscn"],
+	["Stone Trail Small Cave 1", "res://Scenes/Caves/StoneTrailGrotto1.tscn"],
+	["Stone Trail Small Cave 2", "res://Scenes/Caves/StoneTrailGrotto2.tscn"],
+	["Stone Trail Small Cave 3", "res://Scenes/Caves/StoneTrailGrotto3.tscn"],
 ]
 
 const ALL_PARTY: int = 99

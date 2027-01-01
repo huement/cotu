@@ -1,5 +1,14 @@
 extends RefCounted
 
+## Lines without a recording yet: shown as text only. Once Audio/Voice/<key>.mp3 exists, move the
+## line to CAPTIONS and Nine will speak it.
+const TEXT_ONLY: Dictionary = {
+	"trail-statue": "This is the old script. Someone left a message. It says: 'The door has been locked, and I stashed the two halves of the key in the cave, where I always hide things. Beware of the 2nd floor. I swear I hear voices up there...' That is all. The last word is a scratch.",
+	"trail-damp": "Warning. The dampness in here is affecting the torches. You have half the light you had downstairs. Stay close. I hear whispering.",
+	"trail-key-lower": "That is one half of a stone key. It opens nothing on its own. If the message is right, the other half is higher up. Past the second floor. Wonderful.",
+	"trail-key-upper": "The other half. They fit together. Find the sealed door on this floor, and we can leave this hole behind.",
+}
+
 const CAPTIONS: Dictionary = {
 	"grove-welcome": "Welcome to Green Grove. I'm Nine. Tap a portrait to open that cat's character menu. Check your weapons and equip your armor before you approach a slime.",
 	"grove-search": "See those old paving stones? Use Search near them. I suspect someone buried supplies here.",

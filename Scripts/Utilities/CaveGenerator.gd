@@ -68,7 +68,9 @@ class Alcove extends RefCounted:
 ## entrance/exit could be placed; try another seed in that case.
 ## start_at_west_end: rooms are chained west -> east and the entrance is the westernmost room,
 ## so a long, wide grid becomes one long walk (the exit lands at the far east end).
-static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_count: int, exit_in_alcove: bool, start_at_west_end: bool = false) -> CaveLayout:
+## options: "room_radius" Vector2i(min, max) (default 1-3; bigger = caverns), "no_exit" bool (a dead-end
+## cave; one room is enough), "pillar_cells" int (one extra rock pillar per this many room cells).
+static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_count: int, exit_in_alcove: bool, start_at_west_end: bool = false, options: Dictionary = {}) -> CaveLayout:
 	if size.x < MIN_GRID_SIZE or size.y < MIN_GRID_SIZE:
 		push_error("CaveGenerator: grid_size must be at least %d x %d." % [MIN_GRID_SIZE, MIN_GRID_SIZE])
 		return null
@@ -83,10 +85,12 @@ static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_cou
 
 	# 1. Rooms: jittered ellipses with a 2-cell gap between them.
 	var tries: int = 0
+	var radius: Vector2i = options.get("room_radius", Vector2i(1, 3))
+	var no_exit: bool = bool(options.get("no_exit", false))
 	while layout.rooms.size() < room_count and tries < 600:
 		tries += 1
-		var rx: int = rng.randi_range(1, 3)
-		var rz: int = rng.randi_range(1, 3)
+		var rx: int = rng.randi_range(radius.x, radius.y)
+		var rz: int = rng.randi_range(radius.x, radius.y)
 		var cx: int = rng.randi_range(2 + rx, size.x - 3 - rx)
 		var cz: int = rng.randi_range(2 + rz, size.y - 3 - rz)
 		var overlaps: bool = false
@@ -108,7 +112,7 @@ static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_cou
 	if start_at_west_end:
 		layout.rooms.sort_custom(func(a: Vector4i, b: Vector4i) -> bool: return a.x < b.x)
 
-	if layout.rooms.size() < 2:
+	if layout.rooms.size() < (1 if no_exit else 2):
 		push_error("CaveGenerator: could only fit %d room(s); use a bigger grid_size." % layout.rooms.size())
 		return null
 
@@ -132,7 +136,7 @@ static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_cou
 		left.erase(best)
 		_tunnel(layout.open_cells, bounds, rng, last, centers[best])
 		order.append(best)
-	for _loop: int in range(maxi(1, floori(room_count / 4.0))):
+	for _loop: int in range(maxi(1, floori(room_count / 4.0)) if centers.size() > 1 else 0):
 		var a: int = rng.randi_range(0, centers.size() - 1)
 		var b: int = rng.randi_range(0, centers.size() - 2)
 		if b >= a:
@@ -158,6 +162,13 @@ static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_cou
 						candidates.append(c)
 			if not candidates.is_empty():
 				layout.open_cells.erase(candidates[rng.randi_range(0, candidates.size() - 1)])
+	var per_pillar: int = int(options.get("pillar_cells", 0))
+	if per_pillar > 0:
+		for room: Vector4i in layout.rooms:
+			for _pillar: int in range(floori((room.z * 2.0 + 1.0) * (room.w * 2.0 + 1.0) / per_pillar)):
+				var c := Vector2i(room.x + rng.randi_range(-room.z, room.z), room.y + rng.randi_range(-room.w, room.w))
+				if c != Vector2i(room.x, room.y) and _all8_open(layout.open_cells, c):
+					layout.open_cells.erase(c)
 
 	# 5. Entrance: stairs in an alcove off the first room.
 	var entrance: Alcove = find_alcove(layout.open_cells, layout.rooms[0], rng, size, empty_blocked)
@@ -173,7 +184,13 @@ static func generate(seed_value: int, size: Vector2i, room_count: int, enemy_cou
 
 	# 6. Exit at the far end.
 	var dist: Dictionary[Vector2i, int] = bfs(layout.open_cells, layout.spawn_cell, layout.blocked)
-	if exit_in_alcove:
+	if no_exit:
+		# Dead end: the entrance doubles as the way out.
+		layout.exit_cell = layout.stairs_cell
+		layout.exit_angle = layout.stairs_angle
+		layout.arrival_cell = layout.spawn_cell
+		layout.arrival_angle = layout.spawn_angle
+	elif exit_in_alcove:
 		var ranked: Array[int] = []
 		for i: int in range(layout.rooms.size()):
 			ranked.append(i)

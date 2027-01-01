@@ -705,6 +705,11 @@ func register_blocked_tile(grid_position: Vector3i) -> void:
 	_blocked_tiles[grid_position] = true
 
 
+## Opens a tile again (a hidden passage that was unlocked).
+func unregister_blocked_tile(grid_position: Vector3i) -> void:
+	_blocked_tiles.erase(grid_position)
+
+
 func _resolve_active_wall_map() -> void:
 	if is_instance_valid(active_map_instance):
 		_resolve_dungeon_grid(active_map_instance)

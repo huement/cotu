@@ -991,6 +991,8 @@ const DEFAULT_TORCH_COLOR: Color = Color(1.0, 0.76, 0.44, 1.0)
 var has_lit_torch: bool = false
 ## item_id of the torch in hand. Falls back to the first torch in the pack when it is gone.
 var active_torch_id: String = ""
+## Places can choke the flame (1 = normal, 0.5 = half the light). Set by the map, never saved.
+var torch_damp: float = 1.0
 ## Burn not yet taken off the torch, in percent (durability is a whole number).
 var _torch_burn_carry: float = 0.0
 
@@ -1042,7 +1044,7 @@ func get_torch_fuel() -> float:
 
 ## How strong the light is, 0 to 1. Full until the torch runs low, then it dies down.
 func get_torch_strength() -> float:
-	return lerpf(0.2, 1.0, clampf(get_torch_fuel() / TORCH_LOW_FUEL, 0.0, 1.0))
+	return lerpf(0.2, 1.0, clampf(get_torch_fuel() / TORCH_LOW_FUEL, 0.0, 1.0)) * torch_damp
 
 
 ## Burns the lit torch for this many seconds. Returns true when it just burned out:

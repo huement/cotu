@@ -15,6 +15,7 @@ const FLOOR_LIBRARY: String = "res://resources/mesh_library/cave_floor_mesh_libr
 const WALL_LIBRARY: String = "res://resources/mesh_library/cave_wall_mesh_library.tres"
 const STAIRS_SCENE: String = "res://Scenes/Objects/Stairs.tscn"
 const CRYPT_SCENE: String = "res://Scenes/Environment/CryptHole.tscn"
+const MOUTH_SCENE: String = "res://Scenes/Environment/MountainCaveMouthInside.tscn"
 const ENEMY_SCENE: String = "res://Scenes/Enemies/enemy.tscn"
 const CHEST_SCENE: String = "res://Scenes/Objects/chest.tscn"
 const GHOST_DATA: String = "res://Data/Enemies/EnGhost.tres"
@@ -35,10 +36,12 @@ static func build_and_save(cfg: Dictionary) -> String:
 		return ""
 	var exit_is_stairs: bool = bool(cfg.get("exit_is_stairs", false))
 	var layout: CaveGenerator.CaveLayout = CaveGenerator.generate(int(cfg.get("seed", 1)), cfg.get("grid_size", Vector2i(28, 28)),
-		int(cfg.get("room_count", 8)), int(cfg.get("enemy_count", 4)), exit_is_stairs, bool(cfg.get("start_at_west_end", false)))
+		int(cfg.get("room_count", 8)), int(cfg.get("enemy_count", 4)), exit_is_stairs, bool(cfg.get("start_at_west_end", false)), cfg)
 	if layout == null:
 		return ""
 	var root: Node3D = _build(cfg, layout)
+	if cfg.has("decorate"):
+		(cfg["decorate"] as Callable).call(root, layout)
 	_set_owner_recursive(root, root)
 	var chest_count: int = int(root.get_meta("chest_count", 0))
 	root.remove_meta("chest_count")
@@ -67,7 +70,7 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	var exit_is_stairs: bool = bool(cfg.get("exit_is_stairs", false))
 	var root := Node3D.new()
 	root.name = level_name
-	root.set_script(load(CAVE_LEVEL_SCRIPT))
+	root.set_script(load(str(cfg.get("script", CAVE_LEVEL_SCRIPT))))
 	root.set("map_type", "dungeon")
 	root.set("bgm_track_name", str(cfg.get("bgm", "Environment/dungeon-creepy-quite")))
 	root.set("level_seed", int(cfg.get("seed", 1)))
@@ -127,9 +130,10 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	root.add_child(_build_grid("FloorMap", FLOOR_LIBRARY, layout.floor_cells))
 	root.add_child(_build_grid("WallMap", WALL_LIBRARY, layout.wall_cells))
 
-	var entry: Node3D = _instance(STAIRS_SCENE)
+	var entry: Node3D = _instance(STAIRS_SCENE) if str(cfg.get("entry_kind", "stairs")) == "stairs" else _special_entry(cfg, layout)
 	entry.name = "EntryStairs"
-	entry.transform = _cell_transform(layout.stairs_cell, layout.stairs_angle)
+	if entry is DungeonStairs:
+		entry.transform = _cell_transform(layout.stairs_cell, layout.stairs_angle)
 	entry.set("object_id", level_name.to_snake_case() + "_entry_stairs")
 	entry.set("snap_to_floor_center", false)
 	entry.set("prompt_message", str(cfg.get("entry_prompt", "Climb back up?")))
@@ -156,8 +160,11 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	exit_node.name = "Exit"
 	exit_node.set("snap_to_floor_center", false)
 	exit_node.set("arrival_point_name", str(cfg.get("next_arrival", "SpawnPoint")))
-	root.add_child(exit_node)
-	if next_scene.is_empty():
+	if bool(cfg.get("no_exit", false)):
+		exit_node.free()
+	else:
+		root.add_child(exit_node)
+	if next_scene.is_empty() and not bool(cfg.get("no_exit", false)):
 		push_warning("CaveFloorBuilder: %s has no next_scene - set the Exit's target in the Inspector." % level_name)
 
 	var lights := Node3D.new()
@@ -165,7 +172,8 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	root.add_child(lights)
 	lights.add_child(_omni("EntryLight", _cell_center(layout.stairs_cell, 3.2), Color(1.0, 0.78, 0.5), 1.4, 7.0))
 	if exit_is_stairs:
-		lights.add_child(_omni("ExitLight", _cell_center(layout.exit_cell, 3.5), Color(1.0, 0.95, 0.8), 2.2, 9.0))
+		if not bool(cfg.get("no_exit", false)):
+			lights.add_child(_omni("ExitLight", _cell_center(layout.exit_cell, 3.5), Color(1.0, 0.95, 0.8), 2.2, 9.0))
 	else:
 		lights.add_child(_omni("ExitLight", _cell_center(layout.exit_cell, 1.2), Color(0.65, 0.35, 1.0), 1.6, 6.0))
 	for i: int in range(layout.crystals.size()):
@@ -191,6 +199,8 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 		var pack: Vector2i = spec.get("pack", Vector2i(1, 1))
 		enemy.set("pack_size", rng.randi_range(pack.x, pack.y))
 		enemy.set("stat_multiplier", float(spec.get("multiplier", 1.0)))
+		if spec.has("level"):
+			enemy.set("level", int(spec["level"]))
 		enemy.set("model_scale", Vector3.ONE * float(spec.get("world_scale", 1.0)))
 		enemy.set("vertical_offset", -1.0)
 		enemy.set("enemy_type", data.enemy_type if data != null and not data.enemy_type.is_empty() else "zombie")
@@ -229,6 +239,19 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	return root
 
 
+## entry_kind "mouth" = a ragged hole to the outside, "hole" = a shaft down to the floor below.
+static func _special_entry(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
+	var is_mouth: bool = str(cfg["entry_kind"]) == "mouth"
+	var entry: Node3D = _instance(MOUTH_SCENE if is_mouth else CRYPT_SCENE)
+	if is_mouth:
+		entry.transform = _cell_transform(layout.stairs_cell, layout.stairs_angle)
+	else:
+		entry.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * CRYPT_SCALE), _cell_center(layout.stairs_cell, CRYPT_LIFT))
+	entry.set("prompt_text", str(cfg.get("entry_prompt", "Go back?")))
+	entry.set("target_dungeon_scene", str(cfg.get("previous_scene", "")))
+	return entry
+
+
 ## One ghost per chosen chest cell, on that cell. The haunt component hides the body;
 ## the chest stays where it is. ghost_count 1 uses the last chest, 2 uses the first and last.
 static func _add_ghosts(root: Node3D, cfg: Dictionary, chest_cells: Array[Vector2i]) -> void:
@@ -242,30 +265,30 @@ static func _add_ghosts(root: Node3D, cfg: Dictionary, chest_cells: Array[Vector
 		indexes.append(0)
 		indexes.append(chest_cells.size() - 1)
 	var ghost_cfg: Dictionary = cfg.get("ghost", {})
-	var ghost_data: EnemyData = load(str(ghost_cfg.get("data", GHOST_DATA))) as EnemyData
-	var enemy_scene: PackedScene = load(ENEMY_SCENE) as PackedScene
-	var ambush_script: Script = load(GHOST_AMBUSH_SCRIPT) as Script
 	var ghosts := Node3D.new()
 	ghosts.name = "Ghosts"
 	root.add_child(ghosts)
 	for n: int in range(indexes.size()):
-		var ghost: Node3D = enemy_scene.instantiate() as Node3D
-		ghost.name = "Ghost%d" % (n + 1)
-		ghost.position = _cell_center(chest_cells[indexes[n]], 0.0)
-		ghost.set("data", ghost_data)
-		ghost.set("pack_size", 1)
-		ghost.set("stat_multiplier", float(ghost_cfg.get("multiplier", 1.0)))
-		ghost.set("model_scale", Vector3.ONE)
-		ghost.set("vertical_offset", -1.0)
-		ghost.set("enemy_type", "ghost")
-		var ambush := Node.new()
-		ambush.name = "GhostAmbushComponent"
-		ambush.set_script(ambush_script)
-		ambush.set("ghost_level", int(ghost_cfg.get("level", 1)))
-		ambush.set("haunt_radius_tiles", int(ghost_cfg.get("haunt_radius", GhostAmbushComponent.DEFAULT_HAUNT_RADIUS)))
-		ghost.add_child(ambush)
-		ghosts.add_child(ghost)
-		ambush.owner = root
+		_add_ghost(ghosts, "Ghost%d" % (n + 1), chest_cells[indexes[n]], ghost_cfg)
+
+
+static func _add_ghost(parent: Node3D, ghost_name: String, cell: Vector2i, ghost_cfg: Dictionary) -> void:
+	var ghost: Node3D = _instance(ENEMY_SCENE)
+	ghost.name = ghost_name
+	ghost.position = _cell_center(cell, 0.0)
+	ghost.set("data", load(str(ghost_cfg.get("data", GHOST_DATA))) as EnemyData)
+	ghost.set("pack_size", 1)
+	ghost.set("stat_multiplier", float(ghost_cfg.get("multiplier", 1.0)))
+	ghost.set("model_scale", Vector3.ONE)
+	ghost.set("vertical_offset", -1.0)
+	ghost.set("enemy_type", "ghost")
+	var ambush := Node.new()
+	ambush.name = "GhostAmbushComponent"
+	ambush.set_script(load(GHOST_AMBUSH_SCRIPT) as Script)
+	ambush.set("ghost_level", int(ghost_cfg.get("level", 1)))
+	ambush.set("haunt_radius_tiles", int(ghost_cfg.get("haunt_radius", GhostAmbushComponent.DEFAULT_HAUNT_RADIUS)))
+	ghost.add_child(ambush)
+	parent.add_child(ghost)
 
 
 ## Chest cells: room-like open cells (at least 5 of 8 neighbours open, so chests sit in rooms or
@@ -371,3 +394,8 @@ static func _set_owner_recursive(node: Node, root_node: Node) -> void:
 		child.owner = root_node
 		if child.scene_file_path.is_empty():
 			_set_owner_recursive(child, root_node)
+		else:
+			# Nodes this builder added under an instance (a ghost's ambush component, a cave's glow).
+			for extra: Node in child.get_children():
+				if extra.owner == null:
+					extra.owner = root_node

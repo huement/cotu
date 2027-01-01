@@ -95,7 +95,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd`. Stacks hold 99 (`Inventory.MAX_STACK`), more starts another stack. Shown by `CharacterInventoryGrid` (sheet, items popup, battle items) made of `Scripts/UI/inventory_slot.gd` squares |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
 | Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd`. The character sheet pauses the world while open, and it (plus overworld popups, game/shard menus, shop) closes itself on `combat_started`; `GameState` unpauses if a battle ever starts paused. Tests: `tests/ui/test_menu_battle_safety.gd` |
-| Nine dialogue | Done | `Scenes/UI/NineHUD.tscn`, `Scripts/UI/NineHUD.gd`, `NineFace.gd`, `NineLines.gd`. Timed captions and Yes/No questions via SignalBus. See `NINE_HUD.md`. |
+| Nine dialogue | Done | `Scenes/UI/NineHUD.tscn`, `Scripts/UI/NineHUD.gd`, `NineFace.gd`, `NineLines.gd`. Timed captions and Yes/No questions via SignalBus. Lines without a recording go in `NineLines.TEXT_ONLY`. See `NINE_HUD.md`. |
 | Green Grove | Done | `Scripts/Environment/GreenGrove.gd`, `GroveGate.gd`, `SearchSpot.gd`, `Scripts/Enemies/GrovePatrol.gd`. Saved pack progression, caches, CryptHole, SecretWall tree passage and powered gate. |
 | Exploration commands | Done | `Scenes/UI/ActionToolbar.tscn` and `Scripts/UI/ActionToolbar.gd` under the HUD action anchor. Optional torch and direct crafting buttons. See [UI](UI.md). |
 | Ask Nine codex | Done | Exploration HUD `%NineMenuButton`. `Scripts/UI/Menus/hud_nine_menu.gd`, `nine_codex.gd`. Spells, skills, and status come from the compiled sheets (`Data/Spells.csv`, `Data/Skills.csv`, `Data/status_effects.csv`). The seven stats match the character sheet. Bestiary is not in yet. Tests: `tests/ui/test_nine_codex.gd` |
@@ -134,6 +134,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Grid movement, party controller | Done | `Scripts/player.gd`, `Scripts/Components/` |
 | Map swaps | Done | `Scripts/MapManager.gd`, `Scripts/Environment/MapTransition.gd`, `OVERWORLD_TOPOLOGY.md` |
 | Caves / dungeons | Done | `Scripts/Utilities/CaveGenerator.gd`, `Scripts/Dungeon/`, `CAVE_LEVELS.md`, `DUNGEON_LEVELS.md` |
+| Stone Trail mountain | Done, shortcut puzzle missing | `Scripts/Environment/StoneTrail.gd`, `StoneTrailCave.gd`, `StoneKeyHalf.gd`, `TwinKeyDoor.gd`, `OldScriptStatue.gd`, `BoneHeap.gd`; built by `GenerateStoneTrail.gd`. See `OVERWORLD_TOPOLOGY.md`, `CAVE_LEVELS.md` |
 | World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
 | Feeding wander (idle / stroll / eat) | Done | `enable_feed_wander` on `Scripts/Enemies/world_enemy.gd`; used by `Scenes/Enemies/DreadGolemWorldEnemy.tscn` |
 | Enemy body sounds ("flesh" set) | Done | `Scripts/Enemies/EnemyBodySounds.gd`: footsteps while moving, growls while idle on the map. Battle: `CombatManager._emit_hit_feedback` (damage), `EnemyVisualManager._maybe_yell` (yell). Only types in `EnemyBodySounds.VOICED_TYPES`; files `Audio/Enemies/<type>_{footstep,growl,attack,damage,death,yell}.mp3` |
