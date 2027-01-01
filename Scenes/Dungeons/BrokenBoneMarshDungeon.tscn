@@ -40,6 +40,7 @@
 [ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="41_x485n"]
 [ext_resource type="Shader" uid="uid://cfdeopc8skgfy" path="res://Shaders/arcanum_shard.gdshader" id="43_qod4j"]
 [ext_resource type="Texture2D" uid="uid://bk2a038orhc24" path="res://resources/Lore/arcanum_shard_arcanum_texture.png" id="44_u4net"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnCyberLichPrime.tres" id="cyber_lich"]
 
 [sub_resource type="Environment" id="Environment_lnqu4"]
 background_mode = 1
@@ -373,10 +374,11 @@ level = 4
 
 [node name="Enemy7" parent="Enemies" instance=ExtResource("14_54oqk")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, -27)
-data = ExtResource("37_q8ykh")
+data = ExtResource("cyber_lich")
+pack_size = 1
 model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
-level = 3
+level = 5
 
 [node name="ArcanumShard" parent="." instance=ExtResource("41_x485n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -65)
