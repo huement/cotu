@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/tile_sets/nature/statue_obelisk.glb" id="model"]
+[ext_resource type="Script" path="res://Scripts/Environment/HollowRelic.gd" id="script"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowRelic.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("shader")
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(4.5, 4.6, 13.2)
+
+[node name="FallenSpire" type="StaticBody3D"]
+script = ExtResource("script")
+finish = SubResource("finish")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+position = Vector3(0, 1.56, 5.85)
+rotation = Vector3(-1.695, 0, 0)
+scale = Vector3(15, 15, 15)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1.8, 0)
+shape = SubResource("shape")

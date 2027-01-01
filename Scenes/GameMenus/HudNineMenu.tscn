@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/Menus/hud_nine_menu.gd" id="1_menu"]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Crafting.tscn" id="2_craft"]
 
 [node name="HudNineMenu" type="CanvasLayer"]
 process_mode = 3
@@ -71,6 +73,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "ASK NINE"
 vertical_alignment = 1
+
+[node name="CraftButton" type="Button" parent="Root/Frame/Panel/Inner/VBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 48)
+text = "CRAFT"
 
 [node name="CloseButton" type="Button" parent="Root/Frame/Panel/Inner/VBox/Header"]
 unique_name_in_owner = true
@@ -190,3 +197,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
+
+[node name="Crafting" parent="Root" instance=ExtResource("2_craft")]
+unique_name_in_owner = true

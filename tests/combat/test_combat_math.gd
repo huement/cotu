@@ -436,3 +436,12 @@ func test_fixed_spells_and_cure_items_compiled() -> void:
 	assert_eq(antidote.effect_stat, "ANTIDOTE")
 	assert_not_null(panacea)
 	assert_eq(panacea.effect_stat, "CLEANSE")
+
+
+func test_party_mean_ignores_empty_slots_and_rounds_half_up() -> void:
+	var first: CatCharacter = CatCharacter.new()
+	var second: CatCharacter = CatCharacter.new()
+	first.level = 4
+	second.level = 9
+	assert_eq(CombatMath.party_mean_level([first, null, second]), 7)
+	assert_eq(CombatMath.party_mean_level([]), 1)

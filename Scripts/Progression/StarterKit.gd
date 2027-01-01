@@ -39,6 +39,10 @@ static func equip(cat: CatCharacter) -> Array[ItemData]:
 			item.quantity = AMMO_STARTER_COUNT
 		var slot: String = item.get_slot_string()
 		var blocked_by_two_hand: bool = slot == "LEFT_HAND" and cat.is_wielding_two_handed()
+		# Voidhand signatures require empty hands. Keep the optional knuckles in the pack.
+		if class_name_str == "Voidhand" and slot in ["RIGHT_HAND", "LEFT_HAND"]:
+			spare.append(item)
+			continue
 		if slot.is_empty() or cat.get_equipped_item(slot) != null or blocked_by_two_hand or not cat.can_equip_item(item):
 			spare.append(item)
 			continue

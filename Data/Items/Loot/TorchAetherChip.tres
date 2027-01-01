@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_aether_chip.png" id="1_b1v4s"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_0vkot"]
+
+[resource]
+script = ExtResource("2_0vkot")
+item_id = "torch_aether_chip"
+item_name = "Aether Torch"
+description = "Burns with teal light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_aether_chip.png"
+icon = ExtResource("1_b1v4s")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.12156863, 0.8784314, 0.7529412, 1)

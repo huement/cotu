@@ -241,7 +241,7 @@ func _render_list() -> void:
 
 func _get_cat_skills(cat: CatCharacter) -> Array:
 	if "known_skills" in cat and cat.known_skills is Array:
-		return cat.known_skills
+		return cat.known_skills + preload("res://Scripts/Progression/Signatures.gd").actions(cat, true)
 	elif "skills" in cat and cat.skills is Array:
 		return cat.skills
 	return []

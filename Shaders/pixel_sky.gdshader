@@ -8,6 +8,8 @@
 // clouds, the sun and stars are chunky pixels like the menu background.
 shader_type sky;
 
+uniform bool alpine_horizon = false;
+
 group_uniforms pixel_look;
 /** Art pixels per radian of sky. Lower = chunkier pixels. */
 uniform float pixel_density : hint_range(40.0, 600.0, 1.0) = 160.0;
@@ -356,6 +358,24 @@ void sky() {
 			col += vec3(0.7, 0.85, 1.0) * band(flash_intensity, 4);
 		}
 		
+		// Two continuous ridgelines around the dome, with windward snow faces.
+		if (alpine_horizon && dir.y < .6) {
+			for (int i = 0; i < 2; i++) {
+				float layer = float(i);
+				vec2 uv = horiz_dir * 3.4 + vec2(37.,12.) * layer;
+				float ridge = .10 + .33 * (1. - abs(vnoise(uv) * 2. - 1.))
+					+ .10 * vnoise(uv * 3.) + .045 * vnoise(uv * 12.) - .15 * layer;
+				float depth = ridge - dir.y;
+				if (depth >= 0.) {
+					float rock = vnoise(uv*6. + vec2(depth*8., depth*3.));
+					float ice = step(depth, .20*rock + .05*vnoise(uv*27.) - .04);
+					float value = .38 + .24*floor(rock*3.) + ice*1.28;
+					vec3 stone = mix(vec3(.08,.13,.22),vec3(.27,.36,.50),day_amount);
+					vec3 haze = mix(vec3(.16,.23,.34),vec3(.52,.62,.71),day_amount);
+					col = mix(stone*value, haze, (.53-.28*layer)*(1.-smoothstep(.0,.38,dir.y)));
+				}
+			}
+		}
 		COLOR = col;
 	}
 }

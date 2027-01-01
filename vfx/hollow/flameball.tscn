@@ -1,0 +1,246 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_flameball.gdshader" id="1_4ps73"]
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_flame_side.gdshader" id="2_ri2c5"]
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_spark.gdshader" id="3_ri2c5"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_4ps73"]
+frequency = 0.02
+fractal_type = 2
+fractal_octaves = 2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_t5ng7"]
+width = 128
+height = 128
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_4ps73")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6b7ie"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_4ps73")
+shader_parameter/primary_color = Color(0.9882353, 0.73333335, 0.4392157, 1)
+shader_parameter/secondary_color = Color(1, 0.50980395, 0.21568628, 1)
+shader_parameter/tertiary_color = Color(0.7176471, 0.11372549, 0, 1)
+shader_parameter/emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_t5ng7")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 1)
+shader_parameter/noise_shape = 1.0
+shader_parameter/pixel_scale = 16
+shader_parameter/effect_scale = Vector2(2, 1.5)
+shader_parameter/effect_scale_mult = Vector2(1, 1)
+shader_parameter/open_amount = 1.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_85c6a"]
+radius = 0.25
+height = 0.5
+radial_segments = 8
+rings = 4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q3yhd"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_ri2c5")
+shader_parameter/primary_color = Color(0.9882353, 0.73333335, 0.4392157, 1)
+shader_parameter/secondary_color = Color(1, 0.50980395, 0.21568628, 1)
+shader_parameter/tertiary_color = Color(0.7176471, 0.11372549, 0, 1)
+shader_parameter/emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_t5ng7")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 1)
+shader_parameter/noise_shape = 1.0
+shader_parameter/pixel_scale = 16
+shader_parameter/effect_scale = Vector2(2, 1.5)
+shader_parameter/effect_scale_mult = Vector2(1, 1)
+shader_parameter/center_offset = Vector2(-0.8, 0)
+shader_parameter/open_amount = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_wtsec"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8r6hr"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("3_ri2c5")
+shader_parameter/primary_color = Color(0.9882353, 0.73333335, 0.4392157, 1)
+shader_parameter/secondary_color = Color(1, 0.50980395, 0.21568628, 1)
+shader_parameter/tertiary_color = Color(0.7176471, 0.11372549, 0, 1)
+shader_parameter/emission = 2.0
+shader_parameter/pixel_scale = 16
+shader_parameter/pixel_mult = 0.25
+
+[sub_resource type="Curve" id="Curve_bhej0"]
+_data = [Vector2(0, 1), 0.0, -5.4403257, 0, 0, Vector2(0.2549392, 0), 0.0, 0.0, 0, 0, Vector2(0.9889817, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_lwei8"]
+curve = SubResource("Curve_bhej0")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_q3yhd"]
+direction = Vector3(-1, 0, 0)
+spread = 10.0
+initial_velocity_min = 4.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, 0, 0)
+tangential_accel_min = -8.000002
+tangential_accel_max = 7.9999976
+damping_min = 6.0000005
+damping_max = 12.000001
+alpha_curve = SubResource("CurveTexture_lwei8")
+
+[sub_resource type="QuadMesh" id="QuadMesh_6egvi"]
+size = Vector2(0.25, 0.25)
+
+[sub_resource type="Animation" id="Animation_fbreset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flameball:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Side:material_override:shader_parameter/open_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_fbclose"]
+resource_name = "close"
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flameball:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(2, 0.3),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Side:material_override:shader_parameter/open_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(2, 0.3),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_fbopen"]
+resource_name = "open"
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flameball:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(0.3, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Side:material_override:shader_parameter/open_amount")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(0.3, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fb"]
+_data = {
+&"RESET": SubResource("Animation_fbreset"),
+&"close": SubResource("Animation_fbclose"),
+&"open": SubResource("Animation_fbopen")
+}
+
+[node name="RetroFlameball_01" type="Node3D" unique_id=191664099]
+
+[node name="Flameball" type="MeshInstance3D" parent="." unique_id=40168095]
+transform = Transform3D(-6.556708e-08, -2, 0, 1.5, -8.742278e-08, 0, 0, 0, 1.5, 0, 0, 0)
+material_override = SubResource("ShaderMaterial_6b7ie")
+mesh = SubResource("SphereMesh_85c6a")
+
+[node name="Side" type="MeshInstance3D" parent="." unique_id=1229525267]
+transform = Transform3D(-2, 0, -1.509958e-07, 0, 1.5, 0, 3.019916e-07, 0, -1, -0.6, 0, 0)
+material_override = SubResource("ShaderMaterial_q3yhd")
+mesh = SubResource("QuadMesh_wtsec")
+
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=485836284]
+material_override = SubResource("ShaderMaterial_8r6hr")
+amount = 16
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_q3yhd")
+draw_pass_1 = SubResource("QuadMesh_6egvi")
+
+[node name="VFXOmniLightBB" type="OmniLight3D" parent="." unique_id=1556304480]
+light_color = Color(1, 0.50980395, 0.21568628, 1)
+light_energy = 5.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1095447166]
+autoplay = "open"
+libraries/ = SubResource("AnimationLibrary_fb")

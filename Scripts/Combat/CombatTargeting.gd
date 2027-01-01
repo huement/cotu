@@ -45,6 +45,9 @@ static func pick_opponent(combatants: Array[Combatant], attacker: Combatant, tar
 				return c
 		return null
 	var alive_party: Array[Combatant] = living(combatants, true)
+	for ally: Combatant in alive_party.duplicate():
+		if ally.sig.has("vanish"):
+			alive_party.erase(ally)
 	if alive_party.is_empty():
 		return null
 	# Taunting party members draw all single-target enemy attacks.

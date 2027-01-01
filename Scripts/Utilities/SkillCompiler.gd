@@ -151,8 +151,8 @@ static func _parse_effect_type(s: String) -> SkillData.EffectType:
 			return SkillData.EffectType.LOCKPICK
 		"STEALTH_SEARCH":
 			return SkillData.EffectType.STEALTH_SEARCH
-		"REST_BOOST":
-			return SkillData.EffectType.REST_BOOST
+		"CRAFT_CAMPFIRE":
+			return SkillData.EffectType.CRAFT_CAMPFIRE
 		"CRAFT_AMMO":
 			return SkillData.EffectType.CRAFT_AMMO
 		"CRAFT_THROWABLE":

@@ -431,10 +431,11 @@ prompt_text = "Ahead the forests open into the FeroShaw. Walk out of the Marsh?"
 object_id = "brokenbonemarsh_gate_feroshaw"
 
 [node name="StoneGate2" parent="." unique_id=212765918 instance=ExtResource("19_el5s5")]
-transform = Transform3D(3, 0, 0, 0, 3, 0, 0, 0, 3, -66.34415, 2.063274, 60.909084)
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, -67, 0, 61)
 script = ExtResource("20_mj1w0")
-target_dungeon_scene = "uid://d0y1b01gqdyvs"
-prompt_text = "Leave the Marsh and head into the Ruins of Slyvian? "
+target_dungeon_scene = "res://Scenes/SylvianRuins.tscn"
+required_shards = 3
+prompt_text = "Leave the marsh and enter Sylvian Ruins?"
 object_id = "brokenbonemarsh_gate_town"
 
 [node name="CryptHole_W" parent="." unique_id=239603214 instance=ExtResource("21_mj1w0")]

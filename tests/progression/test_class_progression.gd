@@ -17,7 +17,7 @@ func test_parse_and_aliases() -> void:
 
 func test_xp_curve_grows_and_harder_costs_more() -> void:
 	var t: Dictionary = ClassProgression.parse_csv_text(SHEET)
-	assert_eq(ClassProgression.xp_to_next_level(t["spartan"], 1), 360)
+	assert_eq(ClassProgression.xp_to_next_level(t["spartan"], 1), 252)
 	assert_gt(ClassProgression.xp_to_next_level(t["spartan"], 5), ClassProgression.xp_to_next_level(t["spartan"], 4))
 	assert_gt(ClassProgression.xp_to_next_level(t["psynic"], 5), ClassProgression.xp_to_next_level(t["spartan"], 5))
 
@@ -61,12 +61,14 @@ func test_cat_levels_by_class() -> void:
 	spartan.profession_name = "Spartan"
 	var cat := CatCharacter.new()
 	cat.profession = spartan
-	# Sheet wants 6 skill pts; with 2 known skills the per-level cap is 1 (half).
+	# Sheet wants 4 skill pts; with 2 known skills the per-level cap is 1 (half).
 	cat.known_skills = [SkillData.new(), SkillData.new()]
 	cat.max_xp = cat.get_required_xp_for_level(1)
-	assert_eq(cat.max_xp, 360)
+	assert_eq(cat.max_xp, 252)
 	var str_before: int = cat.strength
-	cat.add_xp(360)
+	cat.add_xp(251)
+	assert_eq(cat.level, 1)
+	cat.add_xp(1)
 	assert_eq(cat.level, 2)
 	assert_eq(cat.strength, str_before + 1)
 	assert_eq(cat.unspent_stat_points, 4)
@@ -88,3 +90,30 @@ func test_skill_spell_grant_capped_at_half_known() -> void:
 	assert_eq(cat._capped_ability_grant(5, 0), 0)
 	assert_eq(cat._capped_ability_grant(3, 4), 2)
 	assert_eq(cat._capped_ability_grant(1, 4), 1)
+
+
+func test_only_first_threshold_discounted_for_all_classes() -> void:
+	var targets: Dictionary = {360: 252, 396: 277, 432: 302, 486: 340, 540: 378}
+	for row: Dictionary in ClassProgression.all_classes():
+		var base: int = row["base_xp"]
+		assert_eq(ClassProgression.xp_to_next_level(row, 1), targets[base])
+		for level: int in range(2, 50):
+			assert_eq(ClassProgression.xp_to_next_level(row, level), int(base * pow(float(level), 1.4)))
+
+
+func test_first_discount_preserves_earned_xp_and_grants_level_once() -> void:
+	var cat: CatCharacter = CatCharacter.new()
+	cat.profession = load("res://Data/Classes/Spartan.tres")
+	cat.max_xp = 360
+	cat.current_xp = 180
+	cat.refresh_xp_curve()
+	assert_eq(cat.current_xp, 180)
+	assert_eq(cat.max_xp, 252)
+	cat.max_xp = 360
+	cat.current_xp = 280
+	cat.refresh_xp_curve()
+	cat.refresh_xp_curve()
+	assert_eq(cat.level, 2)
+	assert_eq(cat.current_xp, 28)
+	assert_eq(cat.pending_level_rolls, 1)
+	assert_eq(cat.max_xp, cat.get_required_xp_for_level(2))

@@ -347,7 +347,8 @@ func trigger_combat_encounter(force: bool = false) -> void:
 	if is_instance_valid(GameLogger):
 		GameLogger.combat("Player engaged the sea monster at cell Vector2i%s" % get_grid_pos())
 
-	GameState.register_boss_rewards(reward_spell_books, reward_skill_crystals)
+	GameState.register_boss_rewards(reward_spell_books, reward_skill_crystals,
+		"res://Data/Items/Equipment/WeapCrescentStaff.tres")
 	SignalBus.combat_started.emit(enemy_group, party_slots, "SOUTH")
 
 

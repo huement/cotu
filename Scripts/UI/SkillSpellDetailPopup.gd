@@ -208,6 +208,10 @@ func _populate_ability_stats() -> void:
 		if effect_label:
 			effect_label.text = "EFFECT TYPE: %s" % SkillData.EffectType.keys()[skill.effect_type]
 
+		if skill.skill_id.begins_with("sig_"):
+			elem_label.text = "CLASS SIGNATURE"
+			duration_label.text = "AUTO-LEARNED"
+			effect_label.text = "PASSIVE" if skill.skill_type == SkillData.SkillType.PASSIVE else "BATTLE"
 		_render_status_effect_ui(skill.status_effect if "status_effect" in skill else "NONE")
 
 		var is_class_ok: bool = skill.is_class_allowed(char_class_name)
@@ -562,6 +566,8 @@ func _execute_craft_throwable(skill: SkillData) -> void:
 	if not is_instance_valid(crafted):
 		return
 	var amount: int = maxi(1, skill.effect_amount) + (rank - 1)
+	crafted = crafted.duplicate() as ItemData
+	crafted.crafted_throwable = true
 	if inv.add_item(crafted, amount):
 		if is_instance_valid(AudioManager):
 			AudioManager.play_skill_sound(skill.skill_name)

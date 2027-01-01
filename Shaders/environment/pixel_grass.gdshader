@@ -40,6 +40,7 @@ uniform float gust_scale : hint_range(0.0, 2.0, 0.01) = 0.35;
 group_uniforms colour;
 /** Brightness change for one tint step (instance custom w). */
 uniform float tint_step : hint_range(0.0, 0.5, 0.01) = 0.1;
+uniform float frost_amount = 0.0;
 uniform float brightness : hint_range(0.0, 2.0, 0.01) = 1.0;
 
 group_uniforms distance_fade;
@@ -109,7 +110,8 @@ void fragment() {
 			discard;
 		}
 	}
-	ALBEDO = c.rgb * v_tint;
+	vec3 frost = vec3(c.g * .37, c.g * .88, c.g * 1.55);
+	ALBEDO = mix(c.rgb, frost, frost_amount) * v_tint;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CatCharacter" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CatCharacter" format=3]
 
 [ext_resource type="Resource" path="res://Data/Races/Savannah.tres" id="1_amn2b"]
 [ext_resource type="Resource" path="res://Data/Skills/SkAcidSpit.tres" id="2_lc1q4"]
@@ -13,25 +13,21 @@ breed = ExtResource("1_amn2b")
 profession = ExtResource("4_qc4ns")
 portrait_path = "res://Data/Portraits/Spartan.png"
 roster_id = "socks_1794243447_6899"
-creation_dice = Array[int]([6, 6, 6])
+use_race_training = true
+creation_dice = Array[int]([4])
 creation_allocation = {
-"dexterity": 2,
-"piety": 3,
-"speed": 4,
-"strength": 5,
-"vitality": 4
+"strength": 6
 }
-max_xp = 800
-strength = 15
+max_xp = 252
+strength = 16
 intelligence = 7
-piety = 9
-vitality = 16
-dexterity = 12
-speed = 12
+piety = 6
+vitality = 12
+dexterity = 10
 personality = 6
-current_hp = 48
-max_hp = 48
-current_energy = 16
-max_energy = 16
+current_hp = 36
+max_hp = 36
+current_energy = 13
+max_energy = 13
 known_skills = Array[Resource]([ExtResource("2_lc1q4"), ExtResource("3_mrfeo")])
 abilities_initialized = true

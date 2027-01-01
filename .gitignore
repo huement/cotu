@@ -5,6 +5,8 @@
 # Exported builds (export_presets.cfg writes here)
 /build/
 
+/temp/
+
 # Fastlane
 fastlane/report.xml
 fastlane/Preview.html

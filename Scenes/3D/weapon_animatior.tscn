@@ -7,8 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://2sjnd3x4qo6g" path="res://resources/Weapons/bloody_ax.glb" id="3_n47lq"]
 [ext_resource type="PackedScene" uid="uid://bb1h64rq1inr1" path="res://resources/Weapons/Wood_arrow.glb" id="4_8cfq0"]
 [ext_resource type="PackedScene" uid="uid://dvshfij6hipis" path="res://resources/Weapons/potion.glb" id="5_3ud87"]
-[ext_resource type="PackedScene" uid="uid://xdgswak8inr5" path="res://resources/Weapons/wooden_staff.glb" id="6_n47lq"]
+[ext_resource type="PackedScene" path="res://resources/Weapons/wooden_staff.glb" id="6_n47lq"]
 [ext_resource type="Texture2D" uid="uid://c714wyhxnd4pq" path="res://resources/Weapons/explosion/explosion_spritesheet.png" id="6_t7gix"]
+[ext_resource type="PackedScene" path="res://resources/Weapons/crescent_staff.glb" id="7_f4n31"]
 [ext_resource type="PackedScene" uid="uid://nva4dmbooh47" path="res://resources/Weapons/claws.glb" id="7_qw4aw"]
 [ext_resource type="PackedScene" uid="uid://b2bjvcot1dqqv" path="res://resources/Weapons/neospear.glb" id="8_a7kvb"]
 [ext_resource type="PackedScene" uid="uid://bkgtmbxg6f566" path="res://resources/Weapons/lute.glb" id="9_afu4u"]
@@ -734,6 +735,12 @@ visible = false
 [node name="wooden_staff" parent="Pivot/StaffModel" unique_id=437263900 instance=ExtResource("6_n47lq")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
 
+[node name="CrescentStaffModel" type="Node3D" parent="Pivot" unique_id=1617244092]
+visible = false
+
+[node name="crescent_staff" parent="Pivot/CrescentStaffModel" unique_id=990550968 instance=ExtResource("7_f4n31")]
+transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, 0, 0, 0)
+
 [node name="BowModel" type="Node3D" parent="Pivot" unique_id=1177596561]
 transform = Transform3D(0.9460844, 0.17868933, -0.27017537, 0.017502874, 0.8046597, 0.5934782, 0.3234474, -0.56620914, 0.7581483, 0, 0, 0)
 visible = false
@@ -758,6 +765,7 @@ visible = false
 [node name="neospear" parent="Pivot/LanceModel" unique_id=760782319 instance=ExtResource("8_a7kvb")]
 
 [node name="LuteModel" type="Node3D" parent="Pivot" unique_id=784175052]
+visible = false
 
 [node name="lute" parent="Pivot/LuteModel" unique_id=595839871 instance=ExtResource("9_afu4u")]
 transform = Transform3D(-0.46862757, 0.29933923, -0.8311343, -0.86499643, 0.035533518, 0.5005183, 0.17935781, 0.9534848, 0.24227509, 0, 0, 0)

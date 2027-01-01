@@ -682,7 +682,7 @@ func stop_all_enemy_loops() -> void:
 # ==============================================================================
 # MAGIC SPELL & SKILL AUDIO ROUTING
 # ==============================================================================
-func _on_spell_vfx_requested(anim_name: String, _element: Variant = null) -> void:
+func _on_spell_vfx_requested(anim_name: String, _element: Variant = null, _enemy_caster: String = "", _enemy_target: String = "", _windup: float = 0.0) -> void:
 	play_spell_sound(anim_name)
 
 

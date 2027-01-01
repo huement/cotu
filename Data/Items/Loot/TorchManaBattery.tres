@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_mana_battery.png" id="1_maija"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_exg5e"]
+
+[resource]
+script = ExtResource("2_exg5e")
+item_id = "torch_mana_battery"
+item_name = "Mana Torch"
+description = "Burns with indigo light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_mana_battery.png"
+icon = ExtResource("1_maija")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.3529412, 0.36078432, 1, 1)

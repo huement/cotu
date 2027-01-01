@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_data_quartz.png" id="1_ievo4"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_jvhfg"]
+
+[resource]
+script = ExtResource("2_jvhfg")
+item_id = "torch_data_quartz"
+item_name = "Quartz Torch"
+description = "Burns with violet light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_data_quartz.png"
+icon = ExtResource("1_ievo4")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.6509804, 0.3019608, 1, 1)

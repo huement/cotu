@@ -91,7 +91,7 @@ static func start_new_game(tree: SceneTree) -> void:
 ## roster) and starts a new game with characters from the roster (Character Creator).
 ## `slot_ids`: 6 roster ids, "" for an empty slot (0-2 front row, 3-5 back row). The game plays with
 ## copies; the roster characters are locked (no more edits) once the game starts.
-## Plays the intro video (INTRO_SCENE) before the world opens.
+## Plays the space intro (INTRO_SCENE) before the world opens.
 static func start_new_game_with_roster(tree: SceneTree, slot_ids: Array) -> bool:
 	var party: DungeonParty = CharacterRoster.build_party(slot_ids)
 	if party.get_viable_combatants().is_empty():

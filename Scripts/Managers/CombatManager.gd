@@ -42,6 +42,8 @@ const MAX_TURN_METER: float = 100.0
 @export_range(0.0, 1.0, 0.05) var enemy_spell_chance: float = 0.5
 
 var is_transitioning_out: bool = false
+const SignatureBattle = preload("res://Scripts/Combat/SignatureBattle.gd")
+var signatures: SignatureBattle = SignatureBattle.new()
 var combatants: Array[Combatant] = []
 var turn_queue: Array[Combatant] = []
 var active_combatant: Combatant = null
@@ -52,6 +54,8 @@ var _is_resolving_action: bool = false
 ## Incremented every battle so coroutines from an old battle never touch a new one.
 var _battle_serial: int = 0
 var _is_water_battle: bool = false
+## Seconds left before anyone may act (a jump scare is still playing).
+var _opening_hold: float = 0.0
 ## Set when every party member is down, so _finish_battle can tell a wipe from fleeing.
 var _party_wiped: bool = false
 const BOSS_SPELL_BOOK_PATH: String = "res://Data/Items/Loot/LrnSpellBook.tres"
@@ -72,6 +76,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_opening_hold = maxf(0.0, _opening_hold - delta)
 	_run_hud_watchdog(delta)
 	if not _can_advance():
 		return
@@ -125,7 +130,13 @@ func _run_hud_watchdog(delta: float) -> void:
 
 
 func _can_advance() -> bool:
-	return is_combat_active and not is_transitioning_out and not is_paused_for_input and not _is_resolving_action
+	return is_combat_active and not is_transitioning_out and not is_paused_for_input and not _is_resolving_action \
+			and _opening_hold <= 0.0
+
+
+## Freezes every turn meter for the first [param seconds] of a battle (EnemyJumpScare).
+func hold_opening(seconds: float) -> void:
+	_opening_hold = maxf(_opening_hold, seconds)
 
 
 func _is_same_battle(serial: int) -> bool:
@@ -194,9 +205,11 @@ func _on_combat_started(enemy_data_or_group: Variant, player_party: Array, _enem
 		GameLogger.combat("%s seizes the initiative!" % c.name)
 	for c: Combatant in already_full:
 		turn_queue.append(c)
+	signatures.open_battle()
 
 
 func _reset_battle_state() -> void:
+	signatures = SignatureBattle.new()
 	if is_combat_active:
 		_battle_serial += 1
 	combatants.clear()
@@ -396,6 +409,10 @@ func _build_enemy_combatant(raw_e_data: Resource, e_idx: int, pack_size: int) ->
 		e_data.set_meta(CombatMath.AMBUSH_META, true)
 	# Sheet stats are level-1 stats; grow them to this enemy's level (HP, attack, defense, speed,
 	# magic, mana, XP / gold). Blob bosses arrive already scaled and are skipped.
+	# Resolve at encounter time, including stalkers spawned after the map loads.
+	if e_data is EnemyData and get_tree().get_first_node_in_group(&"evershaw_maps") != null:
+		var foe: EnemyData = e_data as EnemyData
+		foe.base_level = CombatMath.party_mean_level(_battle_party) + (2 if foe.enemy_id == "bayou_witch" else 0)
 	CombatMath.apply_enemy_level(e_data)
 
 	var e_speed: float = float(e_data.get("speed")) if "speed" in e_data else 10.0
@@ -496,9 +513,13 @@ func _is_hand_weapon(item: Resource, slot_name: String) -> bool:
 # ==============================================================================
 func _tick_turn_meters(delta: float) -> void:
 	for c: Combatant in combatants:
-		if c.current_hp <= 0 or c.meter >= MAX_TURN_METER:
+		if c.current_hp <= 0 or c.meter >= MAX_TURN_METER or c.sig.has("frozen"):
 			continue
-		c.meter = CombatMath.next_meter(c.meter, c.get_effective_speed(), base_tick_rate, delta, MAX_TURN_METER)
+		var fill: float = CombatMath.next_meter(0, c.get_effective_speed(), base_tick_rate, delta, MAX_TURN_METER) * float(c.sig.get("slow", 1.0))
+		var debt: float = minf(fill, float(c.sig.get("debt", 0.0)))
+		if debt > 0:
+			c.sig["debt"] -= debt
+		c.meter = minf(MAX_TURN_METER, c.meter + fill - debt)
 		SignalBus.turn_meter_updated.emit(c.id, c.meter / MAX_TURN_METER)
 		if c.meter >= MAX_TURN_METER and not turn_queue.has(c) and active_combatant != c:
 			turn_queue.append(c)
@@ -517,6 +538,7 @@ func _process_turn_queue() -> void:
 		if c.is_player:
 			guarding_characters.erase(c.slot_index) # Guard lasts until this character's next turn
 
+		signatures.start_turn(c)
 		var skip_turn: bool = _tick_effects_at_turn_start(c)
 		if _check_battle_state():
 			return
@@ -524,6 +546,7 @@ func _process_turn_queue() -> void:
 			_reset_combatant_meter(c)
 			continue
 		if skip_turn:
+			signatures.end_turn(c)
 			GameLogger.combat("%s is unable to act!" % c.name)
 			_toast("%s is unable to act!" % c.name, not c.is_player)
 			_reset_combatant_meter(c)
@@ -568,7 +591,15 @@ func _tick_effects_at_turn_start(c: Combatant) -> bool:
 func _end_action(actor: Combatant, serial: int) -> void:
 	if serial != _battle_serial:
 		return
+	signatures.end_turn(actor)
 	_reset_combatant_meter(actor)
+	if actor.sig.has("next_fill"):
+		var change: float = actor.sig["next_fill"]
+		actor.sig.erase("next_fill")
+		if change < 0:
+			actor.sig["debt"] = -change
+		else:
+			signatures.meter(actor, change)
 	if _check_battle_state():
 		return
 
@@ -595,25 +626,49 @@ func _on_player_action_selected(slot_index: int, action_type: StringName, target
 	is_paused_for_input = false
 	_is_resolving_action = true
 
+	actor.sig.erase("vanish")
 	match action_type:
 		&"DEFEND", &"GUARD":
 			execute_guard_action(actor.slot_index)
 		&"RUN", &"FLEE", &"FLEED":
 			execute_run_action(int(actor.get_effective_speed()), _get_average_enemy_speed())
 		&"ITEM":
-			_execute_item_use_in_combat(actor, target_index)
+			await _execute_item_use_in_combat(actor, target_index)
 		&"SPELL", &"SKILL":
 			var target_mgr: Node = get_tree().root.get_node_or_null("TargetSelectionManager")
 			var ability: Resource = target_mgr.call("get_pending_ability") if is_instance_valid(target_mgr) and target_mgr.has_method("get_pending_ability") else null
 			if is_instance_valid(target_mgr) and target_mgr.has_method("clear_pending_ability"):
 				target_mgr.call("clear_pending_ability")
-			await _execute_ability(actor, ability, action_type, target_index, serial)
+			if ability is SkillData and ability.skill_id.begins_with("sig_"):
+				if not signatures.activate(actor, ability, target_index):
+					_resume_selection(actor)
+					return
+			else:
+				if ability is SpellData:
+					var targets: Array[Combatant] = _resolve_ability_targets(actor, ability, target_index, false)
+					if signatures.spell_cost(actor, ability, targets) > actor.current_mp:
+						_toast("Not enough energy", true)
+						_resume_selection(actor)
+						return
+				await _execute_ability(actor, ability, action_type, target_index, serial)
 		_:
 			await _execute_physical_attack(actor, target_index, serial)
 
 	if not _is_same_battle(serial):
 		return
 	_end_action(actor, serial)
+
+
+func _resume_selection(actor: Combatant) -> void:
+	_is_resolving_action = false
+	is_paused_for_input = true
+	# Let HUD listeners finish closing the previous action before reopening the bar.
+	_reopen_turn.call_deferred(actor, _battle_serial)
+
+
+func _reopen_turn(actor: Combatant, serial: int) -> void:
+	if _is_same_battle(serial) and active_combatant == actor and is_paused_for_input:
+		SignalBus.combatant_turn_ready.emit(actor.id, actor.slot_index)
 
 
 func _execute_physical_attack(attacker: Combatant, target_index: int, serial: int) -> void:
@@ -650,26 +705,33 @@ func _execute_physical_attack(attacker: Combatant, target_index: int, serial: in
 		if target == null:
 			return
 
-	var hit_chance: float = CombatMath.physical_hit_chance(attacker, target)
+	var basic_scale: float = signatures.basic_attempt(attacker, target, attack_type)
+	var hit_chance: float = signatures.hit_chance(attacker, target, attack_type)
 	if randf() > hit_chance:
+		attacker.sig.erase("momentum")
+		if target.kit.has("Blindside"):
+			signatures.timed(target, "blindside", 3)
 		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
 			AudioManager.play_miss_sound(false)
 		GameLogger.combat("%s attacked %s (%s), but MISSED! (%d%% to hit)" % [attacker.name, target.name, attack_type, roundi(hit_chance * 100.0)])
 		var miss_msg: String = "%s dodged %s!" % [target.name, attacker.name] if target.get_effective_evasion() >= 8 else "%s missed %s!" % [attacker.name, target.name]
 		_toast(miss_msg, attacker.is_player)
 	else:
-		var damage: int = _calculate_physical_damage(attacker, target, attack_type)
+		var damage: int = _calculate_physical_damage(attacker, target, attack_type, basic_scale)
 		if damage <= 0:
 			if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
 				AudioManager.play_miss_sound(false)
 			GameLogger.combat("%s attacked %s (%s), but MISSED!" % [attacker.name, target.name, attack_type])
 			_toast("%s missed %s!" % [attacker.name, target.name], attacker.is_player)
 		else:
-			var is_crit: bool = randf() < CombatMath.physical_crit_chance(attacker)
+			var crit: float = CombatMath.physical_crit_chance(attacker)
+			crit += signatures.crit_bonus(attacker, attack_type)
+			var is_crit: bool = randf() < crit
 			if is_crit:
 				damage = maxi(1, roundi(float(damage) * CombatMath.PHYSICAL_CRIT_MULT))
 				_toast("CRITICAL HIT! %s struck %s!" % [attacker.name, target.name], not attacker.is_player)
-			var parried: bool = target.has_effect_type(&"PARRY")
+			damage = signatures.basic_hit(attacker, target, attack_type, damage)
+			var parried: bool = target.has_effect_type(&"PARRY") and not target.sig.has("counter")
 			if parried:
 				damage = maxi(1, roundi(float(damage) * 0.5))
 				GameLogger.combat("%s PARRIED %s's attack (damage halved to %d)!" % [target.name, attacker.name, damage])
@@ -730,7 +792,7 @@ func _execute_second_strike(attacker: Combatant, initial_target: Combatant, main
 		if target == null:
 			return
 
-	var hit_chance: float = CombatMath.physical_hit_chance(attacker, target)
+	var hit_chance: float = signatures.hit_chance(attacker, target, strike_type)
 	if randf() > hit_chance:
 		if is_instance_valid(AudioManager) and AudioManager.has_method("play_miss_sound"):
 			AudioManager.play_miss_sound(false)
@@ -745,7 +807,7 @@ func _execute_second_strike(attacker: Combatant, initial_target: Combatant, main
 
 	if is_dual_wield:
 		damage = CombatMath.offhand_physical_damage(attacker, target, strike_type, _is_guarding(target), weakness_multiplier)
-		if randf() < CombatMath.offhand_crit_chance(attacker.get_effective_dexterity()):
+		if randf() < CombatMath.offhand_crit_chance(attacker.get_effective_dexterity()) + signatures.crit_bonus(attacker, strike_type):
 			is_crit = true
 			damage = maxi(1, roundi(float(damage) * CombatMath.OFFHAND_CRIT_MULT))
 			_toast("%s landed an off-hand critical!" % attacker.name, false)
@@ -756,6 +818,7 @@ func _execute_second_strike(attacker: Combatant, initial_target: Combatant, main
 		weapon_res = _get_weapon_resource(attacker, strike_type)
 		procs = attacker.on_hit_statuses
 
+	damage = signatures.blade_bonus(attacker, target, strike_type, damage)
 	GameLogger.combat("%s landed 2nd strike (%s%s) on %s for %d damage" % [
 		attacker.name, "off-hand " if is_dual_wield else "2H ", "CRIT" if is_crit else strike_type, target.name, damage])
 	_apply_damage_to_combatant(target, damage, attacker, weapon_res, false, strike_type)
@@ -958,7 +1021,7 @@ func _execute_charged_assault(attacker: Combatant, serial: int) -> void:
 		if is_guarding:
 			_emit_shield_block(t)
 		var dmg: int = CombatMath.physical_damage(attacker, t, attacker.attack_type, is_guarding, weakness_multiplier, 1.55)
-		if t.has_effect_type(&"PARRY"):
+		if t.has_effect_type(&"PARRY") and not t.sig.has("counter"):
 			dmg = maxi(1, roundi(float(dmg) * 0.5))
 		GameLogger.combat("%s's Charged Assault struck %s for %d damage!" % [attacker.name, t.name, dmg])
 		_apply_damage_to_combatant(t, dmg, attacker, null, false, attacker.attack_type)
@@ -1044,8 +1107,16 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 			return
 		hit_count = 2
 
-	# Mana is spent ONLY here (the ability popup no longer subtracts it)
+	var is_revive: bool = category == "HEAL" and ("revive" in ability_name.to_lower() or "revive" in skill_id.to_lower())
+	var targets: Array[Combatant] = _resolve_ability_targets(caster, ability, target_index, is_revive)
+	if targets.is_empty():
+		return
+	var cast: Dictionary = {}
 	var cost: int = int(ability.get("energy_cost")) if "energy_cost" in ability else 0
+	if ability is SpellData:
+		cost = signatures.spell_cost(caster, ability, targets)
+		if caster.current_mp >= cost or not caster.is_player:
+			cast = signatures.begin_spell(caster, ability, targets)
 	if cost > 0 and (caster.is_player or caster.max_mp > 0):
 		if caster.current_mp < cost:
 			if caster.is_player:
@@ -1082,12 +1153,6 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 			return
 		throw_anim_override = "big_potion_throw"
 
-	var is_revive: bool = category == "HEAL" and ("revive" in ability_name.to_lower() or "revive" in str(ability.get("spell_id") if "spell_id" in ability else "").to_lower())
-	var targets: Array[Combatant] = _resolve_ability_targets(caster, ability, target_index, is_revive)
-	if targets.is_empty():
-		GameLogger.combat("%s used %s, but there was no valid target." % [caster.name, ability_name])
-		return
-
 	# Cast VFX once, then wind up
 	SignalBus.ability_vfx_started.emit(ability, caster.is_player, targets.size())
 	var anim_name: String = throw_anim_override
@@ -1096,7 +1161,13 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 	if kind == &"SKILL" and (anim_name == "NONE" or anim_name.is_empty()):
 		anim_name = _default_skill_anim(ability, category)
 
-	if ThrowAnimator.has_clip(anim_name):
+	if not caster.is_player and kind == &"SPELL":
+		var element: ItemData.ElementalBase = (ability as SpellData).element if ability is SpellData else ItemData.ElementalBase.NONE
+		var ally_id: String = "" if targets[0].is_player else targets[0].id
+		SignalBus.spell_vfx_requested.emit(anim_name, element, caster.id, ally_id, spell_windup)
+		if ally_id.is_empty():
+			SignalBus.camera_shake_requested.emit(0.6)
+	elif ThrowAnimator.has_clip(anim_name):
 		SignalBus.throw_requested.emit(anim_name)
 	elif anim_name == "potion_throw" or ability_name == "Alchemy Bomb":
 		SignalBus.weapon_swing_requested.emit("potion_throw")
@@ -1104,7 +1175,7 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 		var vfx_element: ItemData.ElementalBase = ItemData.ElementalBase.NONE
 		if ability is SpellData:
 			vfx_element = (ability as SpellData).element
-		SignalBus.spell_vfx_requested.emit(anim_name, vfx_element)
+		SignalBus.spell_vfx_requested.emit(anim_name, vfx_element, "", "", spell_windup)
 		SignalBus.camera_shake_requested.emit(0.6)
 		if kind == &"SKILL" and caster.is_player and category == "DAMAGE":
 			_emit_skill_weapon_swing(caster, anim_name)
@@ -1136,13 +1207,29 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 						if t.current_hp <= 0:
 							break
 					var damage: int = _calculate_ability_damage(caster, t, ability, kind, power)
+					var before: int = t.current_hp
+					if ability is SkillData and CombatMath.skill_element(caster, ability) == ItemData.EffectElement.BLADE:
+						damage = signatures.blade_bonus(caster, t, "BLADE", damage)
+					if ability is SpellData:
+						damage = roundi(damage * float(cast["scale"]))
+						if ability.element != ItemData.ElementalBase.NONE and t.sig.erase("catalyst"):
+							damage = roundi(damage * 1.25)
 					GameLogger.combat("%s used %s on %s for %d damage" % [caster.name, ability_name, t.name, damage])
 					_apply_damage_to_combatant(t, damage, caster, ability, kind == &"SPELL", "SPELL" if kind == &"SPELL" else caster.attack_type)
+					if ability is SpellData:
+						signatures.spell_hit(caster, t, cast, before - t.current_hp)
 				if t.current_hp > 0 and not status_id.is_empty():
 					_apply_status(t, status_id, caster, duration)
 			"HEAL":
 				var heal_amt: int = maxi(1, roundi(power))
+				var old_hp: int = t.current_hp
+				if ability is SpellData and caster.kit.has("Triage") and old_hp < t.max_hp * 0.35:
+					heal_amt = roundi(heal_amt * 1.2)
 				_heal_combatant(t, heal_amt, ability_name)
+				if targets.size() == 1:
+					signatures.remember(t, t.current_hp - old_hp)
+				if ability is SpellData:
+					signatures.spell_heal(caster, t, t.current_hp - old_hp, cast)
 				if skill_id == "sp_nano_repair":
 					var cured_poison: Array[String] = t.cleanse_effects("ANTIDOTE")
 					if not cured_poison.is_empty():
@@ -1210,6 +1297,8 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 					_apply_status(t, status_id, caster, duration)
 				else:
 					GameLogger.combat("%s used %s (no combat effect)" % [caster.name, ability_name])
+
+	signatures.finish_spell(caster, cast)
 
 
 ## Ability damage to one target (formula: CombatMath.ability_damage). Adds guard state + logging.
@@ -1311,20 +1400,24 @@ func _execute_item_use_in_combat(acting_char: Combatant, target_slot_index: int)
 			_toast("%s cured %s on %s!" % [item.item_name, ", ".join(cured), target_c.name], false)
 		return
 
+	var measure: bool = acting_char.kit.has("Careful Measure") and not acting_char.sig.has("measure") and item.item_type == ItemData.ItemType.POTION
+	var scale: float = 1.25 if measure else 1.0
 	match item.get_battle_target_type():
 		ItemData.TargetType.ALL_PARTY:
 			var party_refs: Array = []
 			for c: Combatant in combatants:
 				if c.is_player and is_instance_valid(c.ref):
 					party_refs.append(c.ref)
-			if inv.use_item_on_targets(item_slot_idx, party_refs):
+			if inv.use_item_on_targets(item_slot_idx, party_refs, scale):
+				if measure:
+					acting_char.sig["measure"] = true
 				_sync_party_from_refs()
 				_toast("%s used %s on the whole party!" % [acting_char.name, item.item_name], false)
 			else:
 				_toast("%s had no effect." % item.item_name, true)
 
 		ItemData.TargetType.ALL_ENEMIES, ItemData.TargetType.SINGLE_ENEMY:
-			_use_offensive_item(acting_char, inv, item_slot_idx, item, target_slot_index)
+			await _use_offensive_item(acting_char, inv, item_slot_idx, item, target_slot_index)
 
 		_:
 			# SINGLE_PARTY_MEMBER / NONE: one party member (falls back to the user)
@@ -1334,7 +1427,11 @@ func _execute_item_use_in_combat(acting_char: Combatant, target_slot_index: int)
 				target_cat = target_c.ref
 			if not is_instance_valid(target_cat):
 				target_cat = acting_char.ref
-			if is_instance_valid(target_cat) and inv.use_item(item_slot_idx, target_cat):
+			if is_instance_valid(target_cat) and inv.use_item(item_slot_idx, target_cat, scale):
+				if measure:
+					acting_char.sig["measure"] = true
+				if target_c != null:
+					signatures.remember(target_c, int(target_cat.get("current_hp")) - target_c.current_hp)
 				_sync_party_from_refs()
 				_toast("%s used %s." % [acting_char.name, item.item_name], false)
 			else:
@@ -1359,10 +1456,16 @@ func _use_offensive_item(acting_char: Combatant, inv: Inventory, item_slot_idx: 
 
 	if item.is_throwable:
 		_emit_throw_anim(item.get_throw_anim())
+		var throw_serial: int = _battle_serial
 		await _wait(player_attack_windup)
+		if not _is_same_battle(throw_serial):
+			return
 		_throw_item(acting_char, item, targets)
 		inv.item_used.emit(item)
 		inv.consume_one(item_slot_idx)
+		if item.crafted_throwable and acting_char.kit.has("Stable Mixture") and not acting_char.sig.has("mixture"):
+			acting_char.sig["mixture"] = true
+			signatures.energy(acting_char, 3)
 		return
 
 	var damage: int = int(item.effect_amount)
@@ -1611,12 +1714,12 @@ const MIN_ENEMY_HIT_BONUS_CHANCE: float = 0.25
 
 
 ## hit_kind: BLADE / BASH / RANGED / MAGIC / UNARMED for weapon hits, "SPELL" for magic, "DOT" for ticks.
-func _apply_damage_to_combatant(target: Combatant, damage: int, attacker: Combatant = null, source: Resource = null, is_magic: bool = false, hit_kind: String = "") -> void:
+func _apply_damage_to_combatant(target: Combatant, damage: int, attacker: Combatant = null, source: Resource = null, is_magic: bool = false, hit_kind: String = "", secondary: bool = false) -> void:
 	if target == null or target.current_hp <= 0 or damage <= 0:
 		return
 
 	var final_damage: int = damage
-	if hit_kind != "DOT":
+	if hit_kind not in ["DOT", "TRANSFER"]:
 		final_damage = target.absorb_with_shields(damage, is_magic)
 		if final_damage < damage:
 			GameLogger.combat("%s's shield absorbed %d damage" % [target.name, damage - final_damage])
@@ -1626,10 +1729,14 @@ func _apply_damage_to_combatant(target: Combatant, damage: int, attacker: Combat
 
 	# Enemy hits on the party always sting: a 1-damage hit becomes 2 (25% chance of 3).
 	# Damage-over-time ticks keep their own numbers.
-	if target.is_player and attacker != null and not attacker.is_player and hit_kind != "DOT" \
+	if target.is_player and attacker != null and not attacker.is_player and hit_kind not in ["DOT", "TRANSFER"] \
 			and final_damage < MIN_ENEMY_HIT_DAMAGE:
 		final_damage = MIN_ENEMY_HIT_DAMAGE + (1 if randf() < MIN_ENEMY_HIT_BONUS_CHANCE else 0)
 
+	var before: int = target.current_hp
+	var physical: bool = not is_magic and hit_kind not in ["DOT", "TRANSFER"]
+	if not secondary:
+		final_damage = signatures.mitigate(target, attacker, final_damage, physical)
 	target.current_hp = max(0, target.current_hp - final_damage)
 	_sync_hp_to_ref(target)
 	_emit_hit_feedback(target, final_damage, source, is_magic, hit_kind)
@@ -1648,6 +1755,7 @@ func _apply_damage_to_combatant(target: Combatant, damage: int, attacker: Combat
 
 	if target.current_hp <= 0:
 		_on_combatant_defeated(target)
+	signatures.after_hit(target, attacker, before, physical and not secondary)
 
 
 func _heal_combatant(t: Combatant, amount: int, source_name: String) -> void:
@@ -1664,6 +1772,7 @@ func _heal_combatant(t: Combatant, amount: int, source_name: String) -> void:
 
 
 func _on_combatant_defeated(target: Combatant) -> void:
+	signatures.defeated(target)
 	target.active_effects.clear()
 	turn_queue.erase(target)
 	if target.is_player:
@@ -2039,6 +2148,11 @@ func _grant_boss_rewards(had_boss: bool = false) -> Array[ItemData]:
 		[BOSS_SPELL_BOOK_PATH, int(rewards.get("spell_books", 0))],
 		[BOSS_SKILL_CRYSTAL_PATH, int(rewards.get("skill_crystals", 0))],
 	]
+	if rewards.has("equipment"):
+		var prize: ItemData = load(str(rewards["equipment"])) as ItemData
+		if prize != null and GameState.inventory != null:
+			GameState.inventory.add_boss_equipment(prize)
+			granted.append(prize)
 	for entry: Array in plan:
 		var count: int = int(entry[1])
 		if count <= 0 or not ResourceLoader.exists(str(entry[0])):
@@ -2104,16 +2218,44 @@ func _resolve_enemy_loot(enemy_ref: Resource) -> Array[ItemData]:
 	return _generate_fallback_loot()
 
 
+## Which gem drops when an enemy without its own loot table drops one. Higher = more common.
+## Every gem crafts a different torch colour, so all of them need to be findable.
+const GEM_DROP_WEIGHTS: Dictionary[String, int] = {
+	"GemDataQuartz": 24,
+	"GemManaBattery": 16,
+	"GemCorruptEmerald": 16,
+	"GemGlowOpal": 14,
+	"GemNeonRuby": 14,
+	"GemFluxSapphire": 10,
+	"GemAetherChip": 8,
+	"GemCyberSoul": 6,
+	"GemQuantumTopaz": 5,
+	"GemSynthDiamond": 3,
+}
+
+
+static func pick_gem_path() -> String:
+	var total: int = 0
+	for weight: int in GEM_DROP_WEIGHTS.values():
+		total += weight
+	var roll: int = randi_range(1, total)
+	for gem: String in GEM_DROP_WEIGHTS:
+		roll -= GEM_DROP_WEIGHTS[gem]
+		if roll <= 0:
+			return "res://Data/Items/Loot/%s.tres" % gem
+	return "res://Data/Items/Loot/GemDataQuartz.tres"
+
+
+## Half the drops are a gem, half a consumable.
 func _generate_fallback_loot() -> Array[ItemData]:
 	var drops: Array[ItemData] = []
 	var item_paths: Array[String] = [
-		"res://Data/Items/Loot/GemDataQuartz.tres",
 		"res://Data/Items/Consumables/PotHealthVial.tres",
 		"res://Data/Items/Consumables/PotCyberRation.tres",
 		"res://Data/Items/Consumables/PotManaStim.tres",
-		"res://Data/Items/Loot/GemNeonRuby.tres",
-		"res://Data/Items/Loot/GemGlowOpal.tres",
 	]
+	if randf() < 0.5:
+		item_paths = [pick_gem_path()]
 	var pool: Array[ItemData] = []
 	for p: String in item_paths:
 		if ResourceLoader.exists(p):
@@ -2321,5 +2463,6 @@ func _advance_enemy_back_row_if_needed() -> void:
 	if not has_front and not back_enemies.is_empty():
 		for b: Combatant in back_enemies:
 			b.is_front_row = true
+		SignalBus.enemy_back_row_advanced.emit()
 		GameLogger.combat("Enemy front line collapsed! Back-row enemies advanced to the front!")
 		_toast("Enemy back row advanced to the front!", false)

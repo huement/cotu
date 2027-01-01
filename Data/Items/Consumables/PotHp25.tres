@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bitt1s0menqci"]
 
-[ext_resource type="Texture2D" path="res://ui/icons/items/potion_hp_2.png" id="1_syoxb"]
-[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_8y3x2"]
+[ext_resource type="Texture2D" uid="uid://ct0g3jk21n0v8" path="res://ui/icons/items/potion_hp_2.png" id="1_syoxb"]
+[ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="2_8y3x2"]
 
 [resource]
 script = ExtResource("2_8y3x2")

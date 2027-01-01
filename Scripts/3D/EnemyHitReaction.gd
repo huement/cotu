@@ -144,7 +144,7 @@ static func death_flash(node: Node3D, duration: float = DEATH_TIME) -> void:
 static func shake(node: Node3D, strength: float = SHAKE_STRENGTH, duration: float = SHAKE_TIME) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree():
 		return
-	var old: Tween = node.get_meta(_META_SHAKE_TWEEN, null) as Tween
+	var old: Tween = node.get_meta(_META_SHAKE_TWEEN) as Tween if node.has_meta(_META_SHAKE_TWEEN) else null
 	if old != null and old.is_valid():
 		old.kill()
 	_set_shake_offset(Vector3.ZERO, node)
@@ -170,7 +170,7 @@ static func shake(node: Node3D, strength: float = SHAKE_STRENGTH, duration: floa
 static func collapse(node: Node3D, duration: float = DEATH_TIME) -> void:
 	if not is_instance_valid(node) or not node.is_inside_tree():
 		return
-	var old: Tween = node.get_meta(_META_SHAKE_TWEEN, null) as Tween
+	var old: Tween = node.get_meta(_META_SHAKE_TWEEN) as Tween if node.has_meta(_META_SHAKE_TWEEN) else null
 	if old != null and old.is_valid():
 		old.kill()
 	death_flash(node, duration * 0.85)
@@ -195,7 +195,7 @@ static func _set_shake_offset(offset: Vector3, node: Node3D) -> void:
 
 
 static func _end_flash(node: Node3D, clear_meshes: bool = true) -> void:
-	var old: Tween = node.get_meta(_META_FLASH_TWEEN, null) as Tween
+	var old: Tween = node.get_meta(_META_FLASH_TWEEN) as Tween if node.has_meta(_META_FLASH_TWEEN) else null
 	if old != null and old.is_valid():
 		old.kill()
 	if clear_meshes:

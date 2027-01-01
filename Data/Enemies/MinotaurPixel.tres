@@ -16,6 +16,7 @@ combat_forward_distance = 3.2
 vertical_offset = -0.85
 combat_yaw_offset_degrees = 180.0
 hit_reaction = "AUTO"
+jump_scare_distance = 2.0
 base_level = 4
 max_health = 68
 current_health = 68

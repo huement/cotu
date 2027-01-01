@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://ddo7iislkg7nk"]
+
+[ext_resource type="Script" uid="uid://dog886wl5f24j" path="res://Scripts/Resources/loot_table.gd" id="1_ei54m"]
+[ext_resource type="Resource" uid="uid://dew0scm40wjbv" path="res://Data/Items/Loot/GemNeonRuby.tres" id="2_w85n4"]
+[ext_resource type="Script" uid="uid://cku0b7k82eyq6" path="res://Scripts/Resources/loot_item.gd" id="3_7k518"]
+[ext_resource type="PackedScene" uid="uid://cepl5xu7pw5t4" path="res://resources/Enemies/savage/savage.glb" id="4_87pxl"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="5_5xxer"]
+[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="6_w85n4"]
+
+[sub_resource type="Resource" id="Resource_np8v6"]
+script = ExtResource("3_7k518")
+item = ExtResource("2_w85n4")
+should_drop_always = true
+
+[sub_resource type="Resource" id="Resource_d6x7w"]
+script = ExtResource("1_ei54m")
+table_contents = Array[Resource]([SubResource("Resource_np8v6")])
+
+[resource]
+script = ExtResource("5_5xxer")
+enemy_id = "en_grove_savage"
+enemy_name = "Grove Savage"
+model_path = "res://resources/Enemies/savage/savage.glb"
+model_scene = ExtResource("4_87pxl")
+model_scale = Vector3(1.5, 1.5, 1.5)
+combat_forward_distance = 2.4
+scale_with_player = false
+jump_scare_distance = 1.15
+max_health = 50
+current_health = 50
+attack_damage = 19
+defense = 4
+speed = 18.0
+initiative_speed = 4
+immune_statuses = Array[String](["POISON"])
+attack_element = 2
+occurs_in_groups = false
+max_group_size = 2
+movement_speed = 0.4
+can_surprise_player = true
+xp_value = 48
+gold_value = 8
+loot_table = SubResource("Resource_d6x7w")

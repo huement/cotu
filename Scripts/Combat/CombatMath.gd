@@ -626,3 +626,14 @@ static func throw_damage(power: int, strength: int, defender: Combatant, weaknes
 			dmg *= weakness_multiplier
 		dmg *= 1.0 - defender.get_resist(element)
 	return maxi(1, roundi(dmg))
+
+
+static func party_mean_level(party: Array) -> int:
+	var total: int = 0
+	var count: int = 0
+	for member: Variant in party:
+		var cat: CatCharacter = member as CatCharacter
+		if cat != null:
+			total += cat.level
+			count += 1
+	return maxi(1, roundi(float(total) / maxi(1, count)))

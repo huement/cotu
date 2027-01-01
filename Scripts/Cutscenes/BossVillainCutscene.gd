@@ -120,6 +120,9 @@ func _run_cutscene(cutscene_id: String, anchor_position: Vector3, ending: BossCu
 		await get_tree().process_frame
 	if not _alive():
 		return
+	if cutscene_id == "gloomreach_villain" and SignalBus.mountain_warning_requested.has_connections():
+		SignalBus.mountain_warning_requested.emit(_finish_mountain.bind(cutscene_id))
+		return
 	await BattleFacing.orient_party(get_tree(), anchor_position)
 	if not _alive():
 		return
@@ -211,6 +214,15 @@ func _run_cutscene(cutscene_id: String, anchor_position: Vector3, ending: BossCu
 	_finish(cutscene_id)
 	if not fight_group.is_empty():
 		_start_forced_fight(fight_group)
+
+
+func _finish_mountain(cutscene_id: String) -> void:
+	if not _alive():
+		return
+	# Malviathan records the seen flag on disappearance, before the autosave.
+	SignalBus.boss_cutscene_villain_visible.emit(cutscene_id, false)
+	GameState.save_game()
+	_finish(cutscene_id)
 
 
 func _finish(cutscene_id: String) -> void:

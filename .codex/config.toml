@@ -1,0 +1,10 @@
+[mcp_servers.godot]
+command = "/Users/eris/.nvm/versions/node/v20.19.4/bin/npx"
+args = [
+    "-y",
+    "@coding-solo/godot-mcp",
+]
+
+[mcp_servers.godot.env]
+GODOT_PATH = "/Applications/Godot.app/Contents/MacOS/Godot"
+PATH = "/Users/eris/.nvm/versions/node/v20.19.4/bin:/usr/bin:/bin:/usr/sbin:/sbin"

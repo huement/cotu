@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/Objects/rusted_vending.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="Cabinet"]
+size = Vector3(2, 1.5, 3.2)
+
+[node name="Ransacked" type="StaticBody3D"]
+
+[node name="Shell" parent="." instance=ExtResource("model")]
+position = Vector3(0, 1, 0)
+rotation = Vector3(-1.570796, 0, 0)
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Cabinet" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, -1.5)
+shape = SubResource("Cabinet")

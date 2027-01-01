@@ -11,6 +11,7 @@ model_path = "res://resources/Enemies/generated/corruptodon_pixel.glb"
 model_scene = ExtResource("1_5mtyr")
 model_scale = Vector3(1.45, 1.45, 1.45)
 combat_forward_distance = 2.6
+jump_scare_distance = 2.1
 base_level = 5
 max_health = 55
 current_health = 55

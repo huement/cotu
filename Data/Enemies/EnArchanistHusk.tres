@@ -15,6 +15,7 @@ model_scene = ExtResource("2_nm1jv")
 custom_material = ExtResource("1_td0ir")
 model_scale = Vector3(1, 1, 1)
 hit_reaction = "holding-both-shoot"
+jump_scare_distance = 0.9
 base_level = 8
 max_health = 45
 current_health = 45

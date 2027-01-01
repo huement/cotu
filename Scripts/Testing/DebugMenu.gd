@@ -31,8 +31,11 @@ const TIMES: Array[Array] = [["Dawn", 0.25], ["Noon", 0.5], ["Dusk", 0.75], ["Mi
 
 const WORLD_MAPS: Array[Array] = [
 	["Green Grove", "res://Scenes/GreenGrove.tscn"],
+	["Root Hollow", "res://Scenes/Caves/GroveCave.tscn"],
 	["Fero Shaw", "res://Scenes/FeroShaw.tscn"],
 	["Vero Wood", "res://Scenes/VeroWood.tscn"],
+	["Evershaw", "res://Scenes/Evershaw.tscn"],
+	["Witch Hut", "res://Scenes/WitchHut.tscn"],
 	["Gloom Reach", "res://Scenes/GloomReach.tscn"],
 	["Broken Bone Marsh", "res://Scenes/BrokenBoneMarsh.tscn"],
 	["Castle Hollow", "res://Scenes/CastleHollow.tscn"],
@@ -586,6 +589,11 @@ func _build() -> void:
 	var ghost_btn: Button = _tool_button("GHOST AMBUSH", CreationUI.YELLOW, _trigger_ghost_ambush)
 	ghost_btn.tooltip_text = "Triggers a real ghost ambush (warning, reaction window, jump scare, and ghost battle)."
 	battle_box.add_child(ghost_btn)
+	var scare_btn: Button = _tool_button("JUMP SCARE NEXT FIGHT", CreationUI.YELLOW, func() -> void:
+		EnemyJumpScare.force_next = true
+		_set_status("The next battle opens with a jump scare (if one of its enemies can do it)."))
+	scare_btn.tooltip_text = "Works at any time of day. Enemies that can do it: jump_scare in Enemies.csv."
+	battle_box.add_child(scare_btn)
 	var one_kill := CheckButton.new()
 	one_kill.text = "Lake boss rises after 1 tentacle (Vero Wood)"
 	one_kill.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)

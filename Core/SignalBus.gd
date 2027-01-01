@@ -17,6 +17,7 @@ enum CombatPhase {
 # Exploration & Navigation
 signal party_moved(new_grid_pos: Vector3i, facing: Direction)
 signal party_roster_updated(roster_slots: Array)
+signal map_landmark_revealed
 signal day_night_changed(is_night: bool)
 
 # Combat Triggers
@@ -46,6 +47,8 @@ signal enemy_charging_changed(enemy_id: String, is_charging: bool, attack_label:
 signal character_health_changed(target_slot: int, current_hp: int)
 signal character_mana_changed(target_slot: int, current_mana: int, max_mana: int)
 signal character_status_changed(character: Resource)
+signal enemy_back_row_advanced
+signal battle_submenu_changed(open: bool)
 signal enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int)
 signal chevron_flash_requested(is_player_hit: bool)
 signal character_damage_flash_requested(target_slot: int, intensity: float, duration: float)
@@ -67,13 +70,15 @@ signal battle_victory_popup_requested(data: Dictionary)
 signal time_period_changed(new_period: String)
 ## Nine voice assistant: basename under Audio/Voice/ (e.g. "intro" → intro.mp3).
 signal nine_speak_requested(clip_basename: String)
+signal nine_dismiss_requested(clip_prefix: String)
+signal nine_choice_requested(clip_basename: String, on_yes: Callable)
 
 # JUICE IT
 signal camera_shake_requested(trauma: float)
 ## Raises camera trauma to this level when it is lower. Footfalls and approaches; does not stack.
 signal camera_rumble_requested(trauma: float)
-signal elemental_vfx_requested(element: ItemData.ElementalBase)
-signal spell_vfx_requested(anim_name: String, element: ItemData.ElementalBase)
+## Enemy spell casts carry formation IDs. An empty target ID means the player party.
+signal spell_vfx_requested(anim_name: String, element: ItemData.ElementalBase, enemy_caster: String, enemy_target: String, windup: float)
 signal edge_flash_requested(color: Color, duration: float)
 ## Slow "breathing" edge glow that loops until stopped. period <= 0 stops it (fades out).
 signal edge_pulse_requested(color: Color, period: float)
@@ -103,6 +108,9 @@ signal throw_animation_finished
 signal lore_scare_requested(data: Dictionary)
 
 # --- Boss Cutscenes (Scripts/Cutscenes/BossVillainCutscene.gd) ---
+## The first Power Cell installation waits for the warning before crossing the gate.
+signal grove_warning_requested(on_finished: Callable)
+signal mountain_warning_requested(on_finished: Callable)
 ## A boss asks for its villain cutscene. `ending` is a BossCutsceneEnding: the boss's dialog and
 ## what happens to the party afterwards (drain / forced fight / travel). null = cutscene only.
 signal boss_cutscene_requested(cutscene_id: String, anchor_position: Vector3, ending: Resource)

@@ -20,27 +20,25 @@ Exploration pickups (skulls, masks, etc.) can also call `GameState.add_xp` / cha
 For a class row at current level `L` (the level you are leaving):
 
 ```
-XP to reach L+1 = floor( Base XP × L ^ XP Growth )
+Level 1 → 2 = round( Base XP × 0.70 )
+Level 2 onward = floor( Base XP × L ^ XP Growth )
 ```
 
 - `L` is clamped to at least `1`.
 - `Base XP` and `XP Growth` come from that class's row in `Class_Progression.csv`.
-- Harder classes use a higher **Base XP** and a steeper **XP Growth**, so they stay behind easy classes for the same fight XP.
+- All classes share exponent 1.40. Level 1 saves with the former full base requirement keep all earned XP. Meeting the new threshold grants level 2 on load with overflow carried forward. Other curve changes scale partial XP proportionally, rounded down. Earned levels and past stat allocations stay intact.
 
 Implemented as `ClassProgression.xp_to_next_level(row, level)`. `CatCharacter.get_required_xp_for_level(level)` wraps that with the character's profession row.
 
-### Examples (after the ~+50% Base XP bump)
+### Current tiers
 
-| Class | Diff | Base XP | Growth | L1→2 | L2→3 | L5→6 |
-|---|---|---:|---:|---:|---:|---:|
-| Spartan / Shade | Easy | 360 | 1.40 | 360 | 950 | 3426 |
-| Soulwright / Archanist | Normal | 405 | 1.45 | 405 | 1106 | 4177 |
-| Warden / Echo | Tricky | 480 | 1.50 | 480 | 1357 | 5366 |
-| Maester / Psynic | Tricky | 495 | 1.50 | 495 | 1400 | 5534 |
-| Amazon | Hard | 560 | 1.55 | 560 | 1639 | 6785 |
-| Wizard / Crusader | Hard | 585 | 1.55 | 585 | 1712 | 7088 |
-| Ronin / Voidhand | Expert | 650 | 1.60 | 650 | 1970 | 8536 |
-| Ghostblade | Expert | 675 | 1.60 | 675 | 2046 | 8864 |
+| Tier | Classes | Base XP | Level 2 XP | Total to level 10 | Total to level 20 |
+|---|---|---:|---:|---:|---:|
+| Easy | Spartan, Shade | 360 | 252 | 33,138 | 186,945 |
+| Normal | Soulwright, Archanist | 396 | 277 | 36,453 | 205,642 |
+| Tricky | Warden, Echo, Maester, Psynic | 432 | 302 | 39,766 | 224,336 |
+| Hard | Amazon, Wizard, Crusader | 486 | 340 | 44,738 | 252,380 |
+| Expert | Ronin, Voidhand, Ghostblade | 540 | 378 | 49,708 | 280,420 |
 
 Unknown / missing class names fall back to `ClassProgression.DEFAULTS` (Base XP **450**, Growth **1.5**).
 
@@ -48,7 +46,7 @@ Unknown / missing class names fall back to `ClassProgression.DEFAULTS` (Base XP 
 
 - Want slower early levels → raise **Base XP** (affects every step).
 - Want slower late levels relative to early → raise **XP Growth**.
-- Early trash packs (e.g. groups of 60–150 XP enemies) split six ways; with Base XP in the 360+ range, easy classes typically need more than two or three wins for L1→2.
+- Tune only the first step with ClassProgression.FIRST_LEVEL_FACTOR. Six living party members each receive 6 XP per Grove Slime and 8 per Grove Savage. The five standard Power Cell fights yield 52 or 60 XP per member.
 
 ---
 
@@ -56,11 +54,11 @@ Unknown / missing class names fall back to `ClassProgression.DEFAULTS` (Base XP 
 
 `CatCharacter._on_level_up()` (in order):
 
-1. **Auto stat gains** from the sheet (`Auto Stat Gains`, e.g. `STR+1,VIT+1`) — permanent, no spend UI.
-2. **`grant_level_points()`** — banks unspent stat / skill / spell points (see below).
-3. **`pending_level_rolls += 1`** — one level-up die to roll later on the Level Up screen (`LevelUpDice` / `apply_level_roll`).
-4. **Spellbook opening** — if this level unlocks the class's secondary book (`Spells Unlock At Level`), starter spells are granted + toast.
-5. Vitals recalculated; HP and energy restored to full.
+1. Apply the level 11 Try Hard bonus if eligible, then automatic class stats.
+2. Open any newly available spellbook and grant starters before counting known abilities.
+3. Bank the sheet grants. Automatic plus free stats total six per level, seven for Expert. Every fifth level adds two free points.
+4. Queue a level-up die and announce signatures at levels 4, 8 and 12. The level 1 signature is automatic at creation. These four unranked abilities are derived from class and level, including on old saves. They never count toward skill caps.
+5. Recalculate vitals and refill HP and energy.
 
 XP stops advancing once `level` hits **Max Level** (50 for every current class).
 
@@ -93,7 +91,7 @@ granted = min( sheet_or_dice_amount, floor( known_count / 2 ) )
 - Skill pool uses `known_skills.size()`.
 - Spell pool uses `known_spells.size()`.
 - Examples: 2 skills → at most **1** skill point that grant; 1 spell → **0** spell points; 4 spells → at most **2**.
-- Sheet values (e.g. Spartan 6 skill/level) are unchanged; the cap only trims what actually banks into `unspent_skill_points` / `unspent_spell_points`.
+- Sheet values (e.g. Spartan 4 skill/level) are unchanged; the cap only trims what actually banks into `unspent_skill_points` / `unspent_spell_points`.
 
 Helper: `CatCharacter._capped_ability_grant(raw, known_count)`.
 

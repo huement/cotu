@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_neon_ruby.png" id="1_a2i0s"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_yo0nk"]
+
+[resource]
+script = ExtResource("2_yo0nk")
+item_id = "torch_neon_ruby"
+item_name = "Ruby Torch"
+description = "Burns with red light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_neon_ruby.png"
+icon = ExtResource("1_a2i0s")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(1, 0.18039216, 0.18039216, 1)

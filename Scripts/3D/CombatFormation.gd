@@ -3,9 +3,9 @@ class_name CombatFormation
 extends RefCounted
 ## 5-slot front/back battle formation for combat models.
 ##
-## Camera view (farther = front row):
-##         [2]     [1]     [3]
+## Camera view (nearer = front row):
 ##             [4]     [5]
+##         [2]     [1]     [3]
 ##
 ## Slot 1 is always reserved for a solo enemy or a marked boss (`combat_is_boss` meta).
 
@@ -13,7 +13,7 @@ const BOSS_META: StringName = &"combat_is_boss"
 
 ## Default lateral gap between front-row centers (metres).
 const DEFAULT_SPACING: float = 1.8
-## How much closer to the camera the back row sits (metres).
+## How much farther from the camera the back row sits (metres).
 const DEFAULT_BACK_PULL: float = 0.75
 
 
@@ -79,7 +79,7 @@ static func get_best_slots(group: Array[Resource]) -> PackedInt32Array:
 
 
 ## Camera-relative offset for a slot: x = lateral (camera right), y = depth_delta
-## (added to base forward distance; positive = farther / front row).
+## (added to base forward distance; positive = farther / back row).
 static func slot_offset(slot: int, spacing: float = DEFAULT_SPACING, back_pull: float = DEFAULT_BACK_PULL) -> Vector2:
 	var s: float = maxf(0.1, spacing)
 	var pull: float = maxf(0.0, back_pull)
@@ -91,9 +91,9 @@ static func slot_offset(slot: int, spacing: float = DEFAULT_SPACING, back_pull: 
 		3:
 			return Vector2(s, 0.0)
 		4:
-			return Vector2(-s * 0.5, -pull)
+			return Vector2(-s * 0.5, pull)
 		5:
-			return Vector2(s * 0.5, -pull)
+			return Vector2(s * 0.5, pull)
 		_:
 			return Vector2.ZERO
 

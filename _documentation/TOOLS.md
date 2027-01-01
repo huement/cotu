@@ -42,6 +42,7 @@ Three kinds of script. The first line of code tells you which one you have.
 |---|---|
 | `Data/basic_items.csv` | `BuildItems.gd` |
 | `Data/Loot.csv` | `BuildLoot.gd` |
+| `Data/recipes.csv` | `BuildRecipes.gd` after compiling ingredients and outputs |
 | `Data/Skills.csv` | `BuildSkills.gd` |
 | `Data/Spells.csv` | `SpellCompiler.gd` in the editor (no headless twin) |
 | `Data/status_effects.csv` | `BuildStatusEffects.gd` |
@@ -69,6 +70,7 @@ All in `Scripts/Utilities/`. Edit the CSV, compile, then commit the CSV and the 
 | `Data/Skills.csv` | `SkillCompiler.gd` | `BuildSkills.gd` ✔ | `Data/Skills/` |
 | `Data/Spells.csv` | `SpellCompiler.gd` | none | `Data/Spells/` |
 | `Data/status_effects.csv` | `StatusEffectCompiler.gd` | `BuildStatusEffects.gd` ✔ | `Data/StatusEffects/` |
+| `Data/recipes.csv` | One to four item/count pairs per output | `BuildRecipes.gd` ✔ | `Data/Recipes.tres` |
 | `Data/Enemies.csv` | `EnemyCompiler.gd` | `BuildEnemies.gd` ✔ | `Data/Enemies/`, materials in `resources/Enemies/Kenny/Materials/` |
 | `Data/Character_Classes.csv` | `ClassCompiler.gd` | none | `Data/Classes/` |
 | `Data/Character_Races.csv` | `RaceCompiler.gd` (broken) | none | `Data/Races/` |
@@ -95,8 +97,9 @@ Nodes that disappeared when each generator was re-run on 2026-12-23:
 
 | Script (`Scripts/Utilities/`) | Headless | Writes | Lost on a re-run |
 |---|---|---|---|
-| `generate_green_grove.gd` | itself ✔ | `Scenes/GreenGrove.tscn` | **Most of the hand dressing**: BigTimbers, AzurianPixel and more |
-| `generate_castle_hollow.gd` | itself ✔ | `Scenes/CastleHollow.tscn` | **Towers, SignPost, PixelGroundApplier, Sketchfab models** |
+| `generate_green_grove.gd` | itself ✔ | `Scenes/GreenGrove.tscn` | **Legacy only. Overwrites the expanded grove, patrols, search spots, cave and gate.** |
+| `GenerateGroveCave.gd` | itself ✔ | `Scenes/Caves/GroveCave.tscn` | Replaces the complete Root Hollow floor using CaveFloorBuilder. Both stairs lead to CaveExitArrival. |
+| `generate_castle_hollow.gd` | itself ✔ | `Scenes/CastleHollow.tscn` | **SunkenKeep, RiverMaze, dice locks, clue stones, Bridge Warden, altar, SignPost, PixelGroundApplier** |
 | `GenerateVeroWoodDungeon.gd` | `BuildVeroWoodDungeon.gd` ✔ | `Scenes/Dungeons/VeroWoodDungeon_Upper.tscn`, `VeroWoodDungeon.tscn` | **The Arcanum Shard**, two corridors, MapFogProfile |
 | `GenerateGloomReachDungeon.gd` | `BuildGloomReachDungeon.gd` ✔ | `GloomReachDungeon_Upper`, `_Middle`, `GloomReachDungeon` | MapFogProfile on all three floors |
 | `GenerateBrokenBoneMarshDungeon.gd` | `BuildBrokenBoneMarshDungeon.gd` ✔ | `BrokenBoneMarshDungeon.tscn` | MapFogProfile |
@@ -140,7 +143,7 @@ Full guide: `MIXAMO.md`.
 
 | Tool | Status | Does |
 |---|---|---|
-| `MergeEnemyAnims.gd` / `BuildEnemyModels.gd` ✔ | **Use this** | Merges the clip `.glb` files in `resources/Enemies/<slug>/` into one `<slug>.glb`. Prints `0 merged` when no folder has new clips, which is the case today |
+| `MergeEnemyAnims.gd` / `BuildEnemyModels.gd` ✔ | **Use this** | Merges the clip `.glb` files in `resources/Enemies/<slug>/` into one `<slug>.glb`. Add `-- <slug> [max texture size]` for one enemy only. Prints `0 merged` when no folder has new clips, which is the case today |
 | `BakeEnemyAnimPacks.gd` | Older | Bakes a `Fight_Idle.glb` folder into `battle_anims.res` through `Scripts/3D/EnemyAnimPackLoader.gd` |
 | `model_animation_importer.gd` | Older | Import script: renames `Armature\|idle` style clips. No model uses it now |
 | `blobby_post_import.gd` | In use | Import script for `resources/Enemies/blobby.glb` (turns it upright) |
@@ -189,6 +192,12 @@ xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3
 
 Arguments: level, output file, `new` (or `old` for the pre-pixel-art look), marker, yaw, pitch, height, time of day (0.5 = noon).
 It prints script errors because the level is loaded without the game world around it. Check that the picture was written.
+
+## Azurian Drone model
+
+| Tool | Does |
+|---|---|
+| `python3 tools/make_azurian_drone.py` ✔ | Builds the rock monster `resources/Enemies/azurian_drone/azurian_drone.glb` out of the Enraged Azurian (`generated/azurian_pixel.glb`, only read). Same skeleton and clips. Colors, plate count, boulders and crystals are lists at the top. **Overwrites the glb.** Needs numpy and Pillow. Same output every run |
 
 ## Icons
 

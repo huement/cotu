@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_quantum_topaz.png" id="1_shk4p"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_piftn"]
+
+[resource]
+script = ExtResource("2_piftn")
+item_id = "torch_quantum_topaz"
+item_name = "Topaz Torch"
+description = "Burns with amber light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_quantum_topaz.png"
+icon = ExtResource("1_shk4p")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(1, 0.6039216, 0.18039216, 1)

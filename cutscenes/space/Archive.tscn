@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/SpaceLayer.gd" id="layer"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/TwinkleStars.gd" id="twinkle"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/tinyShip.png" id="ship"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/moon.png" id="moon"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/asteroid-1.png" id="rock1"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/asteroid-2.png" id="rock2"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/asteroid.png" id="rock3"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/blue-back.png" id="back"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/blue-stars.png" id="stars"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/prop-planet-big.png" id="big"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/prop-planet-small.png" id="small"]
+
+[node name="Archive" type="Node2D"]
+texture_filter = 1
+
+[node name="Nebula" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 2.5
+
+[node name="Back" type="Sprite2D" parent="Nebula"]
+position = Vector2(0, 0)
+scale = Vector2(2.02, 2.02)
+texture = ExtResource("back")
+texture_repeat = 3
+region_enabled = true
+region_rect = Rect2(0, 0, 1360, 160)
+
+[node name="FarStars" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 5
+
+[node name="Stars" type="Sprite2D" parent="FarStars"]
+position = Vector2(90, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("stars")
+modulate = Color(1, 1, 1, 0.55)
+flip_v = true
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 1360, 160)
+
+[node name="Twinkle" type="Node2D" parent="."]
+script = ExtResource("twinkle")
+speed = 6.5
+
+[node name="NearStars" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 9
+
+[node name="Stars" type="Sprite2D" parent="NearStars"]
+position = Vector2(0, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("stars")
+texture_repeat = 2
+region_enabled = true
+region_rect = Rect2(0, 0, 1632, 160)
+
+[node name="SmallPlanet" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 7
+
+[node name="Planet" type="Sprite2D" parent="SmallPlanet"]
+position = Vector2(150, -95)
+scale = Vector2(2, 2)
+texture = ExtResource("small")
+
+[node name="BigPlanet" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 13
+
+[node name="Planet" type="Sprite2D" parent="BigPlanet"]
+position = Vector2(300, -35)
+scale = Vector2(2, 2)
+texture = ExtResource("big")
+
+[node name="Moon" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 21
+
+[node name="Moon" type="Sprite2D" parent="Moon"]
+position = Vector2(640, -92)
+scale = Vector2(1, 1)
+texture = ExtResource("moon")
+
+[node name="FarRocks" type="Node2D" parent="."]
+modulate = Color(0.62, 0.66, 0.85, 1)
+script = ExtResource("layer")
+speed = 30
+tumble = 0.02
+
+[node name="Rock1" type="Sprite2D" parent="FarRocks"]
+position = Vector2(110, -114)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock2" type="Sprite2D" parent="FarRocks"]
+position = Vector2(298, -117)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock3" type="Sprite2D" parent="FarRocks"]
+position = Vector2(406, 0)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock4" type="Sprite2D" parent="FarRocks"]
+position = Vector2(654, 55)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock5" type="Sprite2D" parent="FarRocks"]
+position = Vector2(749, -3)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock6" type="Sprite2D" parent="FarRocks"]
+position = Vector2(915, -96)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock7" type="Sprite2D" parent="FarRocks"]
+position = Vector2(1073, -134)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock8" type="Sprite2D" parent="FarRocks"]
+position = Vector2(1294, -91)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock9" type="Sprite2D" parent="FarRocks"]
+position = Vector2(1399, 20)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="NearRocks" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 58
+tumble = 0.03
+
+[node name="Rock1" type="Sprite2D" parent="NearRocks"]
+position = Vector2(322, -44)
+scale = Vector2(2, 2)
+texture = ExtResource("rock1")
+
+[node name="Rock2" type="Sprite2D" parent="NearRocks"]
+position = Vector2(764, -85)
+scale = Vector2(2, 2)
+texture = ExtResource("rock2")
+
+[node name="Rock3" type="Sprite2D" parent="NearRocks"]
+position = Vector2(1098, -108)
+scale = Vector2(2, 2)
+texture = ExtResource("rock1")
+
+[node name="Rock4" type="Sprite2D" parent="NearRocks"]
+position = Vector2(1328, -56)
+scale = Vector2(2, 2)
+texture = ExtResource("rock2")
+
+[node name="Rock5" type="Sprite2D" parent="NearRocks"]
+position = Vector2(1871, 0)
+scale = Vector2(2, 2)
+texture = ExtResource("rock1")
+
+[node name="Rock6" type="Sprite2D" parent="NearRocks"]
+position = Vector2(2109, -57)
+scale = Vector2(2, 2)
+texture = ExtResource("rock2")
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="Ship" type="Sprite2D" parent="."]
+position = Vector2(-400, -60)
+scale = Vector2(1, 1)
+texture = ExtResource("ship")
+hframes = 4

@@ -34,6 +34,7 @@ named files before believing it. Older notes and AI summaries often cite files t
 | 6-slot party, front row 0–2 / back row 3–5 | Done | `resources/Party.gd` (`DungeonParty`, formation only) |
 | Character (stats, HP, energy, level, XP, gear, known abilities) | Done | `resources/CatCharacter.gd`, `resources/CatStats.gd`, `resources/character_stats.gd` |
 | Breeds (races) and professions (classes) | Done | `resources/CatBreed.gd`, `resources/ProfessionData.gd`, `Data/Character_Races.csv`, `Data/Character_Classes.csv` (`ClassCompiler`; `RaceCompiler` is broken, see `TOOLS.md`) |
+| Race training and class signatures | Done | 96 eligible pairs via `CharacterCreation.TRAINING`. Level 11 bonus in `CatCharacter`. Four unranked signatures per class in `Scripts/Progression/Signatures.gd`. Combat resolution in `Scripts/Combat/SignatureBattle.gd`, chest retry in `DungeonChest.gd`. Help in `Data/Help/help.md`. |
 | Character creation + roster pool | Done | `Scripts/Progression/CharacterCreation.gd`, `CharacterRoster.gd`, `Scripts/UI/CharacterCreator/`, `Scripts/Utilities/RosterSaveSystem.gd` (`user://character_pool/`) |
 
 ### Combat (ATB)
@@ -66,7 +67,7 @@ Docs: `SKILLS_AND_SPELLS.md`, `vfx/README.md`.
 | Cast spells in combat | Done | `CombatManager._execute_ability` (costs energy) |
 | Cast spells outside combat | Done | `Scripts/UI/SkillsSpellsPanel.gd` (`field_use_blocker`: field-usable abilities only) |
 | Learn spells (spell books, skill crystals, level-up points) | Done | `Scripts/UI/AbilityLearnScreen.gd`, `Inventory._learn_from_item` |
-| Spell / skill VFX | Done | `vfx/` (`VFXManager`, `vfx/sequences/*.tres`) |
+| Spell / skill VFX | Done | Shader effects are handled exclusively by `vfx/` (`VFXManager`, `vfx/sequences/*.tres`) |
 | Status effects: poison, stun, freeze, silence, burn, shields, regen, stat up/down | Done | `Data/status_effects.csv` → `StatusEffectCompiler` → `Data/StatusEffects/`; `Scripts/Resources/StatusEffectData.gd`, `Scripts/Combat/ActiveEffect.gd`, `CombatManager._apply_status`, `Scripts/UI/status_effect_badge.gd` |
 | Element resistances / weaknesses | Done | `Combatant.element_resists`, `CombatMath` (physical + spell damage) |
 | Sleep, hypnosis | Missing | Not in `status_effects.csv`. Breed descriptions mention them as text only. |
@@ -94,6 +95,9 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Shared party inventory, stackable consumables | Done | `Scripts/Resources/inventory.gd` (`Inventory`), lives at `GameState.inventory`; `ItemStack.gd` |
 | Equipment slots (head, body, arms, legs, feet, two hands, two accessories) | Done | `CatCharacter.equipment`, `equip_item` / `unequip_item`, profession weapon rules in `ProfessionData` |
 | Inventory / equipment UI | Done | `Scripts/UI/items_inventory_popup.gd`, `character_inventory_grid.gd`, `character_loadout_panel.gd`, `character_sheet_menu.gd`. The character sheet pauses the world while open, and it (plus overworld popups, game/shard menus, shop) closes itself on `combat_started`; `GameState` unpauses if a battle ever starts paused. Tests: `tests/ui/test_menu_battle_safety.gd` |
+| Nine dialogue | Done | `Scenes/UI/NineHUD.tscn`, `Scripts/UI/NineHUD.gd`, `NineFace.gd`, `NineLines.gd`. Timed captions and Yes/No questions via SignalBus. See `NINE_HUD.md`. |
+| Green Grove | Done | `Scripts/Environment/GreenGrove.gd`, `GroveGate.gd`, `SearchSpot.gd`, `Scripts/Enemies/GrovePatrol.gd`. Saved pack progression, caches, CryptHole, SecretWall tree passage and powered gate. |
+| Exploration commands | Done | `Scenes/UI/ActionToolbar.tscn` and `Scripts/UI/ActionToolbar.gd` under the HUD action anchor. Optional torch and direct crafting buttons. See [UI](UI.md). |
 | Ask Nine codex | Done | Exploration HUD `%NineMenuButton`. `Scripts/UI/Menus/hud_nine_menu.gd`, `nine_codex.gd`. Spells, skills, and status come from the compiled sheets (`Data/Spells.csv`, `Data/Skills.csv`, `Data/status_effects.csv`). The seven stats match the character sheet. Bestiary is not in yet. Tests: `tests/ui/test_nine_codex.gd` |
 | Two-handed weapons blocking the off hand | Done | `CatCharacter.get_conflicting_slots` / `equip_item`: a `BOTH_HANDS` weapon clears and blocks `LEFT_HAND`. |
 | Choosing a hand / accessory slot on equip | Done | `CatCharacter.get_equip_slot_options`: a one-handed weapon or accessory fills the free slot it fits; when all are full the item actions popup (`universal_popup.gd`) shows one button per slot to replace. Shields and ammo stay in the left hand. (tests: `tests/progression/test_equip_slot_choice.gd`) |
@@ -105,10 +109,14 @@ Doc: `ITEMS_AND_LOOT.md`.
 |---|---|---|
 | Gold | Done | `GameState.party_gold`, `add_gold()` / `spend_gold()`, `SignalBus.party_gold_changed`, HUD gold label (`Scripts/hud.gd`) |
 | Gold + XP from battles | Done | `EnemyData.gold_value`, `CombatManager._collect_victory_rewards` |
+| Crafting | Done | Ask Nine → Craft. `Data/recipes.csv` → `BuildRecipes.gd` → `Data/Recipes.tres`. `Scripts/Progression/Crafting.gd`, `Scenes/UI/Crafting.tscn`. |
+| Gem torches (coloured light, burn down) | Done | `PlayerTorchController.gd`, `Scenes/3D/HeldTorch.tscn`, `GameState` torch section, `torch_*` rows in `Data/Loot.csv`. See `ITEMS_AND_LOOT.md`. Tests: `tests/progression/test_gem_torches.gd` |
 | Enemy loot drops | Done | `EnemyData.loot_table` (`Scripts/Resources/loot_table.gd`, `loot_item.gd`), `Data/Loot.csv` → `LootCompiler`; `CombatManager._resolve_enemy_loot` / `_generate_fallback_loot` |
 | Boss rewards (spell books, skill crystals) | Done | `CombatManager._grant_boss_rewards`, `GameState.register_boss_rewards` |
 | Treasure chests (locks and traps included) | Done | `Scripts/Environment/DungeonChest.gd`, `HypeChest.gd`, `Scripts/UI/LootPopup.gd`; chest gold also from lore rows (`LoreManager`) |
-| Shop | **Partial** | `Scripts/UI/ShopMenu.gd` works (buy/sell, saves). Two vendor types: the field `Quartermaster` (`Scripts/Environment/Quartermaster.gd`, in `Scenes/FeroShaw.tscn`) and `VendingMachine` (`Scripts/Environment/VendingMachine.gd`, own stock and prices). The only map with a vending machine is `Scenes/SylvianRuins.tscn`, which no other map links to yet. |
+| First Grove exit | Done | `GroveGate.gd` emits `grove_warning_requested` on Power Cell installation. `cutscenes/lore/GroveWarning.tscn` plays once before travel to FeroShaw. See `BOSS_CUTSCENE.md`. |
+| New-game intro | Done | `Scenes/GameMenus/IntroVideo.tscn`, two parts: `cutscenes/space/Archive.tscn` (blue parallax, the captain's thoughts, the drifting ship) then `cutscenes/intro/Guardia.tscn` (approach to Fero Guardia, debris, crash). `Scripts/UI/Menus/intro_video.gd` runs the ship, planet, terminal, music and skip. `Scripts/Cutscenes/IntroScript.gd` reads `cutscenes/space/script.txt`: plain text = thought, `[NINE: TITLE]` or `[ATTN: TITLE]` = terminal, blank line = next page, `--------` = close the terminal, a dashed line containing SCENE = next part. The ship path follows the text timing. Layer speeds: `SpaceLayer.speed`. Planet look: the material on `Guardia/Planet`. `Registry.tscn` is no longer used. Tests: `tests/cutscenes/test_intro_video.gd`. |
+| Shop | **Partial** | `Scripts/UI/ShopMenu.gd` works (buy/sell, saves). Two vendor types: the field `Quartermaster` (`Scripts/Environment/Quartermaster.gd`, in `Scenes/FeroShaw.tscn`) and `VendingMachine` (`Scripts/Environment/VendingMachine.gd`, own stock and prices). Broken Bone Marsh leads to `Scenes/SylvianRuins.tscn`. Five dispensers share the market gate but save stock separately. `Scripts/Environment/SylvianRuins.gd` restores the passage from the dice puzzle state. |
 
 ### Save / load
 
@@ -127,12 +135,16 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Map swaps | Done | `Scripts/MapManager.gd`, `Scripts/Environment/MapTransition.gd`, `OVERWORLD_TOPOLOGY.md` |
 | Caves / dungeons | Done | `Scripts/Utilities/CaveGenerator.gd`, `Scripts/Dungeon/`, `CAVE_LEVELS.md`, `DUNGEON_LEVELS.md` |
 | World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
-| Automap, full map, fog of war | Done | `Scripts/UI/AutomapOverlay.gd`, `Scripts/Progression/MapExplorationLedger.gd` |
+| Feeding wander (idle / stroll / eat) | Done | `enable_feed_wander` on `Scripts/Enemies/world_enemy.gd`; used by `Scenes/Enemies/DreadGolemWorldEnemy.tscn` |
+| Battle-opening jump scares | Done | `Scripts/3D/EnemyJumpScare.gd` (odds, motion), `EnemyVisualManager._maybe_jump_scare`, `jump_scare` in `Data/Enemies.csv`, `COMBAT_README.md` |
+| Automap, full map, fog of war | Done | `Scripts/UI/AutomapOverlay.gd` (M, double-click or tap, pins, pan and zoom), `Scripts/UI/AutomapTerrain.gd` (connected floor coverage from MapManager, static collision for modular rooms), `Scripts/Progression/MapExplorationLedger.gd` (per-map visited tiles, landmarks and waypoint in environment_states) |
 | Secret walls | Done | `Scripts/Environment/SecretWall.gd` |
 | Lasting status effects after battle | Done | `CatCharacter.persistent_statuses`, `GameState.tick_persistent_statuses_on_step` |
 | Debug menu (backtick, debug builds) | Done | `Scripts/Testing/DebugMenu.gd` |
-| Resting, campfires | Done | `GameState.can_party_rest` / `_process_party_rest`, `CatCharacter.rest` |
+| Resting, campfires | Done | `GameState.can_party_rest` / `_process_party_rest` / `craft_camp_kit`, `UniversalPopup._build_rest_ui`, `OutdoorEnemy.can_ambush_camp` |
 | Day/night, weather, sky | Done | `SKY_AND_DAYLIGHT.md`, `WEATHER.md` |
+| Castle Hollow | Implemented | `Scenes/CastleHollow.tscn`, `Scripts/Environment/CastleHollow.gd`, `HollowSeal.gd`, `Scenes/Environment/SunkenKeep.tscn` — rose gate, 64-step maze, Opposite Sum, bridge boss, crest altar, rising keep and Cinder Wizard. `Scripts/Environment/HollowFireballs.gd` controls outdoor attacks until the wizard falls |
+| Endless forest and witch | Implemented | `Scenes/Evershaw.tscn`, `Scenes/WitchHut.tscn`, `Scripts/Dungeon/ForestGenerator.gd`, `ForestRelic.gd`, `Scripts/Environment/SwampAlligator.gd`. Streaming, skeleton shrine, party-scaled encounters and cauldron exit. See [topology](OVERWORLD_TOPOLOGY.md). |
 | New forest map generator | Done | `Scripts/Utilities/GenerateForestLevel.gd` (EditorScript; mixes VeroWood / FeroShaw / BrokenBoneMarsh features, eye height, fog profile, per-map rain amount) |
 | Door puzzles + clues | Done | `puzzles/`, `world/clues/` |
 | Lore | Done | `Scripts/Singletons/LoreManager.gd`, `Data/Lore/` |

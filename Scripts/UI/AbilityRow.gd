@@ -48,7 +48,7 @@ const COLOR_WARN: Color = Color(1.0, 0.42, 0.38)        # ShardsMenuStyle.COLOR_
 const HUD_ALPHA: float = 0.72
 const MENU_ALPHA: float = 0.95
 
-const DETAIL_FONT: FontFile = preload("res://ui/fonts/RedditMono-Regular.ttf")
+const DETAIL_FONT: FontFile = preload("res://resources/Fonts/PixeloidMono.ttf")
 
 static var _icon_cache: Dictionary = {}
 
@@ -77,7 +77,7 @@ static func create(ability_res: Resource, options: Dictionary = {}) -> AbilityRo
 	row.toggle_mode = bool(options.get("toggle", false))
 	if options.get("button_group") is ButtonGroup:
 		row.button_group = options["button_group"]
-	row._build()
+	row._build(int(options.get("cost", cost_of(ability_res))))
 	row.set_details(str(options.get("details", description_of(ability_res))))
 	if options.get("title_color") is Color:
 		row._title.add_theme_color_override("font_color", options["title_color"])
@@ -154,7 +154,7 @@ static func description_of(a: Resource) -> String:
 # ==============================================================================
 # Build
 # ==============================================================================
-func _build() -> void:
+func _build(cost: int) -> void:
 	var row_height: float = ROW_HEIGHT_COMPACT if compact else ROW_HEIGHT
 	var icon_size: float = ICON_SIZE_COMPACT if compact else ICON_SIZE
 	text = ""
@@ -216,7 +216,6 @@ func _build() -> void:
 	text_box.add_child(_details)
 
 	# 4. Mana cost badge. Always takes its space so titles line up; hidden when the cost is 0.
-	var cost: int = cost_of(ability)
 	_badge = PanelContainer.new()
 	_badge.custom_minimum_size = Vector2(BADGE_SIZE, BADGE_SIZE)
 	_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER

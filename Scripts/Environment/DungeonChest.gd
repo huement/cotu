@@ -34,6 +34,7 @@ extends DungeonInteractable
 var is_opened: bool = false
 var is_looted: bool = false
 var trap_disarmed: bool = false
+var soft_paws_used: bool = false
 var stored_loot: Array[ItemData] = []
 var _anim_player: AnimationPlayer = null
 
@@ -77,6 +78,7 @@ func _load_saved_state() -> void:
 		is_looted = bool(state["is_looted"])
 	if state.has("is_unlocked") and bool(state["is_unlocked"]):
 		is_locked = false
+	soft_paws_used = bool(state.get("soft_paws_used", false))
 	if state.has("trap_disarmed"):
 		trap_disarmed = bool(state["trap_disarmed"])
 
@@ -160,7 +162,16 @@ func attempt_pick_and_disarm() -> bool:
 	var chance: int = int(info.get("chance", 55))
 	var actor_name: String = str(info.get("actor_name", "Party"))
 
-	if randi_range(1, 100) <= chance:
+	var success: bool = randi_range(1, 100) <= chance
+	if not success and not soft_paws_used:
+		for member: Variant in party_slots:
+			if member is CatCharacter and member.current_hp > 0 and preload("res://Scripts/Progression/Signatures.gd").unlocked(member).has("Soft Paws"):
+				soft_paws_used = true
+				GameState.set_object_state_flag(_get_current_map_id(), object_id, "soft_paws_used", true)
+				SignalBus.show_toast.emit("%s retries with Soft Paws" % member.name, false)
+				success = randi_range(1, 100) <= chance
+				break
+	if success:
 		unlock()
 		if is_instance_valid(SignalBus):
 			SignalBus.show_toast.emit("%s picked the lock and disarmed the chest!" % actor_name, false)

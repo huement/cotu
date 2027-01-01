@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/GrovePatrol.gd" id="1_script"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_enemy"]
+height = 1.2
+radius = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blocker"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[node name="GrovePatrol" type="Node3D"]
+script = ExtResource("1_script")
+max_roam_tiles = 2
+enable_horror_aggro = false
+encounter_radius = 2.5
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("CylinderShape3D_enemy")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_blocker")

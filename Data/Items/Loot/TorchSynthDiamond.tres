@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_synth_diamond.png" id="1_jg8xc"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_p8tyg"]
+
+[resource]
+script = ExtResource("2_p8tyg")
+item_id = "torch_synth_diamond"
+item_name = "Diamond Torch"
+description = "Burns with white light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_synth_diamond.png"
+icon = ExtResource("1_jg8xc")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.9490196, 0.9647059, 1, 1)

@@ -45,6 +45,8 @@ func _process(delta: float) -> void:
 	if _torch_amount > 0.001:
 		_flicker_time += delta * 14.0
 		var flick: float = 1.0 + _noise.get_noise_1d(_flicker_time) * 0.07
+		if GameState.is_torch_lit():
+			flick *= GameState.get_torch_strength()
 		_material.set_shader_parameter(&"torch_flicker", flick)
 
 
@@ -104,6 +106,9 @@ func _connect_signals() -> void:
 
 
 func apply_config(config: PixelFogConfig) -> void:
+	# A newly loaded daytime cycle starts at false and sends no dawn event.
+	if config != null and config.darken_at_night:
+		_is_night = DayNightCycle.is_night_at(GameState.world_time)
 	_active_config = config
 	if _quad == null or _material == null:
 		_mount_quad()
@@ -159,10 +164,19 @@ func _push_config_uniforms() -> void:
 	_material.set_shader_parameter(&"torch_cut_range", c.torch_cut_range)
 	_material.set_shader_parameter(&"torch_cut_strength", c.torch_cut_strength)
 	_material.set_shader_parameter(&"torch_cone_cos", c.torch_cone_cos)
-	_material.set_shader_parameter(&"torch_warm_tint", Vector3(c.torch_warm_tint.r, c.torch_warm_tint.g, c.torch_warm_tint.b))
+	_push_torch_tint()
+
+
+## The fog around the party glows in the colour of the carried torch.
+func _push_torch_tint() -> void:
+	if _material == null:
+		return
+	var tint: Color = GameState.get_torch_color()
+	_material.set_shader_parameter(&"torch_warm_tint", Vector3(tint.r, tint.g, tint.b))
 
 
 func _on_torch_toggled(is_lit: bool) -> void:
+	_push_torch_tint()
 	var target: float = 1.0 if is_lit else 0.0
 	if _torch_tween != null and _torch_tween.is_running():
 		_torch_tween.kill()

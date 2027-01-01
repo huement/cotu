@@ -28,6 +28,8 @@ const LOOPING_CLIPS: Array[StringName] = [&"fight_idle", &"run"]
 
 const LIB_NAME: StringName = &"mixamo_pack"
 const BAKED_LIB_FILE: String = "battle_anims.res"
+## How far past the rest pose the cull box reaches, as a share of body height.
+const CULL_REACH: float = 0.5
 
 ## Cache: normalized dir path -> AnimationLibrary (built once per enemy type per session)
 static var _library_cache: Dictionary = {}
@@ -117,8 +119,25 @@ static func ensure_skinned_cull_bounds(root: Node3D) -> void:
 				var mi: MeshInstance3D = child as MeshInstance3D
 				var base_aabb: AABB = mi.get_aabb()
 				if base_aabb.size != Vector3.ZERO and base_aabb.size.y < 10.0:
-					mi.custom_aabb = AABB(base_aabb.position * 100.0, base_aabb.size * 100.0)
+					var body: AABB = skinned_rest_aabb(mi, skel)
+					if body.size == Vector3.ZERO:
+						body = AABB(base_aabb.position * 100.0, base_aabb.size * 100.0)
+					# Clips lunge and drop well outside the rest pose.
+					mi.custom_aabb = body.grow(body.size.y * CULL_REACH)
 				mi.extra_cull_margin = maxf(mi.extra_cull_margin, 4.0)
+
+
+## Body bounds at rest, in skeleton space. A skinned mesh is placed by its bones, not by its own
+## node, and may be stored lying down (Mixamo rigs) or in another unit.
+static func skinned_rest_aabb(mesh_inst: MeshInstance3D, skel: Skeleton3D) -> AABB:
+	if mesh_inst.skin == null or mesh_inst.skin.get_bind_count() == 0:
+		return AABB()
+	var bone: int = skel.find_bone(mesh_inst.skin.get_bind_name(0))
+	if bone < 0:
+		bone = mesh_inst.skin.get_bind_bone(0)
+	if bone < 0:
+		return AABB()
+	return skel.get_bone_global_rest(bone) * mesh_inst.skin.get_bind_pose(0) * mesh_inst.get_aabb()
 
 
 static func _get_base_scene(dir: String) -> PackedScene:

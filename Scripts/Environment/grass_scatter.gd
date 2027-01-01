@@ -46,6 +46,10 @@ const DEFAULT_MATERIAL_PATH: String = "res://resources/grass/M_PixelGrass.tres"
 @export var min_scale: Vector3 = Vector3(0.8, 0.8, 0.8)
 @export var max_scale: Vector3 = Vector3(1.2, 1.5, 1.2)
 
+## A streaming map supplies only the cells owned by this batch.
+var section_cells: Array[Vector3i] = []
+## Optional straight path tile. Keep the centre tread open along its local Z axis.
+var path_item: int = -1
 var multimesh_instance: MultiMeshInstance3D
 
 
@@ -63,7 +67,7 @@ func _ready() -> void:
 
 func _target_cells() -> Array[Vector3i]:
 	var target_cells: Array[Vector3i] = []
-	for cell: Vector3i in floor_map.get_used_cells():
+	for cell: Vector3i in (floor_map.get_used_cells() if section_cells.is_empty() else section_cells):
 		if floor_map.get_cell_item(cell) in valid_floor_item_ids:
 			target_cells.append(cell)
 	return target_cells
@@ -138,12 +142,17 @@ func compute_pixel_placements() -> Dictionary:
 		var dn: float = density_noise.get_noise_2d(tile_center.x, tile_center.z) * 0.5 + 0.5
 		var density: float = lerpf(1.0, clampf((dn - 0.25) * 1.6, 0.15, 1.0), sparse_amount)
 		var count: int = maxi(1, roundi(float(tufts_per_tile) * density * rng.randf_range(0.75, 1.25)))
+		var verge: bool = path_item >= 0 and floor_map.get_cell_item(cell) == path_item
 		for _i: int in count:
 			var pos := tile_center + Vector3(
 				rng.randf_range(-position_jitter, position_jitter),
 				0.0,
 				rng.randf_range(-position_jitter, position_jitter)
 			)
+			if verge:
+				var offset: Vector3 = pos - tile_center
+				offset.x = (1.0 if offset.x >= 0.0 else -1.0) * rng.randf_range(0.54, 0.98)
+				pos = tile_center + floor_map.get_cell_item_basis(cell) * offset
 			var kind: int = _pick_kind(rng, patch_noise.get_noise_2d(pos.x, pos.z), flower_noise.get_noise_2d(pos.x, pos.z))
 			var s: float = rng.randf_range(sprite_scale_range.x, sprite_scale_range.y)
 			transforms.append(Transform3D(Basis.from_scale(Vector3(s, s, s)), pos))

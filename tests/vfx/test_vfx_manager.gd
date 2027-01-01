@@ -161,3 +161,36 @@ func test_all_enemy_swing_slashes_each_target_once() -> void:
 	_mgr.set(&"_first_hit_msec", Time.get_ticks_msec() - 5000)
 	_mgr.call(&"_on_enemy_damaged_visual", "enemy_0", 3)
 	assert_eq(int(_mgr.call(&"active_count")), 3)
+
+
+func test_enemy_cast_uses_element_without_animation_and_lands_on_party() -> void:
+	_mgr.call(&"_on_combat_started", null, [], "NORTH")
+	_mgr.set(&"chromatic_pulse", false)
+	for animation: String in ["", "NONE", "UNKNOWN"]:
+		_mgr.call(&"_on_spell_vfx_requested", animation, ItemData.ElementalBase.WATER, "enemy_1", "", 0.52)
+		var active: Array = _mgr.get("_active") as Array
+		assert_eq(active.size(), 2)
+		var cast: VFXEffect2D = active[0] as VFXEffect2D
+		var impact: VFXEffect2D = active[1] as VFXEffect2D
+		assert_eq(cast.effect_id, &"enemy_cast")
+		assert_almost_eq(cast.duration, 0.52, 0.001)
+		assert_eq(impact.effect_id, VFXRegistry.ICE_BURST)
+		assert_eq(impact.position, get_viewport().get_visible_rect().size * (_mgr.get("caster_anchor") as Vector2))
+		_mgr.call(&"clear_all")
+
+
+func test_enemy_heal_stays_on_enemy_side_and_witch_keeps_custom_magic() -> void:
+	_mgr.call(&"_on_combat_started", null, [], "NORTH")
+	_mgr.call(&"_on_spell_vfx_requested", "LIFE", ItemData.ElementalBase.LIFE, "enemy_0", "enemy_0", 0.35)
+	var active: Array = _mgr.get("_active") as Array
+	assert_eq(active.size(), 2)
+	var heal: VFXEffect2D = active[1] as VFXEffect2D
+	assert_eq(heal.position, get_viewport().get_visible_rect().size * (_mgr.get("enemy_anchor") as Vector2))
+	_mgr.call(&"clear_all")
+	_mgr.set(&"chromatic_pulse", false)
+	for animation: String in ["EVERSHAW_FROST", "EVERSHAW_BLIGHT"]:
+		_mgr.call(&"_on_spell_vfx_requested", animation, ItemData.ElementalBase.DARK, "enemy_0", "", 0.35)
+		active = _mgr.get("_active") as Array
+		assert_eq(active.size(), 1)
+		assert_eq((active[0] as VFXEffect2D).effect_id, &"witch_hex")
+		_mgr.call(&"clear_all")

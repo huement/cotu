@@ -16,8 +16,8 @@ const COLOR_TEXT: Color = Color(0.88, 0.88, 0.88)
 const COLOR_MUTED: Color = Color(0.55, 0.57, 0.62)
 const COLOR_DISABLED: Color = Color(0.28, 0.29, 0.31)
 
-const TITLE_FONT: FontFile = preload("res://ui/fonts/Nexa-Heavy.otf")
-const BODY_FONT: FontFile = preload("res://ui/fonts/RedditMono-Bold.ttf")
+const TITLE_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
+const BODY_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 
 const TILE_MIN_SIZE: Vector2 = Vector2(118.0, 118.0)
 const TILE_ICON_SIZE: int = 44
@@ -83,6 +83,10 @@ static func make_tile_button(label: String, icon: Texture2D, accent: Color = COL
 	button.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	button.focus_mode = Control.FOCUS_ALL
 	style_button(button, accent)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled"]:
+		var tile: StyleBox = button.get_theme_stylebox(state)
+		tile.content_margin_top = 28.0
+		tile.content_margin_bottom = 22.0
 	button.add_theme_constant_override("icon_max_width", TILE_ICON_SIZE)
 	return button
 

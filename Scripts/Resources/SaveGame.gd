@@ -50,3 +50,6 @@ const CURRENT_VERSION: int = 2
 @export var enemies_killed: int = 0
 ## Arcanum Shards the party holds: shard_id -> { "level", "map_id" } (see ShardLedger).
 @export var collected_shards: Dictionary = {}
+## item_id of the torch the party carries ("" = none picked) and whether it is burning.
+@export var active_torch_id: String = ""
+@export var torch_lit: bool = false

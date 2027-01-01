@@ -46,7 +46,8 @@ func test_slot_offset_front_and_back() -> void:
 	assert_eq(c, Vector2(0.0, 0.0))
 	assert_eq(l, Vector2(-1.8, 0.0))
 	assert_eq(r, Vector2(1.8, 0.0))
-	assert_eq(bl, Vector2(-0.9, -0.75))
+	assert_eq(bl, Vector2(-0.9, 0.75))
+	assert_gt(Formation.slot_offset(5).y, c.y)
 
 
 func _enemy(enemy_name: String) -> EnemyData:

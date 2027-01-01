@@ -1,14 +1,13 @@
-[gd_scene load_steps=12 format=3 uid="uid://b2nrin55id2o2"]
+[gd_scene load_steps=11 format=3 uid="uid://b2nrin55id2o2"]
 
 [ext_resource type="Script" uid="uid://c8m7em0ot8y01" path="res://Scripts/UI/Menus/hud_shard_menu.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b233te3674exa" path="res://ui/patterns/blacktile.png" id="2_5ptat"]
 [ext_resource type="Texture2D" uid="uid://bdxf3tj3l3jgq" path="res://ui/HUD/leo_emblem_225.svg" id="2_leo"]
 [ext_resource type="Texture2D" uid="uid://c8cu3vq2kqely" path="res://ui/HUD/shard_menu_hud.svg" id="3_hud"]
-[ext_resource type="FontFile" uid="uid://cfaddimieokwo" path="res://ui/fonts/Nexa-Heavy.otf" id="4_c8key"]
-[ext_resource type="FontFile" uid="uid://d0ksagavyqlt7" path="res://ui/fonts/Nexa-ExtraLight.otf" id="5_124oy"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="4_c8key"]
+[ext_resource type="FontFile" uid="uid://bx31rubfkcmli" path="res://resources/Fonts/PixeloidSans.ttf" id="5_124oy"]
 [ext_resource type="Texture2D" uid="uid://crco0u6gbbfc" path="res://ui/icons/menu/arrow_left.svg" id="5_back"]
 [ext_resource type="Texture2D" uid="uid://chcpf1lvsaye4" path="res://ui/HUD/shard_icon.png" id="9_jrkrh"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="10_0d08e"]
 [ext_resource type="Shader" uid="uid://cskdjdk2k21ff" path="res://Shaders/crt_scanlines.gdshader" id="10_5ptat"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_6bl1j"]
@@ -147,7 +146,7 @@ custom_minimum_size = Vector2(150, 52)
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
-theme_override_fonts/font = ExtResource("10_0d08e")
+theme_override_fonts/font = ExtResource("4_c8key")
 theme_override_font_sizes/font_size = 30
 text = "BACK"
 icon = ExtResource("5_back")
@@ -219,7 +218,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
-theme_override_fonts/font = ExtResource("10_0d08e")
+theme_override_fonts/font = ExtResource("4_c8key")
 theme_override_font_sizes/font_size = 36
 text = "SHARDS COLLECTED"
 vertical_alignment = 1

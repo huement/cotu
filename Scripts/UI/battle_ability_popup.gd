@@ -47,6 +47,9 @@ const LABEL_CONFIRM: String = "CONFIRM"
 func _ready() -> void:
 	_close_popup()
 	if is_instance_valid(panel_container):
+		panel_container.visibility_changed.connect(func() -> void:
+			SignalBus.battle_submenu_changed.emit(panel_container.is_visible_in_tree())
+		)
 		KeyboardModal.attach(panel_container, _on_keyboard_cancel)
 
 	if is_instance_valid(skills_tab_btn):
@@ -177,7 +180,7 @@ func _has_valid_abilities(cat: CatCharacter, tab: AbilityTab) -> bool:
 	var raw_items: Array = []
 	if tab == AbilityTab.SKILLS:
 		if "known_skills" in cat and cat.known_skills is Array:
-			raw_items = cat.known_skills
+			raw_items = cat.known_skills + preload("res://Scripts/Progression/Signatures.gd").actions(cat)
 		elif "skills" in cat and cat.skills is Array:
 			raw_items = cat.skills
 	else:
@@ -251,7 +254,7 @@ func _render_ability_list() -> void:
 	var items_to_render: Array = []
 	if _current_tab == AbilityTab.SKILLS:
 		if "known_skills" in _active_cat and _active_cat.known_skills is Array:
-			items_to_render = _active_cat.known_skills
+			items_to_render = preload("res://Scripts/Progression/Signatures.gd").actions(_active_cat) + _active_cat.known_skills
 		elif "skills" in _active_cat and _active_cat.skills is Array:
 			items_to_render = _active_cat.skills
 	else:
@@ -280,18 +283,37 @@ func _render_ability_list() -> void:
 		ability_scroll_list.add_child(btn)
 
 
+## Read Intent only discounts a cast that actually includes the marked enemy.
+func _preview_cost(ability: Resource) -> int:
+	var actor: Combatant = CombatManager.active_combatant
+	if actor == null:
+		return AbilityRow.cost_of(ability)
+	if ability is SkillData and CombatManager.signatures.armed_option(actor, ability):
+		return 0
+	if not ability is SpellData:
+		return AbilityRow.cost_of(ability)
+	var targets: Array[Combatant] = []
+	if actor.sig.has("intent") and ability.target_type in [SpellData.TargetType.SINGLE_ENEMY, SpellData.TargetType.ALL_ENEMY]:
+		for target: Combatant in _combatants_list:
+			if target.current_hp > 0 and target.id == actor.sig["intent"]:
+				targets.append(target)
+	return CombatManager.signatures.spell_cost(actor, ability, targets)
+
+
 ## One ability as the shared AbilityRow (same row as the character sheet), see-through for the HUD.
 ## Rows share a ButtonGroup so the picked ability stays highlighted.
 func _create_ability_row_button(ability_res: Resource) -> Button:
+	var actor: Combatant = CombatManager.active_combatant
+	var cost_val: int = _preview_cost(ability_res)
 	var row: AbilityRow = AbilityRow.create(ability_res, {
 		"context": AbilityRow.Context.HUD,
+		"cost": cost_val,
 		"toggle": true,
 		"button_group": _ability_group,
 	})
 	row.focus_mode = Control.FOCUS_NONE
 	row.set_selected(ability_res == _selected_ability)
 
-	var cost_val: int = AbilityRow.cost_of(ability_res)
 	var current_en: int = 0
 	if "current_energy" in _active_cat:
 		current_en = int(_active_cat.get("current_energy"))
@@ -299,6 +321,19 @@ func _create_ability_row_button(ability_res: Resource) -> Button:
 		current_en = int(_active_cat.get("current_mp"))
 	elif "current_mana" in _active_cat:
 		current_en = int(_active_cat.get("current_mana"))
+	if ability_res is SkillData and ability_res.skill_id.begins_with("sig_") and actor != null:
+		var choices: Array = _get_valid_targets(ability_res)
+		var reason: String = "No valid targets"
+		if ability_res.skill_name == "Chain Reaction":
+			reason = "Apply Catalyst first"
+		elif ability_res.skill_name == "Unbroken":
+			reason = "Build three stacks of momentum first"
+		for candidate: Combatant in choices:
+			reason = CombatManager.signatures.unavailable(actor, ability_res.skill_name.get_slice(" · ", 0), candidate)
+			if reason.is_empty():
+				break
+		if not reason.is_empty():
+			row.set_unavailable(reason, true)
 	if current_en < cost_val:
 		row.set_unavailable("Not enough mana (%d / %d)" % [current_en, cost_val], true)
 
@@ -323,14 +358,14 @@ func _update_ability_preview() -> void:
 			name_str = str(_selected_ability.get("name"))
 
 		var desc_str: String = str(_selected_ability.get("description")) if "description" in _selected_ability else ""
-		var cost_val: int = 0
-		if "energy_cost" in _selected_ability:
-			cost_val = int(_selected_ability.get("energy_cost"))
-		elif "mana_cost" in _selected_ability:
-			cost_val = int(_selected_ability.get("mana_cost"))
-		elif "mp_cost" in _selected_ability:
-			cost_val = int(_selected_ability.get("mp_cost"))
-
+		var cost_val: int = _preview_cost(_selected_ability)
+		var actor: Combatant = CombatManager.active_combatant
+		if actor != null and _selected_ability is SkillData and CombatManager.signatures.armed_option(actor, _selected_ability):
+			desc_str = "Select again to cancel this prepared ability."
+		if actor != null and _selected_ability is SpellData and _selected_ability.target_type == SpellData.TargetType.SINGLE_ENEMY and actor.sig.has("intent"):
+			var marked: Combatant = CombatTargeting.find_by_id(CombatManager.combatants, actor.sig["intent"])
+			if marked != null and marked.current_hp > 0:
+				desc_str = "Discounted cost against %s. " % marked.name + desc_str
 		if is_instance_valid(selected_ability_label):
 			selected_ability_label.text = "%s [COST: %d MANA]" % [name_str.to_upper(), cost_val]
 		if is_instance_valid(ability_desc_label):
@@ -430,10 +465,28 @@ func _get_valid_targets(ability_res: Resource) -> Array:
 		var is_player: bool = c.get("is_player") if "is_player" in c else false
 		var hp: int = c.get("current_hp") if "current_hp" in c else 0
 
+		if ability_res is SkillData and ability_res.skill_id.begins_with("sig_"):
+			if ability_res.target_type == SkillData.TargetType.SELF:
+				if is_player and c.slot_index == _active_slot_index:
+					valid_targets.append(c)
+				continue
+			if ability_res.skill_name == "Nine Lives":
+				if is_player and hp <= 0:
+					valid_targets.append(c)
+				continue
+			if ability_res.skill_name == "Chain Reaction" and not c.sig.has("catalyst"):
+				continue
+			if ability_res.skill_name == "Unbroken" and CombatManager.active_combatant != null and CombatManager.active_combatant.sig.get("victim", "") != c.id:
+				continue
+			if is_player and c.slot_index == _active_slot_index and ability_res.skill_name in ["Intercede", "Counterpoint"]:
+				continue
 		if is_ally_target and is_player and hp > 0:
 			valid_targets.append(c)
 		elif not is_ally_target and not is_player and hp > 0:
 			valid_targets.append(c)
+
+	if ability_res is SkillData and ability_res.skill_id.begins_with("sig_"):
+		return valid_targets
 
 	if valid_targets.is_empty():
 		for c: Variant in _combatants_list:
@@ -507,12 +560,19 @@ func _create_target_card_button(combatant: Object) -> Button:
 
 	var title_lbl: Label = Label.new()
 	title_lbl.text = c_name
+	if _selected_ability is SpellData and CombatManager.active_combatant != null and combatant is Combatant and not combatant.is_player:
+		var targets: Array[Combatant] = [combatant]
+		var cost: int = CombatManager.signatures.spell_cost(CombatManager.active_combatant, _selected_ability, targets)
+		title_lbl.text += "  ·  %d EN" % cost
+		btn.disabled = cost > CombatManager.active_combatant.current_mp
 	title_lbl.add_theme_color_override("font_color", Color(0.0, 1.0, 0.8))
 	title_lbl.add_theme_font_size_override("font_size", 11)
 	vbox.add_child(title_lbl)
 
 	var hp_lbl: Label = Label.new()
 	hp_lbl.text = "HP: %d / %d" % [c_hp, c_max_hp]
+	if combatant is Combatant and not combatant.is_player:
+		hp_lbl.text += "   [FRONT]" if combatant.is_front_row else "   [BACK]"
 	hp_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	hp_lbl.add_theme_font_size_override("font_size", 10)
 	vbox.add_child(hp_lbl)

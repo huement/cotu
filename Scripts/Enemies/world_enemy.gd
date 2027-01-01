@@ -61,6 +61,30 @@ extends Node3D
 ## Optional custom alert sound. Auto-selected by enemy_type if empty.
 @export var alert_sound: AudioStream = null
 
+@export_group("Feeding Wander")
+## When true, an enemy that has not noticed the party idles, strolls to nearby open cells and
+## stops to feed on the ground, picked at random. Needs a "feed" clip. Replaces the plain patrol.
+@export var enable_feed_wander: bool = false
+## How likely each action is, relative to the others.
+@export_range(0.0, 10.0, 0.1) var wander_idle_weight: float = 3.0
+@export_range(0.0, 10.0, 0.1) var wander_walk_weight: float = 4.0
+@export_range(0.0, 10.0, 0.1) var wander_feed_weight: float = 3.0
+## Shortest and longest pause (seconds) when it just stands there.
+@export var wander_idle_seconds: Vector2 = Vector2(2.0, 5.0)
+## Most cells walked in one stroll.
+@export_range(1, 8, 1) var wander_max_steps: int = 3
+## Never strolls further than this many cells from its starting cell.
+@export_range(1, 20, 1) var wander_radius_tiles: int = 4
+## Strolling speed (meters/sec), and how fast the walk clip plays to keep the feet from sliding.
+@export_range(0.1, 4.0, 0.05) var wander_walk_speed: float = 0.6
+@export_range(0.25, 4.0, 0.05) var wander_walk_anim_speed: float = 1.0
+## Chance to take another bite after finishing one.
+@export_range(0.0, 0.9, 0.05) var feed_repeat_chance: float = 0.35
+
+enum WanderAction { NONE, IDLE, WALK, FEED }
+const WANDER_BLEND_SECONDS: float = 0.3
+const WANDER_TURN_SPEED: float = 4.0
+
 ## Minotaur charge camera rumble. Far = just spotted, close = last stride before contact (see UI.md).
 const MINOTAUR_CHARGE_SHAKE_FAR: float = 0.15
 const MINOTAUR_CHARGE_SHAKE_CLOSE: float = 0.6
@@ -80,6 +104,8 @@ const ANIM_MAPPINGS: Dictionary = {
 	&"idle": [&"mixamo_pack/fight_idle", &"fight_idle", &"Fight_Idle", &"Armature|idle", &"IDLE", &"Idle", &"idle", &"idle_loop", &"Idle_Loop"],
 	&"walk": [&"mixamo_pack/run", &"Armature|Walk", &"WALK", &"Walk", &"walk", &"walking", &"Walking", &"walk_loop", &"Walk_Loop", &"Run", &"run"],
 	&"sprint": [&"mixamo_pack/run", &"Run", &"run", &"Sprint", &"sprint", &"Armature|Walk", &"Walk", &"walk"],
+	&"wander_idle": [&"idle", &"Idle", &"fight_idle", &"Fight_Idle"],
+	&"feed": [&"feed", &"Feed"],
 	&"battlecry": [&"mixamo_pack/battlecry", &"Battlecry", &"battlecry", &"scream", &"Scream", &"Taunt", &"taunt", &"Roar", &"roar"],
 }
 
@@ -108,6 +134,13 @@ var _alert_pause_timer: float = 0.0
 var _patrol_tween: Tween = null
 var _alert_audio: AudioStreamPlayer3D = null
 var _charge_footfall_timer: float = 0.0
+var _wander_action: WanderAction = WanderAction.NONE
+var _wander_timer: float = 0.0
+var _wander_steps_left: int = 0
+var _wander_target: Vector3 = Vector3.ZERO
+var _wander_direction: Vector2i = Vector2i.ZERO
+var _wander_home_cell: Vector2i = Vector2i.ZERO
+var _map_manager: MapManager = null
 
 func _ready() -> void:
 	add_to_group(&"world_enemies")
@@ -173,6 +206,8 @@ func set_spawn_position(pos: Vector3) -> void:
 	_evaluate_time_state(_check_initial_is_night())
 
 func get_grid_pos() -> Vector2i:
+	if enable_feed_wander and _find_map_manager() != null:
+		return _cell_at(global_position)
 	return Vector2i(roundi(global_position.x / 2.0), roundi(global_position.z / 2.0))
 
 func _connect_signals() -> void:
@@ -233,11 +268,15 @@ func _process(delta: float) -> void:
 		global_position = flat_self.move_toward(flat_home, return_home_speed * delta)
 		global_position.y = _origin_y
 		_play_animation(&"walk", true)
-		_set_anim_speed(1.0)
+		_set_anim_speed(wander_walk_anim_speed if enable_feed_wander else 1.0)
 		if global_position.distance_to(flat_home) <= 0.25:
 			global_position = flat_home
 			_is_returning_home = false
 			_play_animation(&"idle", true)
+		return
+
+	if enable_feed_wander:
+		_process_wander(delta)
 		return
 
 	if _is_moving:
@@ -316,6 +355,7 @@ func _process_horror_aggro(delta: float) -> bool:
 func _enter_chase(target_pos: Vector3) -> void:
 	if _patrol_tween != null and _patrol_tween.is_running():
 		_patrol_tween.kill()
+	_stop_wander()
 	_is_moving = false
 	_is_returning_home = false
 	_is_chasing = true
@@ -479,6 +519,140 @@ func _step_patrol() -> void:
 		_check_player_distance()
 	, CONNECT_ONE_SHOT)
 
+## Feeding wander: one action at a time until its timer or stroll ends, then a new random one.
+## Spotting the party goes through _enter_chase, which drops whatever this was doing.
+func _process_wander(delta: float) -> void:
+	match _wander_action:
+		WanderAction.WALK:
+			_turn_model_toward(_wander_target, delta)
+			global_position = global_position.move_toward(_wander_target, wander_walk_speed * delta)
+			if global_position.distance_to(_wander_target) > 0.01:
+				return
+			_wander_steps_left -= 1
+			if _wander_steps_left > 0 and _aim_at_open_cell():
+				return
+		WanderAction.IDLE, WanderAction.FEED:
+			_wander_timer -= delta
+			if _wander_timer > 0.0:
+				return
+			if _wander_action == WanderAction.FEED and randf() < feed_repeat_chance:
+				_begin_wander_action(WanderAction.FEED)
+				return
+	_begin_wander_action(pick_wander_action(randf(), _wander_action,
+			wander_idle_weight, wander_walk_weight, wander_feed_weight))
+
+
+## Weighted choice for a roll of 0-1. Never the action that just ended, so it keeps changing.
+static func pick_wander_action(roll: float, last: WanderAction, idle_weight: float, walk_weight: float, feed_weight: float) -> WanderAction:
+	var weights: Dictionary[WanderAction, float] = {
+		WanderAction.IDLE: idle_weight, WanderAction.WALK: walk_weight, WanderAction.FEED: feed_weight,
+	}
+	weights.erase(last)
+	var total: float = 0.0
+	for action: WanderAction in weights:
+		total += weights[action]
+	var left: float = roll * total
+	for action: WanderAction in weights:
+		left -= weights[action]
+		if left < 0.0:
+			return action
+	return WanderAction.IDLE
+
+
+func _begin_wander_action(action: WanderAction) -> void:
+	var anim_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(anim_player):
+		anim_player.playback_default_blend_time = WANDER_BLEND_SECONDS
+	_wander_action = action
+	_set_anim_speed(1.0)
+	if action == WanderAction.WALK:
+		_wander_steps_left = randi_range(1, wander_max_steps)
+		if _aim_at_open_cell():
+			_set_anim_speed(wander_walk_anim_speed)
+			_play_animation(&"walk", true)
+			return
+	elif action == WanderAction.FEED and is_instance_valid(anim_player):
+		var clip: StringName = _resolve_animation_name(anim_player, &"feed")
+		if not clip.is_empty():
+			_wander_timer = anim_player.get_animation(clip).length
+			if anim_player.current_animation == clip:
+				anim_player.seek(0.0)
+			_play_animation(&"feed", false)
+			return
+	# Boxed in, or no feed clip: stand still for a while instead.
+	_wander_action = WanderAction.IDLE
+	_wander_timer = randf_range(wander_idle_seconds.x, wander_idle_seconds.y)
+	_play_animation(&"wander_idle", true)
+
+
+func _stop_wander() -> void:
+	if _wander_action == WanderAction.NONE:
+		return
+	_wander_action = WanderAction.NONE
+	_set_anim_speed(1.0)
+	_play_animation(&"idle", true)
+	var anim_player: AnimationPlayer = find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if is_instance_valid(anim_player):
+		anim_player.playback_default_blend_time = 0.1
+
+
+## Picks the next cell of a stroll. Prefers walking on, and only turns back at a dead end.
+func _aim_at_open_cell() -> bool:
+	var from: Vector2i = _cell_at(global_position)
+	_wander_home_cell = _cell_at(_spawn_world_pos)
+	var ahead: Array[Vector2i] = []
+	for offset: Vector2i in PATROL_OFFSETS:
+		var from_home: Vector2i = from + offset - _wander_home_cell
+		if absi(from_home.x) + absi(from_home.y) <= wander_radius_tiles and _is_open_cell(from + offset):
+			ahead.append(offset)
+	if ahead.size() > 1:
+		ahead.erase(-_wander_direction)
+	if ahead.is_empty():
+		return false
+	if not (ahead.has(_wander_direction) and randf() < 0.5):
+		_wander_direction = ahead.pick_random() as Vector2i
+	_wander_target = _cell_center(from + _wander_direction)
+	return true
+
+
+func _find_map_manager() -> MapManager:
+	if not is_instance_valid(_map_manager) and is_inside_tree():
+		_map_manager = get_tree().root.find_child("MapManager", true, false) as MapManager
+	return _map_manager
+
+
+func _cell_at(world_pos: Vector3) -> Vector2i:
+	var map: MapManager = _find_map_manager()
+	if map == null:
+		return Vector2i(roundi(world_pos.x / 2.0), roundi(world_pos.z / 2.0))
+	var cell: Vector3i = map.world_to_grid(world_pos)
+	return Vector2i(cell.x, cell.z)
+
+
+func _cell_center(cell: Vector2i) -> Vector3:
+	var map: MapManager = _find_map_manager()
+	var center: Vector3 = Vector3(cell.x * 2.0, 0.0, cell.y * 2.0) if map == null else map.grid_to_world(Vector3i(cell.x, 0, cell.y))
+	return Vector3(center.x, _origin_y, center.z)
+
+
+## Same rule as the party's own steps, plus there must be floor under it.
+func _is_open_cell(cell: Vector2i) -> bool:
+	var map: MapManager = _find_map_manager()
+	if map == null:
+		return true
+	var map_cell := Vector3i(cell.x, 0, cell.y)
+	if is_instance_valid(map.floor_grid) and map.floor_grid.get_cell_item(map_cell) == GridMap.INVALID_CELL_ITEM:
+		return false
+	return not map.is_tile_blocked(map_cell)
+
+
+func _turn_model_toward(target_pos: Vector3, delta: float) -> void:
+	var model_node: Node3D = find_child("Model", true, false) as Node3D
+	var heading := Vector2(target_pos.x - global_position.x, target_pos.z - global_position.z)
+	if is_instance_valid(model_node) and heading.length_squared() > 0.0001:
+		model_node.global_rotation.y = rotate_toward(model_node.global_rotation.y, heading.angle_to(Vector2.DOWN), WANDER_TURN_SPEED * delta)
+
+
 func _check_player_distance() -> void:
 	if _is_in_active_combat or not is_active or not visible:
 		return
@@ -518,7 +692,15 @@ func _on_area_entered(area: Area3D) -> void:
 	if area.is_in_group(&"player") or (is_instance_valid(parent_node) and parent_node.is_in_group(&"player")):
 		trigger_combat_encounter()
 
-func trigger_combat_encounter() -> void:
+func can_ambush_camp(player: Node3D) -> bool:
+	if not is_active or _is_in_active_combat or not is_visible_in_tree() or is_queued_for_deletion():
+		return false
+	if enemy_data == null and enemy_group.is_empty():
+		return false
+	return global_position.distance_to(player.global_position) <= 24.0 and _has_outdoor_los(player)
+
+
+func trigger_combat_encounter(rest_ambush: bool = false) -> void:
 	if _is_in_active_combat or not is_active or not visible:
 		return
 	if is_instance_valid(GameState) and GameState.has_method("can_begin_encounter") and not GameState.can_begin_encounter():
@@ -527,7 +709,7 @@ func trigger_combat_encounter() -> void:
 	_is_in_active_combat = true
 
 	# Sampled before the party is turned to face the fight.
-	var caught_from_behind: bool = BattleFacing.party_is_facing_away(get_tree(), global_position)
+	var caught_from_behind: bool = rest_ambush or BattleFacing.party_is_facing_away(get_tree(), global_position)
 
 	# Dungeons: fade into the battle room. Elsewhere: turn the party to face this enemy first
 	# (battle models appear in front of the camera).
@@ -544,7 +726,7 @@ func trigger_combat_encounter() -> void:
 		enemy_group.append(enemy_data)
 
 	if caught_from_behind and is_instance_valid(GameLogger):
-		GameLogger.combat("Ambush! The party had its back to the enemy.")
+		GameLogger.combat("Ambush! The party was caught off guard.")
 	CombatMath.apply_meeting_ambush(enemy_group, caught_from_behind)
 
 	var party_slots: Array = []
@@ -626,6 +808,7 @@ func _emerge_from_ground() -> void:
 			_interaction_area.monitorable = true
 		if is_instance_valid(_static_body):
 			_static_body.process_mode = PROCESS_MODE_INHERIT
+		_stop_wander()
 		_play_animation(&"idle", true)
 		_check_player_distance()
 	)

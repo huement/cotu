@@ -6,10 +6,14 @@ Compatibility safe. `vfx/demo/capture_contact_sheet.gd` renders all effects unde
 
 ![contact sheet](demo/contact_sheet.png)
 
+VFXManager handles spell visuals for both sides. BattleHUD does not play a second animation. Player spells use their assigned sequences, with registry effects as the fallback.
+
 ## Effects
 
 | id | Look | Used for |
 |---|---|---|
+| `enemy_cast` | Pixel rings, sparks and travelling projectile adapted from Binbun Vol. 2 RetroMagicFX | Ordinary and charged enemy spells |
+| `witch_hex` | Binbun Vol. 2 RetroMagicFX projectile, hit, pixel ring and ground wave adapted for the pooled canvas shader | Evershaw witch’s frost shards and poison spiral |
 | `fire_burst` | Noise-distorted fireball that hollows out, plus embers | FIRE spells |
 | `ice_burst` | Crystal shards, a frost ring and falling ice chips | WATER / ICE spells |
 | `arcane_burst` | Rune ring, a hexagram and motes | DARK / AIR / LIFE / SMOKE / unknown spells |
@@ -41,11 +45,9 @@ SignalBus.vfx_requested.emit(&"shockwave", null, {"scale": 1.4})     # decoupled
 `shader` (raw uniform overrides), `space`, `offset`, `parent`, `attach`, `normalized` (see
 `VFXParams.gd`).
 
-In combat the manager also listens to the existing signals without changing them, and adds the
-shader layer on top of the SpriteFrames VFX:
+Combat signals drive the shader layer alongside the SpriteFrames VFX.
 
-- `spell_vfx_requested(anim, element)` plays `charge_circle` at the caster, then the element burst
-  on the enemy row, then a `screen_pulse`. Heals (LIFE) land on the party side and skip the pulse.
+- `spell_vfx_requested(anim, element, enemy_caster, enemy_target, windup)` keeps player charge circles and ability sequences. A nonempty caster ID launches `enemy_cast` from the projected model centre toward the party or an allied monster. The elemental burst lands at the end of the windup. Blank and NONE animations use the element, with an arcane fallback. Evershaw’s witch retains her two dedicated hexes.
 - `weapon_swing_requested`, then the hit landing (`enemy_damaged_visual`), plays `slash_arc` with a
   hit-stop for blades (sword, katana, claws...), `shockwave` with a hit-stop and pulse for blunt
   weapons, and a small `shockwave` for ranged weapons. Misses play nothing. Every enemy hit by one

@@ -102,3 +102,22 @@ static func get_doors(state_root: Dictionary, map_id: String) -> Array[Dictionar
 		if val is Dictionary:
 			result.append(val as Dictionary)
 	return result
+
+
+## A single destination per floor, saved alongside exploration. Empty means no pin.
+static func waypoint(state: Dictionary, map_id: String) -> Dictionary:
+	var maps: Dictionary = state.get(ROOT_KEY, {})
+	var entry: Dictionary = maps.get(map_id, {})
+	return entry.get("waypoint", {})
+
+
+static func set_waypoint(state: Dictionary, map_id: String, cell: Vector2i) -> bool:
+	if not is_visited(state, map_id, cell):
+		return false
+	_ensure_map_entry(state, map_id)["waypoint"] = {"x": cell.x, "z": cell.y}
+	return true
+
+
+static func clear_waypoint(state: Dictionary, map_id: String) -> void:
+	if not map_id.is_empty():
+		_ensure_map_entry(state, map_id).erase("waypoint")

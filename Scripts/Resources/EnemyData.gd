@@ -29,6 +29,11 @@ extends Resource
 ## AUTO = play its hurt/hit clip if the model has one, else shake it in code.
 ## SHAKE = always shake. Any other value is an animation name to play (e.g. holding-both-shoot).
 @export var hit_reaction: String = "AUTO"
+## Battle-opening jump scare (EnemyJumpScare: night, caves, dungeons). 0 = never. 1 = leaps right up
+## to the camera. Higher keeps the face further back, for heads much bigger than their bones.
+@export var jump_scare_distance: float = 0.0
+## Aims the jump scare lower on the head, in head heights. For rigs whose jaw hangs far below the head bone.
+@export var jump_scare_face_drop: float = 0.0
 
 @export_group("Base Stats & Scaling")
 @export var base_level: int = 1
@@ -63,6 +68,8 @@ extends Resource
 @export_group("Magic Capabilities")
 @export var can_cast_spells: bool = false
 @export var spell_ids: Array[String] = []
+## Encounter-specific spell copies. CombatManager resolves these alongside the sheet IDs.
+@export_storage var spells: Array[SpellData] = []
 @export var max_mana: int = 0
 ## Caster stat fed into SpellData.calculate_potency (like a player's INT). 0 = spell base damage only.
 @export var magic_power: int = 0
@@ -80,3 +87,4 @@ extends Resource
 @export var xp_value: int = 50
 @export var gold_value: int = 25
 @export var drops_loot: bool = true
+@export var loot_table: LootTable

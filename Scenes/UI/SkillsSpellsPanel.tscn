@@ -1,7 +1,7 @@
 [gd_scene load_steps=3 format=3 uid="uid://c40d51j6bj8e0"]
 
 [ext_resource type="Script" uid="uid://dwo24n4mbahsu" path="res://Scripts/UI/SkillsSpellsPanel.gd" id="1_abcde"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="2_kvkl8"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="2_kvkl8"]
 
 [node name="SkillsSpellsPanel" type="VBoxContainer"]
 script = ExtResource("1_abcde")

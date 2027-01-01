@@ -87,7 +87,7 @@ func get_font(role: StringName) -> Font:
 	var spec: Array = font_spec(role)
 	var base: Font = spec[0] as Font
 	if base == null:
-		base = ThemeDB.fallback_font
+		base = preload("res://resources/Fonts/PixeloidSans.ttf")
 	var variation: FontVariation = FontVariation.new()
 	variation.base_font = base
 	var weight: int = int(spec[1])

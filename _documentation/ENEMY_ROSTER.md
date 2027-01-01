@@ -30,7 +30,8 @@ So a level-6 enemy has 2× the HP and 1.75× the attack of its level-1 sheet. Th
 
 ## Overworld
 ### GreenGrove
-No enemies on the first visit. `ReturnVisitEnemySpawner` counts the visit and, the next time the party enters, spawns 3 Slime Drones away from the new-game spawn.
+Eight Grove Slime patrols from the first visit (level 1, 34 HP, 15 attack, 3 defense, speed 16, one Data-Quartz per enemy). Packs grow to 2, 3, 4 and 5 after 1, 3, 6 and 10 outdoor slime kills. Five Grove Savage patrols emerge at night (level 1, 50 HP, 19 attack, 4 defense, speed 18, one Neon Ruby each). They charge at 4 m/s within 6 m with sight of the party and disengage beyond 10 m. First fight solo, then a 40% chance of a pair. Patrols replenish after 90 seconds when the party is clear. The hidden western clearing has level 2 and 3 slime patrols capped at two enemies each. Root Hollow has two separate small slime encounters.
+
 ### VeroWood
 
 | Enemy | Level | HP | Speed | Attack | Battle ATK | Pack | Placed | Notes |
@@ -68,6 +69,7 @@ No enemies on the first visit. `ReturnVisitEnemySpawner` counts the visit and, t
 | Slime Lord | 1 | 320 | 14.0 | 26 | 31 | - | 1 | Boss, size x4.0, level from scene |
 | Hazard Cleaner | 5 | 70 | 12.0 | 18 | 25 | 1 | 1 | pack: EnCorruptedRonin + EnHazardCleaner |
 | Enraged Azurian | 1 | 55 | 11.0 | 19 | 23 | - | 1 | Ambush spawner (FloorTileAmbushSpawner) |
+| Dread Golem | 9 | 140 | 14.0 | 48 | 48 | 1 | 1 | `EnDreadGolem.tres`. Roams and feeds in the pocket north of the dungeon entrance, cell (87, -54) |
 
 ### BrokenBoneMarsh
 
@@ -267,8 +269,8 @@ The sheet values (`Data/Enemies/*.tres`, compiled from `Data/Enemies.csv` where 
 | `EnArchanistHusk.tres` | Archanist Husk | 8 | 95 | 15.0 | 18 | 6 | 280 | _not placed_ |
 | `EnPlasmaSentinel.tres` | Plasma Sentinel | 8 | 100 | 14.0 | 28 | 8 | 250 | _not placed_ |
 | `EnSlimeLord.tres` | Slime Lord | 8 | 320 | 14.0 | 26 | 12 | 1800 | GloomReach |
-| `EnDreadGolem.tres` | Dread Golem | 9 | 140 | 14.0 | 32 | 12 | 320 | _not placed_ |
-| `EnCyberLichPrime.tres` | Cyber Lich Prime | 10 | 160 | 17.0 | 25 | 9 | 400 | _not placed_ |
+| `EnDreadGolem.tres` | Dread Golem | 9 | 140 | 14.0 | 32 | 12 | 320 | GloomReach, CastleHollow (as the Bridge Warden) |
+| `EnCyberLichPrime.tres` | Cyber Lich Prime | 10 | 160 | 17.0 | 25 | 9 | 400 | CastleHollow (as the Cinder Wizard). `CyberLichWorldEnemy.tscn` is ready to place |
 
 ## Problems found while building this
 

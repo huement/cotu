@@ -1,0 +1,3129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Objects/HauntedBones.tscn" id="haunt"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowRelic.gdshader" id="patina"]
+[ext_resource type="Script" path="res://Scripts/Environment/HollowRelic.gd" id="finish"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/FourFaces.tscn" id="FourFaces"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/BrokenColumn.tscn" id="BrokenColumn"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/FallenSpire.tscn" id="FallenSpire"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/MarbleRuin.tscn" id="MarbleRuin"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/BuriedHead.tscn" id="BuriedHead"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Ossuary.tscn" id="Ossuary"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/BigStones.tscn" id="BigStones"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Stones.tscn" id="Stones"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Column.tscn" id="Column"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/RuinedObjects.tscn" id="RuinedObjects"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/nature/path_stone.glb" id="path_stone"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/nature/path_stoneCircle.glb" id="path_stoneCircle"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/nature/path_stoneCorner.glb" id="path_stoneCorner"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/nature/path_stoneEnd.glb" id="path_stoneEnd"]
+
+[sub_resource type="ShaderMaterial" id="Weathered"]
+shader = ExtResource("patina")
+
+[sub_resource type="BoxMesh" id="Flagstone"]
+material = SubResource("Weathered")
+size = Vector3(1.94, 0.22, 1.94)
+
+[node name="HollowMeadows" type="Node3D"]
+
+[node name="WatchersCourt" type="Node3D" parent="."]
+
+[node name="FourFaces1" parent="WatchersCourt" instance=ExtResource("FourFaces")]
+position = Vector3(11, 0, -53)
+
+[node name="Column2" parent="WatchersCourt" instance=ExtResource("Column")]
+position = Vector3(-7, 0, -71)
+rotation = Vector3(0, 2.855, 0)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="BrokenColumn3" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(-7, 0, -65)
+rotation = Vector3(0, 2.271, -0.18)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="BrokenColumn4" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(-7, 0, -47)
+rotation = Vector3(0, 1.224, 0)
+
+[node name="Column5" parent="WatchersCourt" instance=ExtResource("Column")]
+position = Vector3(17, 0, -71)
+rotation = Vector3(0, 1.551, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="BrokenColumn6" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(-7, 0, -41)
+rotation = Vector3(0, 2.054, -0.18)
+
+[node name="Column7" parent="WatchersCourt" instance=ExtResource("Column")]
+position = Vector3(23, 0, -71)
+rotation = Vector3(0, 1.054, 0)
+
+[node name="BigStones8" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(29, 0, -71)
+rotation = Vector3(0, 0.893, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+stone_type = 0
+
+[node name="BigStones9" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(-7, 0, -35)
+rotation = Vector3(0, 2.833, 0)
+stone_type = 1
+
+[node name="BigStones10" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(29, 0, -65)
+rotation = Vector3(0, 1.649, 0.11)
+scale = Vector3(1.45, 1.45, 1.45)
+stone_type = 2
+
+[node name="BrokenColumn11" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(-1, 0, -35)
+rotation = Vector3(0, 0.077, 0.11)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="BigStones12" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(29, 0, -59)
+rotation = Vector3(0, 0.991, -0.18)
+scale = Vector3(1.45, 1.45, 1.45)
+stone_type = 4
+
+[node name="Column13" parent="WatchersCourt" instance=ExtResource("Column")]
+position = Vector3(5, 0, -35)
+rotation = Vector3(0, 2.725, -0.18)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="BigStones14" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(29, 0, -47)
+rotation = Vector3(0, 0.916, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+stone_type = 6
+
+[node name="BigStones15" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(29, 0, -41)
+rotation = Vector3(0, 2.889, 0.11)
+scale = Vector3(1.7, 1.7, 1.7)
+stone_type = 7
+
+[node name="BrokenColumn16" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(23, 0, -35)
+rotation = Vector3(0, 0.677, 0)
+scale = Vector3(1.7, 1.7, 1.7)
+
+[node name="Column17" parent="WatchersCourt" instance=ExtResource("Column")]
+position = Vector3(29, 0, -35)
+rotation = Vector3(0, 0.055, -0.18)
+
+[node name="BigStones18" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(25, 0, -33)
+rotation = Vector3(0, 1.31, 0.11)
+scale = Vector3(1.7, 1.7, 1.7)
+stone_type = 2
+
+[node name="BrokenColumn19" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(3, 0, -61)
+rotation = Vector3(0, 1.825, 0.15)
+
+[node name="Ossuary20" parent="WatchersCourt" instance=ExtResource("Ossuary")]
+position = Vector3(5, 0, -59)
+rotation = Vector3(0, 0.662, 0)
+
+[node name="Stones21" parent="WatchersCourt" instance=ExtResource("Stones")]
+position = Vector3(1, 0, -61)
+
+[node name="BrokenColumn22" parent="WatchersCourt" instance=ExtResource("BrokenColumn")]
+position = Vector3(21, 0, -43)
+rotation = Vector3(0, 1.81, 0.15)
+
+[node name="Ossuary23" parent="WatchersCourt" instance=ExtResource("Ossuary")]
+position = Vector3(23, 0, -41)
+rotation = Vector3(0, 2.917, 0)
+
+[node name="Stones24" parent="WatchersCourt" instance=ExtResource("Stones")]
+position = Vector3(19, 0, -43)
+
+[node name="RuinedObjects25" parent="WatchersCourt" instance=ExtResource("RuinedObjects")]
+position = Vector3(-1, 0, -49)
+rotation = Vector3(0, 2.128, 0.15)
+
+[node name="Ossuary26" parent="WatchersCourt" instance=ExtResource("Ossuary")]
+position = Vector3(1, 0, -47)
+rotation = Vector3(0, 0.033, 0)
+
+[node name="Stones27" parent="WatchersCourt" instance=ExtResource("Stones")]
+position = Vector3(-3, 0, -49)
+
+[node name="BigStones28" parent="WatchersCourt" instance=ExtResource("BigStones")]
+position = Vector3(19, 0, -63)
+rotation = Vector3(0, 1.428, 0.15)
+stone_type = 4
+
+[node name="Ossuary29" parent="WatchersCourt" instance=ExtResource("Ossuary")]
+position = Vector3(21, 0, -61)
+rotation = Vector3(0, 2.176, 0)
+
+[node name="Stones30" parent="WatchersCourt" instance=ExtResource("Stones")]
+position = Vector3(17, 0, -63)
+
+[node name="MarbleRuin31" parent="WatchersCourt" instance=ExtResource("MarbleRuin")]
+position = Vector3(-9, 0, -73)
+rotation = Vector3(0, -5.04, 0)
+
+[node name="MarbleRuin32" parent="WatchersCourt" instance=ExtResource("MarbleRuin")]
+position = Vector3(31, 0, -31)
+rotation = Vector3(0, -0.12, 0)
+
+[node name="MarbleRuin33" parent="WatchersCourt" instance=ExtResource("MarbleRuin")]
+position = Vector3(-11, 0, -35)
+rotation = Vector3(0, -2.88, 0)
+
+[node name="MarbleRuin34" parent="WatchersCourt" instance=ExtResource("MarbleRuin")]
+position = Vector3(31, 0, -77)
+rotation = Vector3(0, -2.88, 0)
+
+[node name="DrownedColonnade" type="Node3D" parent="."]
+
+[node name="Column35" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(77, 0, -87)
+rotation = Vector3(0, 0, -0.08)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="BrokenColumn36" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(77, 0, -21)
+scale = Vector3(1.75, 1.75, 1.75)
+
+[node name="Column37" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(85, 0, -87)
+rotation = Vector3(0, 0, -0.08)
+scale = Vector3(2, 2, 2)
+
+[node name="Column38" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(93, 0, -87)
+rotation = Vector3(0, 0, 0.14)
+scale = Vector3(2, 2, 2)
+
+[node name="BrokenColumn39" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(101, 0, -87)
+rotation = Vector3(0, 0, 0.14)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Column40" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(101, 0, -21)
+rotation = Vector3(0, 0, -0.08)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="BrokenColumn41" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(109, 0, -87)
+scale = Vector3(1.75, 1.75, 1.75)
+
+[node name="Column42" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(109, 0, -21)
+rotation = Vector3(0, 0, -0.08)
+scale = Vector3(2, 2, 2)
+
+[node name="Column43" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(117, 0, -87)
+scale = Vector3(2, 2, 2)
+
+[node name="BrokenColumn44" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(117, 0, -21)
+rotation = Vector3(0, 0, 0.14)
+scale = Vector3(2, 2, 2)
+
+[node name="Column45" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(125, 0, -87)
+rotation = Vector3(0, 0, -0.08)
+scale = Vector3(1.45, 1.45, 1.45)
+
+[node name="Column46" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(125, 0, -21)
+rotation = Vector3(0, 0, 0.14)
+scale = Vector3(1.75, 1.75, 1.75)
+
+[node name="Column47" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(73, 0, -83)
+rotation = Vector3(0, 0, 0.025)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Column48" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(131, 0, -83)
+rotation = Vector3(0, 0, 0.025)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn49" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(73, 0, -75)
+rotation = Vector3(0, 0, -0.12)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn50" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(131, 0, -75)
+rotation = Vector3(0, 0, -0.12)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn51" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(73, 0, -67)
+rotation = Vector3(0, 0, 0.17)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn52" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(131, 0, -67)
+rotation = Vector3(0, 0, 0.17)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn53" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(73, 0, -43)
+rotation = Vector3(0, 0, 0.025)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn54" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(131, 0, -43)
+rotation = Vector3(0, 0, 0.025)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Column55" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(73, 0, -35)
+rotation = Vector3(0, 0, 0.17)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="Column56" parent="DrownedColonnade" instance=ExtResource("Column")]
+position = Vector3(131, 0, -35)
+rotation = Vector3(0, 0, 0.17)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn57" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(73, 0, -27)
+rotation = Vector3(0, 0, -0.12)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="BrokenColumn58" parent="DrownedColonnade" instance=ExtResource("BrokenColumn")]
+position = Vector3(131, 0, -27)
+rotation = Vector3(0, 0, 0.17)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="FallenSpire59" parent="DrownedColonnade" instance=ExtResource("FallenSpire")]
+position = Vector3(89, 0, -23)
+rotation = Vector3(0, 1.571, 0)
+
+[node name="MarbleRuin60" parent="DrownedColonnade" instance=ExtResource("MarbleRuin")]
+position = Vector3(65, 0, -77)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="MarbleRuin61" parent="DrownedColonnade" instance=ExtResource("MarbleRuin")]
+position = Vector3(69, 0, -27)
+rotation = Vector3(0, 0.38, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="RuinedObjects62" parent="DrownedColonnade" instance=ExtResource("RuinedObjects")]
+position = Vector3(79, 0, -19)
+rotation = Vector3(0, 1.535, 0.15)
+
+[node name="Ossuary63" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(81, 0, -17)
+rotation = Vector3(0, 0.665, 0)
+
+[node name="Stones64" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(77, 0, -19)
+
+[node name="BigStones65" parent="DrownedColonnade" instance=ExtResource("BigStones")]
+position = Vector3(99, 0, -19)
+rotation = Vector3(0, 2.764, 0.15)
+stone_type = 1
+
+[node name="Ossuary66" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(101, 0, -17)
+rotation = Vector3(0, 2.436, 0)
+
+[node name="Stones67" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(97, 0, -19)
+
+[node name="RuinedObjects68" parent="DrownedColonnade" instance=ExtResource("RuinedObjects")]
+position = Vector3(119, 0, -17)
+rotation = Vector3(0, 1.804, 0.15)
+
+[node name="Ossuary69" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(121, 0, -15)
+rotation = Vector3(0, 0.108, 0)
+
+[node name="Stones70" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(117, 0, -17)
+
+[node name="BigStones71" parent="DrownedColonnade" instance=ExtResource("BigStones")]
+position = Vector3(69, 0, -65)
+rotation = Vector3(0, 3.548, 0.15)
+stone_type = 7
+
+[node name="Ossuary72" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(71, 0, -63)
+rotation = Vector3(0, 1.537, 0)
+
+[node name="Stones73" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(67, 0, -65)
+
+[node name="BigStones74" parent="DrownedColonnade" instance=ExtResource("BigStones")]
+position = Vector3(71, 0, -43)
+rotation = Vector3(0, 0.807, 0.15)
+stone_type = 2
+
+[node name="Ossuary75" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(73, 0, -41)
+rotation = Vector3(0, 1.18, 0)
+
+[node name="Stones76" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(69, 0, -43)
+
+[node name="BigStones77" parent="DrownedColonnade" instance=ExtResource("BigStones")]
+position = Vector3(101, 0, -91)
+rotation = Vector3(0, 1.179, 0.15)
+stone_type = 5
+
+[node name="Ossuary78" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(103, 0, -89)
+rotation = Vector3(0, 0.463, 0)
+
+[node name="Stones79" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(99, 0, -91)
+
+[node name="RuinedObjects80" parent="DrownedColonnade" instance=ExtResource("RuinedObjects")]
+position = Vector3(83, 0, -91)
+rotation = Vector3(0, 2.427, 0.15)
+
+[node name="Ossuary81" parent="DrownedColonnade" instance=ExtResource("Ossuary")]
+position = Vector3(85, 0, -89)
+rotation = Vector3(0, 2.108, 0)
+
+[node name="Stones82" parent="DrownedColonnade" instance=ExtResource("Stones")]
+position = Vector3(81, 0, -91)
+
+[node name="OldFields" type="Node3D" parent="."]
+
+[node name="BrokenColumn83" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(1, 0, 29)
+rotation = Vector3(0, 3.836, 0.15)
+
+[node name="Ossuary84" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(3, 0, 31)
+rotation = Vector3(0, 1.549, 0)
+
+[node name="Stones85" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(-1, 0, 29)
+
+[node name="BigStones86" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(19, 0, 11)
+rotation = Vector3(0, 1.958, 0.15)
+stone_type = 6
+
+[node name="Ossuary87" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(21, 0, 13)
+rotation = Vector3(0, 2.242, 0)
+
+[node name="Stones88" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(17, 0, 11)
+
+[node name="BigStones89" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(31, 0, -7)
+rotation = Vector3(0, 1.648, 0.15)
+stone_type = 1
+
+[node name="Ossuary90" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(33, 0, -5)
+rotation = Vector3(0, 1.88, 0)
+
+[node name="Stones91" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(29, 0, -7)
+
+[node name="RuinedObjects92" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(53, 0, 27)
+rotation = Vector3(0, 1.403, 0.15)
+
+[node name="Ossuary93" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(55, 0, 29)
+rotation = Vector3(0, 2.221, 0)
+
+[node name="Stones94" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(51, 0, 27)
+
+[node name="RuinedObjects95" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(69, 0, 25)
+rotation = Vector3(0, 0.554, 0.15)
+
+[node name="Ossuary96" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(71, 0, 27)
+rotation = Vector3(0, 0.583, 0)
+
+[node name="Stones97" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(67, 0, 25)
+
+[node name="BigStones98" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(59, 0, 7)
+rotation = Vector3(0, 1.958, 0.15)
+stone_type = 2
+
+[node name="Ossuary99" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(61, 0, 9)
+rotation = Vector3(0, 1.627, 0)
+
+[node name="Stones100" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(57, 0, 7)
+
+[node name="BrokenColumn101" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(75, 0, -5)
+rotation = Vector3(0, 2.735, 0.15)
+
+[node name="Ossuary102" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(77, 0, -3)
+rotation = Vector3(0, 0.426, 0)
+
+[node name="Stones103" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(73, 0, -5)
+
+[node name="RuinedObjects104" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(49, 0, -27)
+rotation = Vector3(0, 2.714, 0.15)
+
+[node name="Ossuary105" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(51, 0, -25)
+rotation = Vector3(0, 1.924, 0)
+
+[node name="Stones106" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(47, 0, -27)
+
+[node name="BigStones107" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(59, 0, -37)
+rotation = Vector3(0, 2.553, 0.15)
+stone_type = 3
+
+[node name="Ossuary108" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(61, 0, -35)
+rotation = Vector3(0, 1.179, 0)
+
+[node name="Stones109" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(57, 0, -37)
+
+[node name="RuinedObjects110" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(43, 0, -47)
+rotation = Vector3(0, 1.824, 0.15)
+
+[node name="Ossuary111" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(45, 0, -45)
+rotation = Vector3(0, 2.217, 0)
+
+[node name="Stones112" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(41, 0, -47)
+
+[node name="BrokenColumn113" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(39, 0, -59)
+rotation = Vector3(0, 1.203, 0.15)
+
+[node name="Ossuary114" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(41, 0, -57)
+rotation = Vector3(0, 1.87, 0)
+
+[node name="Stones115" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(37, 0, -59)
+
+[node name="BrokenColumn116" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(47, 0, -77)
+rotation = Vector3(0, 0.258, 0.15)
+
+[node name="Ossuary117" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(49, 0, -75)
+rotation = Vector3(0, 0.165, 0)
+
+[node name="Stones118" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(45, 0, -77)
+
+[node name="BigStones119" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(61, 0, -91)
+rotation = Vector3(0, 0.263, 0.15)
+stone_type = 7
+
+[node name="Ossuary120" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(63, 0, -89)
+rotation = Vector3(0, 0.922, 0)
+
+[node name="Stones121" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(59, 0, -91)
+
+[node name="BigStones122" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(9, 0, -89)
+rotation = Vector3(0, 2.109, 0.15)
+stone_type = 2
+
+[node name="Ossuary123" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(11, 0, -87)
+rotation = Vector3(0, 1.943, 0)
+
+[node name="Stones124" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(7, 0, -89)
+
+[node name="BigStones125" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(-15, 0, -63)
+rotation = Vector3(0, 3.792, 0.15)
+stone_type = 5
+
+[node name="Ossuary126" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(-13, 0, -61)
+rotation = Vector3(0, 0.572, 0)
+
+[node name="Stones127" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(-17, 0, -63)
+
+[node name="BrokenColumn128" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(-9, 0, -21)
+rotation = Vector3(0, 2.673, 0.15)
+
+[node name="Ossuary129" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(-7, 0, -19)
+rotation = Vector3(0, 2.685, 0)
+
+[node name="Stones130" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(-11, 0, -21)
+
+[node name="RuinedObjects131" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(27, 0, -21)
+rotation = Vector3(0, 0.717, 0.15)
+
+[node name="Ossuary132" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(29, 0, -19)
+rotation = Vector3(0, 1.394, 0)
+
+[node name="Stones133" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(25, 0, -21)
+
+[node name="BigStones134" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(17, 0, -3)
+rotation = Vector3(0, 1.749, 0.15)
+stone_type = 6
+
+[node name="Ossuary135" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(19, 0, -1)
+rotation = Vector3(0, 1.044, 0)
+
+[node name="Stones136" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(15, 0, -3)
+
+[node name="RuinedObjects137" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(93, 0, 21)
+rotation = Vector3(0, 0.774, 0.15)
+
+[node name="Ossuary138" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(95, 0, 23)
+rotation = Vector3(0, 0.395, 0)
+
+[node name="Stones139" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(91, 0, 21)
+
+[node name="BrokenColumn140" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(113, 0, 19)
+rotation = Vector3(0, 3.208, 0.15)
+
+[node name="Ossuary141" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(115, 0, 21)
+rotation = Vector3(0, 2.888, 0)
+
+[node name="Stones142" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(111, 0, 19)
+
+[node name="RuinedObjects143" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(77, 0, -15)
+rotation = Vector3(0, 0.804, 0.15)
+
+[node name="Ossuary144" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(79, 0, -13)
+rotation = Vector3(0, 1.698, 0)
+
+[node name="Stones145" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(75, 0, -15)
+
+[node name="RuinedObjects146" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(49, 0, -13)
+rotation = Vector3(0, 1.54, 0.15)
+
+[node name="Ossuary147" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(51, 0, -11)
+rotation = Vector3(0, 1.207, 0)
+
+[node name="Stones148" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(51, 0, -15)
+
+[node name="BrokenColumn149" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(17, 0, 139)
+rotation = Vector3(0, 3.986, 0.15)
+
+[node name="Ossuary150" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(19, 0, 141)
+rotation = Vector3(0, 2.968, 0)
+
+[node name="Stones151" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(15, 0, 139)
+
+[node name="BigStones152" parent="OldFields" instance=ExtResource("BigStones")]
+position = Vector3(39, 0, 121)
+rotation = Vector3(0, 1.156, 0.15)
+stone_type = 0
+
+[node name="Ossuary153" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(41, 0, 123)
+rotation = Vector3(0, 2.912, 0)
+
+[node name="Stones154" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(37, 0, 121)
+
+[node name="RuinedObjects155" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(49, 0, 129)
+rotation = Vector3(0, 2.874, 0.15)
+
+[node name="Ossuary156" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(51, 0, 131)
+rotation = Vector3(0, 0.606, 0)
+
+[node name="Stones157" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(47, 0, 129)
+
+[node name="BrokenColumn158" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(65, 0, 135)
+rotation = Vector3(0, 0.539, 0.15)
+
+[node name="Ossuary159" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(67, 0, 137)
+rotation = Vector3(0, 2.039, 0)
+
+[node name="Stones160" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(63, 0, 135)
+
+[node name="RuinedObjects161" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(79, 0, 145)
+rotation = Vector3(0, 1.733, 0.15)
+
+[node name="Ossuary162" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(81, 0, 147)
+rotation = Vector3(0, 2.823, 0)
+
+[node name="Stones163" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(77, 0, 145)
+
+[node name="BrokenColumn164" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(89, 0, 115)
+rotation = Vector3(0, 2.582, 0.15)
+
+[node name="Ossuary165" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(91, 0, 117)
+rotation = Vector3(0, 1.397, 0)
+
+[node name="Stones166" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(87, 0, 115)
+
+[node name="BrokenColumn167" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(27, 0, 103)
+rotation = Vector3(0, 0.344, 0.15)
+
+[node name="Ossuary168" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(29, 0, 105)
+rotation = Vector3(0, 2.859, 0)
+
+[node name="Stones169" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(25, 0, 103)
+
+[node name="BrokenColumn170" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(51, 0, 109)
+rotation = Vector3(0, 1.286, 0.15)
+
+[node name="Ossuary171" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(53, 0, 111)
+rotation = Vector3(0, 2.025, 0)
+
+[node name="Stones172" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(49, 0, 109)
+
+[node name="RuinedObjects173" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(71, 0, 111)
+rotation = Vector3(0, 0.883, 0.15)
+
+[node name="Ossuary174" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(73, 0, 113)
+rotation = Vector3(0, 0.893, 0)
+
+[node name="Stones175" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(69, 0, 111)
+
+[node name="BrokenColumn176" parent="OldFields" instance=ExtResource("BrokenColumn")]
+position = Vector3(79, 0, 103)
+rotation = Vector3(0, 3.217, 0.15)
+
+[node name="Ossuary177" parent="OldFields" instance=ExtResource("Ossuary")]
+position = Vector3(81, 0, 105)
+rotation = Vector3(0, 0.452, 0)
+
+[node name="Stones178" parent="OldFields" instance=ExtResource("Stones")]
+position = Vector3(77, 0, 103)
+
+[node name="MarbleRuin179" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(49, 0, 11)
+rotation = Vector3(0, 0.257, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="MarbleRuin180" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(71, 0, 35)
+rotation = Vector3(0, 1.78, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="MarbleRuin181" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(9, 0, -11)
+rotation = Vector3(0, 0.689, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="MarbleRuin182" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(85, 0, -3)
+rotation = Vector3(0, 2.239, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="MarbleRuin183" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(49, 0, -65)
+rotation = Vector3(0, 0.375, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="MarbleRuin184" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(67, 0, 117)
+rotation = Vector3(0, 2.665, 0)
+
+[node name="MarbleRuin185" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(41, 0, 149)
+rotation = Vector3(0, 0.853, 0)
+
+[node name="MarbleRuin186" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(29, 0, 111)
+rotation = Vector3(0, 1.111, 0)
+
+[node name="MarbleRuin187" parent="OldFields" instance=ExtResource("MarbleRuin")]
+position = Vector3(85, 0, 135)
+rotation = Vector3(0, 1.872, 0)
+scale = Vector3(0.7, 0.7, 0.7)
+
+[node name="RuinedObjects188" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(57, 0, 29)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects189" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(69, 0, 5)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects190" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(49, 0, -41)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects191" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(61, 0, -57)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects192" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(49, 0, 111)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects193" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(63, 0, 127)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects194" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(45, 0, 139)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="RuinedObjects195" parent="OldFields" instance=ExtResource("RuinedObjects")]
+position = Vector3(71, 0, 103)
+rotation = Vector3(0, 0.5, 0)
+scale = Vector3(2.2, 2.2, 2.2)
+ruin_type = 3
+
+[node name="HedgeGraves" type="Node3D" parent="."]
+
+[node name="Stones196" parent="HedgeGraves" instance=ExtResource("Stones")]
+position = Vector3(59, 0, 89)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Stones197" parent="HedgeGraves" instance=ExtResource("haunt")]
+position = Vector3(71, 0, 85)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Stones198" parent="HedgeGraves" instance=ExtResource("Stones")]
+position = Vector3(55, 0, 75)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Stones199" parent="HedgeGraves" instance=ExtResource("Stones")]
+position = Vector3(71, 0, 71)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Ossuary200" parent="HedgeGraves" instance=ExtResource("haunt")]
+position = Vector3(61, 0, 91)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Ossuary201" parent="HedgeGraves" instance=ExtResource("haunt")]
+position = Vector3(57, 0, 67)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Stones202" parent="HedgeGraves" instance=ExtResource("haunt")]
+position = Vector3(67, 0, 95)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="Stones203" parent="HedgeGraves" instance=ExtResource("haunt")]
+position = Vector3(67, 0, 73)
+rotation = Vector3(0, 1.4, 0)
+
+[node name="BuriedHead204" parent="HedgeGraves" instance=ExtResource("BuriedHead")]
+position = Vector3(59, 0, 103)
+rotation = Vector3(0, 3.67, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="BuriedHead205" parent="HedgeGraves" instance=ExtResource("BuriedHead")]
+position = Vector3(71, 0, 101)
+rotation = Vector3(0, 2.84, 0)
+
+[node name="BrokenColumn206" parent="HedgeGraves" instance=ExtResource("BrokenColumn")]
+position = Vector3(67, 0, 101)
+rotation = Vector3(0, 0, -0.24)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Ossuary207" parent="HedgeGraves" instance=ExtResource("Ossuary")]
+position = Vector3(61, 0, 105)
+
+[node name="BigStones208" parent="HedgeGraves" instance=ExtResource("BigStones")]
+position = Vector3(57, 0, 101)
+stone_type = 0
+
+[node name="Stones209" parent="HedgeGraves" instance=ExtResource("Stones")]
+position = Vector3(67, 0, 103)
+
+[node name="Paving" type="Node3D" parent="."]
+script = ExtResource("finish")
+finish = SubResource("Weathered")
+
+[node name="path_stone214" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-5.082, 0.176, -57.087)
+rotation = Vector3(0, 0.049, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stoneCircle223" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(-5.05, 0.155, -37.016)
+rotation = Vector3(0, -0.023, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone224" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-3.115, 0.182, -69.008)
+rotation = Vector3(0, 1.512, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stoneCircle225" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(-2.902, 0.166, -64.886)
+rotation = Vector3(0, 0.006, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stoneCircle232" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(-2.902, 0.158, -44.969)
+rotation = Vector3(0, 0.007, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stoneCircle235" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(-1.002, 0.158, -65.069)
+rotation = Vector3(0, 0.002, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone238" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-1.095, 0.157, -58.882)
+rotation = Vector3(0, -0.055, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone242" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-0.966, 0.172, -49.055)
+rotation = Vector3(0, -0.036, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone244" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-1.116, 0.172, -45.012)
+rotation = Vector3(0, 0.046, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone245" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(-0.902, 0.182, -42.973)
+rotation = Vector3(0, -0.027, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stoneCircle246" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(-0.902, 0.159, -39.046)
+rotation = Vector3(0, 1.523, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="path_stoneCircle251" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(1.035, 0.181, -62.882)
+rotation = Vector3(0, -0.035, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone252" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(1.006, 0.169, -58.928)
+rotation = Vector3(0, -0.013, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone253" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(1.112, 0.172, -55.095)
+rotation = Vector3(0, -0.049, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone255" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(0.977, 0.171, -51.096)
+rotation = Vector3(0, 0.047, 0)
+scale = Vector3(2.07, 2.07, 2.07)
+
+[node name="path_stone257" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(0.914, 0.173, -47.089)
+rotation = Vector3(0, 0.006, 0)
+scale = Vector3(2.13, 2.13, 2.13)
+
+[node name="path_stone258" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(1.06, 0.147, -44.904)
+rotation = Vector3(0, -0.019, 0)
+scale = Vector3(1.92, 1.92, 1.92)
+
+[node name="path_stone260" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(1.016, 0.151, -41.025)
+rotation = Vector3(0, 1.515, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stoneCircle261" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(0.988, 0.159, -38.931)
+rotation = Vector3(0, 1.538, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stone262" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(0.915, 0.148, -36.954)
+rotation = Vector3(0, 1.614, 0)
+scale = Vector3(2.01, 2.01, 2.01)
+
+[node name="path_stoneCircle263" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(3.104, 0.180, -67.004)
+rotation = Vector3(0, 1.574, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone264" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(3.058, 0.149, -65.087)
+rotation = Vector3(0, 1.537, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stone265" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(3.043, 0.155, -62.995)
+rotation = Vector3(0, 1.591, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone267" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(2.929, 0.161, -58.948)
+rotation = Vector3(0, -0.009, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone278" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(5.0, 0.171, -63.066)
+rotation = Vector3(0, 1.602, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone279" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(4.929, 0.184, -61.102)
+rotation = Vector3(0, 1.629, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stoneCircle280" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(5.008, 0.164, -58.952)
+rotation = Vector3(0, -0.007, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone281" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(4.969, 0.161, -57.067)
+rotation = Vector3(0, 0.015, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone282" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(5.037, 0.182, -55.099)
+rotation = Vector3(0, -0.043, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone285" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(4.881, 0.184, -48.906)
+rotation = Vector3(0, -0.046, 0)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="path_stone292" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(7.102, 0.175, -63.022)
+rotation = Vector3(0, 1.565, 0)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="path_stone294" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(7.07, 0.167, -58.948)
+rotation = Vector3(0, 1.538, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stone296" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(6.926, 0.179, -44.921)
+rotation = Vector3(0, 1.615, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stoneCircle298" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(6.942, 0.177, -39.072)
+rotation = Vector3(0, 1.533, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone300" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(8.99, 0.146, -63.069)
+rotation = Vector3(0, 1.59, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="path_stone302" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(8.913, 0.172, -47.042)
+rotation = Vector3(0, 1.594, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone303" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(8.977, 0.174, -40.907)
+rotation = Vector3(0, 1.594, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stoneCircle307" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(11.096, 0.163, -67.066)
+rotation = Vector3(0, 1.552, 0)
+scale = Vector3(2.01, 2.01, 2.01)
+
+[node name="path_stone309" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.088, 0.176, -63.026)
+rotation = Vector3(0, 1.622, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone310" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.018, 0.151, -60.97)
+rotation = Vector3(0, 1.542, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone312" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.962, 0.180, -47.024)
+rotation = Vector3(0, 1.582, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone313" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.955, 0.148, -44.989)
+rotation = Vector3(0, 1.595, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone314" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.07, 0.181, -43.065)
+rotation = Vector3(0, 1.634, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone317" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.907, 0.154, -37.018)
+rotation = Vector3(0, 1.594, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="path_stone321" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(12.94, 0.185, -63.048)
+rotation = Vector3(0, 1.586, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone322" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(13.008, 0.149, -60.899)
+rotation = Vector3(0, 1.532, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone324" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(13.024, 0.180, -47.076)
+rotation = Vector3(0, 1.604, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone325" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(13.083, 0.154, -42.965)
+rotation = Vector3(0, 1.508, 0)
+scale = Vector3(1.82, 1.82, 1.82)
+
+[node name="path_stone326" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(12.913, 0.175, -41.079)
+rotation = Vector3(0, 1.561, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stoneCircle327" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(12.906, 0.172, -38.968)
+rotation = Vector3(0, 1.57, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stone329" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(15.026, 0.157, -68.977)
+rotation = Vector3(0, 1.567, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stoneCircle330" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(14.928, 0.175, -66.966)
+rotation = Vector3(0, 1.532, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone335" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(15.041, 0.179, -44.903)
+rotation = Vector3(0, 1.615, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone339" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(17.055, 0.163, -68.925)
+rotation = Vector3(0, 1.632, 0)
+scale = Vector3(2.11, 2.11, 2.11)
+
+[node name="path_stone341" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(16.893, 0.150, -63.068)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stoneCircle342" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(17.05, 0.147, -58.908)
+rotation = Vector3(0, -0.004, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stone343" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(16.904, 0.162, -56.901)
+rotation = Vector3(0, -0.01, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone344" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(17.099, 0.177, -54.953)
+rotation = Vector3(0, -0.001, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone347" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(16.962, 0.159, -48.984)
+rotation = Vector3(0, -0.005, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone350" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(16.883, 0.162, -42.989)
+rotation = Vector3(0, 1.618, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stoneCircle353" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(19.118, 0.155, -67.099)
+rotation = Vector3(0, 1.557, 0)
+scale = Vector3(1.83, 1.83, 1.83)
+
+[node name="path_stone359" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(18.934, 0.156, -53.015)
+rotation = Vector3(0, -0.022, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stone372" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(21.043, 0.176, -58.889)
+rotation = Vector3(0, 0.043, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stone373" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(20.927, 0.182, -57.029)
+rotation = Vector3(0, 0.056, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone376" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(20.896, 0.167, -48.996)
+rotation = Vector3(0, -0.008, 0)
+scale = Vector3(1.93, 1.93, 1.93)
+
+[node name="path_stone377" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(21.068, 0.166, -47.048)
+rotation = Vector3(0, 0.007, 0)
+scale = Vector3(2.07, 2.07, 2.07)
+
+[node name="path_stone378" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(21.119, 0.164, -45.053)
+rotation = Vector3(0, -0.031, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stoneCircle379" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(20.895, 0.182, -43.039)
+rotation = Vector3(0, 0.015, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="path_stoneCircle384" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(22.95, 0.164, -64.929)
+rotation = Vector3(0, 0.034, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone386" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(22.938, 0.150, -60.942)
+rotation = Vector3(0, -0.037, 0)
+scale = Vector3(1.93, 1.93, 1.93)
+
+[node name="path_stone391" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(22.893, 0.169, -49.043)
+rotation = Vector3(0, -0.055, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone393" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(23.079, 0.173, -44.978)
+rotation = Vector3(0, 0.033, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stone394" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(22.962, 0.162, -43.114)
+rotation = Vector3(0, 0.058, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone397" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(25.094, 0.155, -68.949)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stoneCircle398" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(25.006, 0.148, -66.886)
+rotation = Vector3(0, 0.008, 0)
+scale = Vector3(2.15, 2.15, 2.15)
+
+[node name="path_stoneCircle405" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(24.955, 0.184, -43.063)
+rotation = Vector3(0, -0.001, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stoneCircle406" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(25.057, 0.161, -38.909)
+rotation = Vector3(0, -0.006, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone410" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(26.963, 0.148, -65.024)
+rotation = Vector3(0, 0.011, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone413" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(27.098, 0.170, -58.933)
+rotation = Vector3(0, 0.009, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone414" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(26.953, 0.175, -57.0)
+rotation = Vector3(0, -0.052, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone415" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(26.998, 0.175, -54.964)
+rotation = Vector3(0, 0.056, 0)
+scale = Vector3(2.13, 2.13, 2.13)
+
+[node name="path_stone416" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(26.935, 0.150, -53.067)
+rotation = Vector3(0, 0.039, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone423" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(29.024, 0.030, -52.954)
+rotation = Vector3(0, 0.049, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone424" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(31.053, 0.059, -53.045)
+rotation = Vector3(0, 0.034, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone425" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(33.098, 0.059, -53.008)
+rotation = Vector3(0, 0.042, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone426" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(34.959, 0.047, -52.97)
+rotation = Vector3(0, -0.059, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stoneCircle427" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(37.053, 0.030, -52.996)
+rotation = Vector3(0, -0.058, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone428" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(39.059, 0.057, -52.907)
+rotation = Vector3(0, -0.008, 0)
+scale = Vector3(1.92, 1.92, 1.92)
+
+[node name="path_stone429" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(40.966, 0.059, -52.93)
+rotation = Vector3(0, -0.049, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone430" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(42.909, 0.044, -52.89)
+rotation = Vector3(0, -0.051, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone431" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(44.901, 0.039, -53.03)
+rotation = Vector3(0, -0.038, 0)
+scale = Vector3(2.07, 2.07, 2.07)
+
+[node name="path_stone432" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(46.955, 0.035, -52.947)
+rotation = Vector3(0, 0.052, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stoneCircle433" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(48.922, 0.056, -53.092)
+rotation = Vector3(0, -0.061, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stone434" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(50.924, 0.031, -52.989)
+rotation = Vector3(0, 0.011, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone435" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(53.053, 0.039, -52.94)
+rotation = Vector3(0, 0.055, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone436" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(54.92, 0.044, -52.892)
+rotation = Vector3(0, -0.032, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone437" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(56.979, 0.035, -53.059)
+rotation = Vector3(0, -0.009, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone438" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(58.97, 0.061, -53.109)
+rotation = Vector3(0, 0.058, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stoneCircle439" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(61.097, 0.036, -53.109)
+rotation = Vector3(0, -0.008, 0)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="path_stone440" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.882, 0.058, -52.999)
+rotation = Vector3(0, -0.045, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone441" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(64.98, 0.036, -52.932)
+rotation = Vector3(0, 0.044, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone442" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(66.955, 0.039, -52.929)
+rotation = Vector3(0, 0.007, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone443" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(68.986, 0.062, -53.057)
+rotation = Vector3(0, 0.029, 0)
+scale = Vector3(2.13, 2.13, 2.13)
+
+[node name="path_stone444" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(70.888, 0.056, -52.913)
+rotation = Vector3(0, 0.028, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone445" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.975, 0.051, -51.058)
+rotation = Vector3(0, 1.567, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stoneCircle446" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(63.019, 0.044, -46.952)
+rotation = Vector3(0, 1.564, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone447" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.897, 0.041, -45.06)
+rotation = Vector3(0, 1.636, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone448" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.068, 0.038, -42.897)
+rotation = Vector3(0, 1.51, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stone449" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.107, 0.058, -40.983)
+rotation = Vector3(0, 1.62, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stone450" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.886, 0.043, -35.022)
+rotation = Vector3(0, 1.617, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone451" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.105, 0.043, -33.022)
+rotation = Vector3(0, 1.623, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stoneCircle452" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.959, 0.046, -30.896)
+rotation = Vector3(0, 1.585, 0)
+scale = Vector3(2.02, 2.02, 2.02)
+
+[node name="path_stone453" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.904, 0.030, -29.069)
+rotation = Vector3(0, 1.593, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone454" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.018, 0.064, -24.943)
+rotation = Vector3(0, 1.586, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone455" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.938, 0.026, -23.08)
+rotation = Vector3(0, 1.525, 0)
+scale = Vector3(1.93, 1.93, 1.93)
+
+[node name="path_stone456" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.885, 0.038, -21.012)
+rotation = Vector3(0, 1.575, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stone457" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.074, 0.025, -18.898)
+rotation = Vector3(0, 1.547, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone458" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.984, 0.062, -17.095)
+rotation = Vector3(0, 1.599, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stoneCircle459" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.96, 0.036, -14.898)
+rotation = Vector3(0, 1.511, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone460" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.981, 0.062, -13.115)
+rotation = Vector3(0, 1.614, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone461" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.032, 0.043, -11.086)
+rotation = Vector3(0, 1.62, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone462" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.105, 0.044, -8.928)
+rotation = Vector3(0, 1.555, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone463" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.064, 0.028, -7.063)
+rotation = Vector3(0, 1.539, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone464" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.081, 0.041, -5.111)
+rotation = Vector3(0, 1.614, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stone465" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.968, 0.054, -2.972)
+rotation = Vector3(0, 1.542, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone466" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.001, 0.029, -0.881)
+rotation = Vector3(0, 1.523, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stoneCircle467" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.957, 0.032, 0.937)
+rotation = Vector3(0, 1.583, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone468" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.963, 0.034, 2.941)
+rotation = Vector3(0, 1.56, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone469" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.951, 0.062, 5.113)
+rotation = Vector3(0, 1.558, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone470" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.938, 0.038, 6.985)
+rotation = Vector3(0, 1.605, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="path_stone471" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.913, 0.045, 11.073)
+rotation = Vector3(0, 1.543, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone472" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.096, 0.035, 13.115)
+rotation = Vector3(0, 1.546, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone473" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.092, 0.063, 14.978)
+rotation = Vector3(0, 1.631, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stoneCircle474" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.891, 0.043, 17.103)
+rotation = Vector3(0, 1.581, 0)
+scale = Vector3(2.07, 2.07, 2.07)
+
+[node name="path_stone475" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.101, 0.064, 19.113)
+rotation = Vector3(0, 1.577, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone476" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.026, 0.053, 20.943)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone477" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.108, 0.057, 22.994)
+rotation = Vector3(0, 1.592, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone478" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.896, 0.063, 25.081)
+rotation = Vector3(0, 1.63, 0)
+scale = Vector3(1.83, 1.83, 1.83)
+
+[node name="path_stone479" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.035, 0.049, 27.069)
+rotation = Vector3(0, 1.564, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone480" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.086, 0.057, 29.053)
+rotation = Vector3(0, 1.58, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone481" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.885, 0.028, 30.946)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stoneCircle482" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.902, 0.057, 33.026)
+rotation = Vector3(0, 1.537, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone483" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.924, 0.052, 34.982)
+rotation = Vector3(0, 1.539, 0)
+scale = Vector3(1.93, 1.93, 1.93)
+
+[node name="path_stone484" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.015, 0.058, 37.112)
+rotation = Vector3(0, 1.518, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone485" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.019, 0.034, 38.886)
+rotation = Vector3(0, 1.57, 0)
+scale = Vector3(1.92, 1.92, 1.92)
+
+[node name="path_stone486" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.938, 0.056, 41.018)
+rotation = Vector3(0, 1.595, 0)
+scale = Vector3(1.92, 1.92, 1.92)
+
+[node name="path_stone487" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.055, 0.032, 44.929)
+rotation = Vector3(0, 1.546, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone488" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.902, 0.035, 47.002)
+rotation = Vector3(0, 1.51, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stoneCircle489" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(63.109, 0.062, 49.047)
+rotation = Vector3(0, 1.602, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone490" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.973, 0.042, 51.053)
+rotation = Vector3(0, 1.548, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone491" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.063, 0.038, -89.07)
+rotation = Vector3(0, 1.508, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone492" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.057, 0.060, -86.894)
+rotation = Vector3(0, 1.63, 0)
+scale = Vector3(2.01, 2.01, 2.01)
+
+[node name="path_stone493" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.896, 0.048, -85.01)
+rotation = Vector3(0, 1.544, 0)
+scale = Vector3(1.82, 1.82, 1.82)
+
+[node name="path_stone494" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.917, 0.061, -83.006)
+rotation = Vector3(0, 1.541, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stone495" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.005, 0.053, -80.883)
+rotation = Vector3(0, 1.612, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone496" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.036, 0.062, -79.047)
+rotation = Vector3(0, 1.618, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone497" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.086, 0.052, -76.894)
+rotation = Vector3(0, 1.542, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone498" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.05, 0.038, -74.984)
+rotation = Vector3(0, 1.625, 0)
+scale = Vector3(1.84, 1.84, 1.84)
+
+[node name="path_stone499" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.98, 0.031, -73.031)
+rotation = Vector3(0, 1.583, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone500" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.959, 0.056, -71.117)
+rotation = Vector3(0, 1.531, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stone501" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.971, 0.047, -69.007)
+rotation = Vector3(0, 1.611, 0)
+scale = Vector3(1.83, 1.83, 1.83)
+
+[node name="path_stone502" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.957, 0.038, -67.05)
+rotation = Vector3(0, 1.54, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone503" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.074, 0.031, -65.073)
+rotation = Vector3(0, 1.627, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone504" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.048, 0.064, -62.943)
+rotation = Vector3(0, 1.585, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone505" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.94, 0.031, -60.98)
+rotation = Vector3(0, 1.557, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone506" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(49.042, 0.051, -59.087)
+rotation = Vector3(0, 1.605, 0)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="path_stone507" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.935, 0.061, -57.088)
+rotation = Vector3(0, 1.525, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stone508" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(48.931, 0.035, -54.931)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone509" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.994, 0.042, -34.99)
+rotation = Vector3(0, 1.559, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone510" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.999, 0.031, -32.976)
+rotation = Vector3(0, 1.546, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone511" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.964, 0.063, -30.948)
+rotation = Vector3(0, 1.547, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stone512" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.036, 0.047, -26.932)
+rotation = Vector3(0, 1.577, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone513" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.059, 0.031, -25.114)
+rotation = Vector3(0, 1.515, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone514" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.882, 0.045, -22.937)
+rotation = Vector3(0, 1.628, 0)
+scale = Vector3(2.07, 2.07, 2.07)
+
+[node name="path_stone515" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.032, 0.030, -21.098)
+rotation = Vector3(0, 1.522, 0)
+scale = Vector3(2.11, 2.11, 2.11)
+
+[node name="path_stone516" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.883, 0.048, -17.061)
+rotation = Vector3(0, 1.546, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone517" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.088, 0.030, -14.973)
+rotation = Vector3(0, 1.555, 0)
+scale = Vector3(2.15, 2.15, 2.15)
+
+[node name="path_stone518" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.094, 0.028, -12.88)
+rotation = Vector3(0, 1.577, 0)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="path_stone519" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.897, 0.039, -11.025)
+rotation = Vector3(0, 1.581, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone520" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.108, 0.033, -7.064)
+rotation = Vector3(0, 1.535, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone521" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.931, 0.037, -4.919)
+rotation = Vector3(0, 1.558, 0)
+scale = Vector3(1.86, 1.86, 1.86)
+
+[node name="path_stone522" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.098, 0.037, -2.95)
+rotation = Vector3(0, 1.554, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone523" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.023, 0.047, -1.058)
+rotation = Vector3(0, 1.528, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stone524" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.046, 0.044, 3.08)
+rotation = Vector3(0, 1.622, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone525" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(11.052, 0.054, 4.98)
+rotation = Vector3(0, 1.519, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone526" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.996, 0.047, 7.116)
+rotation = Vector3(0, 1.536, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone527" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(10.982, 0.043, 8.92)
+rotation = Vector3(0, 1.602, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone528" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(15.02, 0.029, 11.015)
+rotation = Vector3(0, 0.062, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone529" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(17.069, 0.033, 11.112)
+rotation = Vector3(0, -0.037, 0)
+scale = Vector3(2.05, 2.05, 2.05)
+
+[node name="path_stone530" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(19.119, 0.029, 10.945)
+rotation = Vector3(0, -0.057, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone531" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(20.904, 0.053, 11.077)
+rotation = Vector3(0, 0.011, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone532" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(22.928, 0.048, 10.88)
+rotation = Vector3(0, -0.043, 0)
+scale = Vector3(2.13, 2.13, 2.13)
+
+[node name="path_stone533" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(27.018, 0.051, 11.101)
+rotation = Vector3(0, 0.039, 0)
+scale = Vector3(1.87, 1.87, 1.87)
+
+[node name="path_stone534" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(28.986, 0.050, 10.905)
+rotation = Vector3(0, -0.015, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone535" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(31.072, 0.033, 11.109)
+rotation = Vector3(0, -0.016, 0)
+scale = Vector3(2.06, 2.06, 2.06)
+
+[node name="path_stone536" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(33.013, 0.048, 11.069)
+rotation = Vector3(0, 0.001, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone537" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(35.027, 0.030, 11.114)
+rotation = Vector3(0, 0.038, 0)
+scale = Vector3(2.12, 2.12, 2.12)
+
+[node name="path_stone538" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(39.083, 0.038, 11.044)
+rotation = Vector3(0, 0.019, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone539" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(41.09, 0.034, 11.12)
+rotation = Vector3(0, -0.054, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone540" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(42.922, 0.033, 11.114)
+rotation = Vector3(0, 0.031, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone541" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(44.948, 0.059, 10.985)
+rotation = Vector3(0, -0.037, 0)
+scale = Vector3(2.15, 2.15, 2.15)
+
+[node name="path_stone542" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(46.953, 0.040, 11.107)
+rotation = Vector3(0, 0.062, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stone543" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(51.054, 0.044, 10.967)
+rotation = Vector3(0, -0.019, 0)
+scale = Vector3(1.93, 1.93, 1.93)
+
+[node name="path_stone544" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(53.043, 0.043, 11.083)
+rotation = Vector3(0, 0.004, 0)
+scale = Vector3(2.09, 2.09, 2.09)
+
+[node name="path_stone545" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(55.112, 0.030, 11.11)
+rotation = Vector3(0, 0.037, 0)
+scale = Vector3(2.0, 2.0, 2.0)
+
+[node name="path_stone546" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(56.993, 0.029, 10.977)
+rotation = Vector3(0, 0.061, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stone547" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(59.067, 0.047, 11.105)
+rotation = Vector3(0, 0.063, 0)
+scale = Vector3(1.97, 1.97, 1.97)
+
+[node name="path_stone548" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.091, 0.053, 98.965)
+rotation = Vector3(0, 1.568, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone549" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.109, 0.055, 100.909)
+rotation = Vector3(0, 1.595, 0)
+scale = Vector3(1.99, 1.99, 1.99)
+
+[node name="path_stone550" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.934, 0.033, 102.901)
+rotation = Vector3(0, 1.525, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone551" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.985, 0.046, 105.023)
+rotation = Vector3(0, 1.625, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone552" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.974, 0.032, 107.069)
+rotation = Vector3(0, 1.625, 0)
+scale = Vector3(1.81, 1.81, 1.81)
+
+[node name="path_stoneCircle553" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(62.973, 0.040, 109.088)
+rotation = Vector3(0, 1.618, 0)
+scale = Vector3(1.91, 1.91, 1.91)
+
+[node name="path_stone554" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.024, 0.028, 111.046)
+rotation = Vector3(0, 1.573, 0)
+scale = Vector3(1.89, 1.89, 1.89)
+
+[node name="path_stone555" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.999, 0.033, 112.907)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone556" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.965, 0.038, 114.954)
+rotation = Vector3(0, 1.562, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone557" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.02, 0.039, 116.905)
+rotation = Vector3(0, 1.52, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone558" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.958, 0.055, 119.07)
+rotation = Vector3(0, 1.553, 0)
+scale = Vector3(1.88, 1.88, 1.88)
+
+[node name="path_stoneCircle559" parent="Paving" instance=ExtResource("path_stoneCircle")]
+position = Vector3(63.04, 0.045, 121.06)
+rotation = Vector3(0, 1.511, 0)
+scale = Vector3(1.83, 1.83, 1.83)
+
+[node name="path_stone560" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.957, 0.055, 123.081)
+rotation = Vector3(0, 1.625, 0)
+scale = Vector3(2.14, 2.14, 2.14)
+
+[node name="path_stone561" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.007, 0.048, 124.963)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(2.15, 2.15, 2.15)
+
+[node name="path_stone562" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(62.905, 0.049, 127.036)
+rotation = Vector3(0, 1.626, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone563" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.0, 0.038, 129.06)
+rotation = Vector3(0, 1.625, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone564" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.072, 0.055, 131.003)
+rotation = Vector3(0, 1.614, 0)
+scale = Vector3(1.95, 1.95, 1.95)
+
+[node name="path_stone565" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(55.033, 0.054, 133.076)
+rotation = Vector3(0, -0.047, 0)
+scale = Vector3(2.08, 2.08, 2.08)
+
+[node name="path_stone566" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(56.914, 0.034, 133.105)
+rotation = Vector3(0, -0.002, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stone567" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(58.93, 0.025, 132.971)
+rotation = Vector3(0, -0.0, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stone568" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(61.078, 0.055, 133.001)
+rotation = Vector3(0, -0.011, 0)
+scale = Vector3(1.96, 1.96, 1.96)
+
+[node name="path_stone569" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(63.1, 0.038, 132.998)
+rotation = Vector3(0, -0.013, 0)
+scale = Vector3(2.03, 2.03, 2.03)
+
+[node name="path_stone570" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(54.938, 0.039, 134.979)
+rotation = Vector3(0, 1.58, 0)
+scale = Vector3(2.04, 2.04, 2.04)
+
+[node name="path_stone571" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(54.97, 0.041, 136.993)
+rotation = Vector3(0, 1.543, 0)
+scale = Vector3(1.94, 1.94, 1.94)
+
+[node name="path_stone572" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(54.942, 0.036, 138.972)
+rotation = Vector3(0, 1.544, 0)
+scale = Vector3(1.9, 1.9, 1.9)
+
+[node name="path_stone573" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(54.966, 0.052, 141.06)
+rotation = Vector3(0, 1.552, 0)
+scale = Vector3(1.98, 1.98, 1.98)
+
+[node name="path_stone574" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(55.058, 0.061, 142.952)
+rotation = Vector3(0, 1.621, 0)
+scale = Vector3(2.13, 2.13, 2.13)
+
+[node name="path_stone575" parent="Paving" instance=ExtResource("path_stone")]
+position = Vector3(55.038, 0.052, 144.977)
+rotation = Vector3(0, 1.6, 0)
+scale = Vector3(2.1, 2.1, 2.1)
+
+[node name="path_stoneCorner576" parent="Paving" instance=ExtResource("path_stoneCorner")]
+position = Vector3(63.0, 0.040, 133.0)
+scale = Vector3(2, 2, 2)
+
+[node name="path_stoneEnd577" parent="Paving" instance=ExtResource("path_stoneEnd")]
+position = Vector3(55, 0.04, 147)
+scale = Vector3(2, 2, 2)
+
+[node name="CrackedPavement" type="Node3D" parent="."]
+
+[node name="Slab1" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.058, -67)
+rotation = Vector3(-0.015, 0.005, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab2" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.030, -65)
+rotation = Vector3(-0.029, -0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab3" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.043, -63)
+rotation = Vector3(0.024, 0.038, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab4" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.005, -61)
+rotation = Vector3(0.013, -0.028, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab5" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.002, -59)
+rotation = Vector3(-0.035, 0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab6" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.069, -57)
+rotation = Vector3(-0.013, -0.037, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab7" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.058, -55)
+rotation = Vector3(-0.038, 0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab8" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.040, -51)
+rotation = Vector3(-0.028, 0.018, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab9" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.073, -49)
+rotation = Vector3(0.016, 0.023, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab10" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.059, -47)
+rotation = Vector3(0.029, 0.004, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab11" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.060, -45)
+rotation = Vector3(-0.034, -0.012, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab12" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, 0.000, -43)
+rotation = Vector3(0.030, -0.031, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab13" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.056, -41)
+rotation = Vector3(-0.012, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab14" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.070, -39)
+rotation = Vector3(0.024, -0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab15" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-5, -0.038, -37)
+rotation = Vector3(0.005, -0.006, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab16" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.028, -69)
+rotation = Vector3(0.036, 0.031, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab17" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.074, -67)
+rotation = Vector3(0.035, 0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab18" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.066, -63)
+rotation = Vector3(0.014, 0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab19" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.076, -61)
+rotation = Vector3(0.006, 0.007, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab20" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.000, -59)
+rotation = Vector3(-0.011, 0.007, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab21" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.075, -57)
+rotation = Vector3(-0.011, 0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab22" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.080, -55)
+rotation = Vector3(-0.011, -0.005, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab23" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.070, -53)
+rotation = Vector3(0.003, -0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab24" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.016, -51)
+rotation = Vector3(-0.037, 0.028, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab25" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.018, -47)
+rotation = Vector3(-0.040, 0.020, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab26" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.039, -45)
+rotation = Vector3(-0.012, -0.035, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab27" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.059, -43)
+rotation = Vector3(0.021, 0.004, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab28" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.081, -41)
+rotation = Vector3(-0.035, -0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab29" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.011, -39)
+rotation = Vector3(0.001, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab30" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-3, -0.061, -37)
+rotation = Vector3(0.025, -0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab31" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.015, -69)
+rotation = Vector3(0.032, -0.022, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab32" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.070, -67)
+rotation = Vector3(0.037, -0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab33" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.022, -65)
+rotation = Vector3(0.039, -0.038, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab34" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.040, -63)
+rotation = Vector3(-0.007, 0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab35" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.017, -57)
+rotation = Vector3(-0.008, -0.014, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab36" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.039, -55)
+rotation = Vector3(-0.037, 0.022, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab37" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.047, -53)
+rotation = Vector3(-0.037, -0.036, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab38" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.007, -51)
+rotation = Vector3(-0.010, 0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab39" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.054, -49)
+rotation = Vector3(0.019, 0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab40" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.027, -47)
+rotation = Vector3(-0.019, 0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab41" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.058, -43)
+rotation = Vector3(0.025, -0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab42" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.044, -41)
+rotation = Vector3(-0.005, 0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab43" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(-1, -0.027, -37)
+rotation = Vector3(0.011, 0.037, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab44" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.074, -69)
+rotation = Vector3(0.027, -0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab45" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.029, -67)
+rotation = Vector3(-0.033, 0.019, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab46" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.010, -65)
+rotation = Vector3(0.017, -0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab47" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.051, -61)
+rotation = Vector3(0.039, 0.031, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab48" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.008, -57)
+rotation = Vector3(-0.015, 0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab49" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.057, -55)
+rotation = Vector3(0.007, 0.026, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab50" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.061, -53)
+rotation = Vector3(-0.010, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab51" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.037, -49)
+rotation = Vector3(0.014, -0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab52" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.025, -47)
+rotation = Vector3(-0.028, -0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab53" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.014, -45)
+rotation = Vector3(-0.012, 0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab54" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.056, -43)
+rotation = Vector3(-0.039, -0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab55" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.011, -39)
+rotation = Vector3(0.008, -0.021, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab56" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(1, -0.063, -37)
+rotation = Vector3(0.038, 0.029, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab57" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.066, -69)
+rotation = Vector3(-0.011, 0.040, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab58" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.032, -67)
+rotation = Vector3(0.026, -0.005, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab59" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.024, -65)
+rotation = Vector3(-0.011, -0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab60" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.064, -61)
+rotation = Vector3(-0.015, -0.011, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab61" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.066, -59)
+rotation = Vector3(-0.013, 0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab62" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.075, -55)
+rotation = Vector3(0.012, 0.010, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab63" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.056, -53)
+rotation = Vector3(0.019, 0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab64" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.003, -51)
+rotation = Vector3(-0.023, -0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab65" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.036, -49)
+rotation = Vector3(-0.026, 0.004, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab66" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.049, -47)
+rotation = Vector3(0.021, 0.029, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab67" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.054, -45)
+rotation = Vector3(0.004, -0.012, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab68" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.008, -43)
+rotation = Vector3(-0.002, -0.000, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab69" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.029, -41)
+rotation = Vector3(-0.029, 0.024, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab70" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(3, -0.080, -37)
+rotation = Vector3(0.002, 0.036, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab71" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.002, -69)
+rotation = Vector3(0.010, 0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab72" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.050, -67)
+rotation = Vector3(-0.029, 0.040, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab73" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.036, -63)
+rotation = Vector3(-0.034, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab74" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.041, -61)
+rotation = Vector3(-0.030, 0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab75" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.079, -55)
+rotation = Vector3(-0.009, 0.026, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab76" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.035, -53)
+rotation = Vector3(0.035, 0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab77" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.016, -49)
+rotation = Vector3(0.032, -0.033, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab78" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.036, -45)
+rotation = Vector3(-0.028, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab79" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.060, -43)
+rotation = Vector3(0.023, 0.040, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab80" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.015, -41)
+rotation = Vector3(-0.033, 0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab81" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.036, -39)
+rotation = Vector3(-0.030, 0.020, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab82" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(5, -0.019, -37)
+rotation = Vector3(-0.003, -0.038, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab83" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.023, -69)
+rotation = Vector3(0.024, -0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab84" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.013, -67)
+rotation = Vector3(0.011, -0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab85" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.074, -63)
+rotation = Vector3(-0.013, 0.021, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab86" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.078, -61)
+rotation = Vector3(0.015, 0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab87" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.014, -59)
+rotation = Vector3(-0.020, -0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab88" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.046, -47)
+rotation = Vector3(-0.021, 0.012, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab89" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.039, -43)
+rotation = Vector3(0.011, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab90" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.000, -39)
+rotation = Vector3(-0.035, 0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab91" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(7, -0.078, -37)
+rotation = Vector3(-0.010, -0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab92" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.007, -69)
+rotation = Vector3(-0.028, 0.020, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab93" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.028, -67)
+rotation = Vector3(-0.038, -0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab94" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.027, -65)
+rotation = Vector3(-0.027, -0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab95" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.013, -63)
+rotation = Vector3(-0.020, 0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab96" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.002, -61)
+rotation = Vector3(0.019, -0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab97" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.028, -59)
+rotation = Vector3(0.026, 0.010, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab98" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.070, -47)
+rotation = Vector3(0.005, -0.029, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab99" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.053, -45)
+rotation = Vector3(0.027, -0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab100" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.064, -43)
+rotation = Vector3(-0.006, -0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab101" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(9, -0.003, -39)
+rotation = Vector3(0.026, -0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab102" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.021, -69)
+rotation = Vector3(0.039, -0.035, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab103" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.048, -65)
+rotation = Vector3(-0.034, -0.024, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab104" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.048, -63)
+rotation = Vector3(0.016, -0.028, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab105" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.009, -59)
+rotation = Vector3(-0.014, -0.007, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab106" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.019, -45)
+rotation = Vector3(0.021, 0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab107" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.012, -43)
+rotation = Vector3(0.001, -0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab108" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.059, -41)
+rotation = Vector3(0.013, 0.005, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab109" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(11, -0.018, -37)
+rotation = Vector3(-0.035, -0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab110" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.022, -69)
+rotation = Vector3(0.014, 0.024, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab111" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.050, -67)
+rotation = Vector3(0.004, 0.018, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab112" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.079, -59)
+rotation = Vector3(0.014, -0.038, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab113" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.054, -47)
+rotation = Vector3(-0.001, -0.020, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab114" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.055, -43)
+rotation = Vector3(-0.024, -0.014, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab115" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.038, -41)
+rotation = Vector3(0.001, -0.026, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab116" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.075, -39)
+rotation = Vector3(-0.034, 0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab117" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(13, -0.001, -37)
+rotation = Vector3(0.009, 0.028, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab118" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.018, -69)
+rotation = Vector3(-0.002, -0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab119" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.029, -65)
+rotation = Vector3(-0.006, -0.014, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab120" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.037, -63)
+rotation = Vector3(0.013, 0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab121" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.023, -61)
+rotation = Vector3(-0.037, 0.019, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab122" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.030, -59)
+rotation = Vector3(0.013, 0.036, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab123" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.047, -39)
+rotation = Vector3(0.000, -0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab124" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(15, -0.042, -37)
+rotation = Vector3(0.004, 0.004, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab125" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.042, -69)
+rotation = Vector3(0.010, -0.011, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab126" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.076, -67)
+rotation = Vector3(0.017, -0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab127" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.049, -65)
+rotation = Vector3(0.019, -0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab128" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.027, -61)
+rotation = Vector3(0.007, -0.007, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab129" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.065, -57)
+rotation = Vector3(-0.022, -0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab130" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.034, -55)
+rotation = Vector3(-0.004, -0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab131" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.041, -53)
+rotation = Vector3(-0.032, -0.004, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab132" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.001, -51)
+rotation = Vector3(-0.013, 0.006, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab133" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.027, -49)
+rotation = Vector3(0.004, 0.014, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab134" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.040, -47)
+rotation = Vector3(-0.034, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab135" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.021, -45)
+rotation = Vector3(-0.005, 0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab136" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.036, -43)
+rotation = Vector3(0.014, -0.037, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab137" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.079, -39)
+rotation = Vector3(-0.005, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab138" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(17, -0.061, -37)
+rotation = Vector3(0.032, 0.011, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab139" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.018, -69)
+rotation = Vector3(-0.008, -0.018, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab140" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.055, -67)
+rotation = Vector3(-0.021, 0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab141" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.048, -65)
+rotation = Vector3(-0.001, 0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab142" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.044, -61)
+rotation = Vector3(0.016, 0.006, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab143" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.032, -59)
+rotation = Vector3(0.004, -0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab144" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.005, -57)
+rotation = Vector3(-0.039, -0.038, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab145" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.019, -55)
+rotation = Vector3(-0.017, -0.012, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab146" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.072, -53)
+rotation = Vector3(0.021, -0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab147" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.018, -51)
+rotation = Vector3(-0.015, 0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab148" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.040, -49)
+rotation = Vector3(0.015, 0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab149" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.065, -47)
+rotation = Vector3(0.026, 0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab150" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.022, -43)
+rotation = Vector3(0.005, 0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab151" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(19, -0.020, -41)
+rotation = Vector3(-0.015, -0.002, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab152" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.077, -69)
+rotation = Vector3(-0.012, 0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab153" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.028, -67)
+rotation = Vector3(-0.035, -0.010, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab154" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.073, -65)
+rotation = Vector3(0.026, -0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab155" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.040, -63)
+rotation = Vector3(-0.038, 0.027, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab156" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.023, -61)
+rotation = Vector3(0.021, -0.006, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab157" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.081, -59)
+rotation = Vector3(0.018, -0.026, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab158" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.061, -55)
+rotation = Vector3(-0.035, 0.010, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab159" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.073, -51)
+rotation = Vector3(-0.017, -0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab160" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.007, -47)
+rotation = Vector3(0.019, 0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab161" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.031, -45)
+rotation = Vector3(-0.007, -0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab162" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.024, -43)
+rotation = Vector3(0.037, 0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab163" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, 0.000, -39)
+rotation = Vector3(0.040, 0.033, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab164" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(21, -0.002, -37)
+rotation = Vector3(-0.037, -0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab165" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.046, -69)
+rotation = Vector3(0.017, 0.011, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab166" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.030, -65)
+rotation = Vector3(0.020, 0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab167" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.026, -63)
+rotation = Vector3(-0.002, -0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab168" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.046, -61)
+rotation = Vector3(-0.011, 0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab169" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.060, -57)
+rotation = Vector3(0.011, -0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab170" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.081, -55)
+rotation = Vector3(-0.016, 0.013, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab171" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.067, -53)
+rotation = Vector3(0.024, 0.018, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab172" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.024, -51)
+rotation = Vector3(0.039, 0.011, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab173" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.044, -49)
+rotation = Vector3(0.004, 0.020, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab174" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.079, -47)
+rotation = Vector3(0.024, -0.015, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab175" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.057, -45)
+rotation = Vector3(-0.033, -0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab176" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.001, -43)
+rotation = Vector3(0.007, -0.001, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab177" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(23, -0.016, -39)
+rotation = Vector3(0.008, 0.039, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab178" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.005, -69)
+rotation = Vector3(-0.035, -0.030, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab179" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.051, -65)
+rotation = Vector3(-0.024, 0.021, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab180" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.062, -63)
+rotation = Vector3(0.024, 0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab181" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.040, -61)
+rotation = Vector3(0.000, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab182" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.041, -57)
+rotation = Vector3(0.035, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab183" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, 0.001, -55)
+rotation = Vector3(-0.022, -0.035, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab184" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.008, -53)
+rotation = Vector3(-0.015, 0.017, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab185" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.013, -51)
+rotation = Vector3(-0.019, -0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab186" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.037, -49)
+rotation = Vector3(0.003, 0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab187" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.028, -47)
+rotation = Vector3(0.028, 0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab188" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.069, -45)
+rotation = Vector3(0.032, -0.035, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab189" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.010, -43)
+rotation = Vector3(-0.038, -0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab190" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.078, -41)
+rotation = Vector3(0.005, -0.009, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab191" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.046, -39)
+rotation = Vector3(0.010, 0.010, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab192" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(25, -0.002, -37)
+rotation = Vector3(0.002, 0.037, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab193" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.071, -69)
+rotation = Vector3(-0.005, 0.005, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab194" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.028, -67)
+rotation = Vector3(-0.021, -0.025, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab195" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.005, -65)
+rotation = Vector3(-0.020, -0.008, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab196" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.006, -61)
+rotation = Vector3(-0.021, 0.018, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab197" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.018, -59)
+rotation = Vector3(-0.038, -0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab198" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.074, -57)
+rotation = Vector3(0.029, 0.024, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab199" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.015, -55)
+rotation = Vector3(0.039, -0.032, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab200" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.047, -53)
+rotation = Vector3(-0.031, -0.003, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab201" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.063, -51)
+rotation = Vector3(0.038, 0.016, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab202" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.064, -47)
+rotation = Vector3(-0.009, 0.007, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab203" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.043, -45)
+rotation = Vector3(-0.005, -0.034, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab204" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.008, -43)
+rotation = Vector3(-0.005, 0.014, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab205" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.022, -41)
+rotation = Vector3(0.010, -0.031, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab206" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.012, -39)
+rotation = Vector3(0.035, 0.028, 0)
+mesh = SubResource("Flagstone")
+
+[node name="Slab207" type="MeshInstance3D" parent="CrackedPavement"]
+position = Vector3(27, -0.062, -37)
+rotation = Vector3(0.026, -0.007, 0)
+mesh = SubResource("Flagstone")

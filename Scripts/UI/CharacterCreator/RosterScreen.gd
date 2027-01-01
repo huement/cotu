@@ -299,6 +299,8 @@ func _texture_rect() -> TextureRect:
 
 func _rebuild_cards() -> void:
 	for c: Node in _grid.get_children():
+		# _refresh runs before queue_free finishes and only knows the new roster.
+		_grid.remove_child(c)
 		c.queue_free()
 	_new_button = _make_card(null)
 	_grid.add_child(_new_button)

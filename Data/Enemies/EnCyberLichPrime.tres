@@ -1,20 +1,19 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://cgjw7ksqr4tx"]
 
-[ext_resource type="Material" path="res://resources/Enemies/Kenny/Materials/en_cyber_lich_prime_mat.tres" id="1_de84u"]
-[ext_resource type="PackedScene" path="res://resources/Enemies/Kenny/character-r.glb" id="2_3lkpb"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="3_ygym1"]
+[ext_resource type="PackedScene" uid="uid://dwxq810rpc6r0" path="res://resources/Enemies/cyber_lich/cyber_lich.glb" id="1_de84u"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_3lkpb"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="3_ygym1"]
 
 [resource]
-script = ExtResource("3_ygym1")
+script = ExtResource("2_3lkpb")
 enemy_id = "en_cyber_lich_prime"
 enemy_type = "occulat"
 enemy_name = "Cyber Lich Prime"
-model_path = "res://resources/Enemies/Kenny/character-r.glb"
-texture_path = "res://resources/Enemies/Kenny/texture-r.png"
-model_scene = ExtResource("2_3lkpb")
-custom_material = ExtResource("1_de84u")
-model_scale = Vector3(1, 1, 1)
-hit_reaction = "holding-both-shoot"
+model_path = "res://resources/Enemies/cyber_lich/cyber_lich.glb"
+model_scene = ExtResource("1_de84u")
+model_scale = Vector3(1.3, 1.3, 1.3)
+combat_forward_distance = 2.4
+jump_scare_distance = 0.9
 base_level = 10
 max_health = 64
 current_health = 64

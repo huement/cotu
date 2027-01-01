@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://cutscenes/space/red/layers/parallax-space-backgound.png" id="backgound"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/red/layers/parallax-space-stars.png" id="stars"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/red/layers/parallax-space-far-planets.png" id="far-planets"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/red/layers/parallax-space-ring-planet.png" id="ring-planet"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/red/layers/parallax-space-big-planet.png" id="big-planet"]
+
+[node name="Registry" type="Node2D"]
+texture_filter = 1
+
+[node name="backgound0" type="Sprite2D" parent="."]
+position = Vector2(136, 80)
+texture = ExtResource("backgound")
+
+[node name="stars1" type="Sprite2D" parent="."]
+position = Vector2(136, 80)
+texture = ExtResource("stars")
+
+[node name="far-planets2" type="Sprite2D" parent="."]
+position = Vector2(136, 80)
+texture = ExtResource("far-planets")
+
+[node name="ring-planet3" type="Sprite2D" parent="."]
+position = Vector2(60, 81)
+texture = ExtResource("ring-planet")
+
+[node name="big-planet4" type="Sprite2D" parent="."]
+position = Vector2(183, 65)
+texture = ExtResource("big-planet")

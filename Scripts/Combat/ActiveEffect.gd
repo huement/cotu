@@ -4,6 +4,7 @@ extends RefCounted
 ## One buff / debuff / DoT / HoT / shield / crowd-control on a Combatant.
 ## Durations count the AFFECTED combatant's turns.
 
+var extended: bool = false
 var id: String
 var name: String
 var duration: int # Remaining turns of the AFFECTED combatant

@@ -3,8 +3,8 @@ extends Node2D
 ## the data shards. Esc goes back to the main menu.
 
 const DemoSetup := preload("res://addons/game_menu_kit/demo/demo_setup.gd")
-const ORBITRON: FontFile = preload("res://addons/game_menu_kit/fonts/Orbitron-Variable.ttf")
-const RAJDHANI: FontFile = preload("res://addons/game_menu_kit/fonts/Rajdhani-SemiBold.ttf")
+const PIXEL_BOLD: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
+const PIXEL_SANS: FontFile = preload("res://resources/Fonts/PixeloidSans.ttf")
 
 const ZONE_WIDTH: float = 1600.0
 const WORLD_SIZE: Vector2 = Vector2(4800.0, 1400.0)
@@ -126,14 +126,14 @@ func _build_hud() -> void:
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(root)
-	_place_label = _label(RAJDHANI, 22, 5)
+	_place_label = _label(PIXEL_SANS, 22, 5)
 	_place_label.position = Vector2(40, 30)
 	root.add_child(_place_label)
-	_count_label = _label(ORBITRON, 20, 2)
+	_count_label = _label(PIXEL_BOLD, 20, 2)
 	_count_label.position = Vector2(40, 62)
 	_count_label.add_theme_color_override("font_color", Color("f4fdff"))
 	root.add_child(_count_label)
-	var hint: Label = _label(RAJDHANI, 17, 3)
+	var hint: Label = _label(PIXEL_SANS, 17, 3)
 	hint.text = "WASD / %s   ·   %s: %s   ·   Esc: %s" % [tr("Move"), "Space", tr("Boost"), tr("Main Menu")]
 	hint.add_theme_color_override("font_color", Color(0.54, 0.61, 0.76, 0.9))
 	hint.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 40)
@@ -147,7 +147,7 @@ func _label(font: Font, size: int, spacing: int) -> Label:
 	var variation: FontVariation = FontVariation.new()
 	variation.base_font = font
 	variation.spacing_glyph = spacing
-	if font == ORBITRON:
+	if font == PIXEL_BOLD:
 		variation.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
 	label.add_theme_font_override("font", variation)
 	label.add_theme_font_size_override("font_size", size)
@@ -196,7 +196,7 @@ class _World:
 					2.0 if major_row else 1.0)
 				y += 80.0
 			var zone_name: String = tr(String(ZONES[z]["name"])).get_slice("· ", 1).to_upper()
-			draw_string(ORBITRON, Vector2(zone.position.x + 80, WORLD_SIZE.y - 90), zone_name,
+			draw_string(PIXEL_BOLD, Vector2(zone.position.x + 80, WORLD_SIZE.y - 90), zone_name,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color(color, 0.12))
 		for z: int in range(1, ZONES.size()):
 			var x_border: float = z * ZONE_WIDTH

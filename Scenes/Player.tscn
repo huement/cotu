@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://onlnsh8w2iiv" path="res://Scripts/player.gd" id="1_dewec"]
 [ext_resource type="PackedScene" uid="uid://d1rfhycwotsyq" path="res://Scenes/3D/weapon_animatior.tscn" id="2_5ixxa"]
 [ext_resource type="PackedScene" path="res://Scenes/3D/throw_animator.tscn" id="2_throw"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="3_52ee3"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="3_52ee3"]
 [ext_resource type="Script" uid="uid://b8qk035c6nrth" path="res://Scripts/3D/CameraShake.gd" id="3_nn08x"]
 [ext_resource type="Script" uid="uid://lp1gjanmumd3" path="res://Scripts/Components/GridMovementComponent.gd" id="4_52ee3"]
 [ext_resource type="Script" uid="uid://d0mrci8mwhb23" path="res://Scripts/UI/level_hud_label.gd" id="4_bhhdu"]

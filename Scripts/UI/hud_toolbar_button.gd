@@ -1,6 +1,6 @@
 # res://Scripts/UI/hud_toolbar_button.gd
 extends TextureButton
-## Shared behaviour for the exploration toolbar buttons (SEARCH / REST / ITEMS):
+## Shared behaviour for the exploration toolbar buttons:
 ## click sound, hover / press pop, the shine sweep the party portraits use, and the
 ## SignalBus popup request. search_button.gd, rest_button.gd and item_button.gd extend this.
 
@@ -61,7 +61,9 @@ func _on_button_pressed() -> void:
 
 ## What the button does once clicked. Default: ask the HUD for this button's popup.
 func _activate() -> void:
-	_request_popup()
+	# Direct actions such as Torch and Craft handle pressed on the toolbar.
+	if not action_type.is_empty():
+		_request_popup()
 
 
 func _request_popup() -> void:

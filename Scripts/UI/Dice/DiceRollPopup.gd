@@ -13,7 +13,7 @@ extends CanvasLayer
 ## Works while the tree is paused.
 
 const GLASS_SHADER: Shader = preload("res://Shaders/frosted_glass.gdshader")
-const TITLE_FONT: FontFile = preload("res://ui/fonts/Nexa-Heavy.otf")
+const TITLE_FONT: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 const COLOR_ACCENT: Color = Color(0.0, 1.0, 0.784)
 const COLOR_MUTED: Color = Color(0.55, 0.9, 0.85)
 

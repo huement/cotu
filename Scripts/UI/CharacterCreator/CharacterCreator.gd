@@ -2,8 +2,7 @@
 class_name CharacterCreator
 extends Control
 ## Two-step character creator over the space background:
-##   1  RACE & CLASS — race list | fur ⬢ class portrait | class list, INFO popups. Classes the race
-##                      can't reach even with a best birth die (+6 on primary) are greyed out.
+##   1  RACE & CLASS — race list | fur ⬢ class portrait | class list, INFO shows training and signatures.
 ##   2  ABILITIES & NAME — starter spell/skill picks, name, summary. CREATE rolls one irrevocable
 ##                      1d6 (DiceRollPopup), auto-applies primary-stat bonus (+ ability bank on 5/6),
 ##                      then CharacterRoster.save(). Editing a rolled character skips the birth roll.
@@ -29,6 +28,7 @@ var _breed: CatBreed = null
 var _prof: ProfessionData = null
 var _dice: Array[int] = []
 var _alloc: Dictionary = {}
+var _legacy_roll: bool = false
 var _ability_points: int = 0
 var _picks_for: Array = [null, null] # [breed, prof] the picks were made for
 var _spells: Array[SpellData] = []
@@ -116,6 +116,7 @@ func close() -> void:
 func _load_draft(d: Dictionary) -> void:
 	_breed = d.get("breed") as CatBreed
 	_prof = d.get("profession") as ProfessionData
+	_legacy_roll = bool(d.get("legacy_roll", false))
 	_dice.assign(d.get("bonus_dice", []) as Array)
 	_alloc = (d.get("allocation", {}) as Dictionary).duplicate()
 	_ability_points = int(d.get("ability_points", 0))
@@ -136,6 +137,7 @@ func _draft() -> Dictionary:
 		"name": _char_name,
 		"breed": _breed,
 		"profession": _prof,
+		"legacy_roll": _legacy_roll,
 		"bonus_dice": _dice.duplicate(),
 		"bonus_pool": CharacterCreation.sum_dice(_dice),
 		"allocation": _alloc.duplicate(),
@@ -148,8 +150,8 @@ func _draft() -> Dictionary:
 func _preview_stats() -> Dictionary:
 	if not _alloc.is_empty():
 		return CharacterCreation.apply_allocation(_breed, _alloc)
-	# Before birth roll: show race base (primary will bump on CREATE).
-	return CharacterCreation.base_stats(_breed)
+	# Before birth roll: show trained base (primary will bump on CREATE).
+	return CharacterCreation.trained_stats(_breed, _prof)
 
 
 ## Race / class changed: reset default picks (keep name).
@@ -160,6 +162,7 @@ func _sync_to_selection() -> void:
 	_skills = CharacterCreation.default_skill_picks(_breed, _prof)
 	# New selection invalidates a previous birth roll (editing keeps dice until race/class change).
 	if editing == null or _picks_for[0] != null:
+		_legacy_roll = false
 		_dice.clear()
 		_alloc.clear()
 		_ability_points = 0
@@ -343,6 +346,7 @@ func _list_column(heading: String, width: float) -> VBoxContainer:
 	col.add_child(frame)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	frame.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -611,6 +615,8 @@ func _select_race(breed: CatBreed) -> void:
 
 
 func _select_class(prof: ProfessionData) -> void:
+	if not CharacterCreation.is_class_reachable(_breed, prof):
+		return
 	if _prof == prof and _portrait_rect.texture != null:
 		return
 	_prof = prof
@@ -623,14 +629,34 @@ func _refresh_step_race_class() -> void:
 	CreationUI.set_portrait(_portrait_rect, CharacterCreation.portrait_texture(_prof))
 	_race_name.text = _breed.breed_name.to_upper() if _breed else ""
 	_class_name.text = _prof.profession_name.to_upper() if _prof else ""
+	var available: int = 0
 	for b: Button in _class_buttons.keys():
-		var reachable: bool = CharacterCreation.is_class_reachable(_breed, _class_buttons[b] as ProfessionData)
-		b.modulate = Color(1, 1, 1, 1.0 if reachable else 0.35)
-		b.tooltip_text = "" if reachable else "A %s can't reach this class's minimums (birth die only boosts primary)." % _breed.breed_name
+		var job: ProfessionData = _class_buttons[b] as ProfessionData
+		var allowed: bool = CharacterCreation.is_class_reachable(_breed, job)
+		var badge: Label = b.get_meta(&"difficulty") as Label
+		b.disabled = not allowed
+		b.focus_mode = Control.FOCUS_ALL if allowed else Control.FOCUS_NONE
+		if allowed:
+			available += 1
+			badge.text = str(ClassProgression.for_class(job.profession_name)["difficulty_label"]).to_upper()
+			badge.add_theme_color_override("font_color", Color(CreationUI.WHITE, 0.65))
+			b.tooltip_text = CharacterCreation.training_label(_breed, job)
+		else:
+			badge.text = "LOCKED"
+			badge.add_theme_color_override("font_color", CreationUI.RED)
+			b.tooltip_text = CharacterCreation.lock_message(_breed, job)
+	var locked: bool = not CharacterCreation.is_class_reachable(_breed, _prof)
+	_confirm_button.disabled = locked
+	_hint.text = "%s  ·  %d of %d classes" % [_breed.breed_name, available, _class_buttons.size()]
+	_req_grid.visible = not locked
+	if locked:
+		_fit_label.text = CharacterCreation.lock_message(_breed, _prof)
+		_fit_label.add_theme_color_override("font_color", CreationUI.RED)
+		return
 	for c: Node in _req_grid.get_children():
 		c.queue_free()
 	var base: Dictionary = CharacterCreation.base_stats(_breed)
-	var req: Dictionary = CharacterCreation.class_requirements(_prof)
+	var trained: Dictionary = CharacterCreation.trained_stats(_breed, _prof)
 	var primary: String = CharacterCreation.primary_stat(_prof)
 	_req_grid.add_child(CreationUI.body("", 12))
 	for stat: String in CharacterCreation.STATS:
@@ -640,30 +666,18 @@ func _refresh_step_race_class() -> void:
 		_req_grid.add_child(h)
 	_req_grid.add_child(CreationUI.body("RACE", 12, Color(CreationUI.WHITE, 0.5)))
 	for stat: String in CharacterCreation.STATS:
-		var ok: bool = int(base[stat]) >= int(req[stat])
-		var v: Label = CreationUI.title(str(base[stat]), 16, CreationUI.WHITE if ok else CreationUI.RED)
+		var v: Label = CreationUI.title(str(base[stat]), 16, CreationUI.WHITE)
 		v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_req_grid.add_child(v)
-	_req_grid.add_child(CreationUI.body("MIN", 12, Color(CreationUI.PINK, 0.8)))
+	_req_grid.add_child(CreationUI.body("START", 12, Color(CreationUI.PINK, 0.8)))
 	for stat: String in CharacterCreation.STATS:
-		var m: Label = CreationUI.title(str(req[stat]) if int(req[stat]) > 0 else "-", 16, Color(CreationUI.PINK, 0.85))
+		var m: Label = CreationUI.title(str(trained[stat]), 16, Color(CreationUI.PINK, 0.85))
 		m.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_req_grid.add_child(m)
 
-	var need: int = CharacterCreation.primary_points_needed(_breed, _prof)
-	if not CharacterCreation.is_class_reachable(_breed, _prof):
-		_fit_label.text = "A %s can't reach the %s (non-primary mins must be met by the race; primary needs ≤ +6)." % [
-			_breed.breed_name, _prof.profession_name]
-		_fit_label.add_theme_color_override("font_color", CreationUI.RED)
-	elif need == 0:
-		_fit_label.text = "Primary %s — birth die (+1..6) is pure bonus on CREATE." % str(CharacterCreation.STAT_SHORT[primary])
-		_fit_label.add_theme_color_override("font_color", CreationUI.GREEN)
-	else:
-		_fit_label.text = "Primary %s needs +%d (birth die +1..6 on CREATE covers it)." % [
-			str(CharacterCreation.STAT_SHORT[primary]), need]
-		_fit_label.add_theme_color_override("font_color", CreationUI.YELLOW)
-	_confirm_button.disabled = not CharacterCreation.is_class_reachable(_breed, _prof)
-	_hint.text = "Out of reach - choose another class or race" if _confirm_button.disabled else "%s %s" % [_breed.breed_name, _prof.profession_name]
+	_fit_label.text = "%s  ·  %s %d + 1d6" % [CharacterCreation.training_label(_breed, _prof), CharacterCreation.STAT_SHORT[primary], trained[primary]]
+	_fit_label.add_theme_color_override("font_color", CreationUI.GREEN)
+
 
 
 # ==============================================================================
@@ -688,7 +702,7 @@ func _rebuild_picks() -> void:
 		_spell_list.add_child(_make_pick(s, "Tier %d" % s.tier))
 	var free: Array[SkillData] = CharacterCreation.race_skills(_breed)
 	var skill_n: int = CharacterCreation.skill_pick_count(_breed, _prof)
-	_skill_header.text = "CLASS SKILLS  ·  CHOOSE %d" % skill_n if skill_n > 0 else "NO CLASS SKILLS AT LEVEL 1"
+	_skill_header.text = "CLASS SKILLS  ·  CHOOSE %d" % skill_n if skill_n > 0 else "SIGNATURE INCLUDED  ·  NO EXTRA PICK"
 	for s: SkillData in CharacterCreation.skill_choices(_breed, _prof):
 		if free.has(s):
 			continue
@@ -761,6 +775,8 @@ func _refresh_step_abilities_name() -> void:
 	_summary_stats.text = "  ".join(parts.slice(0, 4)) + "\n" + "  ".join(parts.slice(4)) + "\n\nHP %d   MP %d" % [preview.max_hp, preview.max_energy]
 	if _dice.is_empty():
 		_summary_birth.text = "CREATE rolls 1d6 → +1..6 to %s (5/6 also bank skill/spell for level-up). No re-roll." % str(CharacterCreation.STAT_SHORT[primary])
+	elif _legacy_roll:
+		_summary_birth.text = "Original roster roll preserved."
 	else:
 		var face: int = int(_dice[0])
 		var bonus: Dictionary = CharacterCreation.creation_bonus_for_roll(face)
@@ -769,6 +785,8 @@ func _refresh_step_abilities_name() -> void:
 			msg += " · +%d skill/spell banked" % int(bonus["ability"])
 		_summary_birth.text = msg
 	var abilities: PackedStringArray = []
+	for signature: String in preload("res://Scripts/Progression/Signatures.gd").unlocked(preview):
+		abilities.append(signature)
 	for s: SpellData in _spells:
 		abilities.append(s.spell_name)
 	for s: SkillData in CharacterCreation.race_skills(_breed):
@@ -809,41 +827,51 @@ func _show_race_info() -> void:
 	var skills: PackedStringArray = []
 	for s: SkillData in CharacterCreation.race_skills(_breed):
 		skills.append("[color=#5cf285]%s[/color] - %s" % [s.skill_name, s.description])
-	var reach: PackedStringArray = []
+	var optimum: PackedStringArray = []
+	var late: PackedStringArray = []
+	var standard: PackedStringArray = []
+	var locked: PackedStringArray = []
 	for prof: ProfessionData in CharacterCreation.all_classes():
-		if CharacterCreation.is_class_reachable(_breed, prof):
-			reach.append(prof.profession_name)
+		match CharacterCreation.training_bonus(_breed, prof):
+			2: optimum.append(prof.profession_name)
+			1: late.append(prof.profession_name)
+			0: standard.append(prof.profession_name)
+			-1: locked.append(prof.profession_name)
 	var body: String = _breed.description
 	body += "\n\n[color=#ffcc2e]BASE STATS[/color]\n" + "   ".join(lines)
 	if not skills.is_empty():
 		body += "\n\n[color=#ffcc2e]RACE SKILL[/color]\n" + "\n".join(skills)
-	body += "\n\n[color=#ffcc2e]CAN BECOME[/color]\n" + ", ".join(reach)
+	body += "\n"
+	if not optimum.is_empty():
+		body += "\n[color=#ffcc2e]OPTIMUM[/color]  " + ", ".join(optimum)
+	if not late.is_empty():
+		body += "\n[color=#ffcc2e]TRY HARD[/color]  " + ", ".join(late)
+	if not standard.is_empty():
+		body += "\n[color=#ffcc2e]STANDARD[/color]  " + ", ".join(standard)
+	if not locked.is_empty():
+		body += "\n[color=#ff7777]LOCKED[/color]  " + ", ".join(locked)
 	_open_info(_breed.breed_name.to_upper(), CharacterCreation.fur_texture(_breed), body, CreationUI.WHITE)
 
 
 func _show_class_info() -> void:
 	var row: Dictionary = ClassProgression.for_class(_prof.profession_name)
 	var text: Dictionary = CharacterCreation.class_text(_prof.profession_name)
-	var req: Dictionary = CharacterCreation.class_requirements(_prof)
 	var primary: String = CharacterCreation.primary_stat(_prof)
-	var mins: PackedStringArray = []
-	for stat: String in CharacterCreation.STATS:
-		if int(req[stat]) > 0:
-			var tag: String = " (primary)" if stat == primary else ""
-			mins.append("%s %d%s" % [CharacterCreation.STAT_SHORT[stat], int(req[stat]), tag])
 	var body: String = "[color=#ffcc2e]%s[/color]  ·  based on the %s\n" % [str(row.get("difficulty_label", "")).to_upper(), str(text.get("based_on", "?"))]
-	if not str(text.get("features", "")).is_empty():
-		body += "\n" + str(text["features"]) + "\n"
-	for pair: Array in [["WEAPONRY", "weaponry"], ["PHYSICAL", "physical"], ["MAGIC", "academia"]]:
-		if not str(text.get(pair[1], "")).is_empty():
-			body += "\n[color=#ffcc2e]%s[/color]  %s" % [pair[0], str(text[pair[1]])]
-	body += "\n\n[color=#ffcc2e]MINIMUM STATS[/color]  " + ("   ".join(mins) if not mins.is_empty() else "none")
+	body += "\n" + str(row.get("notes", ""))
+	var training: Array = CharacterCreation.TRAINING[_prof.profession_name]
+	body += "\n\n[color=#ffcc2e]OPTIMUM[/color]  " + ", ".join(training[1])
+	body += "\n[color=#ffcc2e]TRY HARD[/color]  " + ", ".join(training[2])
+	body += "\n[color=#ffcc2e]STANDARD[/color]  " + ", ".join(training[3])
+	body += "\n\n[color=#ffcc2e]TRAINING[/color]  " + CharacterCreation.training_label(_breed, _prof)
+	for entry: Array in preload("res://Scripts/Progression/Signatures.gd").KITS.get(_prof.profession_name, []):
+		var cost: String = "Passive" if int(entry[2]) < 0 else "%d EN" % entry[2]
+		body += "\n\n[color=#ffcc2e]L%d %s  ·  %s[/color]  %s" % [entry[0], entry[1], cost, entry[4]]
 	body += "\n[color=#ffcc2e]BIRTH DIE[/color]  +1..6 to %s on CREATE (5/6 also bank skill/spell)" % str(CharacterCreation.STAT_SHORT[primary])
 	var unlock: int = int(row.get("spells_unlock_at_level", 0))
 	if not AbilityRules.parse_spellbooks(_prof.spellbook_type).is_empty():
 		body += "\n[color=#ffcc2e]SPELLBOOK[/color]  %s, opens at level %d" % [_prof.spellbook_type, unlock]
-	if not str(row.get("notes", "")).is_empty():
-		body += "\n\n[i]%s[/i]" % str(row["notes"])
+	body += "\n[color=#ffcc2e]WEAPONRY[/color]  " + str(text.get("weaponry", ""))
 	_open_info(_prof.profession_name.to_upper(), CharacterCreation.portrait_texture(_prof), body, CreationUI.PINK)
 
 
@@ -882,9 +910,8 @@ func _open_info(title: String, image: Texture2D, bbcode: String, accent: Color) 
 	col.add_child(CreationUI.title(title, 30, accent))
 	var rt := RichTextLabel.new()
 	rt.bbcode_enabled = true
-	rt.fit_content = true
-	rt.scroll_active = false
-	rt.custom_minimum_size = Vector2(520, 0)
+	rt.scroll_active = true
+	rt.custom_minimum_size = Vector2(520, minf(460.0, get_viewport_rect().size.y * 0.64))
 	rt.add_theme_font_override("normal_font", ShardsMenuStyle.BODY_FONT)
 	rt.add_theme_font_override("italics_font", ShardsMenuStyle.BODY_FONT)
 	rt.add_theme_font_size_override("normal_font_size", 14)

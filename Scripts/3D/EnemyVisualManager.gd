@@ -36,7 +36,7 @@ const FEET_PLANT: float = 0.12
 ## Lateral gap between front-row slot centers (CombatFormation slots 2 / 1 / 3).
 @export var formation_spacing: float = 1.8
 
-## How much closer to the camera the back row (slots 4 / 5) sits.
+## How much farther from the camera the back row (slots 4 / 5) sits.
 @export var back_row_pull: float = 0.75
 
 ## Legacy export kept for scenes that still reference it; formation_spacing is used instead.
@@ -71,14 +71,18 @@ const ANIM_MAPPINGS: Dictionary = {
 
 var enemy_group: Array[Resource]
 ## Formation slot (1–5) per enemy_group index for the current fight.
+var _back_row_advanced: bool = false
 var _formation_slots: PackedInt32Array = PackedInt32Array()
 ## Avoid spamming layout logs across deferred / timed relayouts of the same fight.
 var _logged_layout: bool = false
+## The jump scare playing at the start of this fight, or null.
+var _jump_scare: EnemyJumpScare = null
 
 # ==============================================================================
 # 3. LIFECYCLE & INITIALIZATION
 # ==============================================================================
 func _ready() -> void:
+	add_to_group(&"enemy_visual_manager")
 	visible = false
 	_connect_to_signal_bus()
 
@@ -89,6 +93,7 @@ func _connect_to_signal_bus() -> void:
 		push_error("EnemyVisualManager requires the SignalBus singleton.")
 		return
 
+	sb.enemy_back_row_advanced.connect(_advance_back_row)
 	if not sb.combat_started.is_connected(_on_combat_started):
 		sb.combat_started.connect(_on_combat_started)
 	if not sb.combat_ended.is_connected(_on_combat_ended):
@@ -259,9 +264,41 @@ func _on_combat_started(enemy_payload: Variant, _player_party: Array, _enemy_fac
 	get_tree().create_timer(0.25).timeout.connect(_relayout_if_fighting, CONNECT_ONE_SHOT)
 	get_tree().create_timer(0.6).timeout.connect(_relayout_if_fighting, CONNECT_ONE_SHOT)
 
+	_maybe_jump_scare()
+
 	if is_instance_valid(GameLogger):
 		GameLogger.combat("EnemyVisualManager spawning %d combat model(s) slots=%s" % [
 			_spawned_enemies.size(), str(_formation_slots)])
+
+
+## Some fights open with an enemy leaping into the party's face (EnemyJumpScare has the odds).
+func _maybe_jump_scare() -> void:
+	var map_manager: MapManager = get_tree().root.find_child("MapManager", true, false) as MapManager
+	var map: Node = map_manager.active_map_instance if map_manager != null else null
+	var underground: bool = map is DungeonLevel or map is CaveLevel
+	var chance: float = EnemyJumpScare.chance_for(
+			DayNightCycle.is_night_at(GameState.world_time), underground, GameState.is_torch_lit())
+	var index: int = EnemyJumpScare.roll(enemy_group, chance)
+	var enemy_id: String = "enemy_%d" % index
+	if index < 0 or not _spawned_enemies.has(enemy_id):
+		return
+	_jump_scare = EnemyJumpScare.new()
+	add_child(_jump_scare)
+	_jump_scare.play(_spawned_enemies[enemy_id] as Node3D, camera_node,
+			enemy_group[index] as EnemyData, _on_jump_scare_leap.bind(enemy_id))
+	# Nobody acts until the enemy is back in its place.
+	CombatManager.hold_opening(_jump_scare.total_time())
+	GameLogger.combat("Jump scare: %s" % enemy_id)
+
+
+func _on_jump_scare_leap(enemy_id: String) -> void:
+	var e_type: String = str(_battlecry_state.get(enemy_id, {}).get("enemy_type", ""))
+	if e_type == "zombie":
+		AudioManager.play_enemy_sound("zombie_scream")
+	else:
+		_play_battlecry_sfx(enemy_id)
+	GhostScareFX.play(get_tree(), 1, 0.7, 0.05)
+	SignalBus.camera_shake_requested.emit(0.8)
 
 
 func _relayout_if_fighting() -> void:
@@ -328,10 +365,18 @@ func layout_combat_models() -> void:
 		if pack_index >= 0 and pack_index < _formation_slots.size():
 			form_slot = int(_formation_slots[pack_index])
 		_position_enemy(enemy_node, form_slot, e_data, enemy_id)
+		if is_instance_valid(_jump_scare) and _jump_scare.is_scaring(enemy_node):
+			_jump_scare.set_home(enemy_node.global_transform)
 
 	if not _logged_layout and is_instance_valid(GameLogger) and not _spawned_enemies.is_empty():
 		_logged_layout = true
 		_log_formation_layout()
+
+
+func _advance_back_row() -> void:
+	# Keep each survivor's lateral position and enemy ID across camera relayouts.
+	_back_row_advanced = true
+	layout_combat_models()
 
 
 func _position_enemy(enemy_node: Node3D, form_slot: int, e_data: Resource = null, enemy_id: String = "") -> void:
@@ -341,7 +386,7 @@ func _position_enemy(enemy_node: Node3D, form_slot: int, e_data: Resource = null
 	var is_world_model: bool = is_instance_valid(e_data) and e_data.has_meta(&"use_world_combat_model")
 	var offset: Vector2 = _Formation.slot_offset(form_slot, formation_spacing, back_row_pull)
 	var lateral: float = offset.x
-	var depth_delta: float = offset.y
+	var depth_delta: float = 0.0 if _back_row_advanced else offset.y
 
 	var data_offset: float = vertical_offset
 	if is_instance_valid(e_data) and "vertical_offset" in e_data:
@@ -422,7 +467,7 @@ func _log_formation_layout() -> void:
 
 
 ## World Y of the model origin. The shared roster stands on the party's feet.
-## Hand-tuned offsets (ghost −1.6, slime drone −1) keep the height they were
+## Hand-tuned offsets (ghost −2.3, slime drone −1) keep the height they were
 ## authored at, when eye height plus the map's battle_vertical_offset equals 1.
 func _planted_height(data_offset: float) -> float:
 	var feet_y: float = camera_node.global_position.y - camera_node.position.y
@@ -457,6 +502,19 @@ func _push_back_from_camera(enemy_node: Node3D) -> void:
 
 	if min_depth < min_camera_clearance:
 		enemy_node.global_position += forward * (min_camera_clearance - min_depth)
+
+
+## Project the model centre, since rig origins range from soles to floating pivots.
+func spell_anchor(enemy_id: String, fallback: Vector2) -> Vector2:
+	var model: Node3D = _spawned_enemies.get(enemy_id) as Node3D
+	if not is_instance_valid(model) or not is_instance_valid(camera_node):
+		return fallback
+	var bounds: AABB = _get_visual_aabb(model)
+	var point: Vector3 = bounds.get_center() if bounds.size != Vector3.ZERO else model.global_position
+	if camera_node.is_position_behind(point):
+		return fallback
+	var uv: Vector2 = camera_node.unproject_position(point) / get_viewport().get_visible_rect().size
+	return uv.clamp(Vector2(0.12, 0.18), Vector2(0.88, 0.74))
 
 
 func _get_visual_aabb(node: Node3D) -> AABB:
@@ -896,6 +954,9 @@ func _on_combat_ended(_victory: bool) -> void:
 
 
 func _clear_all_enemies() -> void:
+	if is_instance_valid(_jump_scare):
+		_jump_scare.queue_free()
+	_jump_scare = null
 	for enemy_id in _spawned_enemies:
 		if _adopted_world_models.has(enemy_id):
 			continue
@@ -905,6 +966,7 @@ func _clear_all_enemies() -> void:
 	_adopted_world_models.clear()
 	_battlecry_state.clear()
 	_active_deaths = 0
+	_back_row_advanced = false
 	_formation_slots = PackedInt32Array()
 	_logged_layout = false
 

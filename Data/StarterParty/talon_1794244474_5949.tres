@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="CatCharacter" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="CatCharacter" format=3]
 
-[ext_resource type="Resource" path="res://Data/Races/Ocelot.tres" id="1_qehov"]
+[ext_resource type="Resource" path="res://Data/Races/Persian.tres" id="1_2t6nv"]
 [ext_resource type="Resource" path="res://Data/Skills/SkCampMastery.tres" id="2_bt5nm"]
 [ext_resource type="Resource" path="res://Data/Spells/SpNanoRepair.tres" id="3_gmeel"]
 [ext_resource type="Resource" path="res://Data/Spells/SpAdrenalineSurge.tres" id="4_8nyg6"]
@@ -10,31 +10,26 @@
 [resource]
 script = ExtResource("6_8r26o")
 name = "Talon"
-breed = ExtResource("1_qehov")
+breed = ExtResource("1_2t6nv")
 profession = ExtResource("5_bqt6r")
 portrait_path = "res://Data/Portraits/Soulwright.png"
 roster_id = "talon_1794244474_5949"
-creation_dice = Array[int]([6, 6, 5])
+use_race_training = true
+creation_dice = Array[int]([5])
 creation_allocation = {
-"dexterity": 2,
-"intelligence": 2,
-"personality": 3,
-"piety": 3,
-"speed": 3,
-"vitality": 4
+"piety": 5
 }
-max_xp = 900
-strength = 10
-intelligence = 9
-piety = 16
-vitality = 14
-dexterity = 10
-speed = 9
-personality = 9
-current_hp = 28
-max_hp = 28
-current_energy = 25
-max_energy = 25
+max_xp = 277
+unspent_spell_points = 1
+intelligence = 6
+piety = 17
+vitality = 10
+personality = 10
+current_hp = 20
+max_hp = 20
+current_energy = 23
+max_energy = 23
 known_spells = Array[Resource]([ExtResource("3_gmeel"), ExtResource("4_8nyg6")])
 known_skills = Array[Resource]([ExtResource("2_bt5nm")])
 abilities_initialized = true
+is_front_row = false

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/crescent_staff.png" id="1_b4wth"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_8tnh6"]
+
+[resource]
+script = ExtResource("2_8tnh6")
+item_id = "weap_crescent_staff"
+item_name = "Crescent Staff"
+description = "A moonlit trophy from the depths of VeroWood (+50% spell damage)."
+icon_path = "res://ui/icons/items/crescent_staff.png"
+icon = ExtResource("1_b4wth")
+item_type = 1
+target_type = 2
+equipment_slot = 8
+weapon_type = 2
+reach = "M"
+attack_bonus = 36
+speed_bonus = 4
+credit_value = 1200
+effects = "Amplify"
+effect_amount = 1.5
+effect_element = 1
+swing_anim = "crescent_staff_bash"

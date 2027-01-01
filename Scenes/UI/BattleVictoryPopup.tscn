@@ -1,12 +1,11 @@
-[gd_scene load_steps=8 format=3 uid="uid://yyuh6fwo0ahv"]
+[gd_scene load_steps=7 format=3 uid="uid://yyuh6fwo0ahv"]
 
 [ext_resource type="Script" uid="uid://cvky1llbcisxg" path="res://Scripts/UI/battle_victory_popup.gd" id="1_bswu8"]
-[ext_resource type="FontFile" uid="uid://c1112jnjnfk4y" path="res://ui/fonts/RedditMono-Regular.ttf" id="4_hrdcq"]
-[ext_resource type="FontFile" uid="uid://eumoy65cj26v" path="res://ui/fonts/AvenirNextLTPro-Regular.otf" id="4_ubbpl"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="4_hrdcq"]
+[ext_resource type="FontFile" uid="uid://bx31rubfkcmli" path="res://resources/Fonts/PixeloidSans.ttf" id="4_ubbpl"]
 [ext_resource type="Texture2D" uid="uid://bpp0pxtlexqxu" path="res://ui/HUD/battle_win_title.png" id="7_wintl"]
 [ext_resource type="Theme" uid="uid://lok6u6togy35" path="res://ui/tab_theme.tres" id="5_hrdcq"]
-[ext_resource type="FontFile" uid="uid://cx1vfygfe1ymt" path="res://ui/fonts/RedditMono-Bold.ttf" id="5_iqjvw"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="6_iqjvw"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="5_iqjvw"]
 
 [node name="BattleVictoryPopup" type="PanelContainer"]
 layout_mode = 1
@@ -145,6 +144,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 10
 theme = ExtResource("5_hrdcq")
-theme_override_fonts/font = ExtResource("6_iqjvw")
+theme_override_fonts/font = ExtResource("5_iqjvw")
 theme_override_font_sizes/font_size = 18
 text = "CLAIM LOOT"

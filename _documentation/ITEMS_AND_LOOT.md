@@ -84,3 +84,24 @@ reads **THROW**). Throwing stars, throwing knives, exploding potions... Set it i
 
 Throwable now: **Steel Shuriken** / **Holo-Shuriken** (Ghostblade kit — a new Ghostblade starts with 5 in the
 pack), **Throwing Knife** (seeded for Deadly Throw classes), and **Kunai**.
+
+## Crafting and guaranteed drops
+
+- Author new gem and quest items in `Data/Loot.csv`. The Power Cell uses `token_power_cell` with type QUEST. Run BuildLoot before dependent compilers.
+- The optional `guaranteed_loot` column in `Data/Enemies.csv` accepts a Loot item ID. Set `drops_loot` to TRUE. BuildEnemies emits an EnemyData loot table with one guaranteed entry. Enemies with no table still use the existing fallback when drops are enabled.
+- `Data/recipes.csv` has one output ID followed by four ingredient ID and count pairs. Leave unused pairs empty. Use compiled items with quantity one and positive whole counts. Each row yields one item. Run `godot --headless --path . -s Scripts/Utilities/BuildRecipes.gd` after editing. The recipe book uses resource references so exports need no runtime CSV parsing.
+- Ask Nine → Craft checks inventory space after accounting for stacks consumed. The south gate needs a Power Cell (6 Data-Quartz and 2 Neon Rubies). Update Nine's gate caption and regenerate the matching voice if those costs change. The two potion recipes spend the same gems. Patrols replenish so the gate remains reachable.
+
+## Gem torches
+
+- One torch per gem: `torch_<gem>` rows in `Data/Loot.csv`. The last column, `torch_color` (hex, no `#`), colours the light, the flame and the fog glow, and is what makes an item a torch (`ItemData.is_torch()`). Recipes cost 2 of the gem (`Data/recipes.csv`). After an edit run BuildLoot, then `--import`, then BuildRecipes.
+- A lit torch burns down in `GameState.TORCH_BURN_SECONDS` (240 s) of exploring. Battles, menus and dousing stop the clock. `current_durability` is the percent left of the top torch in the stack, so it saves with the pack. From 25% the light and flame shrink and stutter (`TORCH_LOW_FUEL`), with toasts at 25% and 8%. At 0 that torch is used up and it goes dark; the next one has to be lit by hand.
+- Spares can be crafted and stack. An owned torch adds a LIGHT / DOUSE button next to CRAFT, plus how many are left and how much of the current one. USE in the item menu lights one too.
+- Ask `GameState.is_torch_lit()` whether there is light, `get_torch_fuel()` and `get_torch_strength()` for how much.
+- `GameState.active_torch_id` is the torch in hand (saved, along with whether it is lit). F or the HUD Torch button toggles it through `PlayerTorchController`; without a torch it only shows a hint.
+- The model on screen is `Scenes/3D/HeldTorch.tscn` (`torch_held.glb` = the dungeon torch without its wall plate). Side, position and light strength are exports on `PlayerTorchController` in `Scenes/Player.tscn`. It is put away during battles, the light stays on.
+- Enemies without a loot table drop a gem half the time, weighted by `CombatManager.GEM_DROP_WEIGHTS`.
+
+## Crescent Staff
+The Sea Monster in VeroWood registers WeapCrescentStaff as a victory prize. Fleeing or losing clears the pending prize. Boss equipment can exceed the pack limit to preserve the prize. Normal pickups still need space.
+Two-handed BASH, medium reach, +36 attack, +4 speed, 1.5× spell damage. The crescent_staff_bash swing selects CrescentStaffModel and resolves to staff_bash. Ordinary staffs use StaffModel.

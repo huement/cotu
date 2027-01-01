@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Ossuary.tscn" id="bones"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/bone_charm_totem.glb" id="totem"]
+
+[node name="HauntedBones" instance=ExtResource("bones")]
+
+[node name="Charm" parent="." instance=ExtResource("totem")]
+
+[node name="GhostLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.15, 0)
+light_color = Color(0.18, 1, 0.67, 1)
+light_energy = 3.5
+omni_range = 4.5

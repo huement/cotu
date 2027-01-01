@@ -1,0 +1,1379 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Shaders/environment/HollowStone.gdshader" id="stone"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/dungeon/gate-door.glb" id="gate"]
+[ext_resource type="PackedScene" path="res://resources/DungeonParts/banner.glb" id="flag"]
+[ext_resource type="PackedScene" path="res://resources/DungeonParts/wood-support.glb" id="beam"]
+
+[sub_resource type="ShaderMaterial" id="Stone"]
+shader = ExtResource("stone")
+
+[sub_resource type="ShaderMaterial" id="Slate"]
+shader = ExtResource("stone")
+shader_parameter/slate = true
+
+[sub_resource type="BoxMesh" id="Block"]
+
+[sub_resource type="CylinderMesh" id="Turret"]
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Spire"]
+top_radius = 0.0
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Amber"]
+albedo_color = Color(1,0.53,0.09,1)
+emission_enabled = true
+emission = Color(1,0.53,0.09,1)
+
+[sub_resource type="StandardMaterial3D" id="Rose"]
+albedo_color = Color(1,0.08,0.32,1)
+emission_enabled = true
+emission = Color(1,0.08,0.32,1)
+
+[sub_resource type="StandardMaterial3D" id="Azure"]
+albedo_color = Color(0.05,0.68,1,1)
+emission_enabled = true
+emission = Color(0.05,0.68,1,1)
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.85,0.47,0.1,1)
+
+[sub_resource type="StandardMaterial3D" id="Dark"]
+albedo_color = Color(0.044,0.032,0.059,1)
+
+[sub_resource type="StandardMaterial3D" id="Wine"]
+albedo_color = Color(0.46,0.018,0.085,1)
+
+[sub_resource type="StandardMaterial3D" id="Wood"]
+albedo_color = Color(0.2,0.085,0.045,1)
+
+[node name="SunkenKeep" type="Node3D"]
+
+[node name="Gate" parent="." instance=ExtResource("gate")]
+position = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Hall3" parent="." type="MeshInstance3D"]
+position = Vector3(-7.5, 4, -7)
+scale = Vector3(1, 8, 14)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Hall20" parent="." type="MeshInstance3D"]
+position = Vector3(7.5, 4, -7)
+scale = Vector3(1, 8, 14)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Hall43" parent="." type="MeshInstance3D"]
+position = Vector3(0, 4, -13.5)
+scale = Vector3(16, 8, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Hall44" parent="." type="MeshInstance3D"]
+position = Vector3(0, 8, -7)
+scale = Vector3(16.6, 0.6, 14.6)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Hall45" parent="." type="MeshInstance3D"]
+position = Vector3(0, 0.14, -7)
+scale = Vector3(16, 0.54, 14)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Jamb1" parent="." type="MeshInstance3D"]
+position = Vector3(-3, 4.1, -0.5)
+scale = Vector3(2, 8.2, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Jamb3" parent="." type="MeshInstance3D"]
+position = Vector3(3, 4.1, -0.5)
+scale = Vector3(2, 8.2, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Lintel" parent="." type="MeshInstance3D"]
+position = Vector3(0, 6.15, -0.5)
+scale = Vector3(4, 4.1, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Exterior" type="Node3D" parent="."]
+scale = Vector3(2, 2, 2)
+
+[node name="Block2" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5, 4, -0.5)
+scale = Vector3(6, 8, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block3" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7.5, 4, -7)
+scale = Vector3(1, 8, 14)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block4" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5, 1, -0.6)
+scale = Vector3(6, 2, 1.45)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="beam5" parent="Exterior" instance=ExtResource("beam")]
+position = Vector3(-4, 2.3, 0.22)
+scale = Vector3(3, 4, 2)
+material_override = SubResource("Wood")
+
+[node name="flag6" parent="Exterior" instance=ExtResource("flag")]
+position = Vector3(-3.9, 2.45, 2.03)
+scale = Vector3(3, 3, 3)
+material_override = SubResource("Wine")
+
+[node name="Block7" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 5.05, 0.64)
+scale = Vector3(2.15, 0.16, 0.17)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block8" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 3.7, 0.8)
+scale = Vector3(0.24, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block9" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 3.8800000000000003, 0.8)
+scale = Vector3(0.62, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block10" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 4.0600000000000005, 0.8)
+scale = Vector3(0.98, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block11" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 4.24, 0.8)
+scale = Vector3(0.62, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block12" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3.9, 4.42, 0.8)
+scale = Vector3(0.24, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block13" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 6, 0.02)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block14" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 7, 0.02)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block15" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 5.45, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block16" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 6.03, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block17" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 6.61, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block18" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 5, 0.02)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block19" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5, 4, -0.5)
+scale = Vector3(6, 8, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block20" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7.5, 4, -7)
+scale = Vector3(1, 8, 14)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block21" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5, 1, -0.6)
+scale = Vector3(6, 2, 1.45)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="beam22" parent="Exterior" instance=ExtResource("beam")]
+position = Vector3(4, 2.3, 0.22)
+scale = Vector3(3, 4, 2)
+material_override = SubResource("Wood")
+
+[node name="flag23" parent="Exterior" instance=ExtResource("flag")]
+position = Vector3(3.9, 2.45, 2.03)
+scale = Vector3(3, 3, 3)
+material_override = SubResource("Wine")
+
+[node name="Block24" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 5.05, 0.64)
+scale = Vector3(2.15, 0.16, 0.17)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block25" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 3.7, 0.8)
+scale = Vector3(0.24, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block26" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 3.8800000000000003, 0.8)
+scale = Vector3(0.62, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block27" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 4.0600000000000005, 0.8)
+scale = Vector3(0.98, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block28" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 4.24, 0.8)
+scale = Vector3(0.62, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block29" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3.9, 4.42, 0.8)
+scale = Vector3(0.24, 0.18, 0.09)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block30" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 6, 0.02)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block31" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 7, 0.02)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block32" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 5.45, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block33" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 6.03, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block34" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 6.61, 0.15)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block35" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5.6, 5, 0.02)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block36" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 6.1, -0.5)
+scale = Vector3(4, 4, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block37" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 6.1, 0.05)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block38" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 7.1, 0.05)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block39" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 5.55, 0.18)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block40" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 6.13, 0.18)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block41" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 6.71, 0.18)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block42" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 5.1, 0.05)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block43" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 4, -13.5)
+scale = Vector3(16, 8, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block44" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 8, -7)
+scale = Vector3(16.6, 0.6, 14.6)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block46" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block47" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block48" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block49" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block50" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block51" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-3, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block52" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-1, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block53" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-1, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block54" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(1, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block55" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(1, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block56" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block57" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(3, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block58" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block59" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(5, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block60" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 8.8, 0)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block61" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 8.8, -14)
+scale = Vector3(1.15, 1.35, 1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Tower1" type="Node3D" parent="Exterior"]
+position = Vector3(-7,0,-1)
+
+[node name="Turret62" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 6.0, 0)
+scale = Vector3(4.2, 6.0, 4.2)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret63" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 8.7, 0)
+scale = Vector3(4.5, 0.175, 4.5)
+mesh = SubResource("Turret")
+material_override = SubResource("Slate")
+
+[node name="Turret64" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 11.58, 0)
+scale = Vector3(4.76, 0.39, 4.76)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret65" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 12, 0)
+scale = Vector3(5.1000000000000005, 0.15, 5.1000000000000005)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Turret66" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 20, 0)
+scale = Vector3(0.504, 0.45, 0.504)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Spire67" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 15.2, 0)
+scale = Vector3(5.4, 3.2, 5.4)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire68" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 17.04, 0)
+scale = Vector3(3.78, 2.52, 3.78)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire69" parent="Exterior/Tower1" type="MeshInstance3D"]
+position = Vector3(0, 18.880000000000003, 0)
+scale = Vector3(2.16, 1.84, 2.16)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Block70" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 10.120000000000001, 1.1)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block71" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 11.120000000000001, 1.1)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block72" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 9.57, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block73" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 10.15, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block74" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 10.73, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block75" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 9.120000000000001, 1.1)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block76" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 20.64, -1)
+scale = Vector3(0.14, 1.65, 0.14)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block77" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-6.7, 21.0, -1)
+scale = Vector3(0.59, 0.85, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block78" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-6.15, 20.9, -1)
+scale = Vector3(0.59, 0.6799999999999999, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block79" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 20.8, -1)
+scale = Vector3(0.59, 0.51, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block80" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.05, 20.7, -1)
+scale = Vector3(0.59, 0.33999999999999997, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Tower2" type="Node3D" parent="Exterior"]
+position = Vector3(7,0,-1)
+
+[node name="Turret81" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 5.5, 0)
+scale = Vector3(4.2, 5.5, 4.2)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret82" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 7.7, 0)
+scale = Vector3(4.5, 0.175, 4.5)
+mesh = SubResource("Turret")
+material_override = SubResource("Slate")
+
+[node name="Turret83" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 10.58, 0)
+scale = Vector3(4.76, 0.39, 4.76)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret84" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 11, 0)
+scale = Vector3(5.1000000000000005, 0.15, 5.1000000000000005)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Turret85" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 18, 0)
+scale = Vector3(0.504, 0.45, 0.504)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Spire86" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 13.8, 0)
+scale = Vector3(5.4, 2.8000000000000003, 5.4)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire87" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 15.41, 0)
+scale = Vector3(3.78, 2.205, 3.78)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire88" parent="Exterior/Tower2" type="MeshInstance3D"]
+position = Vector3(0, 17.02, 0)
+scale = Vector3(2.16, 1.61, 2.16)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Block89" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 9.120000000000001, 1.1)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block90" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 10.120000000000001, 1.1)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block91" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 8.57, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block92" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 9.15, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block93" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 9.73, 1.23)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block94" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 8.120000000000001, 1.1)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block95" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 18.64, -1)
+scale = Vector3(0.14, 1.65, 0.14)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block96" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7.3, 19.0, -1)
+scale = Vector3(0.59, 0.85, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block97" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7.85, 18.9, -1)
+scale = Vector3(0.59, 0.6799999999999999, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block98" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(8.4, 18.8, -1)
+scale = Vector3(0.59, 0.51, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block99" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(8.95, 18.7, -1)
+scale = Vector3(0.59, 0.33999999999999997, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Tower3" type="Node3D" parent="Exterior"]
+position = Vector3(-7,0,-12)
+
+[node name="Turret100" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 7.0, 0)
+scale = Vector3(4.7, 7.0, 4.7)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret101" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 10.7, 0)
+scale = Vector3(5.0, 0.175, 5.0)
+mesh = SubResource("Turret")
+material_override = SubResource("Slate")
+
+[node name="Turret102" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 13.58, 0)
+scale = Vector3(5.26, 0.39, 5.26)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret103" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 14, 0)
+scale = Vector3(5.6000000000000005, 0.15, 5.6000000000000005)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Turret104" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 23, 0)
+scale = Vector3(0.564, 0.45, 0.564)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Spire105" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 17.6, 0)
+scale = Vector3(5.9, 3.6, 5.9)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire106" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 19.67, 0)
+scale = Vector3(4.13, 2.835, 4.13)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire107" parent="Exterior/Tower3" type="MeshInstance3D"]
+position = Vector3(0, 21.740000000000002, 0)
+scale = Vector3(2.3600000000000003, 2.0700000000000003, 2.3600000000000003)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Block108" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 12.120000000000001, -9.65)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block109" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 13.120000000000001, -9.65)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block110" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 11.57, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block111" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 12.15, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block112" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 12.73, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block113" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 11.120000000000001, -9.65)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block114" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-7, 23.64, -12)
+scale = Vector3(0.14, 1.65, 0.14)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block115" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-6.7, 24.0, -12)
+scale = Vector3(0.59, 0.85, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block116" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-6.15, 23.9, -12)
+scale = Vector3(0.59, 0.6799999999999999, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block117" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.6, 23.8, -12)
+scale = Vector3(0.59, 0.51, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block118" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(-5.05, 23.7, -12)
+scale = Vector3(0.59, 0.33999999999999997, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Tower4" type="Node3D" parent="Exterior"]
+position = Vector3(7,0,-12)
+
+[node name="Turret119" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 7.5, 0)
+scale = Vector3(4.7, 7.5, 4.7)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret120" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 11.7, 0)
+scale = Vector3(5.0, 0.175, 5.0)
+mesh = SubResource("Turret")
+material_override = SubResource("Slate")
+
+[node name="Turret121" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 14.58, 0)
+scale = Vector3(5.26, 0.39, 5.26)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret122" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 15, 0)
+scale = Vector3(5.6000000000000005, 0.15, 5.6000000000000005)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Turret123" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 24, 0)
+scale = Vector3(0.564, 0.45, 0.564)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Spire124" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 18.6, 0)
+scale = Vector3(5.9, 3.6, 5.9)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire125" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 20.67, 0)
+scale = Vector3(4.13, 2.835, 4.13)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire126" parent="Exterior/Tower4" type="MeshInstance3D"]
+position = Vector3(0, 22.740000000000002, 0)
+scale = Vector3(2.3600000000000003, 2.0700000000000003, 2.3600000000000003)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Block127" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 13.120000000000001, -9.65)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block128" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 14.120000000000001, -9.65)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block129" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 12.57, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block130" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 13.15, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block131" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 13.73, -9.52)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block132" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 12.120000000000001, -9.65)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block133" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7, 24.64, -12)
+scale = Vector3(0.14, 1.65, 0.14)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block134" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7.3, 25.0, -12)
+scale = Vector3(0.59, 0.85, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block135" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(7.85, 24.9, -12)
+scale = Vector3(0.59, 0.6799999999999999, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block136" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(8.4, 24.8, -12)
+scale = Vector3(0.59, 0.51, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block137" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(8.95, 24.7, -12)
+scale = Vector3(0.59, 0.33999999999999997, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Tower5" type="Node3D" parent="Exterior"]
+position = Vector3(0,0,-9)
+
+[node name="Turret138" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 12.5, 0)
+scale = Vector3(6, 4.5, 6)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret139" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 13.7, 0)
+scale = Vector3(6.3, 0.175, 6.3)
+mesh = SubResource("Turret")
+material_override = SubResource("Slate")
+
+[node name="Turret140" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 16.58, 0)
+scale = Vector3(6.5600000000000005, 0.39, 6.5600000000000005)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="Turret141" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 17, 0)
+scale = Vector3(6.9, 0.15, 6.9)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Turret142" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 28, 0)
+scale = Vector3(0.72, 0.45, 0.72)
+mesh = SubResource("Turret")
+material_override = SubResource("Gold")
+
+[node name="Spire143" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 21.4, 0)
+scale = Vector3(7.2, 4.4, 7.2)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire144" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 23.93, 0)
+scale = Vector3(5.04, 3.465, 5.04)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Spire145" parent="Exterior/Tower5" type="MeshInstance3D"]
+position = Vector3(0, 26.46, 0)
+scale = Vector3(2.8800000000000003, 2.5300000000000002, 2.8800000000000003)
+mesh = SubResource("Spire")
+material_override = SubResource("Slate")
+
+[node name="Block146" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 15.120000000000001, -6)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block147" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 16.12, -6)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block148" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 14.57, -5.87)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block149" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 15.15, -5.87)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block150" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 15.73, -5.87)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block151" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 14.120000000000001, -6)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block152" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0, 28.64, -9)
+scale = Vector3(0.14, 1.65, 0.14)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block153" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0.3, 29.0, -9)
+scale = Vector3(0.59, 0.85, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block154" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(0.8500000000000001, 28.9, -9)
+scale = Vector3(0.59, 0.6799999999999999, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block155" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(1.4000000000000001, 28.8, -9)
+scale = Vector3(0.59, 0.51, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block156" parent="Exterior" type="MeshInstance3D"]
+position = Vector3(1.9500000000000002, 28.7, -9)
+scale = Vector3(0.59, 0.33999999999999997, 0.12)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block157" parent="." type="MeshInstance3D"]
+position = Vector3(0, 0.432, -6)
+scale = Vector3(3, 0.034, 11)
+mesh = SubResource("Block")
+material_override = SubResource("Wine")
+
+[node name="Block158" parent="." type="MeshInstance3D"]
+position = Vector3(-1.4, 0.46, -6)
+scale = Vector3(0.12, 0.04, 11)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block159" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 4, -3)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block160" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 1, -3)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block161" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 6.8, -3)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block162" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 4, -8)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block163" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 1, -8)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block164" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 6.8, -8)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block165" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 4, -11)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block166" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 1, -11)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block167" parent="." type="MeshInstance3D"]
+position = Vector3(-5.9, 6.8, -11)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block168" parent="." type="MeshInstance3D"]
+position = Vector3(1.4, 0.46, -6)
+scale = Vector3(0.12, 0.04, 11)
+mesh = SubResource("Block")
+material_override = SubResource("Gold")
+
+[node name="Block169" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 4, -3)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block170" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 1, -3)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block171" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 6.8, -3)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block172" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 4, -8)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block173" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 1, -8)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block174" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 6.8, -8)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block175" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 4, -11)
+scale = Vector3(1.1, 8, 1.1)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block176" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 1, -11)
+scale = Vector3(1.55, 1.5, 1.55)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block177" parent="." type="MeshInstance3D"]
+position = Vector3(5.9, 6.8, -11)
+scale = Vector3(1.8, 0.64, 1.8)
+mesh = SubResource("Block")
+material_override = SubResource("Slate")
+
+[node name="Block178" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 3.2, -12.95)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block179" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 4.2, -12.95)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block180" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 2.6500000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block181" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 3.2300000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block182" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 3.8100000000000005, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block183" parent="." type="MeshInstance3D"]
+position = Vector3(-4.2, 2.2, -12.95)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block184" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 3.2, -12.95)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block185" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 4.2, -12.95)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block186" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 2.6500000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block187" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 3.2300000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block188" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 3.8100000000000005, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block189" parent="." type="MeshInstance3D"]
+position = Vector3(-2.1, 2.2, -12.95)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block190" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 3.2, -12.95)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block191" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 4.2, -12.95)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block192" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 2.6500000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block193" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 3.2300000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block194" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 3.8100000000000005, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block195" parent="." type="MeshInstance3D"]
+position = Vector3(0.0, 2.2, -12.95)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block196" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 3.2, -12.95)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block197" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 4.2, -12.95)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block198" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 2.6500000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block199" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 3.2300000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block200" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 3.8100000000000005, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block201" parent="." type="MeshInstance3D"]
+position = Vector3(2.1, 2.2, -12.95)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="Block202" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 3.2, -12.95)
+scale = Vector3(1, 2, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block203" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 4.2, -12.95)
+scale = Vector3(0.58, 0.36, 0.22)
+mesh = SubResource("Block")
+material_override = SubResource("Dark")
+
+[node name="Block204" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 2.6500000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Azure")
+
+[node name="Block205" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 3.2300000000000004, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Rose")
+
+[node name="Block206" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 3.8100000000000005, -12.819999999999999)
+scale = Vector3(0.54, 0.48, 0.1)
+mesh = SubResource("Block")
+material_override = SubResource("Amber")
+
+[node name="Block207" parent="." type="MeshInstance3D"]
+position = Vector3(4.2, 2.2, -12.95)
+scale = Vector3(1.22, 0.24, 0.46)
+mesh = SubResource("Block")
+material_override = SubResource("Stone")
+
+[node name="HallLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 4, -7)
+light_color = Color(1, 0.68, 0.42, 1)
+light_energy = 4.0
+omni_range = 12.0
+
+[node name="HallCorner1" parent="." type="MeshInstance3D"]
+position = Vector3(-7, 4, -1)
+scale = Vector3(4.2, 4, 4.2)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="HallCorner2" parent="." type="MeshInstance3D"]
+position = Vector3(7, 4, -1)
+scale = Vector3(4.2, 4, 4.2)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="HallCorner3" parent="." type="MeshInstance3D"]
+position = Vector3(-7, 4, -12)
+scale = Vector3(4.7, 4, 4.7)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")
+
+[node name="HallCorner4" parent="." type="MeshInstance3D"]
+position = Vector3(7, 4, -12)
+scale = Vector3(4.7, 4, 4.7)
+mesh = SubResource("Turret")
+material_override = SubResource("Stone")

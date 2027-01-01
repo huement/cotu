@@ -12,6 +12,7 @@ model_path = "res://resources/Enemies/beast.glb"
 model_scene = ExtResource("1_cgssn")
 model_scale = Vector3(1.1, 1.1, 1.1)
 combat_forward_distance = 3.0
+jump_scare_distance = 0.7
 base_level = 4
 max_health = 69
 current_health = 69

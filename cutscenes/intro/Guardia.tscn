@@ -1,0 +1,262 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/SpaceLayer.gd" id="layer"]
+[ext_resource type="Script" path="res://Scripts/Cutscenes/TwinkleStars.gd" id="twinkle"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/tinyShip.png" id="ship"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/moon.png" id="moon"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/asteroid-1.png" id="rock1"]
+[ext_resource type="Texture2D" path="res://cutscenes/space/blue/layers/asteroid-2.png" id="rock2"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/asteroid.png" id="rock3"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/space_background_tall.png" id="bg"]
+[ext_resource type="Texture2D" path="res://cutscenes/intro/space_gas_layer.png" id="gas"]
+[ext_resource type="Shader" path="res://cutscenes/pixel_planet.gdshader" id="planet"]
+
+[sub_resource type="CanvasItemMaterial" id="glow"]
+blend_mode = 1
+
+[sub_resource type="ShaderMaterial" id="guardia"]
+shader = ExtResource("planet")
+shader_parameter/planet_type = 0
+shader_parameter/pixels = 86
+shader_parameter/seed = 4.9
+shader_parameter/spin = 0.08
+shader_parameter/scale = 1.2
+shader_parameter/sea_level = 0.48
+shader_parameter/light_dir = Vector3(-0.6, 0.5, 0.6)
+shader_parameter/shade_steps = 3
+shader_parameter/tilt = 0.4
+shader_parameter/rings = true
+shader_parameter/ring_open = 0.42
+shader_parameter/ring_angle = -1.2
+shader_parameter/ice_caps = 0.2
+shader_parameter/cloud_cover = 0.5
+shader_parameter/atmosphere_strength = 0.43
+
+[node name="Guardia" type="Node2D"]
+texture_filter = 1
+
+[node name="Background" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 3
+
+[node name="Back" type="Sprite2D" parent="Background"]
+position = Vector2(330, 40)
+scale = Vector2(1, 1)
+texture = ExtResource("bg")
+
+[node name="Twinkle" type="Node2D" parent="."]
+script = ExtResource("twinkle")
+speed = 5
+pixel = 1.0
+count = 110
+tints = PackedColorArray(1, 1, 1, 1, 0.75, 1, 0.85, 1)
+
+[node name="Gas" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 11
+
+[node name="Gas" type="Sprite2D" parent="Gas"]
+position = Vector2(2300, 0)
+scale = Vector2(1, 1)
+texture = ExtResource("gas")
+modulate = Color(0.45, 0.45, 0.45, 1)
+material = SubResource("glow")
+
+[node name="Moon" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 9
+
+[node name="Moon" type="Sprite2D" parent="Moon"]
+position = Vector2(20, -112)
+scale = Vector2(1, 1)
+texture = ExtResource("moon")
+
+[node name="FarRocks" type="Node2D" parent="."]
+modulate = Color(0.5, 0.52, 0.6, 1)
+script = ExtResource("layer")
+speed = 17
+tumble = 0.02
+
+[node name="Rock1" type="Sprite2D" parent="FarRocks"]
+position = Vector2(-195, -81)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock2" type="Sprite2D" parent="FarRocks"]
+position = Vector2(-92, 64)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock3" type="Sprite2D" parent="FarRocks"]
+position = Vector2(12, -22)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock4" type="Sprite2D" parent="FarRocks"]
+position = Vector2(167, 25)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock5" type="Sprite2D" parent="FarRocks"]
+position = Vector2(301, -103)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock6" type="Sprite2D" parent="FarRocks"]
+position = Vector2(367, -89)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock7" type="Sprite2D" parent="FarRocks"]
+position = Vector2(503, -49)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock8" type="Sprite2D" parent="FarRocks"]
+position = Vector2(661, -58)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Planet" type="ColorRect" parent="."]
+material = SubResource("guardia")
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+
+[node name="DebrisBack" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 150
+tumble = 0.12
+
+[node name="Rock1" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(122, -125)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock2" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(212, -79)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock3" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(273, -105)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock4" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(402, -140)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock5" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(524, -77)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock6" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(578, -77)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock7" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(752, 48)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock8" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(849, 8)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock9" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(911, -101)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock10" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(1016, -86)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock11" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(1142, -110)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock12" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(1245, -57)
+scale = Vector2(1, 1)
+texture = ExtResource("rock2")
+
+[node name="Rock13" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(1340, -57)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock14" type="Sprite2D" parent="DebrisBack"]
+position = Vector2(1484, -4)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Effects" type="Node2D" parent="."]
+
+[node name="Ship" type="Sprite2D" parent="."]
+position = Vector2(-400, -60)
+scale = Vector2(1, 1)
+texture = ExtResource("ship")
+hframes = 4
+
+[node name="DebrisFront" type="Node2D" parent="."]
+script = ExtResource("layer")
+speed = 230
+tumble = 0.16
+
+[node name="Rock1" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(153, -102)
+scale = Vector2(2, 2)
+texture = ExtResource("rock3")
+
+[node name="Rock2" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(425, -126)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock3" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(507, 33)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock4" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(788, -117)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock5" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(985, -6)
+scale = Vector2(1, 1)
+texture = ExtResource("rock3")
+
+[node name="Rock6" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(1157, -146)
+scale = Vector2(1, 1)
+texture = ExtResource("rock1")
+
+[node name="Rock7" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(1434, -81)
+scale = Vector2(2, 2)
+texture = ExtResource("rock3")
+
+[node name="Rock8" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(1612, -104)
+scale = Vector2(2, 2)
+texture = ExtResource("rock1")
+
+[node name="Rock9" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(1751, -43)
+scale = Vector2(2, 2)
+texture = ExtResource("rock3")
+
+[node name="Rock10" type="Sprite2D" parent="DebrisFront"]
+position = Vector2(1997, -99)
+scale = Vector2(2, 2)
+texture = ExtResource("rock1")

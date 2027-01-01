@@ -29,6 +29,14 @@ extends Node3D
 ## Peak daytime sky/background brightness (lower keeps heavy cloud cover readable).
 @export_range(0.05, 1.5) var day_background_energy: float = 1.0
 
+@export_group("Night Darkness")
+## Strongest moonlight. Low on purpose: without a torch the night should be nearly black.
+@export_range(0.0, 1.0, 0.01) var night_moon_energy: float = 0.05
+## Ambient strength at night (tinted by Night Ambient).
+@export_range(0.0, 1.0, 0.01) var night_ambient_energy: float = 0.08
+## How much the night sky lights the ground. The sky itself looks the same at any value.
+@export_range(0.0, 1.0, 0.01) var night_sky_light: float = 0.0
+
 @export_group("Daytime Fog")
 ## Depth fog thickness at full day. 0 = this script leaves the environment's fog alone.
 ## The fog thins to nothing at night, so the night look is unchanged.
@@ -39,6 +47,8 @@ signal time_changed(current_time: float)
 signal period_changed(is_night: bool)
 signal period_name_changed(period_name: String)
 
+## world.tscn keeps one always-on light for every map. Outdoors it fades out with the day.
+const FILL_LIGHT_GROUP: StringName = &"world_fill_light"
 const PIXEL_SKY_SHADER: String = "res://Shaders/pixel_sky.gdshader"
 
 var is_night: bool = false
@@ -69,6 +79,25 @@ func _process(delta: float) -> void:
 
 	_update_cycle()
 
+## Caves and dungeons have no day/night cycle: give them the world light back at full strength.
+func _exit_tree() -> void:
+	_set_fill_light(1.0)
+
+
+func _set_fill_light(amount: float) -> void:
+	var fill: DirectionalLight3D = get_tree().get_first_node_in_group(FILL_LIGHT_GROUP) as DirectionalLight3D
+	if fill == null:
+		return
+	if not fill.has_meta(&"full_energy"):
+		fill.set_meta(&"full_energy", fill.light_energy)
+	fill.light_energy = float(fill.get_meta(&"full_energy")) * amount
+
+
+## Compare the clock directly. cos(PI / 2) can be slightly positive at new-game dawn.
+static func is_night_at(t: float) -> bool:
+	return t < 0.25 or t >= 0.75
+
+
 func _update_cycle() -> void:
 	# Calculate 24-hour angle (0.0 = Midnight, 0.25 = Sunrise, 0.50 = Noon, 0.75 = Sunset)
 	var angle: float = time_of_day * TAU
@@ -92,12 +121,14 @@ func _update_cycle() -> void:
 			sun_light.look_at(Vector3.ZERO, Vector3.UP)
 		sun_light.light_energy = clampf(sun_factor * 1.5, 0.0, 1.2)
 
+	_set_fill_light(day_factor)
+
 	# Update Moon Light
 	if moon_light:
 		moon_light.global_position = moon_pos
 		if not moon_pos.is_zero_approx():
 			moon_light.look_at(Vector3.ZERO, Vector3.UP)
-		moon_light.light_energy = clampf(-sun_factor * 0.8, 0.0, 0.6)
+		moon_light.light_energy = clampf(-sun_factor * 1.33, 0.0, 1.0) * night_moon_energy
 
 	# Update Moon Mesh Model
 	if moon_mesh_node:
@@ -128,7 +159,8 @@ func _update_cycle() -> void:
 
 		var current_ambient: Color = night_ambient.lerp(day_ambient, day_factor)
 		env.ambient_light_color = current_ambient
-		env.ambient_light_energy = lerpf(0.08, day_ambient_energy, day_factor)
+		env.ambient_light_energy = lerpf(night_ambient_energy, day_ambient_energy, day_factor)
+		env.ambient_light_sky_contribution = lerpf(night_sky_light, 1.0, day_factor)
 		
 		if day_fog_density > 0.0:
 			env.fog_enabled = day_factor > 0.001
@@ -141,7 +173,7 @@ func _update_cycle() -> void:
 			env.volumetric_fog_density = lerpf(0.03, 0.01, day_factor)
 
 	# Day/Night State Tracking [useful for enemies that only come out at night]
-	var new_is_night: bool = sun_factor < 0.0
+	var new_is_night: bool = is_night_at(time_of_day)
 	if new_is_night != is_night:
 		is_night = new_is_night
 		period_changed.emit(is_night)

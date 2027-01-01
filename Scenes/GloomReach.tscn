@@ -1,11 +1,9 @@
 [gd_scene load_steps=54 format=3 uid="uid://0kgrwvgkp7h5"]
 
-[ext_resource type="MeshLibrary" uid="uid://s2dw55y6ywp0" path="res://resources/mesh_library/mesa_floor_mesh_library.tres" id="1_6bu6g"]
 [ext_resource type="MeshLibrary" uid="uid://314njkh1wc56" path="res://resources/mesh_library/forestwall_mesh_library.tres" id="2_2kp4r"]
 [ext_resource type="Script" uid="uid://cblxdfhaelypp" path="res://Scripts/Environment/forest_grid_map_replacer.gd" id="3_345s5"]
 [ext_resource type="MeshLibrary" uid="uid://b8becodlyhsmt" path="res://resources/mesh_library/mesa_wall_mesh_library.tres" id="4_6bu6g"]
 [ext_resource type="MeshLibrary" uid="uid://bpv86cwgec2oe" path="res://resources/mesh_library/krock_mesh_library.tres" id="5_u21wj"]
-[ext_resource type="PackedScene" uid="uid://cqjyi71f838u1" path="res://Scenes/Objects/BigTimber.tscn" id="6_345s5"]
 [ext_resource type="Script" uid="uid://cdwsksrp7getj" path="res://Scripts/WorldSceneInitializerModule.gd" id="6_mc5bb"]
 [ext_resource type="PackedScene" uid="uid://fbpo5yssdocm" path="res://Scenes/Objects/Campfire.tscn" id="7_mc5bb"]
 [ext_resource type="PackedScene" uid="uid://dcml7jcxd2e5q" path="res://Scenes/Objects/Bones.tscn" id="8_erp7x"]
@@ -42,12 +40,88 @@
 [ext_resource type="PackedScene" path="res://Scenes/Objects/BossStatue.tscn" id="41_bossstatue"]
 [ext_resource type="PackedScene" uid="uid://2888qpfm161f" path="res://Scenes/Environment/SignPost.tscn" id="42_1sxi7"]
 [ext_resource type="PackedScene" uid="uid://ccfv6aub5jas4" path="res://Scenes/UI/LevelTitleTrigger.tscn" id="42_leveltitle"]
-[ext_resource type="Material" uid="uid://bggklltd1x1f4" path="res://resources/Environment/pixel_sky_overcast.tres" id="90_pixelsky"]
+[ext_resource type="Material" path="res://resources/Environment/pixel_sky_gloom.tres" id="90_pixelsky"]
 [ext_resource type="PackedScene" uid="uid://dwuewtnrvx4qm" path="res://Scenes/Enemies/Malviathan.tscn" id="91_malvi"]
 [ext_resource type="PackedScene" uid="uid://c0chklqh4xdeq" path="res://Scenes/Objects/ArcanumShard.tscn" id="99_arcshard"]
-[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
-[ext_resource type="Material" path="res://Shaders/environment/presets/PG_KGrassMid.tres" id="pga_grass"]
 [ext_resource type="PackedScene" path="res://Scenes/Environment/GloomReach_FloorMap.scn" id="floormap_scn"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/DreadGolemWorldEnemy.tscn" id="dread_golem"]
+
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="pga_ground"]
+[ext_resource type="PackedScene" path="res://cutscenes/lore/MountainWarning.tscn" id="mountain_warning"]
+[ext_resource type="Script" path="res://Scripts/Environment/GloomReach.gd" id="summit"]
+[ext_resource type="Script" path="res://Scripts/Environment/SecretWall.gd" id="secret"]
+[ext_resource type="PackedScene" path="res://Scenes/Environment/marsh_wall_mixed_chunk.tscn" id="marsh"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowStone.gdshader" id="brick"]
+[ext_resource type="Shader" path="res://Shaders/environment/pixel_grass.gdshader" id="blade"]
+[ext_resource type="Texture2D" path="res://resources/grass/pixel_grass_atlas.png" id="atlas"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Sylvian/Arcade.tscn" id="Arcade"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Sylvian/Tenement.tscn" id="Tenement"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/BonePile.gltf" id="pile"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/bone_charm_totem.glb" id="totem"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/marsh/Flat_Mushroom_Red_large.glb" id="cap"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/marsh/pixel/meshy_alien_tree_1_violet.glb" id="blue"]
+[ext_resource type="PackedScene" path="res://resources/tile_sets/marsh/pixel/meshy_alien_tree_2_crimson.glb" id="red"]
+
+[sub_resource type="ShaderMaterial" id="bluegrass"]
+shader = ExtResource("blade")
+shader_parameter/atlas = ExtResource("atlas")
+shader_parameter/frost_amount = 0.81
+shader_parameter/brightness = 1.1
+
+[sub_resource type="ShaderMaterial" id="brick"]
+shader = ExtResource("brick")
+
+[sub_resource type="BoxMesh" id="ashlar"]
+material = SubResource("brick")
+
+[sub_resource type="BoxShape3D" id="stone0"]
+size = Vector3(2, 4.0, 5.916666666666667)
+
+[sub_resource type="BoxShape3D" id="stone1"]
+size = Vector3(2, 2.8000000000000003, 5.916666666666667)
+
+[sub_resource type="BoxShape3D" id="stone2"]
+size = Vector3(2, 4.6000000000000005, 5.916666666666667)
+
+[sub_resource type="BoxShape3D" id="stone3"]
+size = Vector3(2, 3.4000000000000004, 5.916666666666667)
+
+[sub_resource type="BoxShape3D" id="stone4"]
+size = Vector3(6.0, 2.8000000000000003, 2)
+
+[sub_resource type="BoxShape3D" id="stone5"]
+size = Vector3(6.0, 4.0, 2)
+
+[sub_resource type="BoxShape3D" id="stone6"]
+size = Vector3(6.0, 3.4000000000000004, 2)
+
+[sub_resource type="BoxShape3D" id="stone7"]
+size = Vector3(5.666666666666667, 4.0, 2)
+
+[sub_resource type="BoxShape3D" id="stone8"]
+size = Vector3(5.5, 4.0, 2)
+
+[sub_resource type="BoxShape3D" id="stone9"]
+size = Vector3(5.5, 2.8000000000000003, 2)
+
+[sub_resource type="BoxShape3D" id="stone10"]
+size = Vector3(5.5, 4.6000000000000005, 2)
+
+[sub_resource type="BoxShape3D" id="stone11"]
+size = Vector3(5.5, 3.4000000000000004, 2)
+
+[sub_resource type="BoxShape3D" id="stone12"]
+size = Vector3(3, 6, 4)
+
+[sub_resource type="BoxShape3D" id="stone13"]
+size = Vector3(7, 4, 2)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.15, 0.11, 0.155, 1)
+metallic = 0.55
+
+[sub_resource type="BoxMesh" id="bar"]
+material = SubResource("iron")
 
 [sub_resource type="Sky" id="Sky_asm8y"]
 sky_material = ExtResource("90_pixelsky")
@@ -55,7 +129,12 @@ sky_material = ExtResource("90_pixelsky")
 [sub_resource type="Environment" id="Environment_bwc4a"]
 background_mode = 2
 sky = SubResource("Sky_asm8y")
-ambient_light_source = 3
+resource_local_to_scene = true
+fog_enabled = true
+fog_density = 0.012
+fog_sky_affect = 0.08
+fog_light_color = Color(0.31, 0.405, 0.56, 1)
+ambient_light_source = 2
 ambient_light_color = Color(0.62, 1, 0.85, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_deaj3"]
@@ -102,6 +181,7 @@ shader_parameter/surge = 0.0
 shader_parameter/surge_boost = 3.0
 
 [node name="GloomReach" type="Node3D"]
+script = ExtResource("summit")
 metadata/eye_height = 1.5
 metadata/battle_vertical_offset = -0.5
 
@@ -113,7 +193,7 @@ transform = Transform3D(0.87758255, 0.34391883, -0.334019, 0, 0.6967067, 0.71735
 
 [node name="SpawnPoint" type="Marker3D" parent="."]
 unique_name_in_owner = true
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -17.621572, 0, 58.080368)
+position = Vector3(-17, 0, 57)
 
 [node name="CaveExitArrival" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -54.73957, 0, -203)
@@ -130,16 +210,17 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
 mesh_library = ExtResource("2_2kp4r")
 cell_scale = 2.6
 data = {
-"cells": PackedInt32Array(65524, 65523, 0, 65523, 65524, 0, 65523, 65525, 0, 65524, 65529, 0, 65525, 65532, 0, 65523, 65533, 0, 65524, 3, 0, 65524, 7, 0, 65526, 10, 0, 65523, 12, 0, 65523, 15, 0, 65533, 19, 0, 65533, 22, 0, 65532, 22, 0, 65532, 23, 0, 65531, 23, 0, 65531, 24, 0, 65530, 24, 0, 65530, 25, 0, 65529, 25, 0, 65527, 25, 0, 65526, 24, 0, 65526, 23, 0, 65526, 22, 0, 65526, 21, 0, 65533, 20, 0, 17, 65523, 0, 16, 65520, 0, 17, 65530, 0, 17, 6, 0, 17, 65516, 0, 17, 14, 0, 65535, 21, 0, 2, 21, 0, 3, 21, 0, 4, 21, 0, 5, 21, 0, 5, 20, 0, 6, 20, 0, 7, 20, 0, 7, 19, 0, 8, 19, 0, 9, 19, 0, 10, 19, 0, 11, 21, 0, 13, 21, 0, 15, 20, 0, 17, 19, 0, 19, 19, 0, 21, 19, 0, 23, 17, 0, 65520, 20, 0, 65522, 22, 0, 65524, 22, 0)
+"cells": PackedInt32Array(65524, 65523, 0, 65523, 65524, 0, 65523, 65525, 0, 65524, 65529, 0, 65525, 65532, 0, 65523, 65533, 0, 65524, 3, 0, 65524, 7, 0, 65526, 10, 0, 65523, 12, 0, 65523, 15, 0, 65533, 19, 0, 65533, 22, 0, 65532, 22, 0, 65532, 23, 0, 65531, 23, 0, 65531, 24, 0, 65530, 24, 0, 65530, 25, 0, 65529, 25, 0, 65527, 25, 0, 65526, 24, 0, 65526, 23, 0, 65526, 22, 0, 65526, 21, 0, 65533, 20, 0, 17, 65523, 0, 16, 65520, 0, 17, 65530, 0, 17, 6, 0, 17, 65516, 0, 17, 14, 0, 65535, 21, 0, 2, 21, 0, 3, 21, 0, 4, 21, 0, 5, 21, 0, 5, 20, 0, 6, 20, 0, 7, 20, 0, 7, 19, 0, 8, 19, 0, 9, 19, 0, 10, 19, 0, 11, 21, 0, 13, 21, 0, 15, 20, 0, 17, 19, 0, 19, 19, 0, 21, 19, 0, 23, 17, 0, 65520, 20, 0, 65522, 22, 0, 65524, 22, 0, 14, 65533, 0, 14, 65532, 0, 14, 65531, 0, 14, 65530, 0, 13, 65532, 0, 13, 65531, 0, 14, 65535, 0, 14, 0, 0, 15, 2, 0, 14, 65527, 0, 15, 65528, 0, 13, 65534, 0, 13, 65529, 0, 15, 65533, 0, 14, 65534, 0, 15, 65535, 0, 15, 0, 0, 15, 65531, 0, 14, 65529, 0, 15, 65526, 0, 15, 65527, 0, 14, 65524, 0, 14, 65522, 0, 14, 65523, 0, 13, 65522, 0, 15, 65521, 0, 14, 65520, 0, 12, 3, 0, 12, 4, 0, 12, 5, 0, 13, 5, 0, 13, 8, 0, 14, 9, 0, 14, 10, 0, 14, 11, 0, 14, 12, 0, 13, 6, 0, 13, 7, 0, 14, 7, 0, 15, 7, 0, 13, 3, 0, 14, 2, 0, 14, 1, 0, 14, 3, 0, 14, 4, 0, 15, 65525, 0, 15, 65523, 0, 15, 65522, 0, 14, 6, 0, 14, 8, 0, 14, 65528, 0, 65524, 65526, 0, 65522, 65528, 0, 65523, 65528, 0, 65523, 65529, 0, 65522, 65529, 0, 65522, 65530, 0, 65521, 65530, 0, 65521, 65531, 0, 65521, 65532, 0, 65522, 65532, 0, 65521, 65535, 0, 65523, 1, 0, 65524, 1, 0, 65523, 2, 0, 65522, 2, 0, 65522, 3, 0, 65524, 10, 0, 65524, 8, 0, 65523, 8, 0, 65522, 8, 0, 65522, 7, 0, 65522, 6, 0, 65523, 6, 0, 65523, 5, 0, 65524, 65519, 0, 65521, 65524, 0, 65521, 65525, 0, 65520, 65526, 0, 65519, 65526, 0, 65519, 65527, 0, 65519, 65528, 0, 65520, 65528, 0, 65520, 65529, 0, 65523, 13, 0, 65518, 13, 0, 65518, 12, 0, 65517, 12, 0, 65525, 11, 0, 65522, 10, 0, 65523, 10, 0, 65523, 9, 0, 65522, 9, 0, 65521, 9, 0, 65520, 0, 0, 65519, 3, 0, 65518, 3, 0, 65518, 4, 0, 65519, 4, 0, 65519, 65532, 0, 65517, 0, 0, 65525, 65534, 0, 65525, 0, 0, 65524, 4, 0, 65524, 6, 0, 65524, 9, 0, 65523, 65535, 0, 65521, 1, 0, 65521, 2, 0, 65521, 5, 0, 65521, 7, 0, 65518, 65529, 0, 65517, 65533, 0, 65518, 65534, 0, 65519, 65534, 0, 65518, 65535, 0, 65517, 65535, 0, 65516, 0, 0, 65521, 8, 0, 65519, 9, 0, 65519, 8, 0, 65518, 8, 0, 65518, 7, 0, 65518, 6, 0, 65517, 6, 0, 65517, 5, 0, 65516, 5, 0, 65515, 4, 0, 65514, 3, 0, 65514, 2, 0, 65514, 1, 0, 65514, 0, 0, 65513, 0, 0, 65513, 65535, 0, 65518, 9, 0, 65519, 11, 0, 65518, 11, 0, 65517, 11, 0, 65517, 10, 0, 65516, 10, 0, 65516, 9, 0, 65516, 8, 0, 65519, 17, 0, 65516, 14, 0, 65515, 14, 0, 65515, 13, 0, 65516, 13, 0, 65517, 15, 0, 65518, 15, 0, 65518, 16, 0, 65519, 16, 0, 65521, 11, 0, 65521, 13, 0, 65521, 14, 0, 65521, 15, 0, 65521, 16, 0, 65520, 13, 0, 65519, 7, 0, 65519, 6, 0, 65519, 5, 0, 65519, 2, 0, 65520, 2, 0, 65520, 3, 0, 65520, 4, 0, 65520, 5, 0, 65520, 6, 0, 65520, 7, 0, 65520, 8, 0, 65520, 9, 0, 65520, 10, 0, 65529, 17, 0, 65528, 17, 0, 65528, 18, 0, 65527, 18, 0, 65528, 19, 0, 65529, 19, 0, 65533, 17, 0, 65532, 18, 0, 65533, 18, 0, 65534, 18, 0, 65534, 17, 0, 65535, 17, 0, 65535, 16, 0, 65535, 18, 0, 0, 18, 0, 1, 18, 0, 6, 16, 0, 7, 16, 0, 8, 16, 0, 9, 16, 0, 9, 17, 0, 20, 16, 0, 14, 18, 0, 13, 18, 0, 13, 19, 0, 12, 19, 0, 3, 17, 0, 6, 18, 0, 7, 18, 0, 7, 17, 0, 8, 17, 0, 10, 16, 0, 11, 16, 0, 12, 16, 0, 12, 15, 0, 13, 15, 0, 14, 15, 0, 14, 16, 0, 15, 16, 0, 15, 17, 0, 16, 17, 0, 17, 17, 0, 18, 17, 0, 19, 17, 0, 20, 17, 0, 21, 17, 0, 21, 16, 0, 22, 16, 0, 65526, 18, 0, 65524, 19, 0, 65523, 19, 0, 65522, 19, 0, 65521, 18, 0, 65521, 17, 0, 65520, 16, 0, 65527, 20, 0, 65525, 19, 0, 65525, 18, 0, 65525, 17, 0, 65525, 20, 0, 65524, 20, 0, 65523, 20, 0, 65522, 18, 0, 1, 19, 0, 4, 18, 0, 5, 18, 0, 5, 17, 0, 4, 17, 0, 3, 18, 0, 2, 19, 0, 2, 18, 0, 65524, 65535, 0, 65520, 1, 0, 65519, 1, 0, 65535, 65517, 0, -9, 15, 0, -8, 15, 0, -7, 15, 0, -3, 15, 0, -2, 15, 0, -1, 15, 0, 0, 15, 0, 1, 15, 0, 2, 15, 0, 3, 15, 0, 4, 15, 0, 5, 15, 0, 6, 15, 0, 7, 15, 0, 8, 15, 0, 9, 15, 0, 10, 15, 0, 11, 15, 0, 15, 15, 0, 16, 15, 0, 17, 15, 0, -7, 14, 0, -7, 13, 0, -7, 12, 0, -7, 11, 0, -7, 10, 0, -3, 13, 0, -3, 12, 0, -3, 11, 0, -2, 10, 0, -1, 9, 0)
 }
 script = ExtResource("3_345s5")
+forest_chunk_scene = ExtResource("marsh")
 
 [node name="WallMap2" type="GridMap" parent="."]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, -2, 0)
 mesh_library = ExtResource("4_6bu6g")
 cell_scale = 2.0
 data = {
-"cells": PackedInt32Array(14, 65533, 655388, 14, 65532, 655388, 14, 65531, 655388, 14, 65530, 655388, 13, 65532, 655388, 13, 65531, 655388, 14, 65535, 655388, 14, 0, 655388, 15, 2, 655388, 14, 65527, 655388, 15, 65528, 655388, 13, 65534, 655386, 13, 65529, 655386, 15, 65533, 655386, 14, 65534, 655386, 15, 65535, 655386, 15, 0, 655386, 15, 65531, 655386, 14, 65529, 655386, 15, 65526, 655386, 15, 65527, 655386, 14, 65524, 655386, 14, 65522, 655385, 14, 65523, 655386, 13, 65522, 655386, 15, 65521, 655386, 14, 65520, 655386, 12, 3, 655386, 12, 4, 655386, 12, 5, 655386, 13, 5, 655386, 13, 8, 655386, 14, 9, 655386, 14, 10, 655386, 14, 11, 655386, 14, 12, 655385, 14, 13, 655378, 13, 6, 655385, 13, 7, 655385, 14, 7, 655385, 15, 7, 655385, 13, 3, 655385, 14, 2, 655385, 14, 1, 655385, 14, 3, 655385, 14, 4, 655385, 15, 65525, 655385, 15, 65523, 655385, 15, 65522, 655385, 14, 6, 655387, 14, 8, 655387, 14, 65528, 655387, 65527, 13, 655378, 65526, 13, 1048579, 65526, 12, 1048579, 65526, 10, 1048579, 65526, 9, 1048579, 65526, 8, 1048579, 65526, 7, 1048579, 65526, 6, 1048579, 65526, 5, 1048579, 65526, 4, 1048579, 65526, 3, 1048579, 65526, 2, 1048579, 65526, 1, 1048579, 65526, 0, 1048579, 65526, 65535, 1048579, 65526, 65534, 1048579, 65526, 65533, 1048579, 65526, 65532, 1048579, 65526, 65531, 1048579, 65526, 65530, 1048579, 65526, 65529, 1048579, 65526, 65528, 1048579, 65526, 65527, 1048579, 65526, 65526, 1048579, 65526, 65525, 1048579, 65526, 65524, 1048579, 65526, 65523, 1048579, 1, 13, 655378, 2, 13, 655378, 3, 13, 655378, 4, 13, 655378, 5, 13, 655363, 6, 13, 655378, 7, 13, 655378, 8, 13, 655378, 9, 13, 655378, 10, 13, 655378, 11, 13, 655378, 12, 13, 655378, 13, 13, 1048579, 8, 65523, 655380, 8, 65527, 655380, 4, 65527, 655380, 4, 65523, 655380, 65534, 14, 655362, 0, 14, 655362, 3, 14, 655363, 4, 14, 655363, 11, 14, 655362, 10, 14, 655363, 13, 14, 1048579, 15, 14, 655363, 15, 13, 655380, 16, 14, 655362, 5, 14, 655363, 7, 14, 655363, 8, 14, 655363, 65535, 14, 655362, 1, 14, 655363, 12, 14, 655363, 14, 14, 655362, 65529, 14, 655362, 65528, 14, 655363, 65527, 14, 655363, 65526, 14, 655363, 16, 65522, 1441798, 16, 65523, 1441798, 16, 65524, 1441798, 16, 65525, 1441798, 16, 65526, 1441798, 16, 65527, 1441798, 16, 65528, 1441798, 16, 65529, 1441798, 16, 65530, 1441798, 16, 65531, 1441798, 16, 65532, 1441798, 16, 65533, 1441798, 16, 65534, 1441798, 16, 0, 1441798, 16, 1, 1048579, 16, 2, 1441798, 16, 3, 1441798, 16, 4, 1441798, 16, 5, 1441798, 16, 7, 1441798, 16, 8, 1441798, 16, 9, 1441798, 16, 10, 1441798, 16, 11, 1441798, 16, 12, 1441798, 16, 13, 1441798, 15, 12, 1441803, 15, 11, 1441803, 15, 10, 1441803, 15, 9, 1441803, 15, 8, 1441803, 15, 6, 1441803, 15, 4, 1441803, 15, 3, 1441803, 13, 65535, 1048579, 13, 0, 1048579, 13, 1, 1048579, 13, 2, 1048579, 13, 65527, 1048579, 13, 65525, 1048579, 13, 65524, 1048579, 13, 65526, 1048579, 13, 65533, 1048579, 13, 9, 1048579, 13, 10, 1048579, 13, 11, 1048579, 13, 12, 1048579, 17, 13, 1048579, 17, 12, 1048578, 17, 11, 1048579, 17, 10, 1048578, 17, 14, 1048579, 17, 9, 1048579, 17, 7, 1048579, 17, 6, 1048579, 17, 5, 1048579, 17, 3, 1048579, 17, 2, 1048579, 17, 1, 1048579, 17, 0, 1048579, 9, 14, 655362, 6, 14, 655362, 65533, 14, 655362, 2, 14, 655363, 65525, 14, 655361, 65525, 13, 655363, 65526, 65522, 1048579, 11, 12, 655371, 12, 11, 655371, 12, 12, 655371, 65524, 65526, 28, 65522, 65528, 28, 65523, 65528, 28, 65523, 65529, 28, 65522, 65529, 28, 65522, 65530, 28, 65521, 65530, 28, 65521, 65531, 28, 65521, 65532, 28, 65522, 65532, 28, 65521, 65535, 28, 65523, 1, 28, 65524, 1, 28, 65523, 2, 28, 65522, 2, 28, 65522, 3, 28, 65524, 10, 27, 65524, 8, 26, 65523, 8, 26, 65522, 8, 26, 65522, 7, 28, 65522, 6, 26, 65523, 6, 26, 65523, 5, 26, 65524, 65519, 26, 65521, 65524, 26, 65521, 65525, 26, 65520, 65526, 26, 65519, 65526, 26, 65519, 65527, 26, 65519, 65528, 26, 65520, 65528, 26, 65520, 65529, 26, 65523, 13, 26, 65518, 13, 26, 65518, 12, 28, 65517, 12, 26, 65525, 11, 27, 65522, 10, 27, 65523, 10, 27, 65523, 9, 27, 65522, 9, 27, 65521, 9, 27, 65520, 0, 27, 65519, 3, 25, 65518, 3, 27, 65518, 4, 27, 65519, 4, 25, 65519, 65532, 27, 65517, 0, 27, 65525, 65534, 27, 65525, 0, 27, 65524, 4, 28, 65524, 6, 28, 65524, 9, 28, 65523, 65535, 28, 65521, 1, 27, 65521, 2, 28, 65521, 5, 28, 65521, 7, 28, 65518, 65529, 28, 65517, 65533, 28, 65518, 65534, 28, 65519, 65534, 28, 65518, 65535, 28, 65517, 65535, 28, 65516, 0, 28, 65521, 8, 28, 65519, 9, 28, 65519, 8, 28, 65518, 8, 28, 65518, 7, 28, 65518, 6, 28, 65517, 6, 28, 65517, 5, 28, 65516, 5, 28, 65515, 4, 28, 65514, 3, 28, 65514, 2, 28, 65514, 1, 28, 65514, 0, 28, 65513, 0, 28, 65513, 65535, 28, 65518, 9, 28, 65519, 11, 28, 65518, 11, 28, 65517, 11, 28, 65517, 10, 28, 65516, 10, 28, 65516, 9, 28, 65516, 8, 28, 65519, 17, 28, 65516, 14, 28, 65515, 14, 28, 65515, 13, 28, 65516, 13, 28, 65517, 15, 28, 65518, 15, 28, 65518, 16, 28, 65519, 16, 28, 65521, 11, 28, 65521, 13, 28, 65521, 14, 28, 65521, 15, 28, 65521, 16, 28, 65520, 13, 25, 65519, 7, 25, 65519, 6, 25, 65519, 5, 25, 65519, 2, 25, 65520, 2, 25, 65520, 3, 25, 65520, 4, 25, 65520, 5, 25, 65520, 6, 25, 65520, 7, 25, 65520, 8, 25, 65520, 9, 25, 65520, 10, 25, 65529, 17, 25, 65528, 17, 25, 65528, 18, 25, 65527, 18, 25, 65528, 19, 25, 65529, 19, 25, 65533, 17, 25, 65532, 18, 25, 65533, 18, 25, 65534, 18, 25, 65534, 17, 25, 65535, 17, 25, 65535, 16, 25, 65535, 18, 25, 0, 18, 25, 1, 18, 27, 6, 16, 27, 7, 16, 27, 8, 16, 27, 9, 16, 27, 9, 17, 25, 20, 16, 27, 14, 18, 27, 13, 18, 27, 13, 19, 27, 12, 19, 27, 3, 17, 27, 6, 18, 25, 7, 18, 25, 7, 17, 25, 8, 17, 25, 10, 16, 25, 11, 16, 25, 12, 16, 25, 12, 15, 25, 13, 15, 25, 14, 15, 25, 14, 16, 25, 15, 16, 25, 15, 17, 25, 16, 17, 25, 17, 17, 25, 18, 17, 25, 19, 17, 25, 20, 17, 25, 21, 17, 25, 21, 16, 25, 22, 16, 25, 65526, 18, 25, 65524, 19, 25, 65523, 19, 27, 65522, 19, 27, 65521, 18, 27, 65521, 17, 25, 65520, 16, 25, 65527, 20, 27, 65525, 19, 27, 65525, 18, 27, 65525, 17, 27, 65525, 20, 27, 65524, 20, 27, 65523, 20, 27, 65522, 18, 27, 1, 19, 27, 4, 18, 27, 5, 18, 27, 5, 17, 27, 4, 17, 27, 3, 18, 27, 2, 19, 27, 2, 18, 27, 65524, 65535, 27, 65520, 1, 27, 65519, 1, 27, 65535, 65517, 27)
+"cells": PackedInt32Array(14, 13, 655378, 65527, 13, 655378, 65526, 13, 1048579, 65526, 12, 1048579, 65526, 10, 1048579, 65526, 9, 1048579, 65526, 8, 1048579, 65526, 7, 1048579, 65526, 6, 1048579, 65526, 5, 1048579, 65526, 4, 1048579, 65526, 3, 1048579, 65526, 2, 1048579, 65526, 1, 1048579, 65526, 0, 1048579, 65526, 65535, 1048579, 65526, 65534, 1048579, 65526, 65533, 1048579, 65526, 65532, 1048579, 65526, 65531, 1048579, 65526, 65530, 1048579, 65526, 65529, 1048579, 65526, 65528, 1048579, 65526, 65527, 1048579, 65526, 65526, 1048579, 65526, 65525, 1048579, 65526, 65524, 1048579, 65526, 65523, 1048579, 1, 13, 655378, 2, 13, 655378, 3, 13, 655378, 4, 13, 655378, 5, 13, 655363, 6, 13, 655378, 7, 13, 655378, 8, 13, 655378, 9, 13, 655378, 10, 13, 655378, 11, 13, 655378, 12, 13, 655378, 13, 13, 1048579, 8, 65523, 655380, 8, 65527, 655380, 4, 65527, 655380, 4, 65523, 655380, 65534, 14, 655362, 0, 14, 655362, 3, 14, 655363, 4, 14, 655363, 11, 14, 655362, 10, 14, 655363, 13, 14, 1048579, 15, 14, 655363, 15, 13, 655380, 16, 14, 655362, 5, 14, 655363, 7, 14, 655363, 8, 14, 655363, 65535, 14, 655362, 1, 14, 655363, 12, 14, 655363, 14, 14, 655362, 65529, 14, 655362, 65528, 14, 655363, 65527, 14, 655363, 65526, 14, 655363, 16, 65522, 1441798, 16, 65523, 1441798, 16, 65524, 1441798, 16, 65525, 1441798, 16, 65526, 1441798, 16, 65527, 1441798, 16, 65528, 1441798, 16, 65529, 1441798, 16, 65530, 1441798, 16, 65531, 1441798, 16, 65532, 1441798, 16, 65533, 1441798, 16, 65534, 1441798, 16, 0, 1441798, 16, 1, 1048579, 16, 2, 1441798, 16, 3, 1441798, 16, 4, 1441798, 16, 5, 1441798, 16, 7, 1441798, 16, 8, 1441798, 16, 9, 1441798, 16, 10, 1441798, 16, 11, 1441798, 16, 12, 1441798, 16, 13, 1441798, 15, 12, 1441803, 15, 11, 1441803, 15, 10, 1441803, 15, 9, 1441803, 15, 8, 1441803, 15, 6, 1441803, 15, 4, 1441803, 15, 3, 1441803, 13, 65535, 1048579, 13, 0, 1048579, 13, 1, 1048579, 13, 2, 1048579, 13, 65527, 1048579, 13, 65525, 1048579, 13, 65524, 1048579, 13, 65526, 1048579, 13, 65533, 1048579, 13, 9, 1048579, 13, 10, 1048579, 13, 11, 1048579, 13, 12, 1048579, 17, 13, 1048579, 17, 12, 1048578, 17, 11, 1048579, 17, 10, 1048578, 17, 14, 1048579, 17, 9, 1048579, 17, 7, 1048579, 17, 6, 1048579, 17, 5, 1048579, 17, 3, 1048579, 17, 2, 1048579, 17, 1, 1048579, 17, 0, 1048579, 9, 14, 655362, 6, 14, 655362, 65533, 14, 655362, 2, 14, 655363, 65525, 14, 655361, 65525, 13, 655363, 65526, 65522, 1048579, 11, 12, 655371, 12, 11, 655371, 12, 12, 655371)
 }
 
 [node name="WallMap3" type="GridMap" parent="."]
@@ -150,52 +231,6 @@ cell_scale = 1.6
 data = {
 "cells": PackedInt32Array(65533, 15, 46, 65535, 15, 46, 0, 15, 46, 65534, 15, 46, 1, 15, 46, 2, 15, 46, 3, 15, 46, 4, 15, 46, 5, 15, 46, 6, 15, 46, 7, 15, 46, 8, 15, 46, 9, 15, 46, 10, 15, 46, 11, 15, 46, 12, 15, 46, 13, 15, 46, 14, 15, 46, 15, 15, 46, 16, 15, 46, 65529, 15, 46, 65528, 15, 46, 65527, 15, 46, 65526, 15, 46, 65525, 15, 46, 17, 15, 46, 18, 15, 45, 18, 65522, 1048622, 18, 65523, 1048622, 18, 65524, 1048622, 18, 65525, 1048622, 18, 65526, 1048622, 18, 65527, 1048622, 18, 65528, 1048622, 18, 65529, 1048622, 18, 65530, 1048622, 18, 65531, 1048622, 18, 65533, 1048622, 18, 65534, 1048622, 18, 65535, 1048622, 18, 0, 1048622, 18, 1, 1048622, 18, 65532, 1048622, 18, 2, 1048622, 18, 5, 1048622, 18, 6, 1048622, 18, 4, 1048622, 18, 3, 1048622, 18, 7, 1048622, 18, 9, 1048622, 18, 10, 1048622, 18, 8, 1048622, 18, 11, 1048622, 18, 13, 1048622, 18, 14, 1048622, 18, 12, 1048622, 18, 16, 655406, 17, 12, 1048622, 17, 10, 1048622, 17, 8, 1048622, 17, 3, 1048622, 17, 65535, 1048622, 17, 65532, 1048622, 17, 65528, 1048622, 17, 65527, 1048622, 17, 65526, 1048622, 17, 65525, 1048622, 65526, 65522, 1441801, 65527, 65521, 1441801, 65528, 65520, 1441801, 65527, 65520, 1048585, 65526, 65521, 1048585, 65528, 65519, 1048585, 65529, 65519, 1441801, 65532, 65516, 1441801, 65533, 65515, 1441801, 65534, 65514, 1441801, 65532, 65515, 1048585, 65533, 65514, 1048585, 65535, 65513, 1441801, 0, 65512, 1441801, 1, 65511, 1048585, 65535, 65512, 1048585, 65535, 65515, 1441833, 65528, 65522, 1441833, 6, 65512, 655417, 7, 65512, 655417, 18, 65521, 1048621, 18, 65520, 1048629, 18, 65519, 1048621, 18, 65517, 1048629, 18, 65518, 1048629, 18, 65515, 1048621, 18, 65516, 1048629, 18, 65514, 1048621, 18, 65513, 1048621, 18, 65512, 655415, 17, 65511, 655415, 16, 65510, 655415, 15, 65509, 655415, 14, 65508, 655415, 13, 65507, 655415, 6, 65510, 55, 7, 65511, 21, 5, 65509, 55, 4, 65508, 55, 3, 65507, 55, 11, 65505, 655415, 12, 65506, 655415, 10, 65504, 655415, 9, 65503, 21, 8, 65502, 655415, 2, 65506, 55, 1, 65505, 55, 7, 65501, 655415, 6, 65500, 655415, 0, 65504, 55, 65535, 65503, 55, 65534, 65502, 55, 65534, 65500, 1441847, 65535, 65499, 1441847, 1, 65497, 1441847, 0, 65498, 1441847, 2, 65496, 1441847, 6, 65499, 21, 8, 65497, 1048631, 7, 65498, 1048631, 9, 65496, 1048631, 11, 65494, 21, 12, 65493, 1048631, 13, 65492, 1048631, 14, 65491, 1048631, 10, 65495, 1048631, 3, 65495, 21, 4, 65494, 1441847, 5, 65493, 1441847, 6, 65492, 21, 7, 65491, 1441847, 8, 65490, 1441847, 9, 65489, 1441847, 10, 65488, 1441847, 15, 65490, 1048631, 16, 65489, 1048631, 17, 65488, 1048631, 11, 65487, 1441847, 12, 65486, 1441847, 13, 65485, 1441847, 14, 65484, 1441847, 15, 65483, 1441847, 16, 65482, 1441847, 17, 65481, 1441847, 19, 65481, 655415, 20, 65482, 655415, 21, 65483, 655415, 22, 65484, 655415, 23, 65485, 9, 24, 65486, 655415, 25, 65487, 655415, 18, 65488, 21, 19, 65489, 55, 20, 65490, 655369, 21, 65491, 55, 23, 65493, 55, 25, 65495, 55, 27, 65497, 55, 29, 65499, 55, 30, 65500, 55, 30, 65501, 21, 29, 65502, 1441847, 28, 65503, 1441847, 27, 65504, 1441847, 26, 65505, 1441847, 25, 65506, 1441847, 24, 65507, 1441847, 23, 65508, 1441847, 23, 65510, 655415, 24, 65511, 655415, 25, 65512, 655415, 26, 65513, 655415, 27, 65514, 655415, 27, 65515, 655415, 28, 65515, 655415, 29, 65516, 655415, 29, 65517, 655415, 30, 65517, 655415, 31, 65519, 655415, 32, 65519, 655415, 31, 65518, 655415, 33, 65520, 655415, 34, 65521, 655415, 35, 65522, 21, 36, 65522, 21, 37, 65521, 1048631, 38, 65520, 1048631, 39, 65519, 1048631, 40, 65518, 1048631, 26, 65488, 655415, 28, 65490, 9, 27, 65489, 655415, 29, 65491, 655415, 30, 65492, 655415, 31, 65493, 655415, 32, 65494, 655415, 33, 65495, 9, 34, 65496, 655415, 35, 65496, 655415, 35, 65497, 655415, 36, 65498, 655415, 37, 65499, 9, 38, 65500, 655415, 38, 65502, 1048631, 37, 65503, 1048631, 36, 65504, 1048631, 34, 65506, 1048631, 33, 65507, 1048631, 31, 65509, 1048631, 31, 65510, 55, 33, 65512, 21, 34, 65513, 21, 35, 65514, 55, 36, 65515, 55, 32, 65511, 55, 32, 65508, 1048631, 35, 65505, 1048631, 37, 65515, 21, 38, 65514, 1441847, 39, 65513, 1441847, 40, 65512, 1441847, 41, 65511, 1441847, 41, 65517, 1048631, 42, 65516, 1048631, 43, 65515, 1048631, 44, 65514, 1048631, 45, 65513, 1048631, 42, 65510, 1441847, 46, 65513, 55, 42, 65509, 55, 42, 65507, 1441847, 43, 65506, 1441847, 44, 65505, 1441847, 46, 65505, 655415, 22, 65509, 655369, 22, 65510, 655369, 22, 65492, 655369, 24, 65494, 655369, 26, 65496, 655369, 28, 65498, 655369, 39, 65501, 9, 65528, 65517, 55, 65527, 65516, 55, 65526, 65515, 55, 65525, 65514, 55, 65525, 65512, 1441847, 65526, 65511, 1441847, 65527, 65510, 1441847, 65529, 65518, 55, 65531, 65516, 655415, 65530, 65515, 655415, 65529, 65514, 655415, 65529, 65513, 1048631, 65530, 65512, 655505, 65531, 65511, 1048631, 65532, 65510, 1048631, 65533, 65509, 1048631, 65534, 65508, 1048631, 65534, 65506, 655415, 65533, 65505, 655415, 65532, 65504, 655415, 65530, 65502, 21, 65529, 65501, 655414, 65528, 65500, 655414, 65526, 65504, 21, 65525, 65503, 54, 65524, 65502, 54, 65527, 65499, 655414, 65526, 65498, 655414, 65525, 65497, 655414, 65525, 65496, 1048630, 65523, 65501, 54, 65521, 65499, 54, 65522, 65500, 54, 65520, 65498, 54, 65519, 65497, 54, 65519, 65495, 1441846, 65520, 65494, 1441846, 65521, 65493, 1441846, 65522, 65492, 1441846, 65523, 65491, 1441846, 65526, 65495, 1048630, 65527, 65494, 1048630, 65528, 65493, 1048630, 65529, 65492, 1048630, 65530, 65491, 1048630, 65530, 65489, 655414, 65529, 65488, 655414, 65528, 65487, 655414, 65527, 65486, 655414, 65523, 65490, 54, 65521, 65488, 54, 65522, 65489, 54, 65520, 65487, 54, 65526, 65485, 655414, 65525, 65484, 655414, 65524, 65483, 655468, 65529, 65490, 655480, 65519, 65496, 21, 65524, 65496, 655505, 65534, 65507, 1048721, 65527, 65500, 655504, 65532, 65517, 145, 65529, 65520, 1441937, 12, 14, 1441937, 65526, 12, 1441937, 65522, 65488, 1441937, 65527, 65487, 655504, 12, 0, 1441914, 65530, 65519, 1048695, 12, 65535, 1048695, 12, 1, 1048695, 65523, 65483, 1048684, 65520, 65486, 108, 65519, 65486, 1441900, 65523, 65482, 1048684, 65518, 65485, 109, 65522, 65482, 116, 65522, 65483, 1441908, 65525, 65483, 1048630, 65525, 65481, 655414, 65523, 65481, 1441846, 65522, 65481, 655414, 65520, 65481, 1441846, 65519, 65482, 1441846, 65518, 65483, 1441846, 65517, 65484, 1441846, 65517, 65486, 54, 65519, 65487, 1048630, 65518, 65487, 655414, 65529, 65491, 655443, 65521, 65487, 655443, 65522, 65487, 1048659, 65518, 65486, 1048659, 65524, 65484, 83, 65526, 65494, 83, 65527, 65493, 655443, 65520, 65497, 655443, 65520, 65496, 1048659, 65530, 65511, 1048659, 65526, 65523, 1048659, 65527, 65524, 1048659, 65526, 65524, 1048659, 65527, 65523, 1441875, 65528, 65524, 83, 7, 65513, 655443, 65527, 12, 655443, 65527, 13, 1048659, 65528, 14, 83, 65527, 11, 83, 65528, 10, 1441875, 65521, 65482, 1441875, 65526, 65505, 21, 65525, 65505, 21, 65525, 65506, 21, 65525, 65507, 21, 65527, 65509, 21, 65526, 65509, 21, 65525, 65508, 21, 65531, 65490, 21, 65524, 65513, 21, 15, 65503, 21, 65533, 65501, 21, 18, 65480, 21, 65530, 65513, 21, 65530, 65514, 21, 65535, 65508, 21, 65535, 65507, 21, 65519, 65488, 21, 65516, 65485, 21, 65521, 65480, 21, 19, 65512, 21, 38, 65501, 21, 41, 65508, 21, 45, 65504, 21, 65531, 65512, 21, 65531, 65515, 21, 65531, 65514, 21, 65531, 65513, 21, 65532, 65511, 21, 65533, 65510, 21, 65534, 65509, 21, 65531, 65503, 21, 2, 65512, 655417, 3, 65512, 655417, 4, 65512, 655417, 5, 65512, 655417, 2, 65517, 655483, 6, 65517, 655483, 1, 65519, 655480, 7, 65514, 1048696, 4, 65513, 120, 0, 65514, 119, 25, 65507, 1441937, 26, 65512, 655505, 1, 65512, 1048721, 65526, 65532, 655505, 4, 2, 655503, 65526, 65525, 655503, 65526, 65529, 1441936, 16, 12, 1048720, 23, 65509, 1441936, 17, 65518, 1441936, 65534, 65501, 1441936, 19, 15, 1441837)
 }
-
-[node name="WoodPaths" type="Node3D" parent="."]
-
-[node name="BigTimbers" type="Node3D" parent="."]
-
-[node name="BigTimber" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(2.1061559, 0, 1.1506989, 0, 2.4, 0, -1.1506989, 0, 2.1061559, -10.287254, 0, 49.263386)
-tree_type = 6
-
-[node name="BigTimber4" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(2.1061559, 0, 1.1506989, 0, 2.4, 0, -1.1506989, 0, 2.1061559, -10.287254, 0, -73.306)
-tree_type = 5
-
-[node name="BigTimber5" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(0.12794894, 0, 2.3965867, 0, 2.3999999, 0, -2.3965867, 0, 0.12794894, -8.223315, 0, -73.306)
-
-[node name="BigTimber10" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(2.398205, 0, 1.8023908, 0, 3, 0, -1.8023908, 0, 2.398205, 29.667427, 0, -91.0331)
-tree_type = 1
-
-[node name="BigTimber11" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(1.4181538, 0, -2.1791832, 0, 2.6, 0, 2.1791832, 0, 1.4181538, 25.698666, 0, -92.90916)
-tree_type = 5
-
-[node name="BigTimber6" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(-2.7794676, 0, -1.1289637, 0, 3, 0, 1.1289637, 0, -2.7794676, -27.515587, 0, -57.739414)
-tree_type = 1
-
-[node name="BigTimber7" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(1.2721834, 0, -1.543227, 0, 2, 0, 1.543227, 0, 1.2721834, -35.16491, 0, -48.20163)
-tree_type = 1
-
-[node name="BigTimber8" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(1.2721834, 0, -1.543227, 0, 2, 0, 1.543227, 0, 1.2721834, -35.531498, 0, -42.72002)
-tree_type = 7
-
-[node name="BigTimber9" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(-1.8076277, 0, -0.8558517, 0, 2, 0, 0.8558517, 0, -1.8076277, -7.2133102, 0, -79.4785)
-tree_type = 7
-
-[node name="BigTimber2" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(2.1061559, 0, 1.1506989, 0, 2.4, 0, -1.1506989, 0, 2.1061559, -7.646724, 0, 47.423824)
-
-[node name="BigTimber3" parent="BigTimbers" instance=ExtResource("6_345s5")]
-transform = Transform3D(0.22855133, 0, -2.7906566, 0, 2.8, 0, 2.7906566, 0, 0.22855133, -7.646724, 0, 50.34004)
-tree_type = 5
 
 [node name="Environment" type="Node3D" parent="."]
 
@@ -226,14 +261,16 @@ transform = Transform3D(-2.597107, 0, 1.5016773, 0.44676122, 2.8641574, 0.772660
 [node name="CryptHole" parent="Environment" instance=ExtResource("9_uvfov")]
 transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -61.542885, 0.08557087, -207.99515)
 target_dungeon_scene = "res://Scenes/Caves/CaveLevel1.tscn"
-prompt_text = "This massive stone covers an entrace to something. Move it and climb down?"
+prompt_text = "This massive stone covers an entrance to something. Move it and climb down?"
 snap_to_floor_center = false
 
 [node name="RockCave" parent="Environment" instance=ExtResource("10_kf8oe")]
 transform = Transform3D(-2.2412026, 0, -1.994244, 0, 3, 0, 1.994244, 0, -2.2412026, 165.67007, 0, -85.83325)
 script = ExtResource("25_mc5bb")
+snap_to_floor_center = false
+initial_cell = Vector2i(80, -42)
 target_dungeon_scene = "res://Scenes/Dungeons/GloomReachDungeon_Upper.tscn"
-prompt_text = "This cave entrace leads into darkness. It looks to decend down into the depths. Proceed? "
+prompt_text = "Descend into the Gloom Reach dungeon?"
 
 [node name="WoodStructure" parent="Environment" instance=ExtResource("12_u37vg")]
 transform = Transform3D(7, 0, 0, 0, 7, 0, 0, 0, 7, 22.455393, 0, 12.693134)
@@ -247,9 +284,10 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 19.042538, 0, 13.345123)
 [node name="Barrel3" parent="Environment" instance=ExtResource("13_dhvst")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 17.225222, 0, 15.155064)
 
-[node name="BossStatue" parent="Environment" node_paths=PackedStringArray("boss", "boss_spawn", "fight_start") instance=ExtResource("41_bossstatue")]
+[node name="BossStatue" parent="Environment" node_paths=PackedStringArray("boss", "boss_spawn", "fight_start", "victory_barrier") instance=ExtResource("41_bossstatue")]
 transform = Transform3D(-3, 0, -4.5298742e-07, 0, 3, 0, 4.5298742e-07, 0, -3, 18.208998, 0, -74.0854)
 boss = NodePath("../../Enemies/SlimeLord")
+victory_barrier = NodePath("../../Fort/Portcullis")
 boss_spawn = NodePath("../../BossSpawnArea")
 fight_start = NodePath("../../BossFightStartingPoint")
 
@@ -275,6 +313,12 @@ color = Color(0.7, 0.8, 0.75, 0.3)
 
 [node name="DayLightCycle" type="Node3D" parent="." node_paths=PackedStringArray("sun_light", "moon_light", "world_environment", "moon_mesh_node")]
 script = ExtResource("12_ctf0w")
+night_ambient = Color(0.48, 0.58, 0.83, 1)
+night_ambient_energy = 0.64
+night_moon_energy = 0.36
+day_ambient = Color(0.58, 0.67, 0.84, 1)
+day_background_energy = 0.71
+day_ambient_energy = 0.72
 sun_light = NodePath("../SunLight")
 moon_light = NodePath("MoonLight")
 world_environment = NodePath("../WorldEnvironment")
@@ -290,13 +334,17 @@ transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0
 [node name="GrassScatter" type="Node3D" parent="." node_paths=PackedStringArray("floor_map")]
 script = ExtResource("14_u37vg")
 floor_map = NodePath("../FloorMap")
-valid_floor_item_ids = Array[int]([1, 46])
-tufts_per_tile = 7
-kind_weights = PackedFloat32Array(3.0, 3.0, 1.5, 0.2, 0.3, 1.0, 1.0, 0.6)
+valid_floor_item_ids = Array[int]([4, 8, 0])
+sprite_material = SubResource("bluegrass")
+sprite_scale_range = Vector2(0.74, 1.09)
+sparse_amount = 0.12
+tufts_per_tile = 3
+kind_weights = PackedFloat32Array(1.5, 3.0, 3.8, 0.2, 0.3, 1.0, 1.0, 2.1)
 
-[node name="PixelGroundApplier" parent="." instance=ExtResource("pga_ground")]
+[node name="PixelGroundApplier" parent="." node_paths=PackedStringArray("grid_maps") instance=ExtResource("pga_ground")]
+grid_maps = [NodePath("../WallMap2")]
 surface_overrides = Dictionary[String, Material]({
-"grass": ExtResource("pga_grass")
+"colormap": SubResource("brick")
 })
 
 [node name="Treasure" type="Node3D" parent="."]
@@ -477,6 +525,10 @@ model_scale = Vector3(1, 1, 1)
 vertical_offset = 0.0
 enemy_type = "zombie"
 
+[node name="DreadGolemWorldEnemy" parent="Enemies" instance=ExtResource("dread_golem")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 143, 0, -73)
+level = 9
+
 [node name="Hazards" type="Node3D" parent="."]
 
 [node name="RockTentacleHazard" parent="Hazards" instance=ExtResource("31_tentacle")]
@@ -534,8 +586,12 @@ rusher_scene = ExtResource("30_azurian_rush")
 [node name="StoneGate" parent="." instance=ExtResource("24_si80m")]
 transform = Transform3D(-1.3113416e-07, 0, 3, 0, 3, 0, -3, 0, -1.3113416e-07, -18.229496, 0, 64.76999)
 script = ExtResource("25_mc5bb")
+snap_to_floor_center = false
+initial_cell = Vector2i(-10, 31)
 target_dungeon_scene = "uid://dyftx0kemcc88"
-prompt_text = "Decend Down the cliffs into the Stone Trail? "
+prompt_text = "Descend the cliffs to the Stone Trail?"
+
+[node name="MountainWarning" parent="." instance=ExtResource("mountain_warning")]
 
 [node name="Malviathan" parent="." instance=ExtResource("91_malvi")]
 transform = Transform3D(0.024864284, 0.0086623235, 0.9996534, -0.15707238, 0.9875761, -0.004650824, -0.9872741, -0.15690227, 0.025915988, 25.628965, 2.561015, -45.530334)
@@ -573,8 +629,1112 @@ shard_material = SubResource("ShaderMaterial_deaj3")
 [node name="SignPost" parent="." instance=ExtResource("42_1sxi7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.499918, 0.89586556, -68.42537)
 title = "Worn Sign"
-text = "Touch the head. Touch the God."
+text = "Touch the head. Touch the God. Only its death will raise the eastern gate.\nSearch the western stones beneath the bones."
 button_text = "What?"
+
+[node name="Fort" type="Node3D" parent="."]
+
+[node name="Curtain" type="StaticBody3D" parent="Fort"]
+
+[node name="Portcullis" type="StaticBody3D" parent="Fort"]
+
+[node name="MeshInstance3D1" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -78.0417)
+scale = Vector3(2, 4.0, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D1" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -78.0417)
+shape = SubResource("stone0")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -80.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -78.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -76.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -72.125)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -72.125)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -66.2083)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D3" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -66.2083)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -68.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -66.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -64.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -60.2917)
+scale = Vector3(2, 4.0, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D4" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -60.2917)
+shape = SubResource("stone0")
+
+[node name="MeshInstance3D11" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -62.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D12" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -60.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D13" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -58.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D14" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -54.375)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D5" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -54.375)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D15" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -48.4583)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D6" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -48.4583)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D16" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, -50.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D17" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, -48.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D18" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, -46.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D19" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -42.5417)
+scale = Vector3(2, 4.0, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D7" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -42.5417)
+shape = SubResource("stone0")
+
+[node name="MeshInstance3D20" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -44.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D21" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -42.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D22" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -40.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D23" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -36.625)
+scale = Vector3(2, 3.4, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D8" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -36.625)
+shape = SubResource("stone3")
+
+[node name="MeshInstance3D24" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -30.7083)
+scale = Vector3(2, 3.4, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D9" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -30.7083)
+shape = SubResource("stone3")
+
+[node name="MeshInstance3D25" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -32.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D26" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -30.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D27" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -28.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D28" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -24.7917)
+scale = Vector3(2, 4.0, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D10" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, -24.7917)
+shape = SubResource("stone0")
+
+[node name="MeshInstance3D29" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -26.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D30" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -24.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D31" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, -22.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D32" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -18.875)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D11" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -18.875)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D33" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -12.9583)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D12" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, -12.9583)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D34" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -14.9583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D35" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -12.9583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D36" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, -10.9583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D37" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -7.0417)
+scale = Vector3(2, 3.4, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D13" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, -7.0417)
+shape = SubResource("stone3")
+
+[node name="MeshInstance3D38" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -9.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D39" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -7.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D40" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, -5.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D41" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -1.125)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D14" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, -1.125)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D42" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 4.7917)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D15" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 4.7917)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D43" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 2.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D44" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 4.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D45" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 6.7917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D46" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 10.7083)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D16" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 10.7083)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D47" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 8.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D48" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 10.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D49" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.87, 12.7083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D50" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 16.625)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D17" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 16.625)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D51" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 22.5417)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D18" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 22.5417)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D52" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 20.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D53" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 22.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D54" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 24.5417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D55" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 28.4583)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D19" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 28.4583)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D56" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 26.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D57" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 28.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D58" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 30.4583)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D59" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 34.375)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D20" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 34.375)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D60" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 40.2917)
+scale = Vector3(2, 4.6, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D21" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 2.1, 40.2917)
+shape = SubResource("stone2")
+
+[node name="MeshInstance3D61" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 38.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D62" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 40.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D63" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.67, 42.2917)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D64" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, 46.2083)
+scale = Vector3(2, 4.0, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D22" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.8, 46.2083)
+shape = SubResource("stone0")
+
+[node name="MeshInstance3D65" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, 44.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D66" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, 46.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D67" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 4.07, 48.2083)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D68" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 52.125)
+scale = Vector3(2, 2.8, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D23" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.2, 52.125)
+shape = SubResource("stone1")
+
+[node name="MeshInstance3D69" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, 58.0417)
+scale = Vector3(2, 3.4, 5.9167)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D24" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35, 1.5, 58.0417)
+shape = SubResource("stone3")
+
+[node name="MeshInstance3D70" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, 56.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D71" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, 58.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D72" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35, 3.47, 60.0417)
+scale = Vector3(2.1, 0.74, 1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D73" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35.0, 1.2, -81)
+scale = Vector3(6.0, 2.8, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D25" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-35.0, 1.2, -81)
+shape = SubResource("stone4")
+
+[node name="MeshInstance3D74" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-37.0, 2.87, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D75" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-35.0, 2.87, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D76" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-33.0, 2.87, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D77" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-29.0, 1.8, -81)
+scale = Vector3(6.0, 4.0, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D26" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-29.0, 1.8, -81)
+shape = SubResource("stone5")
+
+[node name="MeshInstance3D78" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-21.0, 1.5, -81)
+scale = Vector3(6.0, 3.4, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D27" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-21.0, 1.5, -81)
+shape = SubResource("stone6")
+
+[node name="MeshInstance3D79" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-23.0, 3.47, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D80" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-21.0, 3.47, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D81" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-19.0, 3.47, -81)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D82" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(-15.0, 1.5, -81)
+scale = Vector3(6.0, 3.4, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D28" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(-15.0, 1.5, -81)
+shape = SubResource("stone6")
+
+[node name="MeshInstance3D83" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(31.8333, 1.8, -95)
+scale = Vector3(5.6667, 4.0, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D29" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(31.8333, 1.8, -95)
+shape = SubResource("stone7")
+
+[node name="MeshInstance3D84" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(29.8333, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D85" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(31.8333, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D86" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(33.8333, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D87" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(37.5, 1.8, -95)
+scale = Vector3(5.6667, 4.0, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D30" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(37.5, 1.8, -95)
+shape = SubResource("stone7")
+
+[node name="MeshInstance3D88" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(43.1667, 1.8, -95)
+scale = Vector3(5.6667, 4.0, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D31" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(43.1667, 1.8, -95)
+shape = SubResource("stone7")
+
+[node name="MeshInstance3D89" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(41.1667, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D90" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(43.1667, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D91" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(45.1667, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D92" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(54.75, 1.8, -95)
+scale = Vector3(5.5, 4.0, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D32" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(54.75, 1.8, -95)
+shape = SubResource("stone8")
+
+[node name="MeshInstance3D93" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(52.75, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D94" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(54.75, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D95" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(56.75, 4.07, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D96" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(60.25, 1.2, -95)
+scale = Vector3(5.5, 2.8, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D33" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(60.25, 1.2, -95)
+shape = SubResource("stone9")
+
+[node name="MeshInstance3D97" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(65.75, 2.1, -95)
+scale = Vector3(5.5, 4.6, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D34" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(65.75, 2.1, -95)
+shape = SubResource("stone10")
+
+[node name="MeshInstance3D98" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(63.75, 4.67, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D99" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(65.75, 4.67, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D100" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(67.75, 4.67, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D101" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(71.25, 1.5, -95)
+scale = Vector3(5.5, 3.4, 2)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D35" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(71.25, 1.5, -95)
+shape = SubResource("stone11")
+
+[node name="MeshInstance3D102" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(69.25, 3.47, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D103" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(71.25, 3.47, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D104" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(73.25, 3.47, -95)
+scale = Vector3(1, 0.74, 2.1)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D105" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(45, 3, -95)
+scale = Vector3(3, 6, 4)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D36" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(45, 3, -95)
+shape = SubResource("stone12")
+
+[node name="MeshInstance3D106" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(45, 6, -95)
+scale = Vector3(3.6, 0.65, 4.6)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D107" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(53, 3, -95)
+scale = Vector3(3, 6, 4)
+mesh = SubResource("ashlar")
+
+[node name="CollisionShape3D37" type="CollisionShape3D" parent="Fort/Curtain"]
+position = Vector3(53, 3, -95)
+shape = SubResource("stone12")
+
+[node name="MeshInstance3D108" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(53, 6, -95)
+scale = Vector3(3.6, 0.65, 4.6)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D109" type="MeshInstance3D" parent="Fort/Curtain"]
+position = Vector3(49, 4.65, -95)
+scale = Vector3(6, 1.5, 2)
+mesh = SubResource("ashlar")
+
+[node name="MeshInstance3D110" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(46, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D111" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(47, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D112" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(48, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D113" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(49, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D114" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(50, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D115" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(51, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D116" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(52, 2, -95)
+scale = Vector3(0.38, 4, 0.45)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D117" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(49, 1, -95)
+scale = Vector3(7, 0.36, 0.65)
+mesh = SubResource("bar")
+
+[node name="MeshInstance3D118" type="MeshInstance3D" parent="Fort/Portcullis"]
+position = Vector3(49, 3, -95)
+scale = Vector3(7, 0.36, 0.65)
+mesh = SubResource("bar")
+
+[node name="Seal" type="CollisionShape3D" parent="Fort/Portcullis"]
+position = Vector3(49, 2, -95)
+shape = SubResource("stone13")
+
+[node name="Ossuary" type="Node3D" parent="Fort" node_paths=PackedStringArray("facade")]
+position = Vector3(-25, 0, -81)
+script = ExtResource("secret")
+object_id = "gloomreach_ossuary"
+facade = NodePath("Masonry")
+wall_style = "CAVE_OPENING"
+reveal_message = "The stones shift. A frozen trail winds down to the cave."
+
+[node name="Masonry" type="MeshInstance3D" parent="Fort/Ossuary"]
+position = Vector3(0, 1.49, 0)
+scale = Vector3(2, 3.38, 2)
+mesh = SubResource("ashlar")
+
+[node name="Arcade1" parent="Fort" instance=ExtResource("Arcade")]
+position = Vector3(-5, 0, -19)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="Tenement1" parent="Fort" instance=ExtResource("Tenement")]
+position = Vector3(33, 0, 34)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="pile1" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-23, 0.13, 45)
+rotation = Vector3(0, 4.31, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap1" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-22, 0.12, 46)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap2" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-21.5, 0.12, 45.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile2" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-11, 0.13, 37)
+rotation = Vector3(0, 3.54, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap3" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-10, 0.12, 38)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap4" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-9.5, 0.12, 37.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile3" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(4, 0.13, 20)
+rotation = Vector3(0, 2.68, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap5" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(5, 0.12, 21)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap6" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(5.5, 0.12, 20.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile4" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-21, 0.13, 2)
+rotation = Vector3(0, 3.85, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap7" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-20, 0.12, 3)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap8" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-19.5, 0.12, 2.6)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile5" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-14, 0.13, -14)
+rotation = Vector3(0, 1.09, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap9" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-13, 0.12, -13)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap10" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-12.5, 0.12, -13.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile6" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(28, 0.13, -15)
+rotation = Vector3(0, 1.07, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap11" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(29, 0.12, -14)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap12" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(29.5, 0.12, -14.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile7" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-10, 0.13, -40)
+rotation = Vector3(0, 1.94, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap13" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-9, 0.12, -39)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap14" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-8.5, 0.12, -39.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile8" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(31, 0.13, -47)
+rotation = Vector3(0, 4.9, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap15" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(32, 0.12, -46)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap16" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(32.5, 0.12, -46.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile9" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(12, 0.13, -68)
+rotation = Vector3(0, 1.17, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap17" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(13, 0.12, -67)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap18" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(13.5, 0.12, -67.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile10" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(24, 0.13, -68)
+rotation = Vector3(0, 0.69, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap19" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(25, 0.12, -67)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap20" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(25.5, 0.12, -67.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile11" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-24, 0.13, -78)
+rotation = Vector3(0, 0.59, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap21" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-23, 0.12, -77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap22" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-22.5, 0.12, -77.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile12" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-28, 0.13, -78)
+rotation = Vector3(0, 0.23, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap23" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-27, 0.12, -77)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap24" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-26.5, 0.12, -77.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile13" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(44, 0.13, -90)
+rotation = Vector3(0, 1.65, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap25" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(45, 0.12, -89)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap26" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(45.5, 0.12, -89.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile14" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(54, 0.13, -92)
+rotation = Vector3(0, 3.44, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap27" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(55, 0.12, -91)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap28" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(55.5, 0.12, -91.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile15" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(-30, 0.13, -121)
+rotation = Vector3(0, 4.92, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap29" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-29, 0.12, -120)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap30" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(-28.5, 0.12, -120.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile16" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(27, 0.13, -148)
+rotation = Vector3(0, 1.98, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap31" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(28, 0.12, -147)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap32" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(28.5, 0.12, -147.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="pile17" parent="Fort" instance=ExtResource("pile")]
+position = Vector3(109, 0.13, -95)
+rotation = Vector3(0, 2.22, 0)
+scale = Vector3(0.72, 0.72, 0.72)
+
+[node name="cap33" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(110, 0.12, -94)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.6, 1.6, 1.6)
+
+[node name="cap34" parent="Fort" instance=ExtResource("cap")]
+position = Vector3(110.5, 0.12, -94.4)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(0.95, 0.95, 0.95)
+
+[node name="totem1" parent="Fort" instance=ExtResource("totem")]
+position = Vector3(-27, 0.1, -79)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="totem2" parent="Fort" instance=ExtResource("totem")]
+position = Vector3(-23, 0.1, -79)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="totem3" parent="Fort" instance=ExtResource("totem")]
+position = Vector3(13, 0.1, -73)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="totem4" parent="Fort" instance=ExtResource("totem")]
+position = Vector3(23, 0.1, -73)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="red1" parent="Fort" instance=ExtResource("red")]
+position = Vector3(-24, 0, 36)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="blue1" parent="Fort" instance=ExtResource("blue")]
+position = Vector3(-8, 0, 38)
+rotation = Vector3(0, 1, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="red2" parent="Fort" instance=ExtResource("red")]
+position = Vector3(-28, 0, 12)
+rotation = Vector3(0, 2, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="blue2" parent="Fort" instance=ExtResource("blue")]
+position = Vector3(9, 0, 23)
+rotation = Vector3(0, 3, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="red3" parent="Fort" instance=ExtResource("red")]
+position = Vector3(-24, 0, -28)
+rotation = Vector3(0, 4, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="blue3" parent="Fort" instance=ExtResource("blue")]
+position = Vector3(39, 0, -30)
+rotation = Vector3(0, 5, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="red4" parent="Fort" instance=ExtResource("red")]
+position = Vector3(1, 0, -62)
+rotation = Vector3(0, 6, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="blue4" parent="Fort" instance=ExtResource("blue")]
+position = Vector3(36, 0, -66)
+rotation = Vector3(0, 7, 0)
+scale = Vector3(1, 1, 1)
+
+[node name="BloodLight1" type="OmniLight3D" parent="Fort"]
+position = Vector3(18, 2, -71)
+light_color = Color(1, 0.19, 0.11, 1)
+light_energy = 4.5
+omni_range = 9.0
+
+[node name="BloodLight2" type="OmniLight3D" parent="Fort"]
+position = Vector3(-25, 2, -78)
+light_color = Color(1, 0.19, 0.11, 1)
+light_energy = 4.5
+omni_range = 9.0
+
+[node name="BloodLight3" type="OmniLight3D" parent="Fort"]
+position = Vector3(49, 2, -92)
+light_color = Color(1, 0.19, 0.11, 1)
+light_energy = 4.5
+omni_range = 9.0
 
 [editable path="Enemies/EnragedAzurian"]
 [editable path="Enemies/EnragedAzurian2"]

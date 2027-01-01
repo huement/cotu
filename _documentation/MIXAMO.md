@@ -1,6 +1,6 @@
 # Mixamo Enemy Animation Workflow
 
-How we take a rigged enemy mesh + Mixamo animation clips and merge them into a single self-contained `.glb` (`res://resources/Enemies/<slug>/<slug>.glb`) — the pipeline used by `marsh_stalker`, `minotaur`, and `savage`.
+How we take a rigged enemy mesh + Mixamo animation clips and merge them into a single self-contained `.glb` (`res://resources/Enemies/<slug>/<slug>.glb`) — the pipeline used by `marsh_stalker`, `minotaur`, `savage`, and `oculat_striker`.
 
 ---
 
@@ -31,14 +31,15 @@ How we take a rigged enemy mesh + Mixamo animation clips and merge them into a s
 
 | Recommended filename | Canonical clip name in `<slug>.glb` | Accepted filename keywords | Loops? | Root motion stripped? | Where it plays |
 |---|---|---|---|---|---|
-| `Fight_Idle.glb` | `fight_idle` | `fight_idle`, `combat_idle` | Yes | No | Primary idle in battle & world |
+| `Fight_Idle.glb` | `fight_idle` | `fight_idle`, `combat_idle`, `battle_idle` (also without `_`) | Yes | No | Primary idle in battle & world |
 | `Idle.glb` | `idle` | `idle` | Yes | No | Fallback idle (often already on the Meshy base) |
 | `Walk.glb` | `walk` | `walk` | Yes | Yes (Hips X/Z) | World patrol walk (often already on the Meshy base) |
 | `Run.glb` | `run` | `run`, `sprint`, `charge` | Yes | Yes (Hips X/Z) | World chase / sprint (use **In Place** on Mixamo) |
 | `Attack.glb` | `attack` | `attack`, `basic_attack`, `slash`, `smash`, `punch` | No | No | Battle basic attack & rush attack |
-| `Special_Attack.glb` | `special_attack` | `special_attack`, `skill`, `cast` | No | No | Battle skill/spell attack (falls back to `attack`) |
+| `Special_Attack.glb` | `special_attack` | `special_attack`, `specialattack`, `skill`, `cast` | No | No | Battle skill/spell attack (falls back to `attack`) |
 | `Damage.glb` | `damage` | `damage`, `hurt`, `hit`, `get_hit` | No | No | Battle hit reaction |
 | `Death.glb` | `death` | `death`, `die`, `dead` | No | No | Battle death (Victory popup waits for it) |
+| `Biting.glb` | `feed` | `feed`, `bite`, `biting`, `eating` | No | No | World only: feeding on the ground between strolls (`enable_feed_wander` on `world_enemy.gd`) |
 | `Battlecry.glb` | `battlecry` | `battlecry`, `taunt`, `roar` | No | No | World aggro roar, battle low-HP/taunt, rush taunt |
 | `Scream.glb` | `scream` | `scream`, `shriek`, `howl` | No | No | Optional fallback roar if `battlecry` is absent |
 | `Stand.glb` | `stand` | `stand`, `crawl_up`, `emerge` | No | No | Optional ground-emerge / stand-up clip (`RushEnemyController`) |
@@ -46,14 +47,14 @@ How we take a rigged enemy mesh + Mixamo animation clips and merge them into a s
 ### Core vs. optional clips
 
 - **Core Mixamo clips**: `Fight_Idle.glb`, `Run.glb`, `Attack.glb`, `Special_Attack.glb`, `Damage.glb`, `Death.glb`, `Battlecry.glb`.
-- **Optional clips**: `Idle.glb` and `Walk.glb` (Meshy base GLBs like `savage_pixel.glb` usually already embed `Idle` and a walk clip, which `MergeEnemyAnims.gd` seeds automatically), `Stand.glb` (nice to have for ground-emerge / ambush enemies via `RushEnemyController`), and `Scream.glb`.
+- **Optional clips**: `Idle.glb` and `Walk.glb` (Meshy base GLBs like `savage_pixel.glb` usually already embed `Idle` and a walk clip, which `MergeEnemyAnims.gd` seeds automatically), `Stand.glb` (nice to have for ground-emerge / ambush enemies via `RushEnemyController`), `Biting.glb` (roaming enemies that stop to feed), and `Scream.glb`.
 
 ### How the base mesh is chosen
 
 `MergeEnemyAnims.gd` picks the base model (mesh + textures + skeleton) in this priority order:
 
 1. `res://resources/Enemies/generated/<slug>_pixel.glb` (if it exists — any non-Mixamo clips embedded on it like `Idle` or `Walk` are seeded first, then overwritten by any matching clip `.glb` in the enemy folder).
-2. Existing `res://resources/Enemies/<slug>/<slug>.glb` (lets you drop a single fixed/new clip into an existing enemy folder and re-merge).
+2. Existing `res://resources/Enemies/<slug>/<slug>.glb` (lets you drop a single fixed/new clip into an existing enemy folder and re-merge). Skipped when it has no skeleton, such as a plain export of the unrigged mesh; the clip `.glb` below then supplies mesh and rig.
 3. Fallback inside the folder: `Fight_Idle.glb`, `fight_idle.glb`, `Idle.glb`, or `idle.glb`.
 
 ### Automatic processing during merge
@@ -62,7 +63,8 @@ How we take a rigged enemy mesh + Mixamo animation clips and merge them into a s
 - **Clip selection**: Prefers an animation whose name contains `mixamo` (e.g. `mixamo_com`), falling back to the longest non-`RESET` clip.
 - **Scale normalization**: Automatically scales cm-authored Mixamo rigs (bone height > 15 m) by `0.01`.
 - **Track remapping**: Remaps skeleton bone paths to the base model's `Skeleton3D`.
-- **Root motion**: Locks horizontal X/Z translation on `Hips` for `walk` and `run`.
+- **Mixamo auto-rig retargeting**: If you let Mixamo rig the mesh itself, its clips use `mixamorig:*` bones that the Meshy base does not have. The merger detects this and rebuilds each clip on the base skeleton (`_retarget_mixamo_clip`), correcting for size too. It needs the same mesh in the same rest pose in both files. Finger motion is dropped, because the base rig has no finger bones. When the base itself has the Mixamo rig (`dread_golem`), clips are copied as they are, fingers included.
+- **Root motion**: Locks horizontal X/Z translation on `Hips` for `walk` and `run`, unless the clip already ends where it began. In-place clips keep their sway, or the feet would skate.
 
 ---
 
@@ -77,6 +79,10 @@ How we take a rigged enemy mesh + Mixamo animation clips and merge them into a s
 3. **Run the merger**:
    ```bash
    /Applications/Godot.app/Contents/MacOS/Godot --path . --headless -s res://Scripts/Utilities/BuildEnemyModels.gd
+   ```
+   One enemy only, with textures shrunk to at most 512 px (use this when the source textures are 2048):
+   ```bash
+   /Applications/Godot.app/Contents/MacOS/Godot --path . --headless -s res://Scripts/Utilities/BuildEnemyModels.gd -- dread_golem 512
    ```
    *(Or open `Scripts/Utilities/MergeEnemyAnims.gd` in the Godot Script Editor and run **File → Run** / `Cmd+Shift+X`.)*
 4. **Verify the console output**, e.g.:
@@ -111,3 +117,6 @@ If you mislabel a clip or want to swap/add one:
 | `marsh_stalker` | `res://resources/Enemies/marsh_stalker/marsh_stalker.glb` | `attack`, `battlecry`, `damage`, `death`, `fight_idle`, `idle`, `run`, `scream`, `special_attack`, `stand`, `walk` (11) |
 | `minotaur` | `res://resources/Enemies/minotaur/minotaur.glb` | `attack`, `battlecry`, `damage`, `death`, `fight_idle`, `idle`, `run`, `special_attack`, `walk` (9) |
 | `savage` | `res://resources/Enemies/savage/savage.glb` | `attack`, `battlecry`, `damage`, `death`, `fight_idle`, `idle`, `run`, `special_attack`, `stand`, `walk` (10) |
+| `oculat_striker` | `res://resources/Enemies/oculat_striker/oculat_striker.glb` | `attack`, `battlecry`, `damage`, `death`, `fight_idle`, `idle`, `run`, `special_attack`, `stand`, `walk` (10). Clips retargeted from Mixamo's own rig; `walk` comes from the Meshy base |
+| `dread_golem` | `res://resources/Enemies/dread_golem/dread_golem.glb` | `attack`, `battlecry`, `damage`, `death`, `feed`, `fight_idle`, `idle`, `run`, `special_attack`, `walk` (10). Mixamo's own rig, seven materials, 512 px textures |
+| `cyber_lich` | `res://resources/Enemies/cyber_lich/cyber_lich.glb` | `attack`, `battlecry`, `damage`, `death`, `fight_idle`, `idle`, `run`, `special_attack`, `walk` (9). Mixamo's own rig, 1024 px textures; the metal/roughness map lost in the FBX trip was put back after merging |

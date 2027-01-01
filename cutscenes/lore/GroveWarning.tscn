@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cutscenes/GroveWarning.gd" id="1"]
+[ext_resource type="Shader" path="res://cutscenes/lore/grove_warning.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://cutscenes/lore/forest.png" id="3"]
+[ext_resource type="Texture2D" path="res://cutscenes/lore/boss_shadow.png" id="6"]
+
+[sub_resource type="ShaderMaterial" id="Forest"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/forest = ExtResource("3")
+shader_parameter/shadow = ExtResource("6")
+
+[node name="GroveWarning" type="CanvasLayer"]
+process_mode = 3
+layer = 135
+visible = false
+script = ExtResource("1")
+
+[node name="Forest" type="ColorRect" parent="."]
+material = SubResource("Forest")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Words" type="Control" parent="."]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

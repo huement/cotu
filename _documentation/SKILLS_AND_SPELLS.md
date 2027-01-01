@@ -1,5 +1,7 @@
 # SKILLS AND SPELLS
 
+Class signatures are derived from profession and level by `Scripts/Progression/Signatures.gd`. They use the existing skill UI and never enter learned abilities, crystals or rank spending. See [combat signatures](COMBAT_README.md#class-signatures).
+
 ## DETAILS
 
 ### Skill and Spell Data Compilers Architecture
@@ -123,3 +125,6 @@ Spell/skill **points** from levelling still only **rank up** abilities a charact
 
 ### Export safety
 All `res://` folder scans (spells, skills, status effects) go through `AbilityLibrary.load_all()` / `ResourceLoader.list_directory`, which works in exported builds (raw `DirAccess` only sees `*.remap` files there).
+
+## Create Campfire
+The old sk_camp_mastery ID and effect index 4 now craft one Campfire Kit in Rest instead of boosting recovery. When out of kits, the living trained member with the most Energy spends 5 Energy on successful crafting. Rest consumes one selected kit only after safety checks. A nearby lit fire takes priority. Without protection, outdoor rest rolls 5% per hour (maximum 50%) for a visible active OutdoorEnemy within 24 world units with line of sight to ambush the party after recovery.

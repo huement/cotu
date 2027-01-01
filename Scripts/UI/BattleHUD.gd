@@ -2,6 +2,8 @@
 class_name BattleHUD
 extends Control
 
+const TARGET_MONO: FontFile = preload("res://resources/Fonts/PixeloidMono.ttf")
+
 enum CombatState {
 	IDLE,
 	AWAITING_ACTION,
@@ -23,8 +25,6 @@ const ACTION_ATTACK: StringName = &"ATTACK"
 @onready var party_left: VBoxContainer = %PartyLeft as VBoxContainer
 @onready var party_right: VBoxContainer = %PartyRight as VBoxContainer
 @onready var action_bar: Control = %ActionBar as Control
-@onready var elemental_vfx: AnimatedSprite2D = %ElementalVFX as AnimatedSprite2D if has_node("%ElementalVFX") else null
-@onready var edge_flash: Control = %EdgeFlash as Control if has_node("%EdgeFlash") else null
 @onready var slice_overlay: ColorRect = %SliceOverlay as ColorRect if has_node("%SliceOverlay") else null
 
 @onready var action_bar_background: TextureRect = get_node_or_null(^"ActionBarBackground") as TextureRect
@@ -85,6 +85,7 @@ func _ready() -> void:
 	hide()
 	_initialize_portrait_slots()
 	_setup_target_button_container()
+	SignalBus.battle_submenu_changed.connect(_dim_actions)
 	_setup_enemy_info_menu()
 	_setup_turn_info_scroller()
 	_connect_to_signal_bus()
@@ -102,10 +103,6 @@ func _ready() -> void:
 
 	if is_instance_valid(auto_button):
 		auto_button.toggled.connect(_on_auto_button_toggled)
-	if is_instance_valid(elemental_vfx):
-		elemental_vfx.hide()
-		if not elemental_vfx.animation_finished.is_connected(_on_vfx_animation_finished):
-			elemental_vfx.animation_finished.connect(_on_vfx_animation_finished)
 	_setup_slice_overlay()
 	_setup_responsive_layout()
 
@@ -361,10 +358,7 @@ func _rebuild_enemy_info_rows() -> void:
 
 	_info_enemy_rows.clear()
 
-	# Load monospaced font for HP numbers and status text
-	var mono_font: Font = null
-	if ResourceLoader.exists("res://ui/fonts/RedditMono-Regular.ttf"):
-		mono_font = load("res://ui/fonts/RedditMono-Regular.ttf") as Font
+	var mono_font: Font = TARGET_MONO
 
 	for i in range(_current_enemy_resources.size()):
 		var res: Resource = _current_enemy_resources[i]
@@ -435,6 +429,10 @@ func _rebuild_enemy_info_rows() -> void:
 		var status_row := HBoxContainer.new()
 		card.add_child(status_row)
 
+		var rank: Label = Label.new()
+		rank.add_theme_font_size_override("font_size", 12)
+		status_row.add_child(rank)
+
 		var status_lbl := Label.new()
 		status_lbl.text = "STATUS: [ NORMAL ]  |  BUFFS: [ NONE ]"
 		status_lbl.add_theme_font_size_override("font_size", 11)
@@ -450,6 +448,7 @@ func _rebuild_enemy_info_rows() -> void:
 			"hp_label": hp_lbl,
 			"hp_bar": hp_bar,
 			"status_label": status_lbl,
+			"rank": rank,
 		}
 
 		# Divider between cards
@@ -457,6 +456,19 @@ func _rebuild_enemy_info_rows() -> void:
 			var sep := HSeparator.new()
 			sep.add_theme_constant_override("separation", 6)
 			_info_enemy_vbox.add_child(sep)
+
+	_refresh_enemy_rows()
+
+
+func _refresh_enemy_rows() -> void:
+	if not _is_info_menu_open:
+		return
+	for enemy: Combatant in CombatManager.combatants:
+		if enemy.is_player or not _info_enemy_rows.has(enemy.id):
+			continue
+		var rank: Label = _info_enemy_rows[enemy.id]["rank"] as Label
+		rank.text = "[FRONT]" if enemy.is_front_row else "[BACK]"
+		rank.modulate = Color("ffcf69") if enemy.is_front_row else Color("76cfff")
 
 
 # ==============================================================================
@@ -470,15 +482,15 @@ func _setup_target_button_container() -> void:
 	_target_button_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_target_button_container)
 
-	# Full width, just above the action bar. 112px fits the 96px large bar buttons.
+	# Keep the target row above the inactive action bar.
 	_target_button_container.anchor_left = 0.0
 	_target_button_container.anchor_right = 1.0
 	_target_button_container.anchor_top = 1.0
 	_target_button_container.anchor_bottom = 1.0
 	_target_button_container.offset_left = 16.0
 	_target_button_container.offset_right = -16.0
-	_target_button_container.offset_top = -242.0
-	_target_button_container.offset_bottom = -130.0
+	_target_button_container.offset_top = -202.0
+	_target_button_container.offset_bottom = -110.0
 	_target_button_container.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_target_button_container.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_target_button_container.hide()
@@ -531,8 +543,6 @@ func _connect_to_signal_bus() -> void:
 		sb.chevron_flash_requested.connect(_on_chevron_flash)
 	if not sb.player_action_selected.is_connected(_on_player_action_selected):
 		sb.player_action_selected.connect(_on_player_action_selected)
-	if not sb.spell_vfx_requested.is_connected(_on_spell_vfx_requested):
-		sb.spell_vfx_requested.connect(_on_spell_vfx_requested)
 
 
 func _on_player_action_selected(slot_index: int, action: StringName, target_index: int) -> void:
@@ -630,6 +640,11 @@ func _can_repeat_ability(slot_index: int, action: StringName, ability: Resource)
 		return false
 	if action == &"SPELL" and combatant.has_effect_type(&"LOCK_MAGIC"):
 		return false
+	# A setup or conditional signature cannot safely be replayed against a stale target.
+	if ability is SkillData and ability.skill_id.begins_with("sig_"):
+		return false
+	if ability is SpellData:
+		return combatant.current_mp >= CombatManager.signatures.spell_cost(combatant, ability, [])
 	var cost: int = int(ability.get("energy_cost")) if "energy_cost" in ability else 0
 	return combatant.current_mp >= cost
 
@@ -725,9 +740,6 @@ func _on_combatant_turn_ready(combatant_id: String, slot_index: int) -> void:
 
 
 func _on_action_button_pressed(action_type: StringName, _button_name: String) -> void:
-	# Changed your mind while picking an attack target: drop the targeting and take the new action.
-	if _state == CombatState.SELECTING_TARGET:
-		_cancel_target_selection()
 	if _state != CombatState.AWAITING_ACTION:
 		return
 		
@@ -787,17 +799,19 @@ func _start_target_selection(action_type: StringName, alive_indices: Array[int])
 	_clear_target_buttons()
 
 	if is_instance_valid(_target_button_container):
-		for enemy_idx in alive_indices:
-			var btn := BarButton.new()
+		_dim_actions(true)
+		for enemy_idx: int in alive_indices:
+			var btn: BarButton = BarButton.new()
 			btn.palette = BarButton.Palette.ARC
 			btn.size_tier = BarButton.SizeTier.SMALL
 			btn.shape = BarButton.Shape.STRETCH
 			btn.icon_kind = BarButton.IconKind.NONE
-			btn.label_text = _target_button_label(enemy_idx)
 			btn.pressed.connect(_on_target_selected.bind(enemy_idx))
 			_target_button_container.add_child(btn)
+			btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_add_target_text(btn, enemy_idx)
 
-		var back_btn := BarButton.new()
+		var back_btn: BarButton = BarButton.new()
 		back_btn.palette = BarButton.Palette.ARC
 		back_btn.size_tier = BarButton.SizeTier.SMALL
 		back_btn.shape = BarButton.Shape.SQUARE
@@ -810,7 +824,7 @@ func _start_target_selection(action_type: StringName, alive_indices: Array[int])
 
 
 ## Leaves target picking and returns to the action bar for the same party member.
-## (BACK button, Esc / right-click, or pressing another action button.)
+## (BACK button, Esc or right-click.)
 func _cancel_target_selection() -> void:
 	if _state != CombatState.SELECTING_TARGET:
 		return
@@ -832,24 +846,89 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Same slot letter as the info dropdown: the first enemy is always A, even
-## after someone else dies. "Scavenger Cyclops" in slot C stays "Scavenge... C".
-func _target_button_label(enemy_idx: int) -> String:
-	var label: String = _enemy_name_at(enemy_idx).left(8) + "..."
-	if _current_enemy_resources.size() > 1:
-		label = "%s %c" % [label, 65 + enemy_idx]
-	var cm: Node = get_tree().root.get_node_or_null("CombatManager")
-	if is_instance_valid(cm) and "combatants" in cm:
-		var target_id: String = "enemy_%d" % enemy_idx
-		for c_var: Variant in (cm.get("combatants") as Array):
-			var c: Combatant = c_var as Combatant
-			if c != null and c.id == target_id:
-				if not c.is_front_row:
-					label += " [BACK]"
-				if c.is_charging:
-					label += " ⚠"
-				break
-	return label
+func _dim_actions(dimmed: bool) -> void:
+	for button: BaseButton in action_bar.find_children("*", "BaseButton", true, false):
+		button.disabled = dimmed
+		var shader: ShaderMaterial = button.material as ShaderMaterial
+		if shader != null:
+			shader.set_shader_parameter("inactive", dimmed)
+
+
+func _add_target_text(btn: BarButton, index: int) -> void:
+	var enemy: Combatant = CombatTargeting.find_by_id(CombatManager.combatants, "enemy_%d" % index)
+	var prefix: Label = Label.new()
+	prefix.text = "%c|" % (65 + index)
+	prefix.add_theme_font_override("font", TARGET_MONO)
+	var title: String = _enemy_name_at(index)
+	var detail: String = ""
+	if enemy != null:
+		var row: String = "FRONT" if enemy.is_front_row else "BACK"
+		detail = "%s  %d/%d HP" % [row, enemy.current_hp, enemy.max_hp]
+		if enemy.is_charging:
+			prefix.text = "⚠ " + prefix.text
+	btn.tooltip_text = prefix.text + title + "\n" + detail
+	var heading: HBoxContainer = HBoxContainer.new()
+	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.alignment = BoxContainer.ALIGNMENT_CENTER
+	heading.add_theme_constant_override("separation", 0)
+	btn.add_child(heading)
+	heading.anchor_right = 1.0
+	heading.anchor_bottom = 0.5
+	heading.offset_left = 10
+	heading.offset_right = -10
+	var name_label: Label = Label.new()
+	name_label.text = title
+	name_label.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	for part: Label in [prefix, name_label]:
+		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		part.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		part.add_theme_color_override("font_color", Color("061925"))
+		heading.add_child(part)
+	btn.resized.connect(_fit_target_heading.bind(btn, prefix, name_label))
+	_fit_target_heading(btn, prefix, name_label)
+
+	var label: Label = Label.new()
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.text = detail
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.add_theme_font_override("font", ShardsMenuStyle.BODY_FONT)
+	label.add_theme_color_override("font_color", Color("003e40"))
+	btn.add_child(label)
+	label.anchor_right = 1.0
+	label.anchor_top = 0.5
+	label.anchor_bottom = 1.0
+	label.offset_left = 10
+	label.offset_right = -10
+	label.resized.connect(_fit_target_line.bind(label, btn, 17))
+	_fit_target_line(label, btn, 17)
+
+
+func _fit_target_heading(btn: BarButton, prefix: Label, name_label: Label) -> void:
+	var width: float = maxf(0.0, btn.size.x - 20.0)
+	var px: int = _target_font_size(name_label.text, width, 21, prefix.text)
+	prefix.add_theme_font_size_override("font_size", px)
+	name_label.add_theme_font_size_override("font_size", px)
+	var available: float = maxf(0.0, width - prefix.get_combined_minimum_size().x)
+	var measured: float = ShardsMenuStyle.BODY_FONT.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	name_label.custom_minimum_size.x = minf(available, ceilf(measured))
+
+
+func _fit_target_line(label: Label, btn: BarButton, preferred: int) -> void:
+	label.add_theme_font_size_override("font_size", _target_font_size(label.text, btn.size.x - 20, preferred))
+
+
+func _target_font_size(value: String, width: float, preferred: int, prefix: String = "") -> int:
+	var px: int = preferred
+	while px > 14:
+		var measured: float = ShardsMenuStyle.BODY_FONT.get_string_size(value, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if not prefix.is_empty():
+			measured += TARGET_MONO.get_string_size(prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+		if measured <= width:
+			break
+		px -= 1
+	return px
 
 
 func _enemy_name_at(enemy_idx: int) -> String:
@@ -871,6 +950,8 @@ func _on_target_selected(enemy_idx: int) -> void:
 
 
 func _clear_target_buttons() -> void:
+	if is_instance_valid(action_bar):
+		_dim_actions(false)
 	if is_instance_valid(_target_button_container):
 		for child in _target_button_container.get_children():
 			if child is KeyboardModal:
@@ -1185,9 +1266,12 @@ func on_combat_started(enemy_payload: Variant, player_party: Array, _enemy_facin
 		var e_id: String = "enemy_%d" % i
 		var hp: int = 30
 
-		if is_instance_valid(res):
-			if "max_health" in res and res.get("max_health") != null:
-				hp = CombatMath.enemy_max_health_at_level(res) # sheet HP grown to the enemy's level
+		# Encounter scaling lives on the combat copy, not the shared sheet.
+		var fighter: Combatant = CombatTargeting.find_by_id(CombatManager.combatants, e_id)
+		if fighter != null:
+			hp = fighter.max_hp
+		elif is_instance_valid(res) and "max_health" in res:
+			hp = CombatMath.enemy_max_health_at_level(res)
 
 		_enemy_max_hps[e_id] = hp
 		_enemy_current_hps[e_id] = hp
@@ -1282,6 +1366,10 @@ func _on_enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int) ->
 
 	_refresh_top_header()
 
+	# CombatManager advances the back row after broadcasting lethal damage.
+	if current_hp <= 0 and _is_info_menu_open:
+		_refresh_enemy_rows.call_deferred()
+
 	# Synchronize live HP in open info card row
 	if _info_enemy_rows.has(enemy_id):
 		var row: Dictionary = _info_enemy_rows[enemy_id]
@@ -1292,48 +1380,6 @@ func _on_enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int) ->
 			hp_bar.value = current_hp
 		if is_instance_valid(hp_lbl):
 			hp_lbl.text = " %d/%d" % [max(0, current_hp), max_hp]
-
-
-func _on_spell_vfx_requested(anim_name: String, element: ItemData.ElementalBase) -> void:
-	GameLogger.combat("_on_spell_vfx_requested %s" % [anim_name])
-	if is_instance_valid(elemental_vfx) and elemental_vfx.sprite_frames.has_animation(anim_name):
-		elemental_vfx.show()
-		elemental_vfx.play(anim_name)
-
-	if is_instance_valid(edge_flash) and element != ItemData.ElementalBase.NONE:
-		var flash_color: Color = _get_element_color(element)
-		edge_flash.modulate = flash_color
-		edge_flash.modulate.a = 0.8
-		edge_flash.show()
-
-		var tween: Tween = create_tween()
-		tween.tween_property(edge_flash, "modulate:a", 0.0, 0.5)
-		tween.tween_callback(edge_flash.hide)
-
-
-func _get_element_color(element: ItemData.ElementalBase) -> Color:
-	match element:
-		ItemData.ElementalBase.FIRE:
-			return Color(1.0, 0.2, 0.1)
-		ItemData.ElementalBase.WATER:
-			return Color(0.1, 0.5, 1.0)
-		ItemData.ElementalBase.EARTH:
-			return Color(0.4, 0.7, 0.2)
-		ItemData.ElementalBase.AIR:
-			return Color(0.6, 0.9, 1.0)
-		ItemData.ElementalBase.BOLT:
-			return Color(1.0, 0.9, 0.1)
-		ItemData.ElementalBase.DARK:
-			return Color(0.6, 0.1, 0.8)
-		ItemData.ElementalBase.LIFE:
-			return Color(0.2, 0.9, 0.4)
-		_:
-			return Color.WHITE
-
-
-func _on_vfx_animation_finished() -> void:
-	if is_instance_valid(elemental_vfx):
-		elemental_vfx.hide()
 
 
 func _on_combat_ended(_victory: bool) -> void:

@@ -2,12 +2,12 @@
 class_name ClassProgression
 extends RefCounted
 ## Per-class leveling rules read from res://Data/Class_Progression.csv (edit the sheet, no compile step).
-## Rows are ordered easiest -> hardest: harder classes need more XP but gain more per level.
+## Rows are ordered easiest -> hardest: higher tiers need more XP. Expert grants an extra stat point per level.
 ## Tests: res://tests/progression/test_class_progression.gd
 ##
 ## Columns (header names, case-insensitive):
 ##   Name, Aliases (comma list), Difficulty, Difficulty Label,
-##   Base XP, XP Growth          -> XP to go from level L to L+1 = Base XP * L ^ XP Growth
+##   Base XP, XP Growth          -> XP to go from level L to L+1 = Base XP * L ^ XP Growth (70% of base at L1)
 ##   Max Level,
 ##   HP Per VIT, HP Per Level    -> max HP = VIT * HP Per VIT + (level - 1) * HP Per Level
 ##   MP Per Level                -> max MP = INT + PIE + (level - 1) * MP Per Level
@@ -56,9 +56,14 @@ static func all_classes() -> Array[Dictionary]:
 	return result
 
 
+const FIRST_LEVEL_FACTOR: float = 0.70
+
+
 ## XP needed to go from `level` to `level + 1`.
 static func xp_to_next_level(row: Dictionary, level: int) -> int:
-	return int(float(row["base_xp"]) * pow(float(maxi(1, level)), float(row["xp_growth"])))
+	if level <= 1:
+		return roundi(float(row["base_xp"]) * FIRST_LEVEL_FACTOR)
+	return int(float(row["base_xp"]) * pow(float(level), float(row["xp_growth"])))
 
 
 ## Points granted when reaching `new_level`: Vector3i(stat, skill, spell).

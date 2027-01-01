@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/ActionToolbar.gd" id="bar"]
+[ext_resource type="Texture2D" path="res://ui/HUD/commands/cmd_bg_five_icon.png" id="frame"]
+[ext_resource type="Script" path="res://Scripts/UI/hud_toolbar_button.gd" id="command"]
+[ext_resource type="Script" path="res://Scripts/search_button.gd" id="search_script"]
+[ext_resource type="Script" path="res://Scripts/rest_button.gd" id="rest_script"]
+[ext_resource type="Script" path="res://Scripts/item_button.gd" id="item_script"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/search.png" id="search"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/search_hover.png" id="search_hover"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/search_pressed.png" id="search_pressed"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/torch.png" id="torch"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/torch_hover.png" id="torch_hover"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/torch_pressed.png" id="torch_pressed"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/items.png" id="items"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/items_hover.png" id="items_hover"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/items_pressed.png" id="items_pressed"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/craft.png" id="craft"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/craft_hover.png" id="craft_hover"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/craft_pressed.png" id="craft_pressed"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/rest.png" id="rest"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/rest_hover.png" id="rest_hover"]
+[ext_resource type="Texture2D" path="res://ui/icons/menu/commands/rest_pressed.png" id="rest_pressed"]
+
+[node name="ActionToolbar" type="Control"]
+custom_minimum_size = Vector2(240, 86)
+offset_right = 240.0
+offset_bottom = 86.0
+mouse_filter = 2
+texture_filter = 1
+script = ExtResource("bar")
+
+[node name="ToolbarBackground" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("frame")
+expand_mode = 1
+
+[node name="ActionButtons" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 26.0
+offset_bottom = 65.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="SearchButton" type="TextureButton" parent="ActionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+tooltip_text = "Search"
+texture_normal = ExtResource("search")
+texture_pressed = ExtResource("search_pressed")
+texture_hover = ExtResource("search_hover")
+ignore_texture_size = true
+stretch_mode = 3
+script = ExtResource("search_script")
+
+[node name="TorchButton" type="TextureButton" parent="ActionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+tooltip_text = "Torch"
+texture_normal = ExtResource("torch")
+texture_pressed = ExtResource("torch_pressed")
+texture_hover = ExtResource("torch_hover")
+ignore_texture_size = true
+stretch_mode = 3
+script = ExtResource("command")
+
+[node name="ItemButton" type="TextureButton" parent="ActionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+tooltip_text = "Items"
+texture_normal = ExtResource("items")
+texture_pressed = ExtResource("items_pressed")
+texture_hover = ExtResource("items_hover")
+ignore_texture_size = true
+stretch_mode = 3
+script = ExtResource("item_script")
+
+[node name="CraftButton" type="TextureButton" parent="ActionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+tooltip_text = "Craft"
+texture_normal = ExtResource("craft")
+texture_pressed = ExtResource("craft_pressed")
+texture_hover = ExtResource("craft_hover")
+ignore_texture_size = true
+stretch_mode = 3
+script = ExtResource("command")
+
+[node name="RestButton" type="TextureButton" parent="ActionButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(39, 39)
+layout_mode = 2
+tooltip_text = "Rest"
+texture_normal = ExtResource("rest")
+texture_pressed = ExtResource("rest_pressed")
+texture_hover = ExtResource("rest_hover")
+ignore_texture_size = true
+stretch_mode = 3
+script = ExtResource("rest_script")

@@ -16,7 +16,8 @@ Every outdoor map draws its sky with one shader, `Shaders/pixel_sky.gdshader`, a
 |---|---|
 | VeroWood, FeroShaw | `pixel_sky_cloudy.tres` (sick overcast day; cloudy night, no stars) |
 | StoneTrail | `pixel_sky_cloudy_stars.tres` (same cloudy day; stars at night) |
-| GreenGrove, BrokenBoneMarsh, GloomReach, CastleHollow | `pixel_sky_overcast.tres` |
+| GloomReach | `pixel_sky_gloom.tres` enables `alpine_horizon` for two snow-streaked ridges that follow the day/night clock. |
+| GreenGrove, BrokenBoneMarsh, CastleHollow | `pixel_sky_overcast.tres` |
 | Dungeons / caves | No sky: flat dark `Environment` + depth fog, no `DayNightCycle` |
 
 ---
@@ -84,7 +85,7 @@ On the Compatibility renderer, `TIME` only exists inside `sky()`. Helper functio
 | stars | `giant_glow`, `star_brightness`, `star_twinkle`, `twinkle_speed` | Glow size, brightness, twinkle |
 | stars | `star_cool`, `star_warm`, `star_hot` | Star colours (defaults match the menu) |
 
-Changes to `pixel_sky_cloudy.tres` affect VeroWood and FeroShaw. `pixel_sky_cloudy_stars.tres` is StoneTrail only. `pixel_sky.tres` is unused. Changes to `pixel_sky_overcast.tres` affect GreenGrove, BrokenBoneMarsh, GloomReach and CastleHollow.
+Changes to `pixel_sky_cloudy.tres` affect VeroWood and FeroShaw. `pixel_sky_cloudy_stars.tres` is StoneTrail only. `pixel_sky.tres` is unused. Changes to `pixel_sky_overcast.tres` affect GreenGrove, BrokenBoneMarsh and CastleHollow.
 
 ---
 
@@ -110,6 +111,7 @@ Each frame the script:
 3. Holds `background_energy_multiplier` at `day_background_energy`. The sky darkens itself through its night colours; it is not dimmed by the environment. (A non-pixel sky material would instead be dimmed to 2% at night.)
 4. Lerps ambient colour and energy between night and day values.
 5. If volumetric fog is on, tints and thickens it at night.
+6. Fades the always-on `DirectionalLight3D` of `world.tscn` (group `world_fill_light`) out with the day, and gives it back when the map unloads, so caves and dungeons are unchanged. The minimap camera lights its own picture at night (`night_light` on `MinimapCamera`), and a battle without a torch gets a dim cold glow (`unlit_battle_glow` on `PlayerTorchController`).
 
 ### Inspector knobs
 
@@ -125,6 +127,7 @@ Each frame the script:
 | `day_background_energy` | Sky brightness (applies day and night with the pixel sky) |
 | `moon_emission_energy` / `moon_rotation_degrees` | Moon glow and facing |
 | `day_fog_density` / `day_fog_color` | Daytime depth fog (0 = off). Thins to nothing at night. Used by FeroShaw |
+| `night_moon_energy` / `night_ambient_energy` / `night_sky_light` | How dark the night is (0.05 / 0.08 / 0). Raise them for a brighter night. `night_sky_light` is how much the sky lights the ground, not how the sky looks |
 
 ### Other things that change time
 

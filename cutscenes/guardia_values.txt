@@ -1,0 +1,17 @@
+planet_type Terran
+pixels 86
+seed 4.9
+speed 0.5
+scale 1.2
+seal_level 0.48
+light_dir -0.6, 0.5, 0.6
+shade_steps 3
+tilt 0.4
+rings YES
+ring_open 0.42
+ring_angle -1.2
+ice_caps 0.2
+cloud_cover 0.5
+atmosphere_strength 0.43
+
+

@@ -7,13 +7,11 @@
 [sub_resource type="MultiMesh" id="MultiMesh_oak"]
 resource_local_to_scene = true
 transform_format = 1
-instance_count = 2
 mesh = ExtResource("2_oak")
 
 [sub_resource type="MultiMesh" id="MultiMesh_cypress"]
 resource_local_to_scene = true
 transform_format = 1
-instance_count = 1
 mesh = ExtResource("3_cypress")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall"]

@@ -4,6 +4,9 @@ extends RefCounted
 ## One party member or enemy in a battle. Stats are snapshotted at battle start by CombatManager;
 ## `ref` points back at the CatCharacter / EnemyData. Pure data + stat math, no scene access.
 
+var kit: Dictionary = {}
+var sig: Dictionary = {}
+var duration: Dictionary[String, int] = {}
 var id: String
 var name: String
 ## Base speed including equipment (before buffs)
@@ -96,6 +99,7 @@ func _init(
 	strength = p_str
 	defense = p_def
 	ref = p_ref
+	kit = preload("res://Scripts/Progression/Signatures.gd").unlocked(ref)
 	is_front_row = p_is_front
 
 
@@ -104,6 +108,7 @@ func add_effect(effect: ActiveEffect) -> void:
 		if existing.id == effect.id:
 			existing.duration = max(existing.duration, effect.duration)
 			existing.value = effect.value
+			existing.extended = false
 			return
 	active_effects.append(effect)
 
@@ -267,7 +272,7 @@ func absorb_with_shields(amount: int, is_magic: bool) -> int:
 ## Removes negative status effects matching `cure_tag` ("CLEANSE"/"PANACEA" = all cleansable;
 ## specific tags like "ANTIDOTE", "BURN_SALVE", "THAW", "VOCAL_SALVE" match StatusEffectData.cured_by).
 ## Never removes permanent equipment buffs (duration < 0). Returns removed effect names.
-func cleanse_effects(cure_tag: String = "CLEANSE") -> Array[String]:
+func cleanse_effects(cure_tag: String = "CLEANSE", limit: int = 0) -> Array[String]:
 	var tag: String = cure_tag.strip_edges().to_upper()
 	var is_universal: bool = tag.is_empty() or tag == "CLEANSE" or tag == "PANACEA"
 	var removed: Array[String] = []
@@ -292,7 +297,7 @@ func cleanse_effects(cure_tag: String = "CLEANSE") -> Array[String]:
 		elif is_universal and _is_negative_effect(eff):
 			matches = true
 
-		if matches:
+		if matches and (limit == 0 or removed.size() < limit):
 			removed.append(eff.name if not eff.name.is_empty() else eff.id)
 		else:
 			kept.append(eff)

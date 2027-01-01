@@ -49,7 +49,11 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dice_roller/plugin.cfg", "res://addons/game_menu_kit/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/pulselite_ui/plugin.cfg", "res://addons/settings_menu/plugin.cfg")
+enabled=PackedStringArray("res://addons/dice_roller/plugin.cfg", "res://addons/game_menu_kit/plugin.cfg", "res://addons/godot_ai/plugin.cfg", "res://addons/godot_retro/plugin.cfg", "res://addons/gut/plugin.cfg", "res://addons/pulselite_ui/plugin.cfg", "res://addons/settings_menu/plugin.cfg")
+
+[gui]
+
+theme/custom_font="res://resources/Fonts/PixeloidSans.ttf"
 
 [input]
 

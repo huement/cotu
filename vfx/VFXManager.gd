@@ -15,7 +15,7 @@ extends Node
 ## shockwave, screen_pulse (VFXRegistry.EFFECTS).
 ## It listens (never emits) to the existing SignalBus combat signals and adds shader bursts on top
 ## of the SpriteFrames VFX, which keep playing untouched:
-##   spell_vfx_requested(anim, element) -> charge_circle (caster) then element burst (enemy row)
+##   spell_vfx_requested -> player charge circle or enemy projectile, then elemental impact
 ##   ability_vfx_started(ability, ...)  -> the ability's VFXSequence template (CAST now, HIT per hit)
 ##   weapon_swing_requested(anim)       -> remembers the swing kind
 ##   enemy_damaged_visual (hit lands)   -> slash_arc + hit-stop (blades) / shockwave (blunt, ranged)
@@ -314,7 +314,30 @@ func _on_combat_ended(_victory: bool) -> void:
 	clear_all()
 
 
-func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
+func _enemy_cast(key: String, element: int, source_id: String, ally_id: String, windup: float) -> void:
+	var visuals: EnemyVisualManager = get_tree().get_first_node_in_group(&"enemy_visual_manager") as EnemyVisualManager
+	var source: Vector2 = visuals.spell_anchor(source_id, enemy_anchor) if visuals else enemy_anchor
+	var destination: Vector2 = caster_anchor
+	if not ally_id.is_empty():
+		destination = visuals.spell_anchor(ally_id, source) if visuals else source
+	var params: Dictionary = VFXRegistry.spell_params(key, element)
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var travel: Vector2 = (destination - source) * view
+	var side: float = maxf(absf(travel.x), absf(travel.y)) + view.y * 0.58
+	var duration: float = maxf(windup, 0.12)
+	play_screen(&"enemy_cast", (source + destination) * 0.5, {
+		"duration": duration, "scale": side / 512.0,
+		"color": params.get("color", Color("b36aff")),
+		"shader": {"travel": travel / side, "extent": side / view.y},
+	})
+	params["delay"] = maxf(0.0, duration - 0.06)
+	play_screen(VFXRegistry.spell_effect(key, element), destination, params)
+	var strength: float = VFXRegistry.spell_pulse_strength(key, element)
+	if chromatic_pulse and ally_id.is_empty() and strength > 0.0:
+		pulse(strength, destination, {"delay": duration})
+
+
+func _on_spell_vfx_requested(anim_name: String, element: int, enemy_caster: String = "", enemy_target: String = "", windup: float = 0.35) -> void:
 	if not _auto_allowed():
 		return
 	if _skip_spell_default:
@@ -322,6 +345,20 @@ func _on_spell_vfx_requested(anim_name: String, element: int) -> void:
 		_skip_spell_default = false
 		return
 	var key: String = anim_name.strip_edges().to_upper()
+	if key == "EVERSHAW_FROST" or key == "EVERSHAW_BLIGHT":
+		var poison: bool = key == "EVERSHAW_BLIGHT"
+		var hue: Color = Color("42cf26") if poison else Color("428eff")
+		var size: float = get_viewport().get_visible_rect().size.y / 512.0
+		play_screen(&"witch_hex", enemy_anchor.lerp(caster_anchor, 0.65), {
+			"color": hue, "secondary_color": Color("eeff86") if poison else Color("c4ffff"),
+			"scale": size, "shader": {"poison": poison},
+		})
+		if chromatic_pulse:
+			pulse(0.45, caster_anchor, {"delay": 0.35, "color": hue})
+		return
+	if not enemy_caster.is_empty():
+		_enemy_cast(key, element, enemy_caster, enemy_target, windup)
+		return
 	var effect: StringName = VFXRegistry.spell_effect(anim_name, element)
 	var base: Dictionary = VFXRegistry.spell_params(anim_name, element)
 	var charge: Dictionary = base.duplicate()

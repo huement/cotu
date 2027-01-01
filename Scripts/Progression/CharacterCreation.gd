@@ -4,8 +4,7 @@ extends RefCounted
 ## Rules for making a new character. Static and side-effect free; the Character Creator
 ## screens (Scripts/UI/CharacterCreator/) only call into this. Tests: tests/progression/test_character_creation.gd
 ##
-##   1. Pick a race (CatBreed) and a class (ProfessionData). Classes the race cannot reach
-##      even with a best birth die (+6 on primary) are greyed out (is_class_reachable).
+##   1. Choose a class available to the race. Training replaces the class focus base.
 ##   2. Pick starting spells / class skills; name the character.
 ##   3. CREATE → one irrevocable 1d6 birth roll. Face value goes to the class primary stat;
 ##      5/6 also bank skill/spell points for the first level-up. Then build_character() → roster.
@@ -32,7 +31,7 @@ const BONUS_DICE: int = 1
 ## No stat can go above this at creation.
 const STAT_CAP: int = 18
 const NAME_MAX_LENGTH: int = 16
-## Fallback primary when a class has no req_* set.
+## Fallback for unknown professions.
 const DEFAULT_PRIMARY_STAT: String = "vitality"
 
 static var _class_text: Dictionary = {}
@@ -88,61 +87,62 @@ static func base_stats(breed: CatBreed) -> Dictionary:
 	return out
 
 
-## { "strength": 12, ... } class minimums (0 = no minimum).
-static func class_requirements(prof: ProfessionData) -> Dictionary:
-	var out: Dictionary = {}
-	for stat: String in STATS:
-		out[stat] = int(prof.get("req_" + stat)) if prof != null else 0
-	return out
+## Focus, Optimum, Try Hard and Standard races. Omitted races cannot start this class.
+const TRAINING: Dictionary = {
+	"Spartan": ["STR", ["Bengal", "Bobcat", "Savannah"], ["Tabby"], ["Bobtail", "Liger", "Ocelot", "Persian"]],
+	"Shade": ["DEX", ["Bobtail", "Savannah"], ["Tabby"], ["Abyssinian", "Bengal", "Liger", "Ocelot", "Siamese"]],
+	"Soulwright": ["PIE", ["Persian"], ["Tabby", "Siamese"], ["Bobcat", "Bobtail", "Ocelot", "Sphynx", "Abyssinian"]],
+	"Archanist": ["INT", ["Abyssinian", "Siamese"], ["Tabby"], ["Liger", "Ocelot", "Bobtail", "Persian"]],
+	"Warden": ["DEX", ["Bobtail"], ["Bengal", "Tabby"], ["Abyssinian", "Bobcat", "Savannah", "Liger", "Ocelot"]],
+	"Echo": ["PER", ["Bobtail"], ["Liger", "Ocelot", "Tabby"], ["Siamese", "Abyssinian", "Persian", "Savannah", "Bengal"]],
+	"Maester": ["INT", ["Abyssinian"], ["Bengal", "Liger", "Ocelot", "Tabby"], ["Siamese", "Bobtail"]],
+	"Psynic": ["INT", ["Sphynx"], ["Abyssinian"], ["Siamese", "Persian", "Liger"]],
+	"Amazon": ["STR", ["Savannah"], ["Bobcat", "Tabby"], ["Bengal", "Bobtail", "Persian", "Liger"]],
+	"Wizard": ["INT", ["Sphynx"], ["Liger", "Ocelot", "Tabby"], ["Abyssinian", "Siamese", "Persian"]],
+	"Crusader": ["STR", ["Bobcat"], ["Persian", "Tabby"], ["Bengal", "Savannah", "Ocelot"]],
+	"Ronin": ["STR", ["Bengal"], ["Savannah", "Tabby"], ["Bobcat", "Liger"]],
+	"Voidhand": ["DEX", ["Bobtail"], ["Siamese"], ["Bobcat", "Bengal", "Savannah"]],
+	"Ghostblade": ["DEX", ["Bobtail"], ["Bengal", "Tabby"], ["Abyssinian", "Savannah", "Siamese"]],
+}
 
 
-## Highest req_* (ties: STATS order). All-zero → DEFAULT_PRIMARY_STAT.
 static func primary_stat(prof: ProfessionData) -> String:
-	var req: Dictionary = class_requirements(prof)
-	var best: String = DEFAULT_PRIMARY_STAT
-	var best_val: int = 0
-	for stat: String in STATS:
-		var v: int = int(req[stat])
-		if v > best_val:
-			best_val = v
-			best = stat
-	return best
+	if prof == null or not TRAINING.has(prof.profession_name):
+		return DEFAULT_PRIMARY_STAT
+	return ClassProgression.STAT_KEYS[TRAINING[prof.profession_name][0]]
 
 
-## Primary shortfall from race base (0 when already met). Used by reachability / UI copy.
-static func primary_points_needed(breed: CatBreed, prof: ProfessionData) -> int:
-	var primary: String = primary_stat(prof)
-	var base: int = int(base_stats(breed)[primary])
-	var req: int = int(class_requirements(prof)[primary])
-	return maxi(0, req - base)
+static func training_bonus(breed: CatBreed, prof: ProfessionData) -> int:
+	if breed == null or prof == null or not TRAINING.has(prof.profession_name):
+		return 0
+	var row: Array = TRAINING[prof.profession_name]
+	if breed.breed_name in row[1]:
+		return 2
+	if breed.breed_name in row[2]:
+		return 1
+	if breed.breed_name in row[3]:
+		return 0
+	return -1
 
 
-## Sum of all shortfalls (legacy helper; birth die only covers primary).
-static func points_needed(breed: CatBreed, prof: ProfessionData) -> int:
-	var base: Dictionary = base_stats(breed)
-	var req: Dictionary = class_requirements(prof)
-	var total: int = 0
-	for stat: String in STATS:
-		total += maxi(0, int(req[stat]) - int(base[stat]))
-	return total
+static func training_label(breed: CatBreed, prof: ProfessionData) -> String:
+	return ["Locked", "Standard", "Try Hard (+2 at level 11)", "Optimum"][training_bonus(breed, prof) + 1]
 
 
-## Reachable when non-primary reqs are met by race base and primary shortfall ≤ 6.
+static func lock_message(breed: CatBreed, prof: ProfessionData) -> String:
+	var optimum: Array = TRAINING[prof.profession_name][1]
+	return "%s cannot train as %s. Try %s." % [breed.breed_name, prof.profession_name, " or ".join(optimum)]
+
+
+static func trained_stats(breed: CatBreed, prof: ProfessionData) -> Dictionary:
+	var result: Dictionary = base_stats(breed)
+	if is_class_reachable(breed, prof):
+		result[primary_stat(prof)] = 10 + training_bonus(breed, prof)
+	return result
+
+
 static func is_class_reachable(breed: CatBreed, prof: ProfessionData) -> bool:
-	if breed == null or prof == null:
-		return false
-	var base: Dictionary = base_stats(breed)
-	var req: Dictionary = class_requirements(prof)
-	var primary: String = primary_stat(prof)
-	for stat: String in STATS:
-		var need: int = int(req[stat])
-		if need > STAT_CAP:
-			return false
-		if stat == primary:
-			continue
-		if int(base[stat]) < need:
-			return false
-	return primary_points_needed(breed, prof) <= max_bonus()
+	return breed != null and prof != null and training_bonus(breed, prof) >= 0
 
 
 ## Birth die outcomes: { "stat": int, "ability": int }.
@@ -170,21 +170,15 @@ static func sum_dice(dice: Array[int]) -> int:
 
 
 ## Allocation + final stats after applying a birth face to the class primary.
-## Floors primary to class req when the face alone would leave them short.
 ## Returns { "allocation": Dictionary, "stats": Dictionary, "ability": int, "face": int, "primary": String }.
 static func apply_birth_roll(breed: CatBreed, prof: ProfessionData, face: int) -> Dictionary:
 	var primary: String = primary_stat(prof)
 	var bonus: Dictionary = creation_bonus_for_roll(face)
 	var base: Dictionary = base_stats(breed)
-	var req: Dictionary = class_requirements(prof)
-	var desired: int = mini(STAT_CAP, int(base[primary]) + int(bonus["stat"]))
-	var floor_req: int = int(req[primary])
-	if desired < floor_req:
-		desired = mini(STAT_CAP, floor_req)
-	var applied: int = maxi(0, desired - int(base[primary]))
+	var desired: int = mini(STAT_CAP, int(trained_stats(breed, prof)[primary]) + int(bonus["stat"]))
+	# Signed delta retains the existing roster format even for a high racial base.
 	var alloc: Dictionary = {}
-	if applied > 0:
-		alloc[primary] = applied
+	alloc[primary] = desired - int(base[primary])
 	return {
 		"allocation": alloc,
 		"stats": apply_allocation(breed, alloc),
@@ -209,30 +203,13 @@ static func points_spent(allocation: Dictionary) -> int:
 	return total
 
 
-## Short labels of the class minimums not met yet: ["INT 15", "PIE 15"].
-static func unmet_requirements(stats: Dictionary, prof: ProfessionData) -> Array[String]:
-	var out: Array[String] = []
-	var req: Dictionary = class_requirements(prof)
-	for stat: String in STATS:
-		if int(stats.get(stat, 0)) < int(req[stat]):
-			out.append("%s %d" % [STAT_SHORT[stat], int(req[stat])])
-	return out
-
-
-static func meets_requirements(stats: Dictionary, prof: ProfessionData) -> bool:
-	return unmet_requirements(stats, prof).is_empty()
-
-
-# ------------------------------------------------------------------------------
-# Starting abilities
-# ------------------------------------------------------------------------------
 ## A level-1 character of this race / class with no abilities yet (for the ability rules).
 static func preview_character(breed: CatBreed, prof: ProfessionData, stats: Dictionary = {}) -> CatCharacter:
 	var cat := CatCharacter.new()
 	cat.breed = breed
 	cat.profession = prof
 	cat.level = 1
-	var s: Dictionary = stats if not stats.is_empty() else base_stats(breed)
+	var s: Dictionary = stats if not stats.is_empty() else trained_stats(breed, prof)
 	for stat: String in STATS:
 		cat.set(stat, int(s.get(stat, 8)))
 	cat.abilities_initialized = true
@@ -326,7 +303,7 @@ static func validate_selection(draft: Dictionary) -> Array[String]:
 	if breed == null or prof == null:
 		return problems
 	if not is_class_reachable(breed, prof):
-		problems.append("A %s can't reach the %s's minimums." % [breed.breed_name, prof.profession_name])
+		return [lock_message(breed, prof)]
 	var spells: Array = draft.get("spells", []) as Array
 	var skills: Array = draft.get("skills", []) as Array
 	if spells.size() != spell_pick_count(breed, prof):
@@ -338,20 +315,21 @@ static func validate_selection(draft: Dictionary) -> Array[String]:
 	return problems
 
 
-## Full CREATE validation (selection + birth die present + class mins met).
+## Full CREATE validation (selection + birth die present + valid face).
 static func validate_draft(draft: Dictionary) -> Array[String]:
 	var problems: Array[String] = validate_selection(draft)
 	if not problems.is_empty():
 		return problems
-	var breed: CatBreed = draft.get("breed") as CatBreed
-	var prof: ProfessionData = draft.get("profession") as ProfessionData
 	var dice: Array = draft.get("bonus_dice", []) as Array
 	if dice.is_empty():
 		problems.append("Birth die has not been rolled.")
-		return problems
-	var alloc: Dictionary = draft.get("allocation", {}) as Dictionary
-	if not meets_requirements(apply_allocation(breed, alloc), prof):
-		problems.append("%s needs %s." % [prof.profession_name, ", ".join(unmet_requirements(apply_allocation(breed, alloc), prof))])
+	elif dice.size() != 1 and not bool(draft.get("legacy_roll", false)):
+		problems.append("Invalid birth die.")
+	else:
+		for face: Variant in dice:
+			if not face is int or int(face) < 1 or int(face) > 6:
+				problems.append("Invalid birth die.")
+				break
 	return problems
 
 
@@ -365,6 +343,8 @@ static func clean_name(raw: String) -> String:
 static func build_character(draft: Dictionary, into: CatCharacter = null) -> CatCharacter:
 	var breed: CatBreed = draft.get("breed") as CatBreed
 	var prof: ProfessionData = draft.get("profession") as ProfessionData
+	if not is_class_reachable(breed, prof):
+		return null
 	var cat: CatCharacter = into if into != null else CatCharacter.new()
 	cat.name = clean_name(str(draft.get("name", "")))
 	cat.breed = breed
@@ -372,6 +352,7 @@ static func build_character(draft: Dictionary, into: CatCharacter = null) -> Cat
 	cat.portrait_path = resolved_portrait_path(prof)
 	cat.portrait = null
 	cat.level = 1
+	cat.use_race_training = into == null or not bool(draft.get("legacy_roll", false))
 	cat.current_xp = 0
 	cat.max_xp = ClassProgression.xp_to_next_level(cat.get_class_progression(), 1)
 	cat.unspent_stat_points = 0
@@ -383,7 +364,7 @@ static func build_character(draft: Dictionary, into: CatCharacter = null) -> Cat
 	cat.creation_dice = dice
 	var alloc: Dictionary = (draft.get("allocation", {}) as Dictionary).duplicate()
 	var ability_bank: int = int(draft.get("ability_points", 0))
-	if not dice.is_empty() and alloc.is_empty():
+	if not dice.is_empty() and cat.use_race_training:
 		var birth: Dictionary = apply_birth_roll(breed, prof, int(dice[0]))
 		alloc = (birth["allocation"] as Dictionary).duplicate()
 		ability_bank = int(birth["ability"])
@@ -434,6 +415,7 @@ static func draft_from_character(cat: CatCharacter) -> Dictionary:
 	dice.assign(cat.creation_dice)
 	return {
 		"name": cat.name,
+		"legacy_roll": not cat.use_race_training,
 		"breed": cat.breed,
 		"profession": cat.profession,
 		"bonus_dice": dice,

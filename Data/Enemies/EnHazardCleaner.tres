@@ -12,6 +12,7 @@ model_path = "res://resources/Enemies/generated/hazard_cleaner_pixel.glb"
 model_scene = ExtResource("1_ykk4f")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4
+jump_scare_distance = 1.4
 base_level = 5
 max_health = 45
 current_health = 45

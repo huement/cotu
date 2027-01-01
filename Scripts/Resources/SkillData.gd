@@ -21,7 +21,7 @@ enum EffectType {
 	HEAL,
 	LOCKPICK,
 	STEALTH_SEARCH,
-	REST_BOOST,
+	CRAFT_CAMPFIRE,
 	CRAFT_AMMO,
 	CRAFT_THROWABLE,
 	CRAFT_POTION,
@@ -30,6 +30,8 @@ enum EffectType {
 	TAUNT,
 	PARRY,
 }
+
+var channel_spell: SpellData # Runtime choice for Blade Channeling.
 
 @export_group("Identity")
 @export var skill_id: String = ""

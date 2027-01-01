@@ -47,6 +47,14 @@ func add_item(item: ItemData, amount: int = 1) -> bool:
 	return true
 
 
+## A one-time boss prize must survive a full pack. Normal pickups still require space.
+func add_boss_equipment(item: ItemData) -> void:
+	var piece: ItemData = _make_own_copy(item)
+	piece.quantity = 1
+	_items.append(piece)
+	item_added.emit(piece)
+
+
 ## Removes an item stack. amount = -1 removes the whole stack, otherwise that many from it.
 func remove_item(item: ItemData, amount: int = -1) -> bool:
 	var index: int = _items.find(item)
@@ -155,14 +163,15 @@ func normalize_stacks() -> void:
 
 
 func _stack_key(item: ItemData) -> String:
-	return item.item_id if not item.item_id.is_empty() else "name:" + item.item_name
+	var key: String = item.item_id if not item.item_id.is_empty() else "name:" + item.item_name
+	return key + ":crafted" if item.crafted_throwable else key
 
 
 func _make_own_copy(item: ItemData) -> ItemData:
 	return item.duplicate() as ItemData
 
 
-func use_item(index: int, target_character: Resource) -> bool:
+func use_item(index: int, target_character: Resource, restore_scale: float = 1.0) -> bool:
 	if not is_instance_valid(target_character) or index < 0 or index >= _items.size():
 		GameLogger.warning("Inventory: Invalid target or index %d out of bounds." % index)
 		return false
@@ -204,7 +213,7 @@ func use_item(index: int, target_character: Resource) -> bool:
 	if is_usable:
 		var cat: CatCharacter = target_character as CatCharacter
 		if is_instance_valid(cat):
-			_apply_item_effects(item, cat)
+			_apply_item_effects(item, cat, restore_scale)
 
 		item_used.emit(item)
 
@@ -221,7 +230,7 @@ func use_item(index: int, target_character: Resource) -> bool:
 ## Uses ONE item on every character in `targets` (group heal potions etc.).
 ## Downed characters (0 HP) are skipped unless the item is a revive item.
 ## Consumes a single item. Returns false (and consumes nothing) if no one was affected.
-func use_item_on_targets(index: int, targets: Array) -> bool:
+func use_item_on_targets(index: int, targets: Array, restore_scale: float = 1.0) -> bool:
 	if index < 0 or index >= _items.size():
 		GameLogger.warning("Inventory: Index %d out of bounds." % index)
 		return false
@@ -243,7 +252,7 @@ func use_item_on_targets(index: int, targets: Array) -> bool:
 			continue
 		if cat.current_hp <= 0 and not revives:
 			continue
-		_apply_item_effects(item, cat)
+		_apply_item_effects(item, cat, restore_scale)
 		affected += 1
 
 	if affected == 0:
@@ -287,7 +296,7 @@ func consume_one(index: int) -> void:
 		GameLogger.info("Inventory: Consumed last %s and removed slot %d" % [item.item_name if is_instance_valid(item) else "item", index])
 
 
-func _apply_item_effects(item: ItemData, cat: CatCharacter) -> void:
+func _apply_item_effects(item: ItemData, cat: CatCharacter, restore_scale: float = 1.0) -> void:
 	if not is_instance_valid(cat) or not is_instance_valid(item):
 		return
 
@@ -324,6 +333,9 @@ func _apply_item_effects(item: ItemData, cat: CatCharacter) -> void:
 			heal_amt = 25
 		elif "mana" in low_name or "energy" in low_name:
 			energy_amt = 15
+
+	heal_amt = roundi(heal_amt * restore_scale)
+	energy_amt = roundi(energy_amt * restore_scale)
 
 	# 4. Apply healing & energy restoration
 	var cat_name: String = cat.character_name if "character_name" in cat and not cat.character_name.is_empty() else cat.name

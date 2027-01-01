@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/OutdoorParts/ruined_house_2.glb" id="model"]
+
+[sub_resource type="BoxShape3D" id="West"]
+size = Vector3(1, 3.6, 16.6)
+
+[sub_resource type="BoxShape3D" id="East"]
+size = Vector3(1, 3.6, 16.6)
+
+[sub_resource type="BoxShape3D" id="Back"]
+size = Vector3(16.7, 3.6, 1.35)
+
+[sub_resource type="BoxShape3D" id="FrontLeft"]
+size = Vector3(10.5, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="FrontRight"]
+size = Vector3(2.8, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="Stairwell"]
+size = Vector3(5.6, 3.6, 6)
+
+[node name="Exchange" type="StaticBody3D"]
+
+[node name="Shell" parent="." instance=ExtResource("model")]
+position = Vector3(-3.48, 0.213, -8.8)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(2, 1.6, 2)
+
+[node name="West" type="CollisionShape3D" parent="."]
+position = Vector3(-11.7, 1.6, -8.3)
+shape = SubResource("West")
+
+[node name="East" type="CollisionShape3D" parent="."]
+position = Vector3(4, 1.6, -8.3)
+shape = SubResource("East")
+
+[node name="Back" type="CollisionShape3D" parent="."]
+position = Vector3(-3.85, 1.6, -16.6)
+shape = SubResource("Back")
+
+[node name="FrontLeft" type="CollisionShape3D" parent="."]
+position = Vector3(-6.45, 1.6, 0)
+shape = SubResource("FrontLeft")
+
+[node name="FrontRight" type="CollisionShape3D" parent="."]
+position = Vector3(2.6, 1.6, 0)
+shape = SubResource("FrontRight")
+
+[node name="Stairwell" type="CollisionShape3D" parent="."]
+position = Vector3(0.8, 1.6, -13.6)
+shape = SubResource("Stairwell")

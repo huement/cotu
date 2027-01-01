@@ -116,6 +116,16 @@ enum ElementalBase {
 ## DEX decides hit / crit; STR scales damage - see CombatMath.throw_*.
 ## target_type ALL_ENEMIES = hits every enemy (e.g. an exploding potion); anything else = one enemy.
 @export var is_throwable: bool = false
+@export var crafted_throwable: bool = false
+
+@export_group("Torch")
+## Light and flame colour of a carried torch. Transparent (alpha 0) = this item is not a torch.
+@export var torch_color: Color = Color(0.0, 0.0, 0.0, 0.0)
+
+
+func is_torch() -> bool:
+	return torch_color.a > 0.0
+
 
 ## Throw animation for this item. swing_anim wins if it names a ThrowAnimator clip
 ## ("knife_throw", "star_throw", "big_potion_throw"); otherwise the name decides, and anything
@@ -159,6 +169,8 @@ func get_slot_string() -> String:
 func can_be_used(in_combat: bool) -> bool:
 	if is_throwable:
 		return in_combat # thrown at enemies - battle only
+	if is_torch():
+		return not in_combat # lit from the pack, never used up
 	var is_usable: bool = is_consumable or item_type == ItemType.CONSUMABLE or item_type == ItemType.POTION
 	if not is_usable:
 		return false

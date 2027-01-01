@@ -1,16 +1,13 @@
-[gd_scene load_steps=21 format=3 uid="uid://b3w7x0f6y2w7x"]
+[gd_scene load_steps=18 format=3 uid="uid://b3w7x0f6y2w7x"]
 
 [ext_resource type="Script" uid="uid://dc51atgdj7ays" path="res://Scripts/UI/character_sheet_menu.gd" id="1_vlp1k"]
 [ext_resource type="Texture2D" uid="uid://dh25qbke4twje" path="res://ui/blue-poly.png" id="2_7h3lb"]
 [ext_resource type="PackedScene" uid="uid://cmwr8bojorjvt" path="res://Scenes/UI/CharacterStatsPanel.tscn" id="2_d4y6v"]
-[ext_resource type="FontFile" uid="uid://cfaddimieokwo" path="res://ui/fonts/Nexa-Heavy.otf" id="3_8aqvm"]
-[ext_resource type="FontFile" uid="uid://bmyg6t2ta6axg" path="res://ui/fonts/AnonymousPro-Regular.ttf" id="3_qfyrq"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="3_8aqvm"]
+[ext_resource type="FontFile" path="res://resources/Fonts/PixeloidMono.ttf" id="3_qfyrq"]
 [ext_resource type="PackedScene" uid="uid://b4n0j4k1s2w7x" path="res://Scenes/UI/CharacterLoadoutPanel.tscn" id="4_3bdbs"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="4_ewi11"]
 [ext_resource type="PackedScene" uid="uid://c7l6c37lu33s4" path="res://Scenes/UI/CharacterInventoryGrid.tscn" id="5_n6ey3"]
-[ext_resource type="FontFile" uid="uid://c1112jnjnfk4y" path="res://ui/fonts/RedditMono-Regular.ttf" id="5_pxip7"]
 [ext_resource type="PackedScene" uid="uid://c40d51j6bj8e0" path="res://Scenes/UI/SkillsSpellsPanel.tscn" id="6_abcde"]
-[ext_resource type="FontFile" uid="uid://cx1vfygfe1ymt" path="res://ui/fonts/RedditMono-Bold.ttf" id="6_op2n6"]
 [ext_resource type="Texture2D" uid="uid://d3r5u1if3q0w7" path="res://ui/HUD/status_label.png" id="8_op2n6"]
 [ext_resource type="Texture2D" uid="uid://c81ul2rggbys7" path="res://ui/buttons/arrow_basic_w_small.png" id="9_pxip7"]
 [ext_resource type="Texture2D" uid="uid://dnukx0cx6acnm" path="res://ui/buttons/arrow_basic_e_small.png" id="10_op2n6"]
@@ -149,7 +146,7 @@ text = "CHARACTER NAME"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 0.8, 0.75, 1)
-theme_override_fonts/font = ExtResource("4_ewi11")
+theme_override_fonts/font = ExtResource("3_8aqvm")
 theme_override_font_sizes/font_size = 16
 text = "RACE / BREED"
 
@@ -162,14 +159,14 @@ layout_mode = 2
 
 [node name="LevelTag" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/HeaderHbox/InfoVBox/LevelBlock/LevelTextHBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("5_pxip7")
+theme_override_fonts/font = ExtResource("3_qfyrq")
 text = "LVL"
 
 [node name="LevelValLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/HeaderHbox/InfoVBox/LevelBlock/LevelTextHBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0, 1, 0.78431374, 1)
-theme_override_fonts/font = ExtResource("6_op2n6")
+theme_override_fonts/font = ExtResource("3_8aqvm")
 text = "99"
 
 [node name="Control" type="Control" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/HeaderHbox/InfoVBox/LevelBlock/LevelTextHBox"]
@@ -226,7 +223,7 @@ theme_override_constants/separation = 20
 [node name="HPLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row1_HPMana/HPContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.2, 0.4, 1)
-theme_override_fonts/font = ExtResource("5_pxip7")
+theme_override_fonts/font = ExtResource("3_qfyrq")
 text = "HEALTH "
 
 [node name="HPValLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row1_HPMana/HPContainer"]
@@ -234,7 +231,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_colors/font_color = Color(1, 0.2, 0.4, 1)
-theme_override_fonts/font = ExtResource("6_op2n6")
+theme_override_fonts/font = ExtResource("3_8aqvm")
 text = "00/00"
 
 [node name="EnergyContainer" type="HBoxContainer" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row1_HPMana"]
@@ -244,7 +241,7 @@ size_flags_horizontal = 3
 [node name="EnergyLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row1_HPMana/EnergyContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.2, 1, 1)
-theme_override_fonts/font = ExtResource("5_pxip7")
+theme_override_fonts/font = ExtResource("3_qfyrq")
 text = "MANA "
 
 [node name="EnergyValLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row1_HPMana/EnergyContainer"]
@@ -252,7 +249,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_colors/font_color = Color(0.8, 0.2, 1, 1)
-theme_override_fonts/font = ExtResource("6_op2n6")
+theme_override_fonts/font = ExtResource("3_8aqvm")
 text = "0/0"
 
 [node name="Row2_BattleStatus" type="HBoxContainer" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox"]
@@ -266,7 +263,7 @@ layout_mode = 2
 [node name="AttackLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row2_BattleStatus/AttackType"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9931863, 0.40165225, 0.26637855, 1)
-theme_override_fonts/font = ExtResource("5_pxip7")
+theme_override_fonts/font = ExtResource("3_qfyrq")
 text = "ATK TYPE"
 
 [node name="AttackValLabel" type="Label" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row2_BattleStatus/AttackType"]
@@ -274,7 +271,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10
 theme_override_colors/font_color = Color(0.9931863, 0.40165225, 0.26637855, 1)
-theme_override_fonts/font = ExtResource("6_op2n6")
+theme_override_fonts/font = ExtResource("3_8aqvm")
 text = "......"
 
 [node name="CombatRow" type="HBoxContainer" parent="OverlayPanel/MarginContainer/MainHBox/LeftColumn/MarginContainer/VitalsVBox/Row2_BattleStatus"]

@@ -11,6 +11,7 @@ model_path = "res://resources/Enemies/generated/ronin_pixel.glb"
 model_scene = ExtResource("1_7rlef")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4
+jump_scare_distance = 1.15
 base_level = 6
 max_health = 42
 current_health = 42

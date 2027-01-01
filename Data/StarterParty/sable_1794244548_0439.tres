@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="CatCharacter" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="CatCharacter" format=3]
 
-[ext_resource type="Resource" path="res://Data/Races/Sphynx.tres" id="1_kifsw"]
-[ext_resource type="Resource" path="res://Data/Skills/SkPurrRenewal.tres" id="2_rhsq2"]
+[ext_resource type="Resource" path="res://Data/Races/Siamese.tres" id="1_4xx4i"]
 [ext_resource type="Resource" path="res://Data/Skills/SkAlchemy.tres" id="3_71spi"]
 [ext_resource type="Resource" path="res://Data/Spells/SpPlasmaDart.tres" id="4_32bif"]
 [ext_resource type="Resource" path="res://Data/Classes/Archanist.tres" id="5_vjc4i"]
@@ -10,31 +9,27 @@
 [resource]
 script = ExtResource("6_xh86y")
 name = "Sable"
-breed = ExtResource("1_kifsw")
+breed = ExtResource("1_4xx4i")
 profession = ExtResource("5_vjc4i")
 portrait_path = "res://Data/Portraits/Archanist.png"
 roster_id = "sable_1794244548_0439"
-creation_dice = Array[int]([6, 2, 6])
+use_race_training = true
+creation_dice = Array[int]([1])
 creation_allocation = {
-"dexterity": 1,
-"intelligence": 3,
-"personality": 1,
-"piety": 2,
-"speed": 3,
-"strength": 1,
-"vitality": 3
+"intelligence": 3
 }
-max_xp = 900
-strength = 6
-intelligence = 14
-vitality = 9
-dexterity = 11
-speed = 17
-personality = 13
-current_hp = 18
-max_hp = 18
-current_energy = 22
-max_energy = 22
+max_xp = 277
+strength = 7
+intelligence = 13
+piety = 10
+vitality = 7
+dexterity = 9
+speed = 9
+current_hp = 14
+max_hp = 14
+current_energy = 23
+max_energy = 23
 known_spells = Array[Resource]([ExtResource("4_32bif")])
-known_skills = Array[Resource]([ExtResource("2_rhsq2"), ExtResource("3_71spi")])
+known_skills = Array[Resource]([ExtResource("3_71spi")])
 abilities_initialized = true
+is_front_row = false

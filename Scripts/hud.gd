@@ -199,6 +199,7 @@ func _on_shard_menu_button_hover(button: TextureButton, hovered: bool) -> void:
 func _setup_nine_menu() -> void:
 	nine_menu = NINE_MENU_SCENE.instantiate() as HudNineMenu
 	add_child(nine_menu)
+	%ActionToolbar.craft_requested.connect(nine_menu.open_crafting)
 	_hook_nine_menu_button(nine_menu_button)
 	if is_instance_valid(nine_menu_button_label):
 		nine_menu_button_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -297,6 +298,11 @@ func _ensure_automap_overlay() -> void:
 	overlay.name = "AutomapOverlay"
 	overlay.position = minimap_container.position
 	overlay.size = minimap_container.size
+	# Artwork above the map must not consume clicks or taps.
+	minimap_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var frame: Control = minimap_anchor.get_node_or_null("MinimapBackground") as Control
+	if frame != null:
+		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	minimap_anchor.add_child(overlay)
 	# Keep overlay above SubViewportContainer but below MinimapIndicator and MinimapBackground frame
 	var target_idx: int = minimap_container.get_index() + 1
@@ -606,7 +612,7 @@ func _on_popup_requested(action_type: StringName, _data: Dictionary = {}) -> voi
 		var gs: Node = get_tree().root.get_node_or_null("GameState")
 		var rest_check: Dictionary = {"allowed": not _are_monsters_nearby(), "voice_key": "cant-sleep-here"}
 		if is_instance_valid(gs) and gs.has_method(&"can_party_rest"):
-			rest_check = gs.call(&"can_party_rest") as Dictionary
+			rest_check = gs.call(&"can_party_rest", true) as Dictionary
 		if not bool(rest_check.get("allowed", false)):
 			var voice_key: String = str(rest_check.get("voice_key", "cant-sleep-here"))
 			if is_instance_valid(nine_hud) and nine_hud.has_method("make_nine_talk") and not voice_key.is_empty():

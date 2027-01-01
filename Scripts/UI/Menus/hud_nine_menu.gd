@@ -51,6 +51,9 @@ func _ready() -> void:
 	_tab_group.allow_unpress = false
 	_style_chrome()
 	_build_tabs()
+	ShardsMenuStyle.style_button(%CraftButton)
+	%CraftButton.pressed.connect(%Crafting.show)
+	%Crafting.hidden.connect(_on_crafting_hidden)
 	_close_button.pressed.connect(close_menu)
 	_dim.gui_input.connect(_on_dim_input)
 	if not SignalBus.combat_started.is_connected(_on_combat_started):
@@ -79,10 +82,26 @@ func open_menu() -> void:
 	menu_opened.emit()
 
 
+## The toolbar goes straight to recipes. Back returns to exploration in this mode.
+func open_crafting() -> void:
+	if is_open:
+		return
+	open_menu()
+	_frame.hide()
+	%Crafting.show()
+
+
+func _on_crafting_hidden() -> void:
+	if not _frame.visible:
+		close_menu()
+
+
 func close_menu() -> void:
 	if not is_open:
 		return
 	is_open = false
+	%Crafting.hide()
+	_frame.show()
 	_root.hide()
 	get_tree().paused = _was_paused
 	get_viewport().gui_release_focus()
@@ -103,7 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_open or not event.is_action_pressed(&"ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
-	close_menu()
+	if %Crafting.visible:
+		%Crafting.hide()
+	else:
+		close_menu()
 
 
 func _on_combat_started(_enemies: Variant, _party: Array, _facing: String) -> void:

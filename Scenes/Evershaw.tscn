@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Environment/ForestBase.tscn" id="1"]
+
+[node name="Evershaw" instance=ExtResource("1")]
+
+[node name="SpawnPoint" type="Marker3D" parent="."]
+position = Vector3(1, 0, 5)

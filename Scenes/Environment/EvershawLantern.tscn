@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Components/TorchFlickerComponent.gd" id="1"]
+[ext_resource type="PackedScene" path="res://resources/Evershaw/hanging_iron_lantern.glb" id="2"]
+
+[node name="HangingLantern" type="Node3D"]
+script = ExtResource("1")
+base_energy = 4.0
+
+[node name="Iron" parent="." instance=ExtResource("2")]
+
+[node name="FlameLight" type="OmniLight3D" parent="."]
+position = Vector3(0.52, 1.22, 0.14)
+light_color = Color(1, 0.47, 0.12, 1)
+omni_range = 6.5

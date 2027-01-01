@@ -10,7 +10,9 @@ const DUNGEON_WALL_SCENE: String = "res://resources/tile_sets/dungeon/template-w
 const DUNGEON_GATE_SCENE: String = "res://resources/tile_sets/dungeon/gate.glb"
 const CAVE_WALL_SCENE: String = "res://resources/tile_sets/cave/cave-wall.glb"
 
-@export_enum("DUNGEON_GATE", "CAVE_OPENING") var wall_style: String = "DUNGEON_GATE"
+@export_enum("DUNGEON_GATE", "CAVE_OPENING", "TREE_WALL") var wall_style: String = "DUNGEON_GATE"
+## Optional authored facade to match the adjoining walls.
+@export var facade: Node3D
 @export var is_revealed: bool = false
 @export var reveal_message: String = "You discovered a hidden passage!"
 
@@ -24,12 +26,17 @@ func _ready() -> void:
 	add_to_group(&"secret_walls")
 	_build_visuals()
 	_load_saved_state()
-	_apply_visual_state()
+	# Record restored passages only after the deferred grid alignment.
+	call_deferred("_apply_visual_state")
 
 
 func _build_visuals() -> void:
 	var closed_path: String = CAVE_WALL_SCENE if wall_style == "CAVE_OPENING" else DUNGEON_WALL_SCENE
-	if ResourceLoader.exists(closed_path):
+	if wall_style == "TREE_WALL":
+		closed_path = "res://Scenes/Environment/forest_wall_chunk.tscn"
+	if is_instance_valid(facade):
+		_closed_visual = facade
+	elif ResourceLoader.exists(closed_path):
 		var closed_scene: PackedScene = load(closed_path) as PackedScene
 		if closed_scene != null:
 			_closed_visual = closed_scene.instantiate() as Node3D
@@ -68,6 +75,7 @@ func reveal() -> bool:
 			gs.set_object_state_flag(map_id, object_id, "is_revealed", true)
 	_apply_visual_state()
 	if is_instance_valid(SignalBus):
+		SignalBus.map_landmark_revealed.emit()
 		SignalBus.edge_flash_requested.emit(Color(0.75, 0.45, 1.0, 0.85), 0.55)
 		SignalBus.show_toast.emit(reveal_message, false)
 	if is_instance_valid(AudioManager):
@@ -94,7 +102,8 @@ func _apply_visual_state() -> void:
 		_set_colliders_enabled(_open_visual, false)
 
 	if is_revealed:
-		_clear_wall_map_cell()
+		if wall_style != "TREE_WALL":
+			_clear_wall_map_cell()
 		if is_inside_tree() and is_instance_valid(GameState):
 			var map_id: String = _get_current_map_id()
 			MapExplorationLedgerScript.record_door(GameState.environment_states, map_id, get_grid_pos(), "SECRET", "Secret Passage")

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 
+uniform bool inactive = false;
 uniform float shine_progress : hint_range(-0.5, 1.5) = -0.5;
 uniform float shine_size : hint_range(0.01, 0.8) = 0.25;
 uniform vec4 shine_color : source_color = vec4(1.0, 1.0, 0.8, 0.6);
@@ -24,5 +25,8 @@ void fragment() {
 	// Blend shine color and damage flash while preserving underlying texture alpha
 	vec3 final_rgb = tex_color.rgb + (shine_color.rgb * alpha * shine_color.a * tex_color.a);
 	final_rgb = mix(final_rgb, damage_flash_color.rgb, clamp(damage_flash, 0.0, 1.0) * damage_flash_color.a);
+	if (inactive) {
+		final_rgb = vec3(dot(tex_color.rgb, vec3(0.299, 0.587, 0.114))) * 0.62;
+	}
 	COLOR = vec4(final_rgb, tex_color.a);
 }

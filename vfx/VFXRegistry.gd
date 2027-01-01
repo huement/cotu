@@ -21,6 +21,8 @@ const SPACE_WORLD: StringName = &"world"
 
 ## effect id -> { "screen": scene path, "world": scene path, "duration": seconds }
 const EFFECTS: Dictionary = {
+	&"enemy_cast": {"screen": "res://vfx/effects/enemy_cast.tscn", "world": "", "duration": 0.35},
+	&"witch_hex": {"screen": "res://vfx/effects/witch_hex.tscn", "world": "", "duration": 0.85},
 	&"fire_burst": {"screen": "res://vfx/effects/fire_burst.tscn", "world": "res://vfx/effects/fire_burst_3d.tscn", "duration": 0.75},
 	&"ice_burst": {"screen": "res://vfx/effects/ice_burst.tscn", "world": "res://vfx/effects/ice_burst_3d.tscn", "duration": 0.8},
 	&"arcane_burst": {"screen": "res://vfx/effects/arcane_burst.tscn", "world": "res://vfx/effects/arcane_burst_3d.tscn", "duration": 0.9},
@@ -150,7 +152,7 @@ static func effect_for_element(element: int) -> StringName:
 			return ARCANE_BURST
 
 
-## Same palette as BattleHUD._get_element_color so edge flash and shader bursts agree.
+## Default palette for elemental shader effects.
 ## Returns VFXParams.KEEP_COLOR for NONE (use the shader's own palette).
 static func color_for_element(element: int) -> Color:
 	match element:
@@ -180,7 +182,7 @@ static func effect_for_spell_anim(anim_name: String) -> StringName:
 	return &""
 
 
-## Effect for SignalBus.spell_vfx_requested(anim_name, element): anim keyword first, then element.
+## Effect for SignalBus.spell_vfx_requested: anim keyword first, then element.
 static func spell_effect(anim_name: String, element: int) -> StringName:
 	var by_anim: StringName = effect_for_spell_anim(anim_name)
 	if by_anim != &"":

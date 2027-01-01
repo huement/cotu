@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_corrupt_emerald.png" id="1_545ge"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_7epvm"]
+
+[resource]
+script = ExtResource("2_7epvm")
+item_id = "torch_corrupt_emerald"
+item_name = "Emerald Torch"
+description = "Burns with green light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_corrupt_emerald.png"
+icon = ExtResource("1_545ge")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.20784314, 1, 0.33333334, 1)

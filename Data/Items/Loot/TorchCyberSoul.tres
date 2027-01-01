@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_cyber_soul.png" id="1_7rijg"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_wyrmt"]
+
+[resource]
+script = ExtResource("2_wyrmt")
+item_id = "torch_cyber_soul"
+item_name = "Cyber-Soul Torch"
+description = "Burns with deep blue light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_cyber_soul.png"
+icon = ExtResource("1_7rijg")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(0.1254902, 0.4392157, 1, 1)

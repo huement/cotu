@@ -29,6 +29,7 @@ const SWING_MODELS: Dictionary = {
 	"lance_swing": ["LanceModel"],
 	"lute_swing": ["LuteModel"],
 	"staff_bash": ["StaffModel"],
+	"crescent_staff_bash": ["CrescentStaffModel", "StaffModel"],
 	"bow_shot": ["BowModel"],
 	"potion_throw": ["PotionModel"],
 	"unarmed_swing": ["UnarmedModel"],
@@ -48,6 +49,7 @@ const CLIP_FALLBACKS: Dictionary = {
 	"knife_swing": "dagger_swing",
 	"dagger_swing": "katana_swing",
 	"ax_swing": "sword_swing",
+	"crescent_staff_bash": "staff_bash",
 }
 
 const SHIELD_CLIP: String = "shield_raise"

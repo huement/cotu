@@ -55,7 +55,7 @@ Created by `DungeonHUD` (`Scripts/hud.gd`). The battle HUD is unchanged.
 | Desktop | Mobile |
 |---|---|
 | Party portraits in the right sidebar | Bottom-left panel, 2 rows of 3 (front row at the bottom; back row only when used) |
-| Toolbar (SEARCH / REST / ITEMS) bottom-left | Bottom-centre, same spacing |
+| ActionToolbar (Search / Torch / Items / Craft / Rest) bottom-left | Bottom-centre, scaled 1.25× as one scene. Uses the current frame width for three, four or five commands |
 | Keyboard movement | D-pad bottom-right (`TouchScreenButton`s pressing the same input actions as the keys; multi-touch) |
 | Sidebar frame (`CockpitBackground`) | Faded out |
 
@@ -140,5 +140,12 @@ Tapping a row selects it (there is no hover-only detail). Esc or CLOSE leaves th
 ## Battle HUD, toasts, Nine, shard menu (2026-11-14)
 - **BattleHUD** (`Scripts/UI/BattleHUD.gd` > RESPONSIVE LAYOUT): ActionBar and ActionBarBackground are anchored bottom-centre and re-laid out on resize / show / button changes. On touch layouts the one-piece `HUDBackground` is hidden and replaced by `ui/MOBILE/battlehud_left.svg` + `battlehud_right.svg` pinned to the screen edges (full height, safe-area aware); the action bar background uses `battlehud_bottom.svg`.
 - **Toasts** (`toast_notification_manager.gd`): on touch layouts they are 560 px wide, 28 px text with an outline, drawn with a StyleBox only (no PNG bar), placed right of the battle frame and below the enemy header.
-- **Nine** (`NineHUD.gd`): snaps itself centred under `MinimapAnchor/MinimapBackground` every time it speaks and on resize (top-left anchors, no bottom-right offsets).
+- **Nine** (`NineHUD.gd`): uses an upper caption card beside the menu labels. Drag to scroll, double-tap to dismiss timed text. Yes/No uses 48 px targets. Ask Nine → Craft has a scrollable recipe list and a Back button.
 - **Shard menu** (`hud_shard_menu.gd`): the text box (`ScrollInset`) is fitted to the green frame's drawn rect, since the frame keeps its aspect and gets narrower than its box on wide phones.
+
+
+## Area map
+
+Tap the minimap once in touch layouts. The full-screen map pauses exploration and respects safe-area insets. Drag the map, tap + / − or Fit, and tap explored ground to place a waypoint. Clear Pin removes it. Close returns to the HUD. Desktop uses double-click or M to open, with scroll-wheel zoom and Esc to close.
+
+Battle attack targets share the available width. Each button shows the name and stable letter above the live row and HP. The action bar greys out and disables input during target, ability and item selection. Game menu tiles reserve 28 px above icons.

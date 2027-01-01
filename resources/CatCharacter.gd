@@ -20,6 +20,7 @@ const CharacterStatsData = preload("res://resources/character_stats.gd")
 ## Set once the character has been taken into a game: its roster entry can't be edited any more.
 @export var roster_locked: bool = false
 ## Character creation: the bonus dice rolled and how the points were spent ({ "strength": 2, ... }).
+@export var use_race_training: bool = false # Legacy characters retain their original stats.
 @export var creation_dice: Array[int] = []
 @export var creation_allocation: Dictionary = {}
 
@@ -184,14 +185,10 @@ func initialize_stats() -> void:
 		speed = breed.get("base_speed") if "base_speed" in breed else speed
 		personality = breed.get("base_personality") if "base_personality" in breed else personality
 
-	if is_instance_valid(profession):
-		strength = max(strength, int(profession.get("req_strength"))) if "req_strength" in profession else strength
-		intelligence = max(intelligence, int(profession.get("req_intelligence"))) if "req_intelligence" in profession else intelligence
-		piety = max(piety, int(profession.get("req_piety"))) if "req_piety" in profession else piety
-		vitality = max(vitality, int(profession.get("req_vitality"))) if "req_vitality" in profession else vitality
-		dexterity = max(dexterity, int(profession.get("req_dexterity"))) if "req_dexterity" in profession else dexterity
-		speed = max(speed, int(profession.get("req_speed"))) if "req_speed" in profession else speed
-		personality = max(personality, int(profession.get("req_personality"))) if "req_personality" in profession else personality
+	if use_race_training and profession is ProfessionData:
+		var trained: Dictionary = CharacterCreation.apply_allocation(breed as CatBreed, creation_allocation)
+		for stat: String in trained:
+			set(stat, trained[stat])
 
 	_recalculate_equipment_stats(false)
 
@@ -260,7 +257,7 @@ func heal(amount: int) -> void:
 
 
 ## Calculates XP required to reach the target level.
-## Wizardry 7 style polynomial scaling: Base * Level^1.5
+## Current class curve uses Base * Level^1.4.
 func get_required_xp_for_level(target_level: int) -> int:
 	return ClassProgression.xp_to_next_level(get_class_progression(), target_level)
 
@@ -285,14 +282,38 @@ func add_xp(amount: int) -> bool:
 	return leveled_up
 
 
+func refresh_xp_curve() -> void:
+	var updated: int = get_required_xp_for_level(level)
+	if updated != max_xp and level < get_max_level():
+		# Keep earned points for saves from before the first-level discount.
+		if level == 1 and max_xp == int(get_class_progression()["base_xp"]):
+			max_xp = updated
+			if current_xp >= updated:
+				var was_dead: bool = current_hp <= 0
+				add_xp(0)
+				if was_dead:
+					current_hp = 0
+			return
+		if max_xp > 0:
+			current_xp = floori(float(current_xp) * updated / max_xp)
+		max_xp = updated
+
+
 func _on_level_up() -> void:
+	if level == 11 and use_race_training and CharacterCreation.training_bonus(breed as CatBreed, profession as ProfessionData) == 1:
+		var focus: String = CharacterCreation.primary_stat(profession as ProfessionData)
+		set(focus, int(get(focus)) + 2)
 	var gains: Dictionary = get_class_progression()["auto_stat_gains"]
 	for stat: String in gains.keys():
 		if stat in self:
 			set(stat, int(get(stat)) + int(gains[stat]))
+	var opened: Array[SpellData] = AbilityRules.grant_spellbook_opening(self)
 	grant_level_points()
 	pending_level_rolls += 1
-	var opened: Array[SpellData] = AbilityRules.grant_spellbook_opening(self)
+	var signatures: Dictionary = preload("res://Scripts/Progression/Signatures.gd").unlocked(self)
+	for signature: String in signatures:
+		if signatures[signature][0] == level:
+			SignalBus.show_toast.emit("%s learned %s" % [name, signature], false)
 	if not opened.is_empty() and is_instance_valid(SignalBus):
 		var names: PackedStringArray = []
 		for sp: SpellData in opened:
@@ -382,7 +403,7 @@ func apply_level_up_allocation(
 
 	var skills_spent: int = 0
 	for ability_id: String in skill_rank_ups:
-		if ability_id.is_empty():
+		if ability_id.is_empty() or ability_id.begins_with("sig_"):
 			continue
 		ability_ranks[ability_id] = get_ability_rank(ability_id) + 1
 		skills_spent += 1
@@ -393,7 +414,7 @@ func apply_level_up_allocation(
 
 	var spells_spent: int = 0
 	for ability_id: String in spell_rank_ups:
-		if ability_id.is_empty():
+		if ability_id.is_empty() or ability_id.begins_with("sig_"):
 			continue
 		ability_ranks[ability_id] = get_ability_rank(ability_id) + 1
 		spells_spent += 1

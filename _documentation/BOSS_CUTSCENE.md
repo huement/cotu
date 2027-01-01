@@ -43,3 +43,18 @@ forced fight if set.
 SignalBus: `boss_cutscene_requested(id, anchor, ending)`, `boss_cutscene_villain_visible(id, shown)`,
 `boss_cutscene_finished(id)`. Another boss can reuse the cutscene by emitting the first and
 answering the second.
+
+## Green Grove exit warning
+
+Run `cutscenes/lore/GroveWarning.tscn` directly to preview the 29.25-second sequence without changing a save. In the world, the first successful Power Cell installation at the south gate requests it through SignalBus. The warning pauses exploration and resumes the gate callback at blackout. Esc skips after the opening roar. The normal map transition autosaves the powered gate on arrival in FeroShaw. Already powered gates use ordinary travel.
+
+Edit `Scripts/Cutscenes/GroveWarning.gd` for dialogue, timing, poses and audio levels. Each cut except the continuous second-to-third line drift plays the glitch cue. The shader scrolls only the green `forest.png` behind `boss_shadow.png`. The drone loops on Music. The roar and glitch use SFX.
+
+## Gloom Reach summit warning
+
+Run `cutscenes/lore/MountainWarning.tscn` directly to preview. The Slime Lord
+victory popup hands off to `gloomreach_villain` after loot. BossVillainCutscene
+requests the map's MountainWarning layer via SignalBus in place of the 3D
+appearance. It shares GroveWarning's timing, effects and skip action, with
+`SUMMIT_LINES`, the mountain backdrop, cube avatar and flickering jumps. The final shot holds the cube on the left and “END YOU” on the right.
+Completion and cancel both record the seen flag, save and return movement.

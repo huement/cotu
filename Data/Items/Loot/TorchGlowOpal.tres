@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/torch_glow_opal.png" id="1_fg218"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_ui8td"]
+
+[resource]
+script = ExtResource("2_ui8td")
+item_id = "torch_glow_opal"
+item_name = "Opal Torch"
+description = "Burns with pink light. Burns down while lit."
+icon_path = "res://ui/icons/items/torch_glow_opal.png"
+icon = ExtResource("1_fg218")
+target_type = 4
+can_use_in_battle = false
+credit_value = 100
+torch_color = Color(1, 0.5411765, 0.84705883, 1)

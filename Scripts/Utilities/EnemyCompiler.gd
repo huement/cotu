@@ -29,6 +29,9 @@ static func compile_enemies() -> int:
 	var header: PackedStringArray = file.get_csv_line()
 	for i: int in range(header.size()):
 		header[i] = header[i].strip_edges()
+	var col_loot: int = header.find("guaranteed_loot")
+	var col_jump_scare: int = header.find("jump_scare")
+	var col_face_drop: int = header.find("jump_scare_face_drop")
 	var col_magic_power: int = header.find("magic_power")
 	var col_pushback: int = header.find("combat_camera_pushback")
 	var col_battle_anim_dir: int = header.find("battle_anim_dir")
@@ -119,6 +122,20 @@ static func compile_enemies() -> int:
 			for tag: String in _parse_string_list(line[col_immune_statuses].strip_edges()):
 				imm.append(tag.to_upper())
 			enemy.immune_statuses = imm
+
+		if col_jump_scare >= 0 and line.size() > col_jump_scare and not line[col_jump_scare].strip_edges().is_empty():
+			enemy.jump_scare_distance = float(line[col_jump_scare])
+		if col_face_drop >= 0 and line.size() > col_face_drop and not line[col_face_drop].strip_edges().is_empty():
+			enemy.jump_scare_face_drop = float(line[col_face_drop])
+
+		if col_loot >= 0 and line.size() > col_loot and not line[col_loot].strip_edges().is_empty():
+			var loot_id: String = line[col_loot].strip_edges()
+			var item: ItemData = load("res://Data/Items/Loot/%s.tres" % loot_id.to_pascal_case()) as ItemData
+			if item == null or item.item_id != loot_id:
+				push_error("Unknown guaranteed loot: " + loot_id)
+				return 0
+			enemy.loot_table = LootTable.new()
+			enemy.loot_table.add_item(LootItem.new(item, 10, false, true))
 
 		# Load 3D GLB mesh
 		if not enemy.model_path.is_empty() and ResourceLoader.exists(enemy.model_path):

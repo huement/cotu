@@ -45,9 +45,8 @@ static func build(accent: Color, panel: Color, surface: Color, text: Color, mute
 	var theme: Theme = Theme.new()
 	theme.default_font_size = 17
 
-	var bold: FontVariation = FontVariation.new()
-	bold.base_font = ThemeDB.fallback_font
-	bold.variation_embolden = 0.6
+	theme.default_font = preload("res://resources/Fonts/PixeloidSans.ttf")
+	var bold: Font = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 
 	var small_radius: int = maxi(radius - 6, 4)
 	var light: bool = panel.get_luminance() > 0.5

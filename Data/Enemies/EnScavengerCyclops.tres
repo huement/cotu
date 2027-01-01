@@ -12,6 +12,7 @@ model_path = "res://resources/Enemies/generated/cyclops_pixel.glb"
 model_scene = ExtResource("1_17gc6")
 model_scale = Vector3(1.35, 1.35, 1.35)
 combat_forward_distance = 3.0
+jump_scare_distance = 1.9
 max_health = 64
 current_health = 64
 attack_damage = 10

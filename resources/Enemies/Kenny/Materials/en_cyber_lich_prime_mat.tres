@@ -1,6 +1,6 @@
 [gd_resource type="StandardMaterial3D" load_steps=2 format=3 uid="uid://j83cael1rc01"]
 
-[ext_resource type="Texture2D" uid="uid://dtv4cokd42t3k" path="res://resources/Enemies/Kenny/texture-r.png" id="1_8sihs"]
+[ext_resource type="Texture2D" uid="uid://x5o6k58nnt7u" path="res://resources/Enemies/Kenny/texture-r.png" id="1_8sihs"]
 
 [resource]
 shading_mode = 0

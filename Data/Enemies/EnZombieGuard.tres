@@ -11,6 +11,7 @@ model_path = "res://resources/Enemies/generated/corrupted_pilot.glb"
 model_scene = ExtResource("1_40l8l")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4
+jump_scare_distance = 1.0
 base_level = 4
 max_health = 47
 current_health = 47

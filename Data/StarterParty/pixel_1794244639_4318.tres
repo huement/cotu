@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="CatCharacter" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CatCharacter" format=3]
 
-[ext_resource type="Resource" path="res://Data/Races/Siamese.tres" id="1_6dumd"]
+[ext_resource type="Resource" path="res://Data/Races/Abyssinian.tres" id="1_klhgd"]
+[ext_resource type="Resource" path="res://Data/Skills/SkStealthSearch.tres" id="2_ast3j"]
 [ext_resource type="Resource" path="res://Data/Skills/SkEnchantGear.tres" id="2_xl8jj"]
 [ext_resource type="Resource" path="res://Data/Spells/SpCorrosiveSpray.tres" id="3_prwf3"]
 [ext_resource type="Resource" path="res://Data/Classes/Maester.tres" id="4_65xy8"]
@@ -9,28 +10,28 @@
 [resource]
 script = ExtResource("5_tlxbm")
 name = "Pixel"
-breed = ExtResource("1_6dumd")
+breed = ExtResource("1_klhgd")
 profession = ExtResource("4_65xy8")
 portrait_path = "res://Data/Portraits/Maester.png"
 roster_id = "pixel_1794244639_4318"
-creation_dice = Array[int]([5, 3, 6])
+use_race_training = true
+creation_dice = Array[int]([3])
 creation_allocation = {
-"dexterity": 4,
-"intelligence": 6,
-"speed": 2,
-"vitality": 2
+"intelligence": 5
 }
-max_xp = 1100
+max_xp = 302
 strength = 7
-intelligence = 16
-piety = 10
-vitality = 9
-dexterity = 13
-speed = 11
-current_hp = 18
-max_hp = 18
-current_energy = 26
-max_energy = 26
+intelligence = 15
+piety = 7
+vitality = 7
+dexterity = 10
+speed = 12
+personality = 10
+current_hp = 14
+max_hp = 14
+current_energy = 22
+max_energy = 22
 known_spells = Array[Resource]([ExtResource("3_prwf3")])
-known_skills = Array[Resource]([ExtResource("2_xl8jj")])
+known_skills = Array[Resource]([ExtResource("2_ast3j"), ExtResource("2_xl8jj")])
 abilities_initialized = true
+is_front_row = false

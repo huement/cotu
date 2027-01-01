@@ -1,0 +1,310 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_smoke.gdshader" id="1_h0ve8"]
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_fire.gdshader" id="1_imdxu"]
+[ext_resource type="Shader" path="res://Shaders/vfx/hollow_spark.gdshader" id="2_64tbp"]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_6ye87"]
+seed = 321
+frequency = 0.05
+fractal_type = 2
+fractal_octaves = 1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_xc7ob"]
+width = 64
+height = 64
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_6ye87")
+seamless = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ehcoo"]
+noise_type = 2
+seed = 124
+frequency = 0.04
+fractal_octaves = 1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_vpg5j"]
+width = 128
+height = 128
+noise = SubResource("FastNoiseLite_ehcoo")
+invert = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_64tbp"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_h0ve8")
+shader_parameter/smoke_primary_color = Color(0.36734828, 0.3673481, 0.36734813, 1)
+shader_parameter/smoke_secondary_color = Color(0.07203806, 0.07203808, 0.07203806, 1)
+shader_parameter/smoke_noise_texture = SubResource("NoiseTexture2D_vpg5j")
+shader_parameter/smoke_noise_scale = Vector2(1, 1)
+shader_parameter/smoke_noise_scroll = Vector2(0, 0.5)
+shader_parameter/smoke_noise_shape = 1.0
+shader_parameter/pixel_scale = 16
+shader_parameter/effect_scale = Vector2(1.6, 4)
+shader_parameter/effect_scale_mult = Vector2(1, 1)
+
+[sub_resource type="Curve" id="Curve_64tbp"]
+_data = [Vector2(0, 1), 0.0, -0.71313393, 0, 0, Vector2(1, 0), -1.025135, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_h0ve8"]
+curve = SubResource("Curve_64tbp")
+
+[sub_resource type="Gradient" id="Gradient_h0ve8"]
+colors = PackedColorArray(0, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_h0ve8"]
+gradient = SubResource("Gradient_h0ve8")
+
+[sub_resource type="Gradient" id="Gradient_64tbp"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 0, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_a27co"]
+gradient = SubResource("Gradient_64tbp")
+
+[sub_resource type="Curve" id="Curve_h0ve8"]
+_limits = [-1.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 1.4901161e-08), 0.0, 0.0, 0, 0, Vector2(0.10448328, 0.24273264), 0.0, 0.0, 0, 0, Vector2(0.22530395, -0.2718023), 0.0, 0.0, 0, 0, Vector2(0.41679332, 0.48691863), 0.0, 0.0, 0, 0, Vector2(0.6151216, -0.78633714), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, 0.0, 0, 0, Vector2(1, -1), 0.0, 0.0, 0, 0]
+point_count = 7
+
+[sub_resource type="Curve" id="Curve_a27co"]
+_limits = [-1.0, 1.0, 0.0, 1.0]
+_data = [Vector2(0, 1.4901161e-08), 0.0, 0.0, 0, 0, Vector2(0.18427053, -0.27861452), 0.0, 0.0, 0, 0, Vector2(0.39855623, 0.29969883), 0.0, 0.0, 0, 0, Vector2(0.6, -0.6), 0.0, 0.0, 0, 0, Vector2(0.8, 0.8), 0.0, 0.0, 0, 0, Vector2(0.90000004, -1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 7
+
+[sub_resource type="CurveXYZTexture" id="CurveXYZTexture_h0ve8"]
+curve_x = SubResource("Curve_h0ve8")
+curve_z = SubResource("Curve_a27co")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_h0ve8"]
+directional_velocity_min = -2.000016
+directional_velocity_max = 1.9999839
+directional_velocity_curve = SubResource("CurveXYZTexture_h0ve8")
+gravity = Vector3(0, 2, 0)
+color_ramp = SubResource("GradientTexture1D_a27co")
+color_initial_ramp = SubResource("GradientTexture1D_h0ve8")
+alpha_curve = SubResource("CurveTexture_h0ve8")
+
+[sub_resource type="QuadMesh" id="QuadMesh_6xwak"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a27co"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("2_64tbp")
+shader_parameter/primary_color = Color(0.9882353, 0.73333335, 0.4392157, 1)
+shader_parameter/secondary_color = Color(1, 0.50980395, 0.21568628, 1)
+shader_parameter/tertiary_color = Color(0.7176471, 0.11372549, 0, 1)
+shader_parameter/emission = 2.0
+shader_parameter/pixel_scale = 16
+shader_parameter/pixel_mult = 0.25
+
+[sub_resource type="Curve" id="Curve_vpg5j"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.3073708, 0.23268068), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_64tbp"]
+curve = SubResource("Curve_vpg5j")
+
+[sub_resource type="Curve" id="Curve_ehcoo"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_ehcoo"]
+curve = SubResource("Curve_ehcoo")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_64tbp"]
+direction = Vector3(0, 1, 0)
+spread = 20.0
+initial_velocity_min = 2.0
+initial_velocity_max = 4.0
+gravity = Vector3(0, 0, 0)
+tangential_accel_min = -5.000002
+tangential_accel_max = 4.9999976
+tangential_accel_curve = SubResource("CurveTexture_ehcoo")
+damping_min = 1.0
+damping_max = 4.0
+alpha_curve = SubResource("CurveTexture_64tbp")
+
+[sub_resource type="QuadMesh" id="QuadMesh_vpg5j"]
+size = Vector2(0.25, 0.25)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sk421"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("1_imdxu")
+shader_parameter/primary_color = Color(0.9882353, 0.73333335, 0.4392157, 1)
+shader_parameter/secondary_color = Color(1, 0.50980395, 0.21568628, 1)
+shader_parameter/tertiary_color = Color(0.7176471, 0.11372549, 0, 1)
+shader_parameter/emission = 2.0
+shader_parameter/core_emission = 2.0
+shader_parameter/noise_texture = SubResource("NoiseTexture2D_xc7ob")
+shader_parameter/noise_scale = Vector2(1, 1)
+shader_parameter/noise_scroll = Vector2(0, 0.5)
+shader_parameter/noise_shape = 0.5000000074506
+shader_parameter/wave_frequency = 12.0
+shader_parameter/wave_strength = 0.5
+shader_parameter/pixel_scale = 16
+shader_parameter/effect_scale = Vector2(1.6, 4)
+shader_parameter/effect_scale_mult = Vector2(1, 1)
+shader_parameter/open_amount = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_85c6a"]
+
+[sub_resource type="Animation" id="Animation_a27co"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flame:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Smoke:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_ehcoo"]
+resource_name = "close"
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flame:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(2, 2),
+"update": 0,
+"values": [1.0, 0.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Smoke:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.19999999),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.19999999),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_vpg5j"]
+resource_name = "open"
+step = 0.05
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Flame:material_override:shader_parameter/open_amount")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.8000001),
+"transitions": PackedFloat32Array(0.5, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Smoke:emitting")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sparks:emitting")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ehcoo"]
+_data = {
+&"RESET": SubResource("Animation_a27co"),
+&"close": SubResource("Animation_ehcoo"),
+&"open": SubResource("Animation_vpg5j")
+}
+
+[node name="RetroMegaFire_01" type="Node3D" unique_id=543483814]
+
+[node name="Smoke" type="GPUParticles3D" parent="." unique_id=146490191]
+material_override = SubResource("ShaderMaterial_64tbp")
+amount = 32
+lifetime = 3.0
+draw_order = 3
+process_material = SubResource("ParticleProcessMaterial_h0ve8")
+draw_pass_1 = SubResource("QuadMesh_6xwak")
+
+[node name="Sparks" type="GPUParticles3D" parent="." unique_id=1211200356]
+material_override = SubResource("ShaderMaterial_a27co")
+lifetime = 2.0
+transform_align = 1
+transform_align_channel_filter = 1
+process_material = SubResource("ParticleProcessMaterial_64tbp")
+draw_pass_1 = SubResource("QuadMesh_vpg5j")
+
+[node name="Flame" type="MeshInstance3D" parent="." unique_id=538781376]
+material_override = SubResource("ShaderMaterial_sk421")
+mesh = SubResource("QuadMesh_85c6a")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=1222513379]
+
+[node name="VFXOmniLightBB" type="OmniLight3D" parent="." unique_id=1760187799]
+light_color = Color(1, 0.50980395, 0.21568628, 1)
+light_energy = 2.0
+omni_range = 3.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1301663631]
+autoplay = "open"
+libraries/ = SubResource("AnimationLibrary_ehcoo")

@@ -3,7 +3,7 @@
 How this was checked: static scans of the whole repo (broken resource paths, scene file order, signals, stubs, TODOs), all 54 GUT tests, and a runtime sweep that travelled to all 18 maps in the real game and logged errors + a screenshot of each.
 
 ## Update 2026-11-11 — playtest prep
-- **New games work** end to end: main menu → roster → **intro video** (`assets/intro.ogv`, `Scenes/GameMenus/IntroVideo.tscn`, skippable, no audio track) → GreenGrove at `SpawnPointNewGame`. The first save is written before the video plays. `Audio/Voice/intro.mp3` is unrelated (Nine's in-level instructions).
+- **New games work** end to end: main menu → roster → **space intro** (`Scenes/GameMenus/IntroVideo.tscn`, skippable, looping music) → GreenGrove at `SpawnPointNewGame`. The first save is written before the intro plays. `Audio/Voice/intro.mp3` is unrelated (Nine's in-level instructions).
 - **Game starts at the main menu.** Main scene is `Scenes/Boot.tscn` → main menu. Opening the game no longer writes a save, so a first-time player sees "No save yet".
 - **Dev start.** `Scenes/world.tscn` → MapManager → **Dev Start Override**. ON (editor only): Run skips the menu and drops the test party on MapManager's **Default Map Scene**; that session saves to `user://save_game_dev.tres`, never the player save. OFF: normal player start. Exported builds ignore it. The normal start map is hardcoded (`GameState.NEW_GAME_MAP`).
 - **Export presets added** (`export_presets.cfg`): Android, macOS, Windows, Linux → `build/`. Data CSVs, `Data/Help/` and `Data/Lore/` are force-included (they are read as plain files); GUT, tests and docs are excluded. ETC2/ASTC texture import is on (needed for Android and macOS universal). **Not yet exported or run on a device.**

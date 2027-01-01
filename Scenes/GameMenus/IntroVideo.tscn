@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://p0dvshnlatnw"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Menus/intro_video.gd" id="1_intro"]
+[ext_resource type="Script" uid="uid://cb5hod68t3g35" path="res://Scripts/UI/Menus/intro_video.gd" id="1_intro"]
+[ext_resource type="PackedScene" path="res://cutscenes/space/Archive.tscn" id="2_blue"]
+[ext_resource type="PackedScene" path="res://cutscenes/intro/Guardia.tscn" id="3_guardia"]
 
-[node name="IntroVideo" type="Control"]
+[node name="IntroVideo" type="Control" unique_id=1045201159]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,3 +12,27 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_intro")
+
+[node name="Archive" parent="." unique_id=275394118 instance=ExtResource("2_blue")]
+
+[node name="Guardia" parent="." unique_id=87663483 instance=ExtResource("3_guardia")]
+visible = false
+
+[node name="Fade" type="ColorRect" parent="." unique_id=73845187]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Terminal" type="Control" parent="." unique_id=501865304]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

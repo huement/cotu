@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://bky1qgr1iok7v"]
+
+[ext_resource type="Script" uid="uid://dog886wl5f24j" path="res://Scripts/Resources/loot_table.gd" id="1_uy7vw"]
+[ext_resource type="Resource" uid="uid://b3bhve2hjcqyw" path="res://Data/Items/Loot/GemDataQuartz.tres" id="2_nsi1y"]
+[ext_resource type="Script" uid="uid://cku0b7k82eyq6" path="res://Scripts/Resources/loot_item.gd" id="3_xn438"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/SlimeDroneModel.tscn" id="4_1m4gn"]
+[ext_resource type="Script" uid="uid://cidbs10ca08v4" path="res://Scripts/Resources/EnemyData.gd" id="5_g2cj0"]
+[ext_resource type="Script" uid="uid://bd0crvcevebh1" path="res://Scripts/Resources/SpellData.gd" id="6_nsi1y"]
+
+[sub_resource type="Resource" id="Resource_mkjh4"]
+script = ExtResource("3_xn438")
+item = ExtResource("2_nsi1y")
+should_drop_always = true
+
+[sub_resource type="Resource" id="Resource_td70p"]
+script = ExtResource("1_uy7vw")
+table_contents = Array[Resource]([SubResource("Resource_mkjh4")])
+
+[resource]
+script = ExtResource("5_g2cj0")
+enemy_id = "en_grove_slime"
+enemy_type = "slime"
+enemy_name = "Grove Slime"
+model_path = "res://Scenes/Enemies/SlimeDroneModel.tscn"
+model_scene = ExtResource("4_1m4gn")
+model_scale = Vector3(1.1, 1.1, 1.1)
+combat_forward_distance = 3.2
+vertical_offset = -1.0
+scale_with_player = false
+max_health = 34
+current_health = 34
+attack_damage = 15
+defense = 3
+speed = 16.0
+initiative_speed = 6
+weakness_element = 4
+immune_statuses = Array[String](["POISON"])
+occurs_in_groups = false
+max_group_size = 1
+movement_speed = 0.35
+aggro_range_tiles = 1
+xp_value = 36
+gold_value = 5
+loot_table = SubResource("Resource_td70p")

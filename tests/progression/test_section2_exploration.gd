@@ -96,3 +96,68 @@ func test_slimes_and_marsh_crab_have_poison_on_hit() -> void:
 		assert_not_null(enemy, "Enemy resource should load: %s" % path)
 		assert_eq(enemy.on_hit_status_id, str(expected[path]), "%s should apply %s" % [path, expected[path]])
 		assert_gt(enemy.on_hit_status_chance, 0.0, "%s should have positive poison chance" % path)
+
+
+func test_automap_edge_pins_keep_bearing_and_stay_visible() -> void:
+	var bounds: Vector2 = Vector2(62, 62)
+	assert_eq(AutomapOverlay.edge_offset(Vector2.ZERO, bounds), Vector2.ZERO)
+	assert_eq(AutomapOverlay.edge_offset(Vector2(3, -5), bounds), Vector2(3, -5))
+	assert_eq(AutomapOverlay.edge_offset(Vector2(-248, 124), bounds), Vector2(-62, 31))
+	assert_eq(AutomapOverlay.edge_offset(Vector2(0, -248), bounds), Vector2(0, -62))
+
+
+func test_waypoint_requires_discovery_and_is_local_to_saved_floor() -> void:
+	var state: Dictionary = {}
+	var cell: Vector2i = Vector2i(-32, -26)
+	assert_false(MapExplorationLedger.set_waypoint(state, "GreenGrove", cell))
+	MapExplorationLedger.reveal_around(state, "GreenGrove", cell, 0)
+	assert_true(MapExplorationLedger.set_waypoint(state, "GreenGrove", cell))
+	assert_false(MapExplorationLedger.set_waypoint(state, "GreenGrove", Vector2i.ZERO))
+	var saved: Dictionary = state.duplicate(true)
+	assert_eq(AutomapOverlay._coord(MapExplorationLedger.waypoint(saved, "GreenGrove")), cell)
+	assert_true(MapExplorationLedger.waypoint(saved, "GroveCave").is_empty())
+	MapExplorationLedger.clear_waypoint(saved, "GreenGrove")
+	assert_true(MapExplorationLedger.waypoint(saved, "GreenGrove").is_empty())
+	assert_true(MapExplorationLedger.is_visited(saved, "GreenGrove", cell))
+
+
+func test_automap_only_marks_revealed_secrets_and_permanent_fires() -> void:
+	var overlay: AutomapOverlay = AutomapOverlay.new()
+	var secret: SecretWall = SecretWall.new()
+	assert_true(overlay._classify_door_node(secret).is_empty())
+	secret.is_revealed = true
+	assert_eq(overlay._classify_door_node(secret).kind, "SECRET")
+	var fire: Node3D = load("res://Scripts/Components/TorchFlickerComponent.gd").new()
+	fire.add_to_group(&"campfires")
+	assert_eq(overlay._classify_door_node(fire).kind, "FIRE")
+	fire.set("is_player_placed", true)
+	assert_true(overlay._classify_door_node(fire).is_empty())
+	fire.free()
+	secret.free()
+	overlay.free()
+
+
+func test_coverage_counts_connected_ground_and_hides_unseen_tiles() -> void:
+	var manager: MapManager = MapManager.new()
+	var grid: GridMap = GridMap.new()
+	manager.floor_grid = grid
+	grid.mesh_library = MeshLibrary.new()
+	grid.mesh_library.create_item(0)
+	grid.mesh_library.set_item_name(0, "ground_grass")
+	grid.mesh_library.create_item(1)
+	grid.mesh_library.set_item_name(1, "ground_riverOpen")
+	for x: int in 4:
+		grid.set_cell_item(Vector3i(x, 0, 0), 1 if x == 2 else 0)
+	var terrain: AutomapOverlay.Terrain = AutomapOverlay.Terrain.new()
+	var seen: Array[Vector2i] = [Vector2i.ZERO]
+	terrain.survey(manager, Vector2i.ZERO, seen)
+	assert_eq(terrain.percent, 50)
+	assert_false(terrain.revealed.has(Vector2i.RIGHT))
+	seen.append(Vector2i.RIGHT)
+	seen.append(Vector2i(2, 0))
+	terrain.survey(manager, Vector2i.ZERO, seen)
+	assert_eq(terrain.percent, 100)
+	assert_eq(terrain.revealed[Vector2i(2, 0)], "water")
+	assert_false(terrain.revealed.has(Vector2i(3, 0)))
+	grid.free()
+	manager.free()

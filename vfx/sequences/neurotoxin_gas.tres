@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="VFXSequence" format=3]
+[gd_resource type="Resource" script_class="VFXSequence" format=3 uid="uid://ckhvw3m6cc71f"]
 
-[ext_resource type="Script" path="res://vfx/VFXSequence.gd" id="1_h5ny2"]
-[ext_resource type="Script" path="res://vfx/VFXStep.gd" id="2_86qvv"]
+[ext_resource type="Script" uid="uid://b6tyqyeu3ldlu" path="res://vfx/VFXSequence.gd" id="1_h5ny2"]
+[ext_resource type="Script" uid="uid://ljopldke73hl" path="res://vfx/VFXStep.gd" id="2_86qvv"]
 
 [sub_resource type="Resource" id="Resource_ph6jx"]
 script = ExtResource("2_86qvv")

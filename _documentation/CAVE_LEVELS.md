@@ -20,6 +20,10 @@ GloomReach changes: the existing `Environment/CryptHole` now targets `CaveLevel1
 `CaveExitArrival` marker (2 cells south of the hole, facing away) is where you come back out.
 Backup of the old file: `_extra/GloomReach.tscn.backup-before-caves`.
 
+## Root Hollow
+
+`GroveCave.tscn` is a single 20×20 floor with two small slime encounters and two supply chests. Search near the northeast rubble in Green Grove to remove the solid rock pile and reveal CryptHole. Approach and Search again to descend. Both EntryStairs and Exit return to GreenGrove's `CaveExitArrival`. The reveal persists with the save. `GenerateGroveCave.gd` rebuilds this floor with CaveFloorBuilder.
+
 ## How travel works
 
 `Scripts/Environment/MapTransition.gd` → `MapTransition.travel(tree, scene_path, arrival_point_name)`:
@@ -76,7 +80,7 @@ next to floor; the piece is chosen by how many sides are open:
 
 ## Ghosts
 
-Each cave has a haunt on a treasure chest (`GhostAmbushComponent`, 15-tile radius). Half the caves have one ghost, half have two, on different chests. The ghost parks off the grid, so the chest itself stays open. Broken Bone Marsh had no chests; it now has two, each with a ghost. A haunt that lands is an ambush: the ghost acts before the party.
+Outside the starter cave, each cave has a haunt on a treasure chest (`GhostAmbushComponent`, 15-tile radius). Half the caves have one ghost, half have two, on different chests. The ghost parks off the grid, so the chest itself stays open. Broken Bone Marsh had no chests; it now has two, each with a ghost. A haunt that lands is an ambush: the ghost acts before the party.
 
 | Scene | Ghosts |
 |---|---|

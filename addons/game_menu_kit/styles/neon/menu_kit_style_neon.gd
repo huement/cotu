@@ -4,18 +4,17 @@ extends MenuKitStyle
 ## Retro grid scrolling towards the player, flickering glowing title, bevelled
 ## buttons that fill with a short glitch, panels that open like a CRT screen.
 
-const ORBITRON: FontFile = preload("../../fonts/Orbitron-Variable.ttf")
-const RAJDHANI_SEMIBOLD: FontFile = preload("../../fonts/Rajdhani-SemiBold.ttf")
-const RAJDHANI_BOLD: FontFile = preload("../../fonts/Rajdhani-Bold.ttf")
+const PIXEL_SANS: FontFile = preload("res://resources/Fonts/PixeloidSans.ttf")
+const PIXEL_BOLD: FontFile = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 const BACKGROUND_SHADER: Shader = preload("neon_background.gdshader")
 const OVERLAY_SHADER: Shader = preload("neon_overlay.gdshader")
 
 ## Titles, values and keys.
-@export var title_font: Font = ORBITRON
+@export var title_font: Font = PIXEL_BOLD
 ## Labels and texts.
-@export var ui_font: Font = RAJDHANI_SEMIBOLD
+@export var ui_font: Font = PIXEL_SANS
 ## Buttons and tabs.
-@export var ui_font_bold: Font = RAJDHANI_BOLD
+@export var ui_font_bold: Font = PIXEL_BOLD
 @export var title_color: Color = Color("f4fdff")
 @export var panel_top_color: Color = Color(0.063, 0.043, 0.149, 0.95)
 @export var panel_bottom_color: Color = Color(0.027, 0.016, 0.071, 0.95)

@@ -32,3 +32,26 @@ func test_unified_multi_anim_enemy_glbs_have_all_clips() -> void:
 	for clip: String in ["idle", "fight_idle", "walk", "run", "attack", "special_attack", "damage", "death", "battlecry", "stand", "scream"]:
 		assert_true(stalker_ap.has_animation(clip), "marsh_stalker.glb missing clip: %s" % clip)
 	stalker_inst.free()
+
+
+func test_oculat_striker_uses_one_glb_with_clips_that_move_its_bones() -> void:
+	var data: EnemyData = load("res://Data/Enemies/EnOculatStriker.tres") as EnemyData
+	assert_not_null(data)
+	assert_eq(data.model_scene.resource_path, "res://resources/Enemies/oculat_striker/oculat_striker.glb")
+	assert_eq(data.battle_anim_dir, "", "Unified single-GLB oculat needs no separate battle_anim_dir")
+	var inst: Node = data.model_scene.instantiate()
+	var ap: AnimationPlayer = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var skel: Skeleton3D = inst.find_child("Skeleton3D", true, false) as Skeleton3D
+	assert_not_null(ap)
+	assert_not_null(skel)
+	for clip: String in ["idle", "fight_idle", "walk", "run", "attack", "special_attack", "damage", "death", "battlecry", "stand"]:
+		assert_true(ap.has_animation(clip), "oculat_striker.glb missing clip: %s" % clip)
+		if not ap.has_animation(clip):
+			continue
+		# Clips from Mixamo's own rig must be retargeted: a track on a missing bone does nothing.
+		var anim: Animation = ap.get_animation(clip)
+		assert_gt(anim.get_track_count(), 20, "%s should drive the whole body" % clip)
+		for t: int in range(anim.get_track_count()):
+			var bone: String = anim.track_get_path(t).get_concatenated_subnames()
+			assert_gte(skel.find_bone(bone), 0, "%s animates unknown bone '%s'" % [clip, bone])
+	inst.free()

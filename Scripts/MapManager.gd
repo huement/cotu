@@ -242,6 +242,10 @@ func _install_map(map_instance: Node3D) -> void:
 	_blocked_tiles.clear()
 	_pending_grid_blocks.clear()
 	_is_installing_map = true
+	# A same-frame reload must retain the authored map name for puzzle and shop saves.
+	var outgoing: Node = get_node_or_null(NodePath(map_instance.name))
+	if outgoing != null and outgoing.is_queued_for_deletion():
+		outgoing.name = "Unloading_" + str(outgoing.get_instance_id())
 	active_map_instance = map_instance
 	add_child(active_map_instance)
 	_resolve_dungeon_grid(active_map_instance)
@@ -492,6 +496,30 @@ func grid_to_world(grid_position: Vector3i) -> Vector3:
 	return nav_cell_to_world(grid_position)
 
 
+## Static terrain only. Automap coverage ignores temporary occupants and enemies.
+func map_surface(cell: Vector3i) -> String:
+	var wall: String = "tree" if map_type.to_lower() in ["forest", "overworld"] else "wall"
+	if _blocked_tiles.has(cell):
+		return wall
+	if is_instance_valid(dungeon_grid):
+		var index: int = dungeon_grid.get_cell_item(nav_cell_to_grid_cell(dungeon_grid, cell))
+		if index != GridMap.INVALID_CELL_ITEM:
+			var tile: String = dungeon_grid.mesh_library.get_item_name(index).to_lower() if dungeon_grid.mesh_library != null else ""
+			if dungeon_grid.name == "WallMap" or "wall" in tile or "placeholder" in tile:
+				return "tree" if "forest" in tile or "tree" in tile else "wall"
+	if _has_bridge(cell):
+		return "path"
+	if is_instance_valid(floor_grid) and floor_grid.mesh_library != null:
+		var index: int = floor_grid.get_cell_item(cell)
+		if index != GridMap.INVALID_CELL_ITEM:
+			var tile: String = floor_grid.mesh_library.get_item_name(index).to_lower()
+			if "river" in tile or "water" in tile:
+				return "water"
+			if "path" in tile or "road" in tile:
+				return "path"
+	return "floor"
+
+
 ## Checks if a target grid cell contains a blocking wall tile, water, enemy, or 3D physics obstacle.
 func is_tile_blocked(grid_position: Vector3i) -> bool:
 	return not get_tile_block_reason(grid_position).is_empty()
@@ -536,6 +564,10 @@ func get_tile_block_reason(grid_position: Vector3i) -> String:
 	if is_instance_valid(interactable) and interactable.is_blocking:
 		return "interactable %s (is_blocking)" % _describe_node(interactable)
 
+	return static_obstacle_reason(grid_position)
+
+
+func static_obstacle_reason(grid_position: Vector3i) -> String:
 	# 5. Check for 3D physics obstacles (e.g. BigTimber trees, barrels, StaticBody3D props)
 	var space_state: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	if space_state:

@@ -284,6 +284,8 @@ func _load_default_save(equip_starters: bool = true, persist: bool = true) -> vo
 			# Fresh world: no opened chests / solved puzzles / beaten bosses, morning, start map.
 			environment_states = {}
 			collected_shards = {}
+			active_torch_id = ""
+			set_torch_lit(false)
 			world_time = 0.25
 			total_world_hours = 6.0
 			current_time_period = "MORNING"
@@ -402,6 +404,8 @@ func save_game(include_location: bool = true) -> bool:
 	save.party_gold = party_gold
 	save.environment_states = environment_states.duplicate(true)
 	save.collected_shards = collected_shards.duplicate(true)
+	save.active_torch_id = active_torch_id
+	save.torch_lit = has_lit_torch
 	save.world_time = world_time
 	save.total_world_hours = total_world_hours
 	save.time_period = current_time_period
@@ -447,6 +451,8 @@ func load_game() -> bool:
 	party_gold = save.party_gold
 	environment_states = save.environment_states.duplicate(true)
 	collected_shards = save.collected_shards.duplicate(true)
+	active_torch_id = save.active_torch_id
+	set_torch_lit(save.torch_lit)
 	world_time = save.world_time
 	total_world_hours = save.total_world_hours if save.total_world_hours > 0.0 else (world_time * 24.0)
 	play_time_seconds = save.play_time_seconds
@@ -500,8 +506,10 @@ func get_current_map_id() -> String:
 
 
 ## Bosses call this just before starting their fight: on victory the party also gets these items.
-func register_boss_rewards(spell_books: int, skill_crystals: int) -> void:
+func register_boss_rewards(spell_books: int, skill_crystals: int, equipment_path: String = "") -> void:
 	pending_boss_rewards = { "spell_books": maxi(0, spell_books), "skill_crystals": maxi(0, skill_crystals) }
+	if not equipment_path.is_empty():
+		pending_boss_rewards["equipment"] = equipment_path
 
 
 ## The pending boss rewards (and clears them). Empty when the battle wasn't a boss fight.
@@ -573,6 +581,8 @@ func _sync_party_references() -> void:
 				slot.populate_starting_skills()
 			if slot.has_method("populate_starting_spells"):
 				slot.populate_starting_spells()
+			if slot is CatCharacter:
+				slot.refresh_xp_curve()
 			if slot.get("stats") == null and slot.has_method("initialize_stats"):
 				slot.initialize_stats()
 
@@ -604,11 +614,11 @@ func spend_gold(amount: int) -> bool:
 	return true
 
 
-func can_party_rest() -> Dictionary:
+func can_party_rest(use_kit: bool = false) -> Dictionary:
 	var tree: SceneTree = get_tree()
 	var player_node: Node3D = tree.get_first_node_in_group(&"player") as Node3D
 	var campfire_info: Dictionary = _find_nearest_active_campfire(player_node)
-	var near_campfire: bool = bool(campfire_info.get("in_rest_range", false))
+	var near_campfire: bool = use_kit or bool(campfire_info.get("in_rest_range", false))
 	var active_campfire: Node3D = campfire_info.get("node", null) as Node3D
 
 	var in_dungeon: bool = _is_current_map_unsafe_for_unassisted_rest()
@@ -729,18 +739,57 @@ func _has_threatening_enemy_near(player_node: Node3D, max_dist: float, near_camp
 	return false
 
 
-func _party_has_camp_mastery() -> bool:
+const CAMP_SKILL: SkillData = preload("res://Data/Skills/SkCampMastery.tres")
+const CAMP_KIT: ItemData = preload("res://Data/Items/Consumables/ItemCampKit.tres")
+
+
+func camp_kit_count() -> int:
+	return inventory.get_item_count(CAMP_KIT) if inventory != null else 0
+
+
+func camp_crafter() -> CatCharacter:
 	if current_party == null:
-		return false
-	for cat_var in current_party.slots:
-		var cat: CatCharacter = cat_var as CatCharacter
-		if not is_instance_valid(cat) or cat.current_hp <= 0:
+		return null
+	var best: CatCharacter = null
+	for member: Resource in current_party.slots:
+		var cat: CatCharacter = member as CatCharacter
+		if cat == null or cat.current_hp <= 0:
 			continue
-		if "known_skills" in cat and cat.known_skills is Array:
-			for sk in cat.known_skills:
-				if sk != null and "skill_id" in sk and str(sk.get("skill_id")) == "sk_camp_mastery":
-					return true
+		if AbilityRules.knows(cat, CAMP_SKILL) and (best == null or cat.current_energy > best.current_energy):
+			best = cat
+	return best
+
+
+func craft_camp_kit() -> bool:
+	var crafter: CatCharacter = camp_crafter()
+	if crafter == null or crafter.current_energy < CAMP_SKILL.energy_cost or inventory == null or camp_kit_count() > 0:
+		return false
+	if not inventory.add_item(CAMP_KIT, 1):
+		SignalBus.show_toast.emit("Make room for a Campfire Kit first.", true)
+		return false
+	crafter.current_energy -= CAMP_SKILL.energy_cost
+	SignalBus.character_mana_changed.emit(current_party.slots.find(crafter), crafter.current_energy, crafter.max_energy)
+	return true
+
+
+func _consume_camp_kit() -> bool:
+	if inventory != null:
+		for item: ItemData in inventory.get_items():
+			if item != null and item.item_id == CAMP_KIT.item_id:
+				return inventory.remove_item(item, 1)
 	return false
+
+
+func _check_rest_ambush(hours: int) -> void:
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	if player == null or not can_begin_encounter() or randf() >= minf(0.05 * hours, 0.5):
+		return
+	for node: Node in get_tree().get_nodes_in_group(&"world_enemies"):
+		var enemy: OutdoorEnemy = node as OutdoorEnemy
+		if enemy != null and enemy.can_ambush_camp(player):
+			SignalBus.show_toast.emit("Ambush! A roaming enemy found your camp.", true)
+			enemy.trigger_combat_encounter(true)
+			return
 
 
 func _process_party_rest(rest_data: Dictionary) -> void:
@@ -749,10 +798,20 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 		return
 
 	var check: Dictionary = can_party_rest()
+	if bool(rest_data.get("nearby_fire", false)) and not bool(check.near_campfire):
+		SignalBus.show_toast.emit("The campfire went out. Choose how to rest again.", true)
+		return
+	var use_kit: bool = bool(rest_data.get("use_campfire", false)) and not bool(check.near_campfire)
+	if use_kit:
+		check = can_party_rest(true)
 	var sb: Node = get_tree().root.get_node_or_null("SignalBus")
 	if not bool(check.get("allowed", false)):
 		if sb and sb.has_signal("show_toast"):
 			sb.show_toast.emit(str(check.get("reason", "Cannot rest here!")), true)
+		return
+
+	if use_kit and not _consume_camp_kit():
+		SignalBus.show_toast.emit("No Campfire Kit available.", true)
 		return
 
 	GameLogger.info("[GameState] 🏕️ Party resting for %d hours..." % hours)
@@ -761,8 +820,7 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 	total_world_hours += delta_hours
 	world_time = fmod(world_time + (delta_hours / 24.0), 1.0)
 
-	var camp_bonus: float = 1.5 if _party_has_camp_mastery() else 1.0
-	var recover_fraction: float = clampf((delta_hours / 8.0) * camp_bonus, 0.1, 1.0)
+	var recover_fraction: float = clampf(delta_hours / 8.0, 0.1, 1.0)
 	var party_slots: Array = current_party.slots
 
 	var cured_any_ailment: bool = false
@@ -787,7 +845,7 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 					sb.character_mana_changed.emit(i, cat.current_energy, cat.max_energy)
 
 	var campfire_node: Node3D = check.get("campfire_node", null) as Node3D
-	var burned_out_temp_camp: bool = false
+	var burned_out_temp_camp: bool = use_kit
 	if is_instance_valid(campfire_node) and "is_player_placed" in campfire_node and bool(campfire_node.get("is_player_placed")):
 		burned_out_temp_camp = true
 		if campfire_node.has_method(&"consume_after_rest"):
@@ -809,6 +867,8 @@ func _process_party_rest(rest_data: Dictionary) -> void:
 		sb.show_toast.emit(toast_msg, false)
 
 	save_game()
+	if not bool(check.near_campfire):
+		_check_rest_ambush.call_deferred(hours)
 
 
 ## Called on each exploration grid step: every 3 steps, poisoned living party members take tick damage (down to min 1 HP).
@@ -870,20 +930,88 @@ func set_object_state_flag(map_id: String, object_id: String, flag_name: String,
 
 
 ## -------------------- TORCH / LANTERN STATE --------------------
+## Torches are items (ItemData.torch_color) crafted from gems. The party carries one at a time.
+## A torch burns down while lit: ItemData.current_durability is the percent left of the top one in the stack.
+## How long a fresh torch lasts, in seconds of exploring with it lit.
+const TORCH_BURN_SECONDS: float = 240.0
+## Below this share of its fuel a torch counts as low: the light shrinks and stutters.
+const TORCH_LOW_FUEL: float = 0.25
+const DEFAULT_TORCH_COLOR: Color = Color(1.0, 0.76, 0.44, 1.0)
+
 var has_lit_torch: bool = false
+## item_id of the torch in hand. Falls back to the first torch in the pack when it is gone.
+var active_torch_id: String = ""
+## Burn not yet taken off the torch, in percent (durability is a whole number).
+var _torch_burn_carry: float = 0.0
 
 
 func is_torch_lit() -> bool:
 	return has_lit_torch
 
 
+## The torch the party would light, or null when there is none in the pack.
+func get_active_torch() -> ItemData:
+	if inventory == null:
+		return null
+	var fallback: ItemData = null
+	for item: ItemData in inventory.get_items():
+		if not is_instance_valid(item) or not item.is_torch():
+			continue
+		if item.item_id == active_torch_id:
+			return item
+		if fallback == null:
+			fallback = item
+	return fallback
+
+
+func get_torch_color() -> Color:
+	var torch: ItemData = get_active_torch()
+	return torch.torch_color if torch != null else DEFAULT_TORCH_COLOR
+
+
+## Puts this torch in hand. A burning torch changes colour straight away.
+func select_torch(item_id: String) -> void:
+	active_torch_id = item_id
+	if has_lit_torch:
+		SignalBus.torch_toggled.emit(true)
+
+
+## Lighting needs a torch in the pack; dousing always works.
 func set_torch_lit(lit: bool) -> void:
-	if has_lit_torch == lit:
+	if has_lit_torch == lit or (lit and get_active_torch() == null):
 		return
 	has_lit_torch = lit
-	var sb: Node = SignalBus if is_instance_valid(SignalBus) else get_node_or_null("/root/SignalBus")
-	if is_instance_valid(sb) and sb.has_signal(&"torch_toggled"):
-		sb.torch_toggled.emit(has_lit_torch)
+	SignalBus.torch_toggled.emit(has_lit_torch)
+
+
+## Share of the torch in hand that is left, 0 to 1. 0 without a torch.
+func get_torch_fuel() -> float:
+	var torch: ItemData = get_active_torch()
+	return clampf(torch.current_durability / 100.0, 0.0, 1.0) if torch != null else 0.0
+
+
+## How strong the light is, 0 to 1. Full until the torch runs low, then it dies down.
+func get_torch_strength() -> float:
+	return lerpf(0.2, 1.0, clampf(get_torch_fuel() / TORCH_LOW_FUEL, 0.0, 1.0))
+
+
+## Burns the lit torch for this many seconds. Returns true when it just burned out:
+## that torch is gone and the party is in the dark until another one is lit.
+func burn_torch(seconds: float) -> bool:
+	var torch: ItemData = get_active_torch()
+	if not has_lit_torch or torch == null:
+		return false
+	_torch_burn_carry += seconds / TORCH_BURN_SECONDS * 100.0
+	var burned: int = floori(_torch_burn_carry)
+	_torch_burn_carry -= burned
+	torch.current_durability -= burned
+	if torch.current_durability > 0:
+		return false
+	_torch_burn_carry = 0.0
+	set_torch_lit(false)
+	torch.current_durability = 100 # the next torch in this stack is a fresh one
+	inventory.remove_item(torch, 1)
+	return true
 
 
 func toggle_torch() -> bool:

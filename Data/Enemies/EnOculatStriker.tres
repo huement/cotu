@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://daarphegoqmpq"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/generated/oculat_pixel.glb" id="1_14l8n"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/oculat_striker/oculat_striker.glb" id="1_14l8n"]
 [ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_fdrf6"]
 
 [resource]
@@ -8,10 +8,11 @@ script = ExtResource("2_fdrf6")
 enemy_id = "en_oculat_striker"
 enemy_type = "occulat"
 enemy_name = "Oculat Striker"
-model_path = "res://resources/Enemies/generated/oculat_pixel.glb"
+model_path = "res://resources/Enemies/oculat_striker/oculat_striker.glb"
 model_scene = ExtResource("1_14l8n")
 model_scale = Vector3(1.5, 1.5, 1.5)
 combat_forward_distance = 2.4
+jump_scare_distance = 1.4
 base_level = 3
 max_health = 51
 current_health = 51

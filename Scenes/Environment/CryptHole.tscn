@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://cltube2ajn7vj"]
 
-[ext_resource type="Script" uid="uid://c8v8cryptscript" path="res://Scripts/Environment/CryptHole.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bt2oiu0hair18" path="res://Scripts/Environment/CryptHole.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dcdyeqpdpdqrm" path="res://resources/OutdoorParts/crypthole.glb" id="2_crypthole"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]

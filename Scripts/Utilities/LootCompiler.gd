@@ -2,7 +2,7 @@
 @tool
 extends EditorScript
 class_name LootCompiler
-## Compiles gem_* / lrn_* / token_* rows from Data/Loot.csv into Data/Items/Loot/*.tres
+## Compiles gem_* / lrn_* / token_* / torch_* rows from Data/Loot.csv into Data/Items/Loot/*.tres
 
 const CSV_PATHS: Array[String] = ["res://Data/Loot.csv"]
 const OUTPUT_DIR: String = "res://Data/Items/Loot/"
@@ -40,9 +40,10 @@ static func compile_loot() -> int:
 			item_id.begins_with("gem_")
 			or item_id.begins_with("lrn_")
 			or item_id.begins_with("token_")
+			or item_id.begins_with("torch_")
 		):
 			push_warning(
-				"LootCompiler: skipping '%s' (Loot.csv should only contain gem_* / lrn_* / token_*)."
+				"LootCompiler: skipping '%s' (Loot.csv should only contain gem_* / lrn_* / token_* / torch_*)."
 				% item_id
 			)
 			continue
@@ -75,6 +76,11 @@ static func compile_loot() -> int:
 		item.effect_stat = line[24].strip_edges()
 		item.icon_path = line[25].strip_edges()
 		item.is_throwable = line.size() > 26 and _parse_bool(line[26])
+		var torch_hex: String = line[27].strip_edges() if line.size() > 27 else ""
+		if Color.html_is_valid(torch_hex):
+			item.torch_color = Color.html(torch_hex)
+		elif item_id.begins_with("torch_"):
+			push_warning("LootCompiler: '%s' needs a hex torch_color." % item_id)
 
 		if not item.icon_path.is_empty() and ResourceLoader.exists(item.icon_path):
 			item.icon = load(item.icon_path) as Texture2D

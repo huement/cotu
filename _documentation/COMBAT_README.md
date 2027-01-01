@@ -17,6 +17,14 @@ All communication goes through **SignalBus**.
 
 ---
 
+## Class signatures
+
+`Scripts/Progression/Signatures.gd` defines the 56 free unlocks. The character sheet shows all unlocked signatures. The battle popup adds only actives to the skill list, with a separate Blade Channeling choice per eligible spell. The five attachments keep the same turn open and spend energy on the matching action. Select again to cancel. Conditional signatures are excluded from automatic repeats.
+
+`SignatureBattle.gd` owns encounter state and uses the manager for HP, energy, ammo and ATB updates. `Combatant.kit` is the unlock snapshot. `sig` and `duration` store short-lived state. Downing removes temporary effects but preserves spent once-per-battle uses. Sanctuary and Crescendo are shared across the party. Soft Paws persists per chest. Crafted throwables stack separately to track Stable Mixture eligibility.
+
+See [the original proposal](CLASS_BALANCE_PROPOSAL.pdf) and `tests/combat/test_signatures.gd`.
+
 ## 1. Battle start
 
 Something in the world (WorldEnemy, BlobBossController, TentacleBoss…) emits:
@@ -209,7 +217,7 @@ Listeners: the HUD hides, EnemyVisualManager clears models, world enemies/bosses
 |---|---|---|
 | Player attack starts | `weapon_swing_requested` (`sword_swing` / `katana_swing` / `claw_swing` / `lance_swing` / `lute_swing` / `staff_bash` / `bow_shot` / `potion_throw`) | WeaponAnimator |
 | Enemy attack/spell starts | `enemy_attack_started` | EnemyVisualManager (attack anim, blob lunge) |
-| Spell cast starts | `spell_vfx_requested` + shake 0.6 | BattleHUD elemental VFX + edge flash |
+| Spell cast starts | `spell_vfx_requested` with animation, element, enemy caster/target IDs and windup | AudioManager handles sound. VFXManager owns spell visuals and projects enemy spells from their caster even when animation is NONE. |
 | Party member takes a physical hit | `screen_slice_requested` + shake 0.85 + chevrons red | BattleHUD slice shader |
 | Party member takes a spell hit | shake 0.65 + chevrons red | |
 | Enemy takes a BLADE hit (any hit vs water enemies) | `screen_slice_requested` | BattleHUD slice shader |
@@ -221,6 +229,27 @@ The slice only plays for physical hits on the party, and BLADE hits on enemies (
 **FP weapon clip vs hit spark:** `ItemData.swing_anim` (CSV `swing_anim`, e.g. `katana_swing`) overrides the type-default swing when that weapon is equipped. `ItemData.attack_vfx` stays a `SpriteFrames` path for on-hit target sparks — do not put anim names there.
 
 ---
+
+### Opening jump scare
+
+Some fights open with one enemy leaping at the camera: its face fills the screen and twists 10 to 20
+degrees from side to side for about a second, then it drops back into formation
+(`Scripts/3D/EnemyJumpScare.gd`, started by `EnemyVisualManager._maybe_jump_scare()`).
+
+| Where | Torch lit | No torch lit |
+|---|---|---|
+| Outdoors, day | never | never |
+| Outdoors, night | 15% | 50% |
+| Cave or dungeon, any hour | 45% | 65% |
+
+- Odds and timing are the constants at the top of `EnemyJumpScare.gd`.
+- Who can do it: the `jump_scare` column in `Data/Enemies.csv` (`EnemyData.jump_scare_distance`). Empty = never,
+  1 = right up close, higher = the face stays further back (long snouts, small head bones).
+- `jump_scare_face_drop` (same sheet) aims lower on the head, in head heights. Only the ghost uses it: its jaw
+  hangs far below its head bone.
+- Fights with a boss (`combat_is_boss`) never open this way.
+- Turn meters stay frozen until the enemy is back (`CombatManager.hold_opening`), so nobody loses a turn.
+- To see it: debug menu (backtick) > BATTLE > JUMP SCARE NEXT FIGHT.
 
 ### Enemy hit reaction
 
@@ -275,3 +304,15 @@ by CombatManager's thin wrappers (`_calculate_physical_damage`, `_calculate_abil
 
 Tests: `tests/combat/` (GUT, fixtures in `combat_fixtures.gd`):
 `godot --path . --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit`
+
+### Initial damage checks
+
+Mean damage across 100 matched seeds (0–99) at each personal XP budget. These are single-target checks, using Tabby, birth face 3, regular starter gear, automatic stat growth only, no spent points or dice, a front-row target with DEF 5 and no weakness, and no incoming attacks. The two physical classes make basic attacks. Both casters repeat rank-one Plasma Dart. The calculations use the combat damage, accuracy, critical and signature helpers. They do not model ATB speed or complete encounters.
+
+| Personal XP | Ronin, 2 hits attempted | Spartan, 2 | Ronin, 10 | Spartan, 10 | Archanist, 6 casts | Wizard, 6 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5,492 | 63.49 | 52.17 | 263.06 | 306.79 | 179.06 | 165.79 |
+| 33,246 | 74.18 | 61.80 | 309.42 | 362.54 | 211.42 | 180.49 |
+| 187,053 | 102.25 | 85.58 | 422.05 | 506.24 | 268.21 | 224.16 |
+
+Ronin leads over the opening two actions and Spartan leads over ten. Archanist deals more damage at the cost of up to five extra energy across the six casts. Full encounter tests still need to cover boss control, multi-target groups and duplicate classes in six-member parties.

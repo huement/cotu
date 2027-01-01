@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/Environment/Trees/pixel/pixel_bush_large.glb" id="1_bush"]
+[ext_resource type="PackedScene" path="res://resources/Environment/Trees/pixel/pixel_bush_medium.glb" id="2_base"]
+
+[sub_resource type="BoxShape3D" id="Box_hedge"]
+size = Vector3(1.9, 2, 1.9)
+
+[node name="Hedge" type="StaticBody3D"]
+
+[node name="Crown" parent="." instance=ExtResource("1_bush")]
+scale = Vector3(1.27, 1.15, 1.27)
+
+[node name="Base" parent="." instance=ExtResource("2_base")]
+rotation = Vector3(0, 1.5707963, 0)
+scale = Vector3(1.4, 1.25, 1.4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("Box_hedge")

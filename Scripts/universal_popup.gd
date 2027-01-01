@@ -30,7 +30,7 @@ const CLOSE_ON_BATTLE_TYPES: Array[StringName] = [
 	&"REST", &"SEARCH", &"LEAVE_DUNGEON", &"CONFIRMATION",
 ]
 
-const GALAXIA_FONT: Font = preload("res://ui/fonts/GALAXIA.otf")
+const TITLE_FONT: Font = preload("res://resources/Fonts/PixeloidSans-Bold.ttf")
 ## Side of the square boss avatar on a BOSS_DIALOG popup (half of it hangs outside the panel).
 const BOSS_AVATAR_SIZE: float = 112.0
 
@@ -46,12 +46,16 @@ var _shake_timer: float = 0.0
 
 func _ready() -> void:
 	if title_label:
-		title_label.add_theme_font_override("font", GALAXIA_FONT)
+		title_label.add_theme_font_override("font", TITLE_FONT)
 		title_label.add_theme_font_size_override("font_size", 18) # Optional size adjustment
 		title_label.add_theme_color_override("font_color", Color(0.0, 1.0, 1.0, 1.0))
 
 	if panel_container:
 		panel_container.visible = false
+		panel_container.visibility_changed.connect(func() -> void:
+			if active_action_type == &"BATTLE_ITEMS":
+				SignalBus.battle_submenu_changed.emit(panel_container.visible)
+		)
 	if background_dimmer:
 		background_dimmer.visible = false
 
@@ -74,8 +78,8 @@ func _ready() -> void:
 func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> void:
 	GameLogger.ui(str("[DEBUG] UniversalPopup: Received request for action: ", action_type))
 
-	# 🎯 Guard: Ignore ABILITY_INFO so UniversalPopup does not destroy its content
-	if action_type == &"ABILITY_INFO":
+	# Dedicated ability popups handle these without clearing the current modal.
+	if action_type in [&"ABILITY_INFO", &"BATTLE_ABILITIES"]:
 		return
 
 	# Intercept item selection when the Standalone ITEMS Modal is already open
@@ -86,7 +90,7 @@ func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> voi
 	if action_type == &"REST":
 		var gs: Node = get_tree().root.get_node_or_null("GameState")
 		if is_instance_valid(gs) and gs.has_method(&"can_party_rest"):
-			var rest_check: Dictionary = gs.call(&"can_party_rest") as Dictionary
+			var rest_check: Dictionary = gs.call(&"can_party_rest", true) as Dictionary
 			if not bool(rest_check.get("allowed", false)):
 				if get_tree().root.has_node("SignalBus"):
 					SignalBus.show_toast.emit(str(rest_check.get("reason", "You cannot rest here!")), true)
@@ -104,7 +108,7 @@ func _on_popup_requested(action_type: StringName, data: Dictionary = { }) -> voi
 			title_label.text = "Scanning System Corridors"
 			_build_search_ui()
 		&"REST":
-			title_label.text = "Set Purrogate Camp Duration"
+			title_label.text = "Rest"
 			_build_rest_ui()
 		&"ITEMS", &"BATTLE_ITEMS":
 			title_label.text = "Useable Items"
@@ -154,6 +158,9 @@ func _on_confirm_pressed() -> void:
 		var slider := content_area.get_node_or_null("RestSlider") as HSlider
 		if slider:
 			payload["hours"] = int(slider.value)
+		var fire: CheckBox = content_area.get_node_or_null("UseCampfire") as CheckBox
+		payload["nearby_fire"] = fire != null and fire.button_pressed and fire.disabled
+		payload["use_campfire"] = fire != null and fire.button_pressed and not fire.disabled
 
 	_emit_confirmation(active_action_type, payload)
 
@@ -386,7 +393,7 @@ func _build_search_ui() -> void:
 func _build_rest_ui() -> void:
 	var info_text := Label.new()
 	info_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	info_text.text = "Select rest duration (Hours):"
+	info_text.text = "How long will you sleep?"
 	content_area.add_child(info_text)
 
 	var slider := HSlider.new()
@@ -403,7 +410,7 @@ func _build_rest_ui() -> void:
 
 	slider.value_changed.connect(
 		func(val: float) -> void:
-			value_label.text = str(int(val)) + " Hours",
+			value_label.text = str(int(val)) + (" Hour" if val == 1 else " Hours"),
 	)
 
 	content_area.add_child(slider)
@@ -417,10 +424,50 @@ func _build_rest_ui() -> void:
 	# Keyboard: focus starts on the slider (left/right = hours), Enter rests.
 	KeyboardModal.set_default(rest_btn)
 	KeyboardModal.set_default(slider)
-	rest_btn.pressed.connect(
-		func() -> void:
-			_emit_confirmation(&"REST", { "hours": int(slider.value) }),
+	rest_btn.pressed.connect(_on_confirm_pressed)
+
+	var fire: CheckBox = CheckBox.new()
+	fire.name = "UseCampfire"
+	fire.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	content_area.add_child(fire)
+	var craft: Button = _create_modal_button("CREATE CAMPFIRE", Color.GOLD)
+	craft.name = "CraftCampfire"
+	content_area.add_child(craft)
+	var warning: Label = Label.new()
+	warning.name = "RestWarning"
+	warning.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	warning.add_theme_font_size_override("font_size", 14)
+	var refresh: Callable = func() -> void:
+		var check: Dictionary = GameState.can_party_rest()
+		var nearby: bool = bool(check.near_campfire)
+		var count: int = GameState.camp_kit_count()
+		var crafter: CatCharacter = GameState.camp_crafter()
+		fire.text = "Campfire nearby" if nearby else "Use a campfire (%d)" % count
+		fire.disabled = nearby or count == 0
+		if fire.disabled:
+			fire.set_pressed_no_signal(nearby)
+		craft.visible = not nearby and count == 0 and crafter != null
+		if craft.visible:
+			var cost: int = GameState.CAMP_SKILL.energy_cost
+			craft.text = "CREATE CAMPFIRE  ·  %s  ·  %d Energy" % [crafter.name, cost]
+			craft.disabled = crafter.current_energy < cost
+		var protected_rest: bool = nearby or fire.button_pressed
+		rest_btn.disabled = not bool(check.allowed) and not protected_rest
+		warning.modulate = Color.AQUAMARINE if protected_rest else Color.SANDY_BROWN
+		if rest_btn.disabled:
+			warning.text = str(check.reason)
+		elif protected_rest:
+			warning.text = "Safe from ambush." if nearby else "Safe from ambush. Uses 1 kit on rest."
+		else:
+			warning.text = "Without a fire, you may be ambushed."
+	fire.toggled.connect(func(_on: bool) -> void: refresh.call())
+	craft.pressed.connect(func() -> void:
+		if GameState.craft_camp_kit():
+			fire.set_pressed_no_signal(true)
+			refresh.call()
+			_center_popup()
 	)
+	refresh.call()
 
 	var cancel_btn := _create_modal_button("CANCEL", Color(0.5, 0.5, 0.5, 1.0))
 	cancel_btn.pressed.connect(_on_cancel_pressed)
@@ -428,6 +475,7 @@ func _build_rest_ui() -> void:
 	btn_hbox.add_child(rest_btn)
 	btn_hbox.add_child(cancel_btn)
 	content_area.add_child(btn_hbox)
+	content_area.add_child(warning)
 
 	call_deferred("_center_popup")
 
@@ -457,7 +505,7 @@ func _build_item_target_selection_ui(item: ItemData, inv_slot_idx: int, acting_s
 	var header_lbl := Label.new()
 	header_lbl.text = "Select Target For %s" % item.item_name
 	header_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	header_lbl.add_theme_font_override("font", GALAXIA_FONT) # Applies GALAXIA font
+	header_lbl.add_theme_font_override("font", TITLE_FONT)
 	header_lbl.add_theme_color_override("font_color", Color(0.0, 1.0, 0.8, 1.0))
 	header_lbl.add_theme_font_size_override("font_size", 16)
 	content_area.add_child(header_lbl)
@@ -628,6 +676,11 @@ func _execute_item_use_direct(item: ItemData, inv_slot_idx: int, acting_slot_idx
 		if is_instance_valid(gs) and "inventory" in gs and gs.inventory != null \
 				and (item.item_id == "item_camp_kit" or item.effects == "SpawnCampfire"):
 			_use_campfire_kit_item(gs, inv_slot_idx, item)
+			return
+		if item.is_torch():
+			GameState.select_torch(item.item_id)
+			GameState.set_torch_lit(true)
+			SignalBus.show_toast.emit("%s lit." % item.item_name, false)
 			return
 		# Group items (e.g. Group Heal Potion): ONE item applied to the whole party.
 		if item.target_type == ItemData.TargetType.ALL_PARTY and is_instance_valid(gs) \
@@ -1015,7 +1068,7 @@ func _build_item_actions_ui(data: Dictionary) -> void:
 					_add_action_button("[ EQUIP ]", perform_equip.bind(only_slot))
 
 			# 🧪 USE Action (Consumables / Potions)
-			elif item.item_type == ItemData.ItemType.CONSUMABLE or item.item_type == ItemData.ItemType.POTION or item.is_consumable:
+			elif item.item_type == ItemData.ItemType.CONSUMABLE or item.item_type == ItemData.ItemType.POTION or item.is_consumable or item.is_torch():
 				if is_instance_valid(AudioManager):
 					AudioManager.play_ui_sound("hud-button-press")
 				var use_action := func() -> void:
@@ -1175,7 +1228,7 @@ func _build_boss_dialog_ui(data: Dictionary) -> void:
 	if not speaker.is_empty():
 		var name_lbl := Label.new()
 		name_lbl.text = speaker.to_upper()
-		name_lbl.add_theme_font_override("font", GALAXIA_FONT)
+		name_lbl.add_theme_font_override("font", TITLE_FONT)
 		name_lbl.add_theme_font_size_override("font_size", 16)
 		name_lbl.add_theme_color_override("font_color", Color(1.0, 0.16, 0.16))
 		text_column.add_child(name_lbl)

@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/Lore/terror_mask.glb" id="mask"]
+[ext_resource type="Texture2D" path="res://resources/Lore/terror_mask_mask.jpg" id="skin"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowRelic.gdshader" id="weather"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowStone.gdshader" id="stone"]
+[ext_resource type="Script" path="res://Scripts/Environment/HollowRelic.gd" id="finish"]
+
+[sub_resource type="ShaderMaterial" id="face"]
+shader = ExtResource("weather")
+shader_parameter/mask = true
+shader_parameter/face = ExtResource("skin")
+
+[sub_resource type="ShaderMaterial" id="block"]
+shader = ExtResource("stone")
+
+[sub_resource type="ShaderMaterial" id="patina"]
+shader = ExtResource("weather")
+
+[sub_resource type="BoxMesh" id="cube"]
+
+[sub_resource type="BoxShape3D" id="base"]
+size = Vector3(9.7, 9, 9.7)
+
+[node name="FourFaces" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 4, 0)
+shape = SubResource("base")
+
+[node name="Tier0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.2, 0)
+scale = Vector3(9.7, 0.45, 9.7)
+mesh = SubResource("cube")
+material_override = SubResource("block")
+
+[node name="Tier1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.67, 0)
+scale = Vector3(8.55, 0.5, 8.55)
+mesh = SubResource("cube")
+material_override = SubResource("patina")
+
+[node name="Tier2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.22, 0)
+scale = Vector3(7.45, 0.6, 7.45)
+mesh = SubResource("cube")
+material_override = SubResource("block")
+
+[node name="Tier3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.68, 0)
+scale = Vector3(6.5, 0.32, 6.5)
+mesh = SubResource("cube")
+material_override = SubResource("patina")
+
+[node name="Tier4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.64, 0)
+scale = Vector3(5.6, 5.6, 5.6)
+mesh = SubResource("cube")
+material_override = SubResource("block")
+
+[node name="Tier5" type="MeshInstance3D" parent="."]
+position = Vector3(0, 7.62, 0)
+scale = Vector3(6.1, 0.38, 6.1)
+mesh = SubResource("cube")
+material_override = SubResource("patina")
+
+[node name="Tier6" type="MeshInstance3D" parent="."]
+position = Vector3(0, 8.06, 0)
+scale = Vector3(5.2, 0.5, 5.2)
+mesh = SubResource("cube")
+material_override = SubResource("block")
+
+[node name="Tier7" type="MeshInstance3D" parent="."]
+position = Vector3(0, 8.5, 0)
+scale = Vector3(3.9, 0.38, 3.9)
+mesh = SubResource("cube")
+material_override = SubResource("patina")
+
+[node name="Face0" type="Node3D" parent="."]
+rotation = Vector3(0, 0.0, 0)
+script = ExtResource("finish")
+finish = SubResource("face")
+
+[node name="Mask" parent="Face0" instance=ExtResource("mask")]
+position = Vector3(0, 4.65, 3.38)
+scale = Vector3(2.55, 2.55, 2.55)
+
+[node name="Ember" type="OmniLight3D" parent="Face0"]
+position = Vector3(0, 3.4, 5)
+light_color = Color(1, 0.13, 0.055, 1)
+light_energy = 3.2
+omni_range = 5.5
+
+[node name="Face1" type="Node3D" parent="."]
+rotation = Vector3(0, 1.5707963267948966, 0)
+script = ExtResource("finish")
+finish = SubResource("face")
+
+[node name="Mask" parent="Face1" instance=ExtResource("mask")]
+position = Vector3(0, 4.65, 3.38)
+scale = Vector3(2.55, 2.55, 2.55)
+
+[node name="Ember" type="OmniLight3D" parent="Face1"]
+position = Vector3(0, 3.4, 5)
+light_color = Color(1, 0.13, 0.055, 1)
+light_energy = 3.2
+omni_range = 5.5
+
+[node name="Face2" type="Node3D" parent="."]
+rotation = Vector3(0, 3.141592653589793, 0)
+script = ExtResource("finish")
+finish = SubResource("face")
+
+[node name="Mask" parent="Face2" instance=ExtResource("mask")]
+position = Vector3(0, 4.65, 3.38)
+scale = Vector3(2.55, 2.55, 2.55)
+
+[node name="Ember" type="OmniLight3D" parent="Face2"]
+position = Vector3(0, 3.4, 5)
+light_color = Color(1, 0.13, 0.055, 1)
+light_energy = 3.2
+omni_range = 5.5
+
+[node name="Face3" type="Node3D" parent="."]
+rotation = Vector3(0, 4.71238898038469, 0)
+script = ExtResource("finish")
+finish = SubResource("face")
+
+[node name="Mask" parent="Face3" instance=ExtResource("mask")]
+position = Vector3(0, 4.65, 3.38)
+scale = Vector3(2.55, 2.55, 2.55)
+
+[node name="Ember" type="OmniLight3D" parent="Face3"]
+position = Vector3(0, 3.4, 5)
+light_color = Color(1, 0.13, 0.055, 1)
+light_energy = 3.2
+omni_range = 5.5

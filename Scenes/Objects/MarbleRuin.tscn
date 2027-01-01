@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://resources/OutdoorParts/marble_ruins.glb" id="model"]
+[ext_resource type="Script" path="res://Scripts/Environment/HollowRelic.gd" id="script"]
+[ext_resource type="Shader" path="res://Shaders/environment/HollowRelic.gdshader" id="shader"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+shader = ExtResource("shader")
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(5.9, 7, 5.9)
+
+[node name="MarbleRuin" type="StaticBody3D"]
+script = ExtResource("script")
+finish = SubResource("finish")
+
+[node name="Model" parent="." instance=ExtResource("model")]
+position = Vector3(0, -0.96, 0)
+rotation = Vector3(0, 0, 0)
+scale = Vector3(4, 4, 4)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 3.5, 0)
+shape = SubResource("shape")

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/CraftingMenu.gd" id="1"]
+
+[node name="Crafting" type="ColorRect"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.85)
+script = ExtResource("1")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -218.0
+offset_right = 350.0
+offset_bottom = 218.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Panel/Column"]
+
+[node name="Title" type="Label" parent="Panel/Column/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "CRAFT   /   GREEN GROVE"
+
+[node name="Back" type="Button" parent="Panel/Column/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 50)
+text = "BACK"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Column"]
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Panel/Column/Scroll"]
+unique_name_in_owner = true
+theme_override_constants/separation = 10
+size_flags_horizontal = 3
+
+[node name="Status" type="Label" parent="Panel/Column"]
+unique_name_in_owner = true
+autowrap_mode = 2

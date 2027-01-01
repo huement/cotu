@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://djlohywo40cih" path="res://Scripts/UI/battle_ability_popup.gd" id="1_abcde"]
 [ext_resource type="Theme" uid="uid://lok6u6togy35" path="res://ui/tab_theme.tres" id="2_ebnvn"]
-[ext_resource type="FontFile" uid="uid://bdjyj64pv1h01" path="res://ui/fonts/GALAXIA.otf" id="3_lmqc3"]
+[ext_resource type="FontFile" uid="uid://bxr1epkc06gej" path="res://resources/Fonts/PixeloidSans-Bold.ttf" id="3_lmqc3"]
 
 [node name="BattleAbilityPopup" type="CanvasLayer"]
 layer = 10

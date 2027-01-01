@@ -1,0 +1,73 @@
+[gd_resource type="Resource" format=3 uid="uid://b0a6kdavt38v"]
+
+[ext_resource type="Script" uid="uid://xp5n4qmu4cr0" path="res://Scripts/Resources/item_data.gd" id="1_ne32d"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TokenPowerCell.tres" id="2_87o7h"]
+[ext_resource type="Resource" uid="uid://b3bhve2hjcqyw" path="res://Data/Items/Loot/GemDataQuartz.tres" id="3_hvmxe"]
+[ext_resource type="Resource" uid="uid://dew0scm40wjbv" path="res://Data/Items/Loot/GemNeonRuby.tres" id="4_s4xn6"]
+[ext_resource type="Resource" uid="uid://bitt1s0menqci" path="res://Data/Items/Consumables/PotHp25.tres" id="5_wwy5v"]
+[ext_resource type="Resource" uid="uid://hkuygmxotjkf" path="res://Data/Items/Consumables/PotRevive.tres" id="6_dhw3a"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchDataQuartz.tres" id="7_gprif"]
+[ext_resource type="Script" uid="uid://dmkn7o85ybr4u" path="res://Scripts/Resources/RecipeBook.gd" id="7_tymj7"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchNeonRuby.tres" id="8_22mbl"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchCorruptEmerald.tres" id="9_5n4jx"]
+[ext_resource type="Resource" uid="uid://dhuinnlbl4bri" path="res://Data/Items/Loot/GemCorruptEmerald.tres" id="10_08nwp"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchGlowOpal.tres" id="11_bwpn2"]
+[ext_resource type="Resource" uid="uid://duw1k5t2rb5it" path="res://Data/Items/Loot/GemGlowOpal.tres" id="12_m6w8y"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchManaBattery.tres" id="13_nkphu"]
+[ext_resource type="Resource" uid="uid://bm637xrtm8sbt" path="res://Data/Items/Loot/GemManaBattery.tres" id="14_mkdpv"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchFluxSapphire.tres" id="15_kfo3n"]
+[ext_resource type="Resource" uid="uid://bifinj866axbp" path="res://Data/Items/Loot/GemFluxSapphire.tres" id="16_jxrce"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchAetherChip.tres" id="17_b80w7"]
+[ext_resource type="Resource" uid="uid://dfahunhj70ru5" path="res://Data/Items/Loot/GemAetherChip.tres" id="18_wkv5m"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchCyberSoul.tres" id="19_yvskn"]
+[ext_resource type="Resource" uid="uid://dt5834ua4y3sm" path="res://Data/Items/Loot/GemCyberSoul.tres" id="20_g5b8y"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchQuantumTopaz.tres" id="21_pf3h0"]
+[ext_resource type="Resource" uid="uid://b5fev4cmcg6er" path="res://Data/Items/Loot/GemQuantumTopaz.tres" id="22_nq8a8"]
+[ext_resource type="Resource" path="res://Data/Items/Loot/TorchSynthDiamond.tres" id="23_e3cie"]
+[ext_resource type="Resource" uid="uid://bl5eok5ypw3kh" path="res://Data/Items/Loot/GemSynthDiamond.tres" id="24_mdu6e"]
+
+[resource]
+script = ExtResource("7_tymj7")
+recipes = Dictionary[ExtResource("1_ne32d"), Dictionary]({
+ExtResource("2_87o7h"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("3_hvmxe"): 6,
+ExtResource("4_s4xn6"): 2
+}),
+ExtResource("5_wwy5v"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("3_hvmxe"): 2
+}),
+ExtResource("6_dhw3a"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("4_s4xn6"): 2,
+ExtResource("3_hvmxe"): 3
+}),
+ExtResource("7_gprif"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("3_hvmxe"): 2
+}),
+ExtResource("8_22mbl"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("4_s4xn6"): 2
+}),
+ExtResource("9_5n4jx"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("10_08nwp"): 2
+}),
+ExtResource("11_bwpn2"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("12_m6w8y"): 2
+}),
+ExtResource("13_nkphu"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("14_mkdpv"): 2
+}),
+ExtResource("15_kfo3n"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("16_jxrce"): 2
+}),
+ExtResource("17_b80w7"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("18_wkv5m"): 2
+}),
+ExtResource("19_yvskn"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("20_g5b8y"): 2
+}),
+ExtResource("21_pf3h0"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("22_nq8a8"): 2
+}),
+ExtResource("23_e3cie"): Dictionary[ExtResource("1_ne32d"), int]({
+ExtResource("24_mdu6e"): 2
+})
+})

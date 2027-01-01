@@ -12,6 +12,8 @@ extends WallMask
 @export_group("Boss Encounter")
 ## The boss to summon (e.g. SlimeLord). Its trigger mode should be "Scripted".
 @export var boss: BlobBossController
+## Optional physical barricade removed on victory and on subsequent visits.
+@export var victory_barrier: Node3D
 ## Where the boss rises (e.g. the BossSpawnArea node).
 @export var boss_spawn: Node3D
 ## Where the party is moved to (e.g. the BossFightStartingPoint node). They will face the boss.
@@ -39,6 +41,7 @@ func _ready() -> void:
 		_boss_defeated = bool(state.get("boss_defeated", false))
 
 	if _boss_defeated:
+		_open_barrier()
 		if is_instance_valid(boss):
 			boss.queue_free()
 	elif is_instance_valid(boss):
@@ -104,7 +107,13 @@ func _on_combat_ended(_victory: bool) -> void:
 	_sequence_running = false
 
 
+func _open_barrier() -> void:
+	if is_instance_valid(victory_barrier):
+		victory_barrier.queue_free()
+
+
 func _on_boss_defeated() -> void:
+	_open_barrier()
 	_boss_defeated = true
 	var gs: Node = get_tree().root.get_node_or_null("GameState")
 	if is_instance_valid(gs) and gs.has_method("set_object_state_flag"):

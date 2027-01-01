@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/MapFogProfile.gd" id="5"]
+[ext_resource type="Resource" path="res://resources/Environment/fog_evershaw.tres" id="6"]
+[ext_resource type="Script" path="res://Scripts/Environment/day_night_cycle.gd" id="1"]
+[ext_resource type="Material" path="res://resources/Environment/pixel_sky_overcast.tres" id="2"]
+
+[ext_resource type="Script" path="res://Scripts/Dungeon/ForestGenerator.gd" id="3"]
+[ext_resource type="MeshLibrary" path="res://resources/mesh_library/knature_mesh_library.tres" id="4"]
+
+[ext_resource type="PackedScene" path="res://Shaders/environment/PixelGroundApplier.tscn" id="7"]
+
+[sub_resource type="Sky" id="sky"]
+sky_material = ExtResource("2")
+
+[sub_resource type="Environment" id="env"]
+resource_local_to_scene = true
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+reflected_light_source = 1
+
+[node name="Forest" type="Node3D" groups=["evershaw_maps"]]
+script = ExtResource("3")
+metadata/eye_height = 1.6
+
+[node name="FloorMap" type="GridMap" parent="."]
+unique_name_in_owner = true
+mesh_library = ExtResource("4")
+cell_center_y = false
+cell_scale = 2.0
+
+[node name="DayLightCycle" type="Node3D" parent="." node_paths=PackedStringArray("sun_light", "world_environment")]
+script = ExtResource("1")
+sun_light = NodePath("Sun")
+world_environment = NodePath("../WorldEnvironment")
+day_ambient = Color(0.45, 0.62, 0.54, 1)
+night_ambient = Color(0.025, 0.045, 0.09, 1)
+day_ambient_energy = 0.65
+day_background_energy = 0.52
+day_fog_density = 0.045
+day_fog_color = Color(0.105, 0.17, 0.155, 1)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="DayLightCycle"]
+light_color = Color(0.56, 0.64, 0.48, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 28.0
+
+[node name="WallMap" type="GridMap" parent="."]
+unique_name_in_owner = true
+cell_center_y = false
+
+[node name="GroundMist" type="Node" parent="."]
+script = ExtResource("5")
+fog_config = ExtResource("6")
+
+[node name="PixelGroundApplier" parent="." instance=ExtResource("7")]

@@ -1,5 +1,13 @@
 # UI DOCS
 
+## Typography
+
+Use only the Pixeloid family under `res://resources/Fonts/`. The project default is Pixeloid Sans. Use Pixeloid Sans Bold for titles and emphasis, and Pixeloid Mono for fixed-width values and target prefixes. Measure mixed-weight labels with each part’s actual font.
+
+## Exploration commands
+
+`Scenes/UI/HUD.tscn` instances `Scenes/UI/ActionToolbar.tscn` under `MainHUDLayout/ActionBarAnchor`. Search, Torch, Items, Craft and Rest use 39 px targets with 6 px gaps. Toggle **Show Torch** and **Show Craft** on the instance to choose the matching 154, 200 or 240 px frame. Both start enabled. Icons live in `ui/icons/menu/commands/` and frames in `ui/HUD/commands/`. Torch calls the same player controller as F. Craft opens Nine’s recipes directly and Back returns to exploration.
+
 ## BATTLE SYSTEM
 
 ### Screen Shake & Game Juice Architecture

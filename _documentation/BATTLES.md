@@ -1,6 +1,6 @@
 # BATTLE SYSTEM
 
-Physical damage by weapon reach and row (`CombatMath.reach_row_multiplier`). Spells ignore rows.
+Physical damage by weapon reach and row (`CombatMath.reach_row_multiplier`). Spells ignore rows. The enemy dropdown and single-target spell cards read [FRONT] or [BACK] from the current Combatant. The dropdown updates when the back row advances.
 
 | Reach | Front → front | Back → front | Front → back | Back → back |
 |---|---|---|---|---|

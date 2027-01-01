@@ -101,3 +101,39 @@ func test_animator_has_lute_swing_clip() -> void:
 	var animator: WeaponAnimator = (load(ANIMATOR_SCENE) as PackedScene).instantiate() as WeaponAnimator
 	add_child_autofree(animator)
 	assert_eq(animator.resolve_clip("lute_swing"), "lute_swing")
+
+
+func test_crescent_staff_switches_model_and_keeps_staff_bash() -> void:
+	var staff: ItemData = load("res://Data/Items/Equipment/WeapCrescentStaff.tres") as ItemData
+	assert_true(staff.is_two_handed())
+	assert_eq(staff.effects, "Amplify")
+	assert_eq(staff.effect_amount, 1.5)
+	assert_not_null(staff.icon)
+	var animator: WeaponAnimator = (load(ANIMATOR_SCENE) as PackedScene).instantiate() as WeaponAnimator
+	add_child_autofree(animator)
+	animator.play_swing(staff.get_swing_anim())
+	assert_eq(animator.animation_player.current_animation, "staff_bash")
+	assert_true(animator.get_node("Pivot/CrescentStaffModel/crescent_staff").is_visible_in_tree())
+	assert_false(animator.get_node("Pivot/StaffModel").visible)
+	animator.play_swing("staff_bash")
+	assert_true(animator.get_node("Pivot/StaffModel/wooden_staff").is_visible_in_tree())
+	assert_false(animator.get_node("Pivot/CrescentStaffModel").visible)
+
+
+func test_lake_boss_prize_survives_full_inventory() -> void:
+	var original: Inventory = GameState.inventory
+	var pending: Dictionary = GameState.take_boss_rewards()
+	GameState.inventory = Inventory.new()
+	GameState.register_boss_rewards(0, 0, "res://Data/Items/Equipment/WeapCrescentStaff.tres")
+	var drops: Array[ItemData] = CombatManager._grant_boss_rewards()
+	assert_eq(drops[0].item_id, "weap_crescent_staff")
+	assert_eq(GameState.inventory.get_item_count("weap_crescent_staff"), 1)
+	var pack: Inventory = Inventory.new()
+	pack.max_slots = 1
+	pack.add_item(GameState.CAMP_KIT)
+	pack.add_boss_equipment(drops[0])
+	assert_eq(pack.get_item_count("weap_crescent_staff"), 1)
+	assert_eq(pack.get_item_count("item_camp_kit"), 1)
+	assert_true(GameState.pending_boss_rewards.is_empty())
+	GameState.inventory = original
+	GameState.pending_boss_rewards = pending

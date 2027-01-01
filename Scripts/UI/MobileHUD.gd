@@ -7,7 +7,7 @@ extends Node
 ##   * Party portraits move from the right sidebar to a bottom-left panel: 2 rows of 3 between the
 ##     party_panel_top / party_panel_btm bars. Front row (slots 0-2) is the bottom row; the top row
 ##     (slots 3-5) only shows when someone is in it.
-##   * The toolbar (background + SEARCH / REST / ITEMS) moves to the bottom centre, same spacing as desktop.
+##   * The toolbar (background + exploration commands) moves to the bottom centre, same spacing as desktop.
 ##   * A D-pad bottom-right: strafe left, forward, strafe right / turn left, back, turn right
 ##     (TouchScreenButtons, so several fingers work at once). They press the same input actions as the
 ##     keyboard (move_forward, move_backward, turn_left, turn_right, strafe_left, strafe_right), so
@@ -40,7 +40,7 @@ const WIRES_SIZE: Vector2 = Vector2(179.89, 111)
 const DPAD_MARGIN: Vector2 = Vector2(12, 14)
 
 const PORTRAIT_CELL: Vector2 = Vector2(54, 62) ## desktop portrait size
-## Touch layout makes the portraits and the SEARCH / REST / ITEMS toolbar bigger than on desktop.
+## Touch layout makes the portraits and the exploration commands toolbar bigger than on desktop.
 const PORTRAIT_SCALE: float = 1.3
 const TOOLBAR_SCALE: float = 1.25
 const PORTRAIT_GAP: Vector2 = Vector2(16, 12)
@@ -277,7 +277,7 @@ func _move_portraits_out() -> void:
 	_portrait_home.clear()
 
 
-## The toolbar (background + SEARCH / REST / ITEMS) moves as one piece.
+## The toolbar (background + exploration commands) moves as one piece.
 func _action_toolbar() -> Control:
 	return _hud.get_node_or_null(^"%ActionToolbar") as Control
 
@@ -289,6 +289,14 @@ func _move_actions_in() -> void:
 	_actions_home = { "parent": bar.get_parent(), "index": bar.get_index(), "position": bar.position,
 		"scale": bar.scale, "pivot": bar.pivot_offset }
 	bar.reparent(_actions_anchor, false)
+	bar.resized.connect(_center_actions)
+	_center_actions()
+
+
+func _center_actions() -> void:
+	var bar: Control = _action_toolbar()
+	if bar == null:
+		return
 	# Centre it on the anchor, sitting on the bottom edge. Same spacing as desktop.
 	var sz: Vector2 = bar.custom_minimum_size
 	bar.position = Vector2(-sz.x * 0.5, -sz.y - ACTION_BOTTOM_MARGIN)
@@ -301,6 +309,7 @@ func _move_actions_out() -> void:
 	var bar: Control = _action_toolbar()
 	if bar == null or _actions_home.is_empty():
 		return
+	bar.resized.disconnect(_center_actions)
 	bar.reparent(_actions_home["parent"] as Node, false)
 	bar.position = _actions_home["position"] as Vector2
 	bar.scale = _actions_home.get("scale", Vector2.ONE) as Vector2
