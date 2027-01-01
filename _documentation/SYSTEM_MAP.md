@@ -136,6 +136,9 @@ Doc: `ITEMS_AND_LOOT.md`.
 | Caves / dungeons | Done | `Scripts/Utilities/CaveGenerator.gd`, `Scripts/Dungeon/`, `CAVE_LEVELS.md`, `DUNGEON_LEVELS.md` |
 | World enemies, ambushes, bosses | Done | `Scripts/Enemies/`, `ENEMY_ROSTER.md` |
 | Feeding wander (idle / stroll / eat) | Done | `enable_feed_wander` on `Scripts/Enemies/world_enemy.gd`; used by `Scenes/Enemies/DreadGolemWorldEnemy.tscn` |
+| Enemy body sounds ("flesh" set) | Done | `Scripts/Enemies/EnemyBodySounds.gd`: footsteps while moving, growls while idle on the map. Battle: `CombatManager._emit_hit_feedback` (damage), `EnemyVisualManager._maybe_yell` (yell). Only types in `EnemyBodySounds.VOICED_TYPES`; files `Audio/Enemies/<type>_{footstep,growl,attack,damage,death,yell}.mp3` |
+| Burrowing night enemies | Done | `Scripts/Enemies/BurrowingEnemy.gd` (buried by day, digs out at night), `Scenes/Enemies/GlowCrabNightEnemy.tscn` |
+| Glowing crab | Done | `Scenes/Enemies/GlowCrabModel.tscn` + `GlowCrabModel.gd` + `Shaders/glow_crab.gdshader` (recolour and pulsing glow), `Data/Enemies/EnGlowCrab.tres` |
 | Battle-opening jump scares | Done | `Scripts/3D/EnemyJumpScare.gd` (odds, motion), `EnemyVisualManager._maybe_jump_scare`, `jump_scare` in `Data/Enemies.csv`, `COMBAT_README.md` |
 | Automap, full map, fog of war | Done | `Scripts/UI/AutomapOverlay.gd` (M, double-click or tap, pins, pan and zoom), `Scripts/UI/AutomapTerrain.gd` (connected floor coverage from MapManager, static collision for modular rooms), `Scripts/Progression/MapExplorationLedger.gd` (per-map visited tiles, landmarks and waypoint in environment_states) |
 | Secret walls | Done | `Scripts/Environment/SecretWall.gd` |

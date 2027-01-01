@@ -884,6 +884,11 @@ func _play_enemy_type_sound(enemy: Combatant, action: String) -> void:
 		AudioManager.play_enemy_action_sound(e_type, action)
 
 
+func _has_full_voice(enemy: Combatant) -> bool:
+	return is_instance_valid(enemy.ref) and "enemy_type" in enemy.ref \
+			and EnemyBodySounds.has_voice(str(enemy.ref.get("enemy_type")))
+
+
 func _get_weapon_resource(attacker: Combatant, attack_type: String) -> Resource:
 	if attack_type == "UNARMED" or not attacker.is_player or not is_instance_valid(attacker.ref):
 		return null
@@ -1966,6 +1971,8 @@ func _emit_hit_feedback(target: Combatant, damage: int, source: Resource, is_mag
 	SignalBus.enemy_damaged_visual.emit(target.id, damage)
 	SignalBus.enemy_health_changed.emit(target.id, target.current_hp, target.max_hp)
 	SignalBus.chevron_flash_requested.emit(false)
+	if hit_kind != "DOT" and damage > 0 and target.current_hp > 0 and _has_full_voice(target):
+		_play_enemy_type_sound(target, "damage")
 	if hit_kind == "DOT" or is_magic:
 		return
 

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/GlowCrabModel.tscn" id="1_2gsdc"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_1s33w"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="3_1mch2"]
+
+[resource]
+script = ExtResource("2_1s33w")
+enemy_id = "en_glow_crab"
+enemy_type = "flesh"
+enemy_name = "Glowshell Crab"
+model_path = "res://Scenes/Enemies/GlowCrabModel.tscn"
+model_scene = ExtResource("1_2gsdc")
+model_scale = Vector3(1.15, 1.15, 1.15)
+combat_forward_distance = 3.2
+base_level = 8
+scale_with_player = false
+max_health = 38
+current_health = 38
+attack_damage = 17
+defense = 6
+speed = 10.5
+initiative_speed = 14
+weakness_element = 5
+attack_element = 2
+on_hit_status_id = "eff_poison_2"
+on_hit_status_chance = 0.4
+min_group_size = 2
+movement_speed = 0.6
+xp_value = 26
+gold_value = 10
+drops_loot = false

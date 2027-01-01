@@ -97,6 +97,7 @@ const ALERT_SFX_BY_TYPE: Dictionary = {
 	"azurian": "res://Audio/Enemies/azure_yell.mp3",
 	"marsh": "res://Audio/Enemies/marsh_yell.mp3",
 	"ghost": "res://Audio/Enemies/ghost_alert.mp3",
+	"flesh": "res://Audio/Enemies/flesh_yell.mp3",
 }
 const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/marsh_yell.mp3"
 
@@ -165,6 +166,7 @@ func _ready() -> void:
 		
 	if enemy_type.is_empty() and is_instance_valid(enemy_data) and "enemy_type" in enemy_data:
 		enemy_type = str(enemy_data.get("enemy_type"))
+	EnemyBodySounds.attach(self, enemy_type)
 
 	var effective_level: int = level if level > 0 else CombatMath.resolve_map_enemy_level(get_tree(), enemy_type)
 	if effective_level > 0:

@@ -270,6 +270,7 @@ The sheet values (`Data/Enemies/*.tres`, compiled from `Data/Enemies.csv` where 
 | `EnVoidWeaver.tres` | Void Weaver | 7 | 80 | 15.0 | 14 | 5 | 200 | _not placed_ |
 | `EnArchanistHusk.tres` | Archanist Husk | 8 | 95 | 15.0 | 18 | 6 | 280 | _not placed_ |
 | `EnPlasmaSentinel.tres` | Plasma Sentinel | 8 | 100 | 14.0 | 28 | 8 | 250 | _not placed_ |
+| `EnGlowCrab.tres` | Glowshell Crab | 8 | 91 | 13.4 | 35 | 10 | 81 | Leveled-up Marsh Crab with a pulsing glow, poison II, type `flesh`. Caves: `GlowCrabCaveEnemy.tscn` (or `enemy.tscn` with this data, world scale 0.65). Outside at night: `GlowCrabNightEnemy.tscn`, placed by hand or as a `NightEnemySpawner` `enemy_scene` |
 | `EnSlimeLord.tres` | Slime Lord | 8 | 320 | 14.0 | 26 | 12 | 1800 | GloomReach |
 | `EnDreadGolem.tres` | Dread Golem | 9 | 140 | 14.0 | 32 | 12 | 320 | GloomReach, CastleHollow (as the Bridge Warden) |
 | `EnCyberLichPrime.tres` | Cyber Lich | 10 | 160 | 17.0 | 25 | 9 | 400 | CastleHollow (as the Cinder Wizard), VeroWoodDungeon (level 5), BrokenBoneMarshDungeon (level 5), GloomReachDungeon_Upper (level 6). `CyberLichWorldEnemy.tscn` is ready to place |

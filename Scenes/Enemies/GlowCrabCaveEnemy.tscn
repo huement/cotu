@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://0pd2daw71vxk" path="res://Scenes/Enemies/enemy.tscn" id="1_enemy"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnGlowCrab.tres" id="2_data"]
+
+[node name="GlowCrabCaveEnemy" instance=ExtResource("1_enemy")]
+data = ExtResource("2_data")
+pack_size = 3
+model_scale = Vector3(0.65, 0.65, 0.65)
+vertical_offset = -1.0
+enemy_type = "flesh"

@@ -93,7 +93,7 @@ const ALERT_SFX_BY_TYPE: Dictionary = {
 	"azurian": "res://Audio/Enemies/azure_yell.mp3",
 	"marsh": "res://Audio/Enemies/marsh_yell.mp3",
 	"stalker": "res://Audio/Enemies/marsh_yell.mp3",
-	"crab": "res://Audio/Enemies/marsh_yell.mp3",
+	"flesh": "res://Audio/Enemies/flesh_yell.mp3",
 }
 const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/zombie_scream.mp3"
 
@@ -142,6 +142,7 @@ func _ready() -> void:
 	_apply_stat_multiplier()
 	_instantiate_world_model()
 	_connect_trigger_signals()
+	EnemyBodySounds.attach(self, enemy_type)
 	
 	call_deferred("_initialize_enemy")
 

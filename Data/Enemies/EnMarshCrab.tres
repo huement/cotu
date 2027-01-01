@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://di74m5dj1bk4s"]
 
-[ext_resource type="PackedScene" path="res://resources/Enemies/crab_monster_-_animated.glb" id="1_wolxy"]
-[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_eujgi"]
+[ext_resource type="PackedScene" path="res://resources/Enemies/crab_monster_-_animated.glb" id="1_eujgi"]
+[ext_resource type="Script" path="res://Scripts/Resources/EnemyData.gd" id="2_jmjrb"]
+[ext_resource type="Script" path="res://Scripts/Resources/SpellData.gd" id="3_r25of"]
 
 [resource]
-script = ExtResource("2_eujgi")
+script = ExtResource("2_jmjrb")
 enemy_id = "en_marsh_crab"
-enemy_type = "crab"
+enemy_type = "flesh"
 enemy_name = "Marsh Crab"
 model_path = "res://resources/Enemies/crab_monster_-_animated.glb"
-model_scene = ExtResource("1_wolxy")
+model_scene = ExtResource("1_eujgi")
 model_scale = Vector3(1, 1, 1)
 combat_forward_distance = 3.2
 base_level = 4

@@ -1,0 +1,23 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://resources/Enemies/crab_monster_-_animated.glb" id="1_crab"]
+[ext_resource type="Script" path="res://Scripts/Enemies/GlowCrabModel.gd" id="2_script"]
+[ext_resource type="Shader" path="res://Shaders/glow_crab.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" path="res://resources/Enemies/crab_monster_-_animated_0.png" id="4_tex"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("3_shader")
+shader_parameter/albedo_tex = ExtResource("4_tex")
+
+[node name="GlowCrabModel" type="Node3D"]
+script = ExtResource("2_script")
+body_material = SubResource("ShaderMaterial_glow")
+
+[node name="Crab" parent="." instance=ExtResource("1_crab")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+light_color = Color(0.25, 0.95, 0.9, 1)
+light_energy = 1.0
+omni_range = 5.0
+omni_attenuation = 1.4

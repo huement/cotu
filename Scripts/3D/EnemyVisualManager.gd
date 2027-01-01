@@ -27,6 +27,12 @@ const SHARED_BATTLE_OFFSET: float = -0.85
 ## that during fight-idle. This drop tucks those toes onto the walk plane.
 const FEET_PLANT: float = 0.12
 
+## Yells of enemies with the full sound set: chance per hit taken, the enemy's own turns before it
+## can yell again, and seconds after the hit (so the hurt sound is heard first).
+const YELL_CHANCE: float = 0.3
+const YELL_COOLDOWN_TURNS: int = 2
+const YELL_DELAY: float = 0.6
+
 ## Closest a spawned mesh is allowed to sit to the camera after layout.
 @export var min_camera_clearance: float = 1.8
 
@@ -526,7 +532,7 @@ func _get_visual_aabb(node: Node3D) -> AABB:
 
 	for child in visuals:
 		var vis: VisualInstance3D = child as VisualInstance3D
-		if not is_instance_valid(vis):
+		if not is_instance_valid(vis) or vis is Light3D: # a glow is not part of the body
 			continue
 		var local_aabb: AABB = vis.get_aabb()
 		if local_aabb.size == Vector3.ZERO:
@@ -825,6 +831,8 @@ func _play_battlecry_sfx(enemy_id: String = "") -> void:
 		sfx_path = "res://Audio/Enemies/ghost_scream.mp3"
 	elif "azurian" in e_type:
 		sfx_path = "res://Audio/Enemies/azure_yell.mp3"
+	elif "flesh" in e_type:
+		sfx_path = "res://Audio/Enemies/flesh_yell.mp3"
 	if ResourceLoader.exists(sfx_path):
 		AudioManager.play_audio_path(sfx_path)
 
@@ -896,6 +904,21 @@ func _on_enemy_damaged(enemy_id: String, damage: int) -> void:
 			_HitReaction.flash(_spawned_enemies[enemy_id])
 			return
 		play_animation(_spawned_enemies[enemy_id], &"damage", false)
+		_maybe_yell(enemy_id)
+
+
+## Now and then a hurt enemy with the full sound set (EnemyBodySounds) yells back. Most of those
+## models have no battlecry clip, so this is sound only. Shares the battlecry cooldown.
+func _maybe_yell(enemy_id: String) -> void:
+	var st: Dictionary = _battlecry_state.get(enemy_id, {}) as Dictionary
+	if not EnemyBodySounds.has_voice(str(st.get("enemy_type", ""))):
+		return
+	if int(st.get("cooldown", 0)) > 0 or randf() >= YELL_CHANCE:
+		return
+	st["cooldown"] = YELL_COOLDOWN_TURNS
+	await get_tree().create_timer(YELL_DELAY).timeout
+	if _spawned_enemies.has(enemy_id) and _is_enemy_still_alive(enemy_id):
+		_play_battlecry_sfx(enemy_id)
 
 
 func _on_enemy_health_changed(enemy_id: String, current_hp: int, max_hp: int) -> void:

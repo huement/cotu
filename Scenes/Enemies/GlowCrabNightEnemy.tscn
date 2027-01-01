@@ -1,0 +1,79 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/BurrowingEnemy.gd" id="1_script"]
+[ext_resource type="Resource" path="res://Data/Enemies/EnGlowCrab.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://Scenes/Enemies/GlowCrabModel.tscn" id="3_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_enemy"]
+height = 1.2
+radius = 0.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_blocker"]
+size = Vector3(1, 1.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="Material_dirt"]
+vertex_color_use_as_albedo = true
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_dirt"]
+material = SubResource("Material_dirt")
+size = Vector3(0.12, 0.12, 0.12)
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[node name="GlowCrabNightEnemy" type="Node3D" groups=["world_enemies"]]
+script = ExtResource("1_script")
+enemy_data = ExtResource("2_data")
+enemy_type = "flesh"
+model_scale = Vector3(0.65, 0.65, 0.65)
+encounter_radius = 2.2
+is_night_only = true
+burrow_depth = 1.6
+aggro_range = 7.0
+torch_aggro_bonus = 2.0
+lose_aggro_range = 14.0
+chase_speed = 3.4
+lose_aggro_tiles = 7
+return_home_speed = 1.2
+enable_feed_wander = true
+wander_feed_weight = 0.0
+wander_idle_seconds = Vector2(1.5, 4)
+wander_walk_speed = 0.8
+wander_walk_anim_speed = 1.6
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+transform = Transform3D(0.65, 0, 0, 0, 0.65, 0, 0, 0, 0.65, 0, 0, 0)
+
+[node name="Dirt" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 36
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.55
+mesh = SubResource("BoxMesh_dirt")
+emission_shape = 1
+emission_sphere_radius = 0.55
+direction = Vector3(0, 1, 0)
+spread = 50.0
+initial_velocity_min = 1.5
+initial_velocity_max = 3.8
+angular_velocity_min = -200.0
+angular_velocity_max = 200.0
+scale_amount_min = 0.5
+scale_amount_max = 1.6
+scale_amount_curve = SubResource("Curve_shrink")
+color = Color(0.2, 0.15, 0.1, 1)
+
+[node name="Area3D" type="Area3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Area3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("CylinderShape3D_enemy")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_blocker")

@@ -190,7 +190,7 @@ script = ExtResource("10_27vr3")
 data = ExtResource("14_je6dw")
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
-enemy_type = "crab"
+enemy_type = "flesh"
 
 [node name="Enemy5" type="Node3D" parent="Enemies" instance=ExtResource("9_rilrv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31, 0, 51)

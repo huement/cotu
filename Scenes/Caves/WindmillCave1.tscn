@@ -177,7 +177,7 @@ data = ExtResource("15_3uwut")
 pack_size = 3
 model_scale = Vector3(0.65, 0.65, 0.65)
 vertical_offset = -1.0
-enemy_type = "crab"
+enemy_type = "flesh"
 stat_multiplier = 0.9
 
 [node name="Enemy4" type="Node3D" parent="Enemies" instance=ExtResource("11_ipfr0")]
