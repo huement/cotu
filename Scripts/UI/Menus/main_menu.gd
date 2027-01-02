@@ -27,12 +27,13 @@ func _ready() -> void:
 		AudioManager.play_bgm(MENU_MUSIC)
 
 
-## Animated pixel-art space instead of the kit's style background (pause menus keep the kit's).
+## Animated pixel-art space, with Fero Guardia turning at the right edge, instead of the kit's style background (pause menus keep the kit's).
 func _create_background() -> Control:
 	if pause_screen:
 		return super()
 	var space := SpaceBackground.new()
 	space.preset = SpaceBackground.Preset.MAIN_MENU
+	space.add_child(MenuPlanet.new())
 	return space
 
 

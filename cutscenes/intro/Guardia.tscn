@@ -9,28 +9,10 @@
 [ext_resource type="Texture2D" path="res://cutscenes/intro/asteroid.png" id="rock3"]
 [ext_resource type="Texture2D" path="res://cutscenes/intro/space_background_tall.png" id="bg"]
 [ext_resource type="Texture2D" path="res://cutscenes/intro/space_gas_layer.png" id="gas"]
-[ext_resource type="Shader" path="res://cutscenes/pixel_planet.gdshader" id="planet"]
+[ext_resource type="Material" path="res://cutscenes/intro/guardia_planet.tres" id="guardia"]
 
 [sub_resource type="CanvasItemMaterial" id="glow"]
 blend_mode = 1
-
-[sub_resource type="ShaderMaterial" id="guardia"]
-shader = ExtResource("planet")
-shader_parameter/planet_type = 0
-shader_parameter/pixels = 86
-shader_parameter/seed = 4.9
-shader_parameter/spin = 0.08
-shader_parameter/scale = 1.2
-shader_parameter/sea_level = 0.48
-shader_parameter/light_dir = Vector3(-0.6, 0.5, 0.6)
-shader_parameter/shade_steps = 3
-shader_parameter/tilt = 0.4
-shader_parameter/rings = true
-shader_parameter/ring_open = 0.42
-shader_parameter/ring_angle = -1.2
-shader_parameter/ice_caps = 0.2
-shader_parameter/cloud_cover = 0.5
-shader_parameter/atmosphere_strength = 0.43
 
 [node name="Guardia" type="Node2D"]
 texture_filter = 1
@@ -118,7 +100,7 @@ scale = Vector2(1, 1)
 texture = ExtResource("rock2")
 
 [node name="Planet" type="ColorRect" parent="."]
-material = SubResource("guardia")
+material = ExtResource("guardia")
 offset_right = 64.0
 offset_bottom = 64.0
 mouse_filter = 2
