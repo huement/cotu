@@ -120,6 +120,9 @@ func _build_level(layout: DungeonGenerator.Layout) -> Node3D:
 	root.set("level_seed", layout.seed_used)
 	root.set("room_count", ROOM_COUNT)
 	root.set("enemy_count", ENEMY_COUNT)
+	# On the root, not the spawn marker: player.gd only looks here, else it uses its own 2.5.
+	root.set_meta("eye_height", 1.5)
+	root.set_meta("battle_vertical_offset", -0.5)
 
 	# Environment: near-black background, cool low ambient, depth fog into darkness.
 	var world_env := WorldEnvironment.new()
@@ -159,8 +162,6 @@ func _build_level(layout: DungeonGenerator.Layout) -> Node3D:
 	spawn.name = "SpawnPoint"
 	spawn.unique_name_in_owner = true
 	spawn.transform = _xform(layout.spawn_cell, 270, 0.0)
-	spawn.set_meta("eye_height", 1.5)
-	spawn.set_meta("battle_vertical_offset", -0.5)
 	root.add_child(spawn)
 
 	# FloorMap: the 2 m movement grid (rooms and corridors bring their own floors).
