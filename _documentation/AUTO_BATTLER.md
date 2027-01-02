@@ -16,8 +16,9 @@ Plays party turns by rules the player sets per character. Replaced the old "repe
 
 The button next to the minimap, `B` (input action `auto_battle_menu`), `[ AUTO ]` on the character sheet, or the AUTO
 button in battle. All of them emit or lead to `SignalBus.auto_battle_menu_requested(slot_index)`. The battle button only
-opens the menu; it never toggles. It is visible for the whole battle: green text = on, warning sign
-(`ui/BATTLE/cmd_auto_disabled.png`) = the game switched Auto off.
+opens the menu; it never toggles. Green text = on, warning sign (`ui/BATTLE/cmd_auto_disabled.png`) = the game switched
+Auto off. With Auto off it hides with the other battle buttons during "WAITING" and returns with them. With Auto on it
+stays visible, because it is the only way to switch Auto off by touch.
 
 ## Order of decisions for one turn
 
