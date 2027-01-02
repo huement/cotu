@@ -82,6 +82,9 @@ extends Node3D
 @export_range(0.0, 0.9, 0.05) var feed_repeat_chance: float = 0.35
 
 enum WanderAction { NONE, IDLE, WALK, FEED }
+## Ground speed (m/s) at which the run clips plant their feet, for a model at scale 1.
+const RUN_CLIP_SPEED: float = 3.8
+const ANIM_BLEND_SECONDS: float = 0.15
 const WANDER_BLEND_SECONDS: float = 0.3
 const WANDER_TURN_SPEED: float = 4.0
 
@@ -347,7 +350,7 @@ func _process_horror_aggro(delta: float) -> bool:
 	global_position = next_pos
 	global_position.y = _origin_y
 	_play_animation(&"sprint", true)
-	_set_anim_speed(1.15)
+	_set_anim_speed(clampf(chase_speed / (RUN_CLIP_SPEED * maxf(0.1, model_scale.y)), 0.6, 1.8))
 
 	if global_position.distance_to(flat_player) <= encounter_radius:
 		trigger_combat_encounter()
@@ -829,7 +832,7 @@ func _play_animation(action_key: StringName, loop: bool = true) -> void:
 		anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 
 	if anim_player.current_animation != resolved_anim:
-		anim_player.play(resolved_anim)
+		anim_player.play(resolved_anim, maxf(ANIM_BLEND_SECONDS, anim_player.playback_default_blend_time))
 
 func _resolve_animation_name(anim_player: AnimationPlayer, action_key: StringName) -> StringName:
 	var candidates: Array = ANIM_MAPPINGS.get(action_key, [action_key])

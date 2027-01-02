@@ -64,7 +64,7 @@ How we take a rigged enemy mesh + Mixamo animation clips and merge them into a s
 - **Scale normalization**: Automatically scales cm-authored Mixamo rigs (bone height > 15 m) by `0.01`.
 - **Track remapping**: Remaps skeleton bone paths to the base model's `Skeleton3D`.
 - **Mixamo auto-rig retargeting**: If you let Mixamo rig the mesh itself, its clips use `mixamorig:*` bones that the Meshy base does not have. The merger detects this and rebuilds each clip on the base skeleton (`_retarget_mixamo_clip`), correcting for size too. It needs the same mesh in the same rest pose in both files. Finger motion is dropped, because the base rig has no finger bones. When the base itself has the Mixamo rig (`dread_golem`), clips are copied as they are, fingers included.
-- **Root motion**: Locks horizontal X/Z translation on `Hips` for `walk` and `run`, unless the clip already ends where it began. In-place clips keep their sway, or the feet would skate.
+- **Root motion**: Locks horizontal X/Z translation on `Hips` for `walk` and `run`, unless the clip already ends where it began. In-place clips keep their sway, or the feet would skate. A `walk` or `run` that plays well away from the model's centre is slid back over the rest pose.
 
 ---
 

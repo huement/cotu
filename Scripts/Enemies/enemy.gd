@@ -97,6 +97,14 @@ const ALERT_SFX_BY_TYPE: Dictionary = {
 }
 const DEFAULT_ALERT_SFX: String = "res://Audio/Enemies/zombie_scream.mp3"
 
+## Seconds the old lunge took on top of the wait between tiles. Kept so a chase covers ground as fast as before.
+const SPRINT_STEP_OVERHEAD: float = 0.16
+## Ground speed (m/s) at which the run clips plant their feet, for a model at scale 1.
+const RUN_CLIP_SPEED: float = 3.8
+## How fast the body swings around while sprinting (radians/sec). A corner takes about 0.25 s.
+const SPRINT_TURN_SPEED: float = 7.0
+const ANIM_BLEND_SECONDS: float = 0.15
+
 const PATROL_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, -1), # North
 	Vector2i(1, 0),  # East
@@ -117,6 +125,8 @@ var _sense_timer: float = 0.0
 var _aggro_memory_timer: float = 0.0
 var _alert_pause_timer: float = 0.0
 var _alert_audio: AudioStreamPlayer3D = null
+var _is_sprinting: bool = false
+var _sprint_cell: Vector2i = Vector2i.ZERO
 
 
 # Cardinal direction state tracking for retro grid exploration.
@@ -345,7 +355,9 @@ func _apply_material_override_recursive(node: Node, mat: Material) -> void:
 # 4. OVERWORLD MOVEMENT & PURSUIT
 # ==============================================================================
 func _process(delta: float) -> void:
-	if not _is_initialized or _is_in_active_combat or enemy_data == null or _is_moving:
+	if not _is_initialized or _is_in_active_combat or enemy_data == null:
+		return
+	if _is_moving and not _is_sprinting:
 		return
 	# Hold still while any battle (or its victory screen) is on.
 	if is_instance_valid(GameState) and GameState.has_method("is_battle_in_progress") and GameState.is_battle_in_progress():
@@ -369,15 +381,63 @@ func _process(delta: float) -> void:
 				hasSpottedPlayer = false
 				_set_anim_speed(1.0)
 
-	var step_interval: float = base_interval
-	if enable_horror_aggro and hasSpottedPlayer:
-		step_interval = maxf(min_chase_step_interval, base_interval * chase_speed_multiplier)
+	if _is_sprinting or (enable_horror_aggro and hasSpottedPlayer):
+		_process_sprint(delta, maxf(min_chase_step_interval, base_interval * chase_speed_multiplier))
+		return
 
+	var step_interval: float = base_interval
 	_move_timer += delta
 
 	if _move_timer >= step_interval:
 		_move_timer = 0.0
 		_check_pursuit_range()
+
+
+## Runs tile after tile at one steady speed, so a chase never stops between tiles.
+func _process_sprint(delta: float, step_interval: float) -> void:
+	# Between tiles with nowhere to go (boxed in): look again at the normal pace.
+	if not _is_sprinting:
+		_move_timer -= delta
+		if _move_timer > 0.0:
+			return
+		_move_timer = step_interval
+		_check_pursuit_range()
+		if not _is_sprinting:
+			if not _is_moving and not _is_in_active_combat:
+				_play_animation(&"idle", true)
+			return
+
+	var time_left: float = delta
+	while _is_sprinting and time_left > 0.0:
+		var target: Vector3 = _cell_to_world(_sprint_cell)
+		var full_step: float = _cell_to_world(_grid_position).distance_to(target)
+		var speed: float = maxf(0.1, full_step / (step_interval + SPRINT_STEP_OVERHEAD))
+		var distance: float = global_position.distance_to(target)
+		_set_anim_speed(clampf(speed / (RUN_CLIP_SPEED * maxf(0.1, model_scale.y)), 0.6, 1.8))
+		if distance > speed * time_left:
+			global_position = global_position.move_toward(target, speed * time_left)
+			break
+		time_left -= distance / speed
+		global_position = target
+		_finish_sprint_step()
+
+	if is_instance_valid(model_holder):
+		model_holder.rotation.y = rotate_toward(model_holder.rotation.y,
+				deg_to_rad(_facing_to_angle(_current_facing)), SPRINT_TURN_SPEED * delta)
+
+
+## On a new tile: fight if the party is next to it, otherwise pick the next tile right away.
+func _finish_sprint_step() -> void:
+	_grid_position = _sprint_cell
+	_is_sprinting = false
+	_is_moving = false
+	if _is_player_adjacent():
+		trigger_combat_encounter()
+	elif enable_horror_aggro and hasSpottedPlayer:
+		_check_pursuit_range()
+	if not _is_moving and not _is_in_active_combat:
+		_set_anim_speed(1.0)
+		_play_animation(&"idle", true)
 
 
 func _poll_player_detection() -> void:
@@ -522,6 +582,8 @@ func _step_toward_target(target_cell: Vector2i) -> void:
 		return _is_cell_blocked(cell)
 
 	var step_dir: Vector2i = _ai.get_smart_step(_grid_position, target_cell, is_blocked)
+	if enable_horror_aggro and hasSpottedPlayer:
+		step_dir = _ai.keep_heading(_grid_position, target_cell, step_dir, _facing_to_vec(_current_facing), is_blocked)
 	
 	if step_dir != Vector2i.ZERO:
 		_move_to_cell(_grid_position + step_dir)
@@ -531,7 +593,7 @@ func _step_toward_target(target_cell: Vector2i) -> void:
 			var new_facing: Facing = _vec_to_facing(face_dir)
 			if new_facing != _current_facing:
 				_current_facing = new_facing
-				var target_rot_y: float = _facing_to_angle(_current_facing)
+				var target_rot_y: float = _nearest_angle(_facing_to_angle(_current_facing))
 				
 				var tween: Tween = create_tween()
 				tween.tween_property(model_holder, "rotation_degrees:y", target_rot_y, 0.2) \
@@ -602,17 +664,22 @@ func _record_defeat_for_respawn() -> void:
 func _move_to_cell(target_grid_pos: Vector2i) -> void:
 	var move_vec: Vector2i = target_grid_pos - _grid_position
 	_current_facing = _vec_to_facing(move_vec)
+	_is_moving = true
+
+	if enable_horror_aggro and hasSpottedPlayer:
+		# _process_sprint does the moving and turning.
+		_sprint_cell = target_grid_pos
+		_is_sprinting = true
+		_play_animation(&"sprint", true)
+		return
 
 	var target_world_pos: Vector3 = _cell_to_world(target_grid_pos)
-	var target_rot_y: float = _facing_to_angle(_current_facing)
+	var target_rot_y: float = _nearest_angle(_facing_to_angle(_current_facing))
+	_play_animation(&"walk", true)
+	_set_anim_speed(1.0)
 
-	_is_moving = true
-	var is_sprinting: bool = enable_horror_aggro and hasSpottedPlayer
-	_play_animation(&"sprint" if is_sprinting else &"walk", true)
-	_set_anim_speed(1.45 if is_sprinting else 1.0)
-
-	var move_dur: float = 0.16 if is_sprinting else 0.25
-	var turn_dur: float = 0.12 if is_sprinting else 0.2
+	var move_dur: float = 0.25
+	var turn_dur: float = 0.2
 	var tween: Tween = create_tween().set_parallel()
 	tween.tween_property(self, "global_position", target_world_pos, move_dur) \
 		.set_trans(Tween.TRANS_SINE) \
@@ -625,9 +692,7 @@ func _move_to_cell(target_grid_pos: Vector2i) -> void:
 	tween.finished.connect(func() -> void:
 		_grid_position = target_grid_pos
 		_is_moving = false
-		_set_anim_speed(1.0)
-		if not (enable_horror_aggro and hasSpottedPlayer):
-			_play_animation(&"idle", true)
+		_play_animation(&"idle", true)
 		if _is_player_adjacent():
 			trigger_combat_encounter()
 	, CONNECT_ONE_SHOT)
@@ -643,6 +708,20 @@ func _facing_to_angle(facing: Facing) -> float:
 		Facing.SOUTH: return 0.0
 		Facing.WEST: return 270.0
 	return 0.0
+
+
+## The same heading, written so that a rotation tween from the current one takes the short way round.
+func _nearest_angle(degrees: float) -> float:
+	var current: float = model_holder.rotation_degrees.y
+	return current + wrapf(degrees - current, -180.0, 180.0)
+
+
+func _facing_to_vec(facing: Facing) -> Vector2i:
+	match facing:
+		Facing.NORTH: return Vector2i(0, -1)
+		Facing.EAST: return Vector2i(1, 0)
+		Facing.WEST: return Vector2i(-1, 0)
+	return Vector2i(0, 1)
 
 
 func _vec_to_facing(vec: Vector2i) -> Facing:
@@ -758,6 +837,10 @@ func trigger_combat_encounter() -> void:
 		return
 
 	_is_in_active_combat = true
+	if hasSpottedPlayer:
+		# Stop in a fighting stance, not running on the spot while the party turns around.
+		_set_anim_speed(1.0)
+		_play_animation(&"idle", true)
 
 	# Sampled before the battle room turns the party around to look at the fight.
 	var caught_from_behind: bool = BattleFacing.party_is_facing_away(get_tree(), global_position)
@@ -816,7 +899,7 @@ func _play_animation(action_key: StringName, loop: bool = true) -> void:
 	if is_instance_valid(anim):
 		anim.loop_mode = Animation.LOOP_LINEAR if loop else Animation.LOOP_NONE
 
-	anim_player.play(resolved_anim)
+	anim_player.play(resolved_anim, ANIM_BLEND_SECONDS)
 
 
 func _resolve_animation_name(anim_player: AnimationPlayer, action_key: StringName) -> StringName:
@@ -893,7 +976,7 @@ func _has_grid_line_of_sight(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 func _turn_to_facing(new_facing: Facing) -> void:
 	if new_facing != _current_facing:
 		_current_facing = new_facing
-		var target_rot_y: float = _facing_to_angle(_current_facing)
+		var target_rot_y: float = _nearest_angle(_facing_to_angle(_current_facing))
 		var tween: Tween = create_tween()
 		tween.tween_property(model_holder, "rotation_degrees:y", target_rot_y, 0.2) \
 			.set_trans(Tween.TRANS_SINE) \

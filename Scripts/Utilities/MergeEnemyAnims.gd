@@ -21,6 +21,8 @@ const LOOPING_CLIPS: Array[StringName] = [&"idle", &"fight_idle", &"walk", &"run
 const LOCOMOTION_CLIPS: Array[StringName] = [&"walk", &"run"]
 ## Hips may end this far from where they began (share of hip height) and still count as in place.
 const IN_PLACE_DRIFT: float = 0.03
+## Walk and run clips that start further than this from the rest pose (share of hip height) get centred.
+const OFF_CENTER_LIMIT: float = 0.3
 
 ## Ordered longest/most-specific first so "special_attack" matches before "attack"
 ## and "fight_idle" matches before "idle".
@@ -173,6 +175,12 @@ static func merge_enemy_folder(folder: String, slug: String, max_texture_size: i
 			var extracted: Animation = _extract_primary_clip(dir + fname, root)
 			if is_instance_valid(extracted):
 				_put_clip(lib, clip_key, extracted, skel_rel_path)
+
+	var hips: int = skel.find_bone("Hips")
+	if hips >= 0:
+		for clip: StringName in LOCOMOTION_CLIPS:
+			if lib.has_animation(clip):
+				_center_on_rest(lib.get_animation(clip), skel.get_bone_rest(hips).origin)
 
 	# Replace all libraries on AnimationPlayer with the single clean default library.
 	var existing_libs: Array[StringName] = []
@@ -328,6 +336,22 @@ static func _strip_horizontal_root_motion(anim: Animation) -> void:
 		for k: int in range(key_count):
 			var pos: Vector3 = anim.track_get_key_value(t, k)
 			anim.track_set_key_value(t, k, Vector3(anchor.x, pos.y, anchor.z))
+
+
+## Some clips play well away from the model's own centre (the savage's run was 1 m ahead of it). The body then
+## jumps when the clip starts and swings sideways on every turn, so slide those back over the rest pose.
+static func _center_on_rest(anim: Animation, rest_hips: Vector3) -> void:
+	for t: int in range(anim.get_track_count()):
+		if anim.track_get_type(t) != Animation.TYPE_POSITION_3D or not ("Hips" in str(anim.track_get_path(t))):
+			continue
+		if anim.track_get_key_count(t) == 0:
+			continue
+		var first: Vector3 = anim.track_get_key_value(t, 0)
+		var shift := Vector3(rest_hips.x - first.x, 0.0, rest_hips.z - first.z)
+		if shift.length() < absf(rest_hips.y) * OFF_CENTER_LIMIT:
+			continue
+		for k: int in range(anim.track_get_key_count(t)):
+			anim.track_set_key_value(t, k, (anim.track_get_key_value(t, k) as Vector3) + shift)
 
 
 static func _extract_primary_clip(glb_path: String, base_root: Node3D) -> Animation:

@@ -118,3 +118,16 @@ func get_smart_step(from_cell: Vector2i, to_cell: Vector2i, is_blocked_callable:
 		return secondary_step
 
 	return Vector2i.ZERO
+
+
+## Keeps a chaser running straight instead of turning on every tile of a diagonal. Returns the heading while
+## it still closes in on the target and is open, unless the other axis is now over a tile further away.
+func keep_heading(from_cell: Vector2i, to_cell: Vector2i, step: Vector2i, heading: Vector2i, is_blocked_callable: Callable) -> Vector2i:
+	if step == Vector2i.ZERO or step == heading:
+		return step
+	var delta: Vector2i = to_cell - from_cell
+	var ahead: int = delta.x * heading.x + delta.y * heading.y
+	var sideways: int = absi(delta.x) + absi(delta.y) - absi(ahead)
+	if ahead <= 0 or sideways - ahead > 1 or is_blocked_callable.call(from_cell + heading):
+		return step
+	return heading
