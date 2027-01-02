@@ -17,6 +17,7 @@ const AUTO_STOPPED_ICON: Texture2D = preload("res://ui/BATTLE/cmd_auto_disabled.
 @onready var enemy_hp_label: Label = %EnemyHPLabel as Label
 @onready var turn_character_label: Label = %TurnCharacter as Label
 @onready var turn_info_label: Label = %TurnInfo as Label
+@onready var turn_counter: Control = %TurnCounter as Control
 @onready var active_portrait: TextureRect = %ActivePortrait as TextureRect
 
 @onready var left_chevrons: TextureRect = %LeftChevrons as TextureRect
@@ -103,10 +104,12 @@ func _ready() -> void:
 	if is_instance_valid(auto_button):
 		auto_button.pressed.connect(_on_auto_button_pressed)
 		auto_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		SignalBus.auto_battle_changed.connect(_refresh_auto_button)
+		SignalBus.auto_battle_changed.connect(_on_auto_battle_changed)
 		if is_instance_valid(action_bar):
 			action_bar.visibility_changed.connect(_refresh_auto_button)
 		_refresh_auto_button()
+	if is_instance_valid(turn_counter):
+		turn_counter.gui_input.connect(_on_turn_counter_gui_input)
 	_setup_slice_overlay()
 	_setup_responsive_layout()
 
@@ -607,13 +610,33 @@ func _on_auto_button_pressed() -> void:
 	SignalBus.auto_battle_menu_requested.emit(_active_slot_index)
 
 
-## Green while Auto is on; warning icon after the game switched it off.
-## Hides with the action bar during "WAITING". Stays up while Auto is on: auto turns never bring the
-## action bar back, and touch players need the button to switch Auto off.
-func _refresh_auto_button(_enabled: bool = false) -> void:
+## Auto turns never bring the action bar (and the AUTO button) back, so while Auto is on the turn panel
+## opens the Auto Battler menu. It is the only way to switch Auto off by touch.
+func _on_turn_counter_gui_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT or not GameState.auto_battle_enabled:
+		return
+	turn_counter.accept_event()
+	_on_auto_button_pressed()
+
+
+func _on_auto_battle_changed(_enabled: bool) -> void:
+	_refresh_auto_button()
+	if _state == CombatState.IDLE:
+		_show_waiting_text()
+
+
+func _show_waiting_text() -> void:
+	_set_turn_info_text("AUTO: TAP HERE" if GameState.auto_battle_enabled else "WAITING")
+
+
+## Green while Auto is on; warning icon after the game switched it off. Always hides with the action bar.
+func _refresh_auto_button() -> void:
 	if not is_instance_valid(auto_button):
 		return
-	auto_button.visible = GameState.auto_battle_enabled or not is_instance_valid(action_bar) or action_bar.visible
+	auto_button.visible = not is_instance_valid(action_bar) or action_bar.visible
+	if is_instance_valid(turn_counter):
+		turn_counter.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if GameState.auto_battle_enabled else Control.CURSOR_ARROW
 	auto_button.icon_texture = AUTO_STOPPED_ICON if GameState.auto_battle_stopped else AUTO_ICON
 	auto_button.modulate = Color.GREEN if GameState.auto_battle_enabled else Color.WHITE
 	auto_button.tooltip_text = "Auto Battler (B): %s" % ("ON" if GameState.auto_battle_enabled else "OFF")
@@ -895,7 +918,7 @@ func _reset_state() -> void:
 
 	if is_instance_valid(action_bar):
 		action_bar.hide()
-	_set_turn_info_text("WAITING")
+	_show_waiting_text()
 
 
 func _get_party_slot_resource(slot_index: int) -> Resource:

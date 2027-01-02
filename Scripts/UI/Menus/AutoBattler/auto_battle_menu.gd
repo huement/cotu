@@ -44,7 +44,7 @@ Two rules for when the character's own HP gets low. They come before everything 
 • Run: tries to escape. If it works, the whole party leaves the battle.
 
 [b]OPENING THIS MENU[/b]
-Use the AUTO button in battle, the Auto Battler button next to the map, the character sheet, or the B key. The game is paused while it is open."""
+Use the AUTO button in battle, the Auto Battler button next to the map, the character sheet, or the B key. While Auto is playing a battle, tap the panel at the bottom left. The game is paused while it is open."""
 
 var is_open: bool = false
 

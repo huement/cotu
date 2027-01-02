@@ -149,4 +149,4 @@ Tapping a row selects it (there is no hover-only detail). Esc or CLOSE leaves th
 
 Tap the minimap once in touch layouts. The full-screen map pauses exploration and respects safe-area insets. Drag the map, tap + / − or Fit, and tap explored ground to place a waypoint. Clear Pin removes it. Close returns to the HUD. Desktop uses double-click or M to open, with scroll-wheel zoom and Esc to close.
 
-Battle attack targets share the available width. Each button shows the name and stable letter above the live row and HP. The action bar greys out and disables input during target, ability and item selection. Game menu tiles reserve 28 px above icons.
+Battle attack targets share the available width. Each button shows the name and stable letter above the live row and HP. The action bar greys out and disables input during target, ability and item selection. Game menu tiles reserve 28 px above icons. The AUTO button hides and returns with the action bar; while Auto is on, tapping the turn panel (bottom left, "AUTO: TAP HERE") opens the Auto Battler menu.
