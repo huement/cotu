@@ -103,6 +103,9 @@ func _build_level(layout: CaveGenerator.CaveLayout) -> Node3D:
 	root.set("grid_size", GRID_SIZE)
 	root.set("room_count", ROOM_COUNT)
 	root.set("enemy_count", ENEMY_COUNT)
+	# On the root, not the spawn marker: player.gd only looks here, else it uses its own 2.5.
+	root.set_meta("eye_height", 1.5)
+	root.set_meta("battle_vertical_offset", -0.5)
 
 	# Environment: black sky, warm low ambient, depth fog into darkness.
 	var world_env := WorldEnvironment.new()
@@ -137,8 +140,6 @@ func _build_level(layout: CaveGenerator.CaveLayout) -> Node3D:
 	spawn.name = "SpawnPoint"
 	spawn.unique_name_in_owner = true
 	spawn.transform = _cell_transform(layout.spawn_cell, layout.spawn_angle + 180)
-	spawn.set_meta("eye_height", 1.5)
-	spawn.set_meta("battle_vertical_offset", -0.5)
 	root.add_child(spawn)
 
 	if not LEVEL_TITLE.is_empty():

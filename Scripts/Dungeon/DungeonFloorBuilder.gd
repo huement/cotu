@@ -116,6 +116,9 @@ static func _build(cfg: Dictionary, layout: DungeonGenerator.Layout) -> Node3D:
 	root.set("level_seed", layout.seed_used)
 	root.set("room_count", int(cfg.get("room_count", 6)))
 	root.set("enemy_count", int(cfg.get("enemy_count", 6)))
+	# On the root, not the spawn marker: player.gd only looks here, else it uses its own 2.5.
+	root.set_meta("eye_height", 1.5)
+	root.set_meta("battle_vertical_offset", -0.5)
 
 	# Environment: same dark look as the other dungeons; fog starts a bit further out (more open).
 	var world_env := WorldEnvironment.new()
@@ -155,8 +158,6 @@ static func _build(cfg: Dictionary, layout: DungeonGenerator.Layout) -> Node3D:
 	spawn.name = "SpawnPoint"
 	spawn.unique_name_in_owner = true
 	spawn.transform = _xform(layout.spawn_cell, 270, 0.0)
-	spawn.set_meta("eye_height", 1.5)
-	spawn.set_meta("battle_vertical_offset", -0.5)
 	root.add_child(spawn)
 
 	# Arrival banner text (without it the banner shows the scene's node name).

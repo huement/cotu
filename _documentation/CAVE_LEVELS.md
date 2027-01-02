@@ -38,11 +38,11 @@ the named marker in the new map, facing the marker's **-Z**. Falls back to `Spaw
 ## Level scene layout (what the generator builds)
 
 ```
-CaveLevelN (CaveLevel.gd: map_type "dungeon", bgm, generator settings)
+CaveLevelN (CaveLevel.gd: map_type "dungeon", bgm, generator settings, eye_height 1.5 metadata)
 ├── WorldEnvironment        black background, warm ambient, depth fog
 ├── EditorWorkLight         editor-only lights + fog-free preview (gone in game)
 ├── WorldSceneInitializer   torch on the player camera + dust; no floor/ceiling
-├── SpawnPoint              in front of the entrance stairs (eye_height 1.5 like GloomReach)
+├── SpawnPoint              in front of the entrance stairs
 ├── ExitArrival             next to the exit - where you land when coming back UP from below
 ├── FloorMap / WallMap      GridMaps, cell size 2, cell_center_y off, no scaling
 ├── EntryStairs             Stairs.tscn in an alcove, leads to the previous map

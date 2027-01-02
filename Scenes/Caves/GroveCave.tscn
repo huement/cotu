@@ -36,6 +36,8 @@ script = ExtResource("1_g658i")
 level_seed = 457
 grid_size = Vector2i(20, 20)
 room_count = 4
+metadata/eye_height = 1.5
+metadata/battle_vertical_offset = -0.5
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=571994288]
 environment = SubResource("Environment_525xm")
@@ -50,8 +52,6 @@ particle_color = Color(1, 0.88, 0.7, 0.35)
 [node name="SpawnPoint" type="Marker3D" parent="." unique_id=1322997668]
 unique_name_in_owner = true
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 25, 0, 21)
-metadata/eye_height = 1.5
-metadata/battle_vertical_offset = -0.5
 
 [node name="LevelTitle" type="Node3D" parent="." unique_id=716777854 instance=ExtResource("3_yr27e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, 21)

@@ -77,6 +77,9 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	root.set("grid_size", cfg.get("grid_size", Vector2i(28, 28)))
 	root.set("room_count", int(cfg.get("room_count", 8)))
 	root.set("enemy_count", int(cfg.get("enemy_count", 4)))
+	# On the root, not the spawn marker: player.gd only looks here, else it uses its own 2.5.
+	root.set_meta("eye_height", 1.5)
+	root.set_meta("battle_vertical_offset", -0.5)
 
 	var world_env := WorldEnvironment.new()
 	world_env.name = "WorldEnvironment"
@@ -109,8 +112,6 @@ static func _build(cfg: Dictionary, layout: CaveGenerator.CaveLayout) -> Node3D:
 	spawn.name = "SpawnPoint"
 	spawn.unique_name_in_owner = true
 	spawn.transform = _cell_transform(layout.spawn_cell, layout.spawn_angle + 180)
-	spawn.set_meta("eye_height", 1.5)
-	spawn.set_meta("battle_vertical_offset", -0.5)
 	root.add_child(spawn)
 
 	var title_text: String = str(cfg.get("title", ""))
