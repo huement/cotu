@@ -489,7 +489,7 @@ object_id = "feroshaw_quartermaster"
 transform = Transform3D(-8.742278e-08, 0, -2, 0, 2, 0, 2, 0, -8.742278e-08, 31.61845, 0, -55.809887)
 script = ExtResource("16_o6h75")
 target_dungeon_scene = "uid://dyftx0kemcc88"
-prompt_text = "Pass through the Gate and onto the STONE ARK TRAIL ?"
+prompt_text = "Pass through the Gate and onto the STONE TRAIL ?"
 required_shards = 2
 
 [node name="StoneGate3" parent="EnvObjects" unique_id=1301511867 instance=ExtResource("15_ynv2v")]
