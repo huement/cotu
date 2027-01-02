@@ -12,7 +12,9 @@ uniform vec2 shine_uv_scale = vec2(1.0, 1.0);
 uniform vec2 shine_uv_offset = vec2(0.0, 0.0);
 
 void fragment() {
-	vec4 tex_color = texture(TEXTURE, UV);
+	// COLOR is the texture times the drawn colour. Sampling TEXTURE alone would paint
+	// a Button's StyleBoxFlat and its text solid white (they are white textures, tinted).
+	vec4 tex_color = COLOR;
 
 	vec2 sweep_uv = UV * shine_uv_scale + shine_uv_offset;
 	float pos = (sweep_uv.x + sweep_uv.y) * 0.5;

@@ -33,7 +33,9 @@ func _ready() -> void:
 	visible = false
 	_style_action_button(_load_button, ShardsMenuStyle.COLOR_ACCENT)
 	_style_action_button(_quit_button, ShardsMenuStyle.COLOR_DANGER)
-	ShardsMenuStyle.style_body(_status_label, 14, true)
+	ShardsMenuStyle.style_body(_status_label, 18)
+	_status_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_status_label.add_theme_constant_override("outline_size", 8)
 	_load_button.pressed.connect(_on_load_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)
 	_load_button.focus_neighbor_right = _load_button.get_path_to(_quit_button)
@@ -154,7 +156,7 @@ func _style_action_button(button: Button, accent: Color) -> void:
 
 func _outline_box(border: Color, width: int) -> StyleBoxFlat:
 	var style: StyleBoxFlat = StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.35)
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.85)
 	style.border_color = border
 	style.set_border_width_all(width)
 	style.set_corner_radius_all(0)
