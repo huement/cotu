@@ -243,6 +243,10 @@ func _render_status_effect_ui(status_effect_id: String) -> void:
 				status_label.add_theme_color_override("font_color", Color(0, 0.95, 1, 1))
 
 
+func _has_enough_mana() -> bool:
+	return not is_instance_valid(_active_cat) or _active_cat.current_energy >= AbilityRow.cost_of(_active_resource)
+
+
 func _configure_bottom_bar(is_allowed: bool, meets_req: bool, is_field_usable: bool, req_level: int, button_text: String) -> void:
 	if not is_allowed:
 		if cast_button:
@@ -265,6 +269,13 @@ func _configure_bottom_bar(is_allowed: bool, meets_req: bool, is_field_usable: b
 			requirement_badge.show()
 		if requirement_label:
 			requirement_label.text = "COMBAT ONLY"
+	elif not _has_enough_mana():
+		if cast_button:
+			cast_button.hide()
+		if requirement_badge:
+			requirement_badge.show()
+		if requirement_label:
+			requirement_label.text = "NOT ENOUGH MANA"
 	else:
 		if cast_button:
 			cast_button.text = button_text
@@ -335,6 +346,10 @@ func _update_confirm_button() -> void:
 
 func _execute_field_ability() -> void:
 	if not is_instance_valid(_active_resource) or not is_instance_valid(_selected_target_cat):
+		return
+
+	if not _has_enough_mana():
+		_emit_toast("%s does not have enough mana!" % _active_cat.name, true)
 		return
 
 	var cost: int = _active_resource.energy_cost if "energy_cost" in _active_resource else 0
