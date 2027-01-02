@@ -64,3 +64,16 @@ func test_turn_panel_opens_the_auto_menu_only_while_auto_is_on() -> void:
 	assert_eq(hud._turn_info_scroll_label.text, "WAITING")
 	hud.turn_counter.gui_input.emit(click)
 	assert_signal_emit_count(SignalBus, "auto_battle_menu_requested", 1)
+
+
+func test_auto_button_greys_out_with_the_other_buttons() -> void:
+	for auto_on: bool in [false, true]:
+		var hud: BattleHUD = _waiting_hud(auto_on)
+		hud.action_bar.show()
+		var attack: BaseButton = hud.action_bar.get_node("AttackButton") as BaseButton
+		for dimmed: bool in [true, false]:
+			SignalBus.battle_submenu_changed.emit(dimmed)
+			for button: BaseButton in [attack, hud.auto_button]:
+				assert_eq(button.disabled, dimmed)
+				assert_eq((button.material as ShaderMaterial).get_shader_parameter("inactive"), dimmed)
+			assert_eq(hud.auto_button.modulate, Color.GREEN if auto_on and not dimmed else Color.WHITE)

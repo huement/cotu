@@ -638,7 +638,7 @@ func _refresh_auto_button() -> void:
 	if is_instance_valid(turn_counter):
 		turn_counter.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if GameState.auto_battle_enabled else Control.CURSOR_ARROW
 	auto_button.icon_texture = AUTO_STOPPED_ICON if GameState.auto_battle_stopped else AUTO_ICON
-	auto_button.modulate = Color.GREEN if GameState.auto_battle_enabled else Color.WHITE
+	auto_button.modulate = Color.GREEN if GameState.auto_battle_enabled and not auto_button.disabled else Color.WHITE
 	auto_button.tooltip_text = "Auto Battler (B): %s" % ("ON" if GameState.auto_battle_enabled else "OFF")
 
 
@@ -790,12 +790,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## Greys out and disables every battle button. AUTO sits outside the action bar but follows it here too.
 func _dim_actions(dimmed: bool) -> void:
-	for button: BaseButton in action_bar.find_children("*", "BaseButton", true, false):
+	var buttons: Array[Node] = action_bar.find_children("*", "BaseButton", true, false)
+	if is_instance_valid(auto_button):
+		buttons.append(auto_button)
+	for button: BaseButton in buttons:
 		button.disabled = dimmed
 		var shader: ShaderMaterial = button.material as ShaderMaterial
 		if shader != null:
 			shader.set_shader_parameter("inactive", dimmed)
+	_refresh_auto_button()
 
 
 func _add_target_text(btn: BarButton, index: int) -> void:
