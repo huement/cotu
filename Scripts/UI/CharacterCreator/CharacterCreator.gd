@@ -700,7 +700,7 @@ func _rebuild_picks() -> void:
 		_spell_header.text = "SPELLS  ·  CHOOSE %d" % spell_n
 	for s: SpellData in spell_choices:
 		_spell_list.add_child(_make_pick(s, "Tier %d" % s.tier))
-	var free: Array[SkillData] = CharacterCreation.race_skills(_breed)
+	var free: Array[SkillData] = CharacterCreation.free_skills(_breed, _prof)
 	var skill_n: int = CharacterCreation.skill_pick_count(_breed, _prof)
 	_skill_header.text = "CLASS SKILLS  ·  CHOOSE %d" % skill_n if skill_n > 0 else "SIGNATURE INCLUDED  ·  NO EXTRA PICK"
 	for s: SkillData in CharacterCreation.skill_choices(_breed, _prof):
@@ -711,7 +711,7 @@ func _rebuild_picks() -> void:
 	var names: PackedStringArray = []
 	for s: SkillData in free:
 		names.append(s.skill_name)
-	_race_skill_label.text = "%s SKILL (FREE):  %s" % [_breed.breed_name.to_upper(), ", ".join(names)] if not names.is_empty() else ""
+	_race_skill_label.text = "FREE SKILLS:  %s" % ", ".join(names) if not names.is_empty() else ""
 
 
 ## Shared AbilityRow (toggle) in the creator's colours. `meta` leads the details line.
@@ -789,7 +789,7 @@ func _refresh_step_abilities_name() -> void:
 		abilities.append(signature)
 	for s: SpellData in _spells:
 		abilities.append(s.spell_name)
-	for s: SkillData in CharacterCreation.race_skills(_breed):
+	for s: SkillData in CharacterCreation.free_skills(_breed, _prof):
 		abilities.append(s.skill_name)
 	for s: SkillData in _skills:
 		abilities.append(s.skill_name)

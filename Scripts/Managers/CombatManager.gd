@@ -651,6 +651,10 @@ func _on_player_action_selected(slot_index: int, action_type: StringName, target
 				if not signatures.activate(actor, ability, target_index):
 					_resume_selection(actor)
 					return
+			elif ability is SkillData and ability.skill_id == FlaskBrewing.SKILL_ID:
+				if not _brew_flasks(actor, ability as SkillData):
+					_resume_selection(actor)
+					return
 			else:
 				if ability is SpellData:
 					var targets: Array[Combatant] = _resolve_ability_targets(actor, ability, target_index, false)
@@ -664,6 +668,7 @@ func _on_player_action_selected(slot_index: int, action_type: StringName, target
 
 	if not _is_same_battle(serial):
 		return
+	_reload_flasks(actor)
 	_end_action(actor, serial)
 
 
@@ -1691,6 +1696,51 @@ func _consume_flask_ammo(acting_char: Combatant, amount: int) -> bool:
 		acting_char.ref.call("unequip_item", ammo_slot)
 		_toast("%s ran out of %s!" % [acting_char.name, ammo_item.item_name], true)
 	return true
+
+
+## Brew Flasks in battle: takes the turn. False (turn kept) when it can't be done.
+func _brew_flasks(actor: Combatant, skill: SkillData) -> bool:
+	var cat: CatCharacter = actor.ref as CatCharacter
+	if cat == null or actor.current_mp < skill.energy_cost:
+		_toast("Not enough energy", true)
+		return false
+	var brewed: ItemData = FlaskBrewing.brew(cat, skill, GameState.inventory)
+	if brewed == null:
+		_toast("Inventory full. Could not brew flasks.", true)
+		return false
+	actor.current_mp -= skill.energy_cost
+	_sync_mp_to_ref(actor)
+	SignalBus.character_mana_changed.emit(actor.slot_index, actor.current_mp, actor.max_mp)
+	AudioManager.play_skill_sound(skill.skill_name)
+	_refresh_hand_weapon(actor)
+	GameLogger.combat("%s brewed %d x %s" % [actor.name, brewed.quantity, brewed.item_name])
+	_toast("%s brewed %d x %s!" % [actor.name, brewed.quantity, brewed.item_name], false)
+	return true
+
+
+## After the last flask in hand is thrown, the next ones come from the pack.
+func _reload_flasks(actor: Combatant) -> void:
+	var cat: CatCharacter = actor.ref as CatCharacter
+	if cat == null or actor.attack_type != "RANGED" or GameState.inventory == null:
+		return
+	var loaded: ItemData = FlaskBrewing.reload_from_pack(cat, GameState.inventory)
+	if loaded != null:
+		_refresh_hand_weapon(actor)
+		_toast("%s takes %d x %s from the pack." % [actor.name, loaded.quantity, loaded.item_name], false)
+
+
+## Re-reads the main hand after it changed mid-battle (same rules as _build_player_combatant).
+func _refresh_hand_weapon(c: Combatant) -> void:
+	var weapon_atk: int = 0
+	for entry: Dictionary in _get_equipped_items(c.ref):
+		var item: ItemData = entry["item"] as ItemData
+		var slot_name: String = entry["slot"]
+		if _is_hand_weapon(item, slot_name) and (slot_name != "LEFT_HAND" or CombatMath.is_ammo_item(item)):
+			weapon_atk += item.attack_bonus
+	c.strength += weapon_atk - c.weapon_attack
+	c.weapon_attack = weapon_atk
+	c.attack_type = str(c.ref.call("get_attack_type_string"))
+	c.reach = _resolve_hand_reach(c.ref, "RIGHT_HAND", c.attack_type)
 
 
 func _notify_out_of_ammo(acting_char: Combatant, weapon_or_ammo_name: String) -> void:

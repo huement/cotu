@@ -1,6 +1,6 @@
 # Throwing
 
-Status as of 2026-11-10.
+Status as of 2027-01-02.
 
 ## How throwing works in battle
 
@@ -10,7 +10,9 @@ Status as of 2026-11-10.
   - **Targets:** one enemy, unless `target_type = ALL_ENEMIES`.
 - **Deadly Throw skill.** Ghostblade / Voidhand / Ronin / Shade / Warden. Consumes one knife or star from hands or pack, plays ThrowAnimator (`knife_throw` / `star_throw`), deals heavy skill damage.
 - **Dual Flask (Maester).** Needs ≥2 equipped flasks; spends 2; hits the same target twice; plays `big_potion_throw`.
-- **Crush Gems (Maester).** Field inventory skill: spend 1 `gem_*` → brew N Alchemy Flasks (`effect_amount`).
+- **Brew Flasks (Maester, `sk_flask_brew`, was Crush Gems).** Every Maester knows it from level 1 (`AbilityRules.INNATE_SKILLS`, also added to older saves on load). 3 Energy, no ingredients → `effect_amount` flasks, +2 per skill rank. Works from the character sheet and in battle, where it takes the turn. Rules: `Scripts/Progression/FlaskBrewing.gd`.
+- **Flask strength follows the brewer's level.** L1 Alchemy 8 ATK, L4 Potent 12, L8 Volatile 17, L12 Plasma 23, L18 Starfire 30. New flasks go into an empty hand or replace weaker ones, which move to the pack.
+- **Out of flasks mid-battle:** the strongest stack in the pack is taken into the hand after the throw. Flasks can't be sold, because brewing them is free.
 - **Ranged basics.** Bows spend arrow ammo (`bow_shot`). Maester basic flask attacks stay on WeaponAnimator `potion_throw`.
 
 ## Throwables

@@ -280,7 +280,8 @@ func _rebuild_sell_list() -> void:
 
 	var first_item: ItemData = null
 	for item: ItemData in inv.get_items():
-		if not is_instance_valid(item) or item.credit_value <= 0:
+		# A Maester brews flasks for free, so selling them would be endless gold.
+		if not is_instance_valid(item) or item.credit_value <= 0 or FlaskBrewing.is_flask(item):
 			continue
 		if first_item == null:
 			first_item = item

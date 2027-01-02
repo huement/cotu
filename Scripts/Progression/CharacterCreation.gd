@@ -248,13 +248,23 @@ static func race_skills(breed: CatBreed) -> Array[SkillData]:
 	return result
 
 
+## Everything known from the start without using a pick: race skills + the class's innate skills.
+static func free_skills(breed: CatBreed, prof: ProfessionData) -> Array[SkillData]:
+	var result: Array[SkillData] = race_skills(breed)
+	if prof != null:
+		for s: SkillData in AbilityRules.innate_skills(prof.profession_name):
+			if not result.has(s):
+				result.append(s)
+	return result
+
+
 static func spell_pick_count(breed: CatBreed, prof: ProfessionData) -> int:
 	return mini(AbilityRules.STARTER_SPELLS, spell_choices(breed, prof).size())
 
 
-## Free class-skill picks (a class skill the race already gets for free doesn't count).
+## Free class-skill picks (a class skill that is already free doesn't count).
 static func skill_pick_count(breed: CatBreed, prof: ProfessionData) -> int:
-	var free: Array[SkillData] = race_skills(breed)
+	var free: Array[SkillData] = free_skills(breed, prof)
 	var open: int = 0
 	for s: SkillData in skill_choices(breed, prof):
 		if not free.has(s):
@@ -274,7 +284,7 @@ static func default_spell_picks(breed: CatBreed, prof: ProfessionData) -> Array[
 
 static func default_skill_picks(breed: CatBreed, prof: ProfessionData) -> Array[SkillData]:
 	var picks: Array[SkillData] = []
-	var free: Array[SkillData] = race_skills(breed)
+	var free: Array[SkillData] = free_skills(breed, prof)
 	var choices: Array[SkillData] = skill_choices(breed, prof)
 	# Prefer a COMBAT skill (usable in the first fight), then anything else.
 	choices.sort_custom(func(a: SkillData, b: SkillData) -> bool:
@@ -391,6 +401,7 @@ static func build_character(draft: Dictionary, into: CatCharacter = null) -> Cat
 			skills.append(s)
 	cat.known_spells = spells
 	cat.known_skills = skills
+	AbilityRules.grant_innate_skills(cat)
 	cat.abilities_initialized = true
 	cat.is_front_row = true
 	cat._calculate_vitals()
@@ -406,7 +417,7 @@ static func draft_from_character(cat: CatCharacter) -> Dictionary:
 	for s: Resource in cat.known_spells:
 		spells.append(s)
 	var skills: Array = []
-	var free: Array[SkillData] = race_skills(cat.breed as CatBreed)
+	var free: Array[SkillData] = free_skills(cat.breed as CatBreed, cat.profession as ProfessionData)
 	for s: Resource in cat.known_skills:
 		if not free.has(s):
 			skills.append(s)
