@@ -98,6 +98,7 @@ What is different from desktop, and where it lives:
 | Ability rows x1.5; tapping a row **selects** it instead of opening the detail popup | `SkillsSpellsPanel.gd` — `set_touch_layout()`, `ability_selected`; `AbilityRow.set_ui_scale()` |
 | `SHOW: ALL / FIELD ONLY` filter next to `[ ALL SKILLS ]` | `SkillsSpellsPanel.field_only` |
 | Inline casting: pick a party member, `[ CAST ON <NAME> ]`. Button shows the reason when it can't be used (`COMBAT ONLY`, `NOT ENOUGH MANA`, restricted, incapacitated) | `CharacterSheetMobile._refresh_cast_panel`; the cast itself is still done by `SkillSpellDetailPopup.cast_now()` (sent as `ABILITY_INFO` with `cast_now`) |
+| `ALL SKILLS` / `ALL SPELLS` popup: wider panel, rows x1.45, details x1.25, taller cast button | `SkillsSpellsPopup._fit_to_screen` |
 | "Downed" banner hidden (placed for the desktop layout; the red INCAPACITATED line + downed portrait remain) | `CharacterSheetMobile.refresh` |
 
 Item taps (inventory or load out) still open the normal item action popup; the load out updates when it closes.

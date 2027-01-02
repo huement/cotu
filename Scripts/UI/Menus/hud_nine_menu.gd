@@ -274,30 +274,7 @@ func _show_entry(entry: NineCodexEntry) -> void:
 		_detail_mark.text = entry.mark
 		_detail_mark.visible = not entry.mark.is_empty()
 	for fact: Dictionary in entry.facts:
-		_detail_facts.add_child(_fact_row(str(fact.get("label", "")), str(fact.get("value", ""))))
-
-
-func _fact_row(label_text: String, value_text: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_theme_constant_override("separation", 12)
-	var name := Label.new()
-	name.text = label_text.to_upper()
-	name.custom_minimum_size = Vector2(148.0, 0.0)
-	name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	name.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ShardsMenuStyle.style_body(name, 13, true)
-	var value := Label.new()
-	value.text = value_text
-	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	value.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	value.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ShardsMenuStyle.style_body(value, 15, false)
-	row.add_child(name)
-	row.add_child(value)
-	return row
+		_detail_facts.add_child(ShardsMenuStyle.fact_row(str(fact.get("label", "")), str(fact.get("value", ""))))
 
 
 func _clear(parent: Node) -> void:

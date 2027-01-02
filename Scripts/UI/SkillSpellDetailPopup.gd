@@ -145,7 +145,6 @@ func _populate_ability_stats() -> void:
 		return
 
 	var char_class_name: String = ""
-	var char_race_name: String = ""
 	var char_level: int = 1
 
 	if is_instance_valid(_active_cat):
@@ -154,11 +153,6 @@ func _populate_ability_stats() -> void:
 			char_class_name = _active_cat.profession.profession_name
 		elif "character_class" in _active_cat and _active_cat.character_class:
 			char_class_name = _active_cat.character_class.class_name
-
-		if "breed" in _active_cat and _active_cat.breed:
-			char_race_name = _active_cat.breed.breed_name
-		elif "character_race" in _active_cat and _active_cat.character_race:
-			char_race_name = _active_cat.character_race.race_name
 
 	if _active_resource is SpellData:
 		var spell := _active_resource as SpellData
@@ -214,11 +208,12 @@ func _populate_ability_stats() -> void:
 			effect_label.text = "PASSIVE" if skill.skill_type == SkillData.SkillType.PASSIVE else "BATTLE"
 		_render_status_effect_ui(skill.status_effect if "status_effect" in skill else "NONE")
 
-		var is_class_ok: bool = skill.is_class_allowed(char_class_name)
-		var is_race_ok: bool = skill.is_race_allowed(char_race_name)
+		# Class OR breed, the same rule as learning (a Shade may pick locks without being a Bobtail).
+		var is_allowed: bool = AbilityRules.can_use(_active_cat, skill) if is_instance_valid(_active_cat) \
+			else skill.assigned_classes.is_empty() and skill.assigned_races.is_empty()
 		var is_field_castable: bool = skill.skill_type in [SkillData.SkillType.ENVIRONMENT, SkillData.SkillType.INVENTORY]
 
-		_configure_bottom_bar(is_class_ok and is_race_ok, true, is_field_castable, 1, "[ USE ]")
+		_configure_bottom_bar(is_allowed, true, is_field_castable, 1, "[ USE ]")
 
 
 func _render_status_effect_ui(status_effect_id: String) -> void:

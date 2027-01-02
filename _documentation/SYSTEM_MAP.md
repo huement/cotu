@@ -66,6 +66,7 @@ Docs: `SKILLS_AND_SPELLS.md`, `vfx/README.md`.
 | Known spells per cat | Done | `CatCharacter.known_spells` / `known_skills`, `Scripts/Progression/AbilityLibrary.gd`, `AbilityRules.gd` |
 | Cast spells in combat | Done | `CombatManager._execute_ability` (costs energy) |
 | Cast spells outside combat | Done | `Scripts/UI/SkillsSpellsPanel.gd` (`field_use_blocker`: field-usable abilities only) |
+| ALL SKILLS / ALL SPELLS menu | Done | Character sheet toolbar. `Scripts/UI/SkillsSpellsPopup.gd`, list from `Scripts/Progression/AbilityCatalog.gd`, details from `NineCodex`. Tests: `tests/progression/test_ability_catalog.gd`, `tests/ui/test_all_abilities_popup.gd` |
 | Learn spells (spell books, skill crystals, level-up points) | Done | `Scripts/UI/AbilityLearnScreen.gd`, `Inventory._learn_from_item` |
 | Spell / skill VFX | Done | Shader effects are handled exclusively by `vfx/` (`VFXManager`, `vfx/sequences/*.tres`) |
 | Status effects: poison, stun, freeze, silence, burn, shields, regen, stat up/down | Done | `Data/status_effects.csv` → `StatusEffectCompiler` → `Data/StatusEffects/`; `Scripts/Resources/StatusEffectData.gd`, `Scripts/Combat/ActiveEffect.gd`, `CombatManager._apply_status`, `Scripts/UI/status_effect_badge.gd` |

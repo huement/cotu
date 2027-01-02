@@ -115,24 +115,50 @@ static func unlocked(cat: Resource) -> Dictionary:
 	return entries
 
 
+## Signatures this character's class gets at a higher level, passives included (lowest level first).
+static func upcoming(cat: CatCharacter) -> Array[SkillData]:
+	var result: Array[SkillData] = []
+	var job: String = AbilityRules.class_name_of(cat)
+	for row: Array in KITS.get(job, []):
+		if cat.level < int(row[0]):
+			result.append(_make_skill(row, job))
+	return result
+
+
+## Level at which `class_title` gets the signature `skill_name` (0 = not one of theirs).
+static func unlock_level(class_title: String, skill_name: String) -> int:
+	for row: Array in KITS.get(class_title, []):
+		if str(row[1]) == skill_name:
+			return int(row[0])
+	return 0
+
+
+static func is_signature(ability: Resource) -> bool:
+	return ability is SkillData and (ability as SkillData).skill_id.begins_with("sig_")
+
+
+static func _make_skill(row: Array, job: String) -> SkillData:
+	var skill: SkillData = SkillData.new()
+	skill.assigned_classes.append(job)
+	skill.icon_path = ICONS[job]
+	skill.icon = load(skill.icon_path) as Texture2D
+	skill.skill_name = row[1]
+	skill.skill_id = "sig_" + skill.skill_name.to_snake_case()
+	skill.energy_cost = maxi(0, row[2])
+	if int(row[2]) < 0:
+		skill.skill_type = SkillData.SkillType.PASSIVE
+	skill.target_type = row[3]
+	skill.description = row[4]
+	skill.accuracy = 100
+	return skill
+
+
 static func actions(cat: Resource, include_passive: bool = false) -> Array[Resource]:
 	var result: Array[Resource] = []
 	for row: Array in unlocked(cat).values():
 		if int(row[2]) < 0 and not include_passive:
 			continue
-		var skill: SkillData = SkillData.new()
-		var job: String = AbilityRules.class_name_of(cat as CatCharacter)
-		skill.assigned_classes.append(job)
-		skill.icon_path = ICONS[job]
-		skill.icon = load(skill.icon_path) as Texture2D
-		skill.skill_name = row[1]
-		skill.skill_id = "sig_" + skill.skill_name.to_snake_case()
-		skill.energy_cost = maxi(0, row[2])
-		if int(row[2]) < 0:
-			skill.skill_type = SkillData.SkillType.PASSIVE
-		skill.target_type = row[3]
-		skill.description = row[4]
-		skill.accuracy = 100
+		var skill: SkillData = _make_skill(row, AbilityRules.class_name_of(cat as CatCharacter))
 		if not include_passive and skill.skill_name == "Blade Channeling":
 			for known: Resource in (cat as CatCharacter).known_spells:
 				if known is SpellData and known.spellbook == SpellData.SpellbookType.ARCHANIST and known.element != ItemData.ElementalBase.NONE:
