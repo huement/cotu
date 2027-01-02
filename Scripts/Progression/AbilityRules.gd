@@ -110,10 +110,15 @@ static func spell_block_reason(cat: CatCharacter, spell: SpellData) -> String:
 	var unlock: int = spell_unlock_level(cat)
 	if cat.level < unlock:
 		return "Spellbook opens at level %d" % unlock
-	var need: int = maxi(level_for_tier(spell.tier, unlock), spell.requirement)
+	var need: int = spell_learn_level(cat, spell)
 	if cat.level < need:
 		return "Needs level %d" % need
 	return ""
+
+
+## Level at which this character's class can learn the spell (only meaningful when spell_fits_class).
+static func spell_learn_level(cat: CatCharacter, spell: SpellData) -> int:
+	return maxi(level_for_tier(spell.tier, spell_unlock_level(cat)), spell.requirement)
 
 
 static func skill_fits_character(cat: CatCharacter, skill: SkillData) -> bool:
@@ -134,6 +139,25 @@ static func skill_block_reason(cat: CatCharacter, skill: SkillData) -> String:
 	if not skill_fits_character(cat, skill):
 		return "Not for this class / breed"
 	return ""
+
+
+## May this character use the ability if they know it? Skills follow the same class OR breed rule as learning.
+static func can_use(cat: CatCharacter, ability: Resource) -> bool:
+	if ability is SpellData:
+		var spell := ability as SpellData
+		return spell.is_class_allowed(class_name_of(cat)) and cat.level >= spell.requirement
+	if ability is SkillData:
+		return skill_fits_character(cat, ability as SkillData)
+	return true
+
+
+## Abilities that do something outside battle.
+static func is_field_usable(ability: Resource) -> bool:
+	if ability is SpellData:
+		return (ability as SpellData).effect_type in [SpellData.EffectType.HEAL, SpellData.EffectType.BUFF, SpellData.EffectType.UTILITY]
+	if ability is SkillData:
+		return (ability as SkillData).skill_type in [SkillData.SkillType.ENVIRONMENT, SkillData.SkillType.INVENTORY]
+	return false
 
 
 static func knows(cat: CatCharacter, ability: Resource) -> bool:
@@ -175,13 +199,18 @@ static func upcoming_spells(cat: CatCharacter, pool: Array[SpellData]) -> Array[
 
 
 static func starter_spells(cat: CatCharacter, pool: Array[SpellData]) -> Array[SpellData]:
+	return starter_spells_at(cat, pool, cat.level)
+
+
+## The starter spells the character would get at `level` (used to announce them before the book opens).
+static func starter_spells_at(cat: CatCharacter, pool: Array[SpellData], level: int) -> Array[SpellData]:
 	var result: Array[SpellData] = []
-	if max_spell_tier(cat) < 1:
+	if max_tier_for(level, spell_unlock_level(cat)) < 1:
 		return result
 	for s: SpellData in pool: # pool is sorted tier -> cost
 		if result.size() >= STARTER_SPELLS:
 			break
-		if s.tier == 1 and spell_fits_class(cat, s) and cat.level >= s.requirement:
+		if s.tier == 1 and spell_fits_class(cat, s) and level >= s.requirement:
 			result.append(s)
 	return result
 

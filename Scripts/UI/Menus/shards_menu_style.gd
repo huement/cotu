@@ -123,6 +123,30 @@ static func style_body(label: Control, font_size: int = 15, muted: bool = false)
 		label.add_theme_color_override("font_color", color)
 
 
+## "LABEL   value" line of a reference page (Ask Nine, ALL SKILLS / ALL SPELLS). The value wraps.
+static func fact_row(label_text: String, value_text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_theme_constant_override("separation", 12)
+	var heading := Label.new()
+	heading.text = label_text.to_upper()
+	heading.custom_minimum_size = Vector2(148.0, 0.0)
+	heading.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	heading.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	style_body(heading, 13, true)
+	var value := Label.new()
+	value.text = value_text
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	value.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	value.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	style_body(value, 15, false)
+	row.add_child(heading)
+	row.add_child(value)
+	return row
+
+
 ## Makes arrow keys / d-pad cycle through [param buttons] left-right (wrapping),
 ## and keeps up / down from escaping to controls hidden behind the menu.
 static func link_focus_row(buttons: Array[Button]) -> void:

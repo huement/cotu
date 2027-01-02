@@ -10,6 +10,8 @@ enum Tab { SPELLS, SKILLS, STATS, STATUS }
 
 const TAB_LABELS: PackedStringArray = ["SPELLS", "SKILLS", "STATS", "STATUS"]
 
+const Signatures := preload("res://Scripts/Progression/Signatures.gd")
+
 const _STAT_NAMES: Dictionary = {
 	"STR": "Strength",
 	"INT": "Intelligence",
@@ -41,6 +43,15 @@ static func find_entry(tab: Tab, entry_id: String) -> NineCodexEntry:
 	for entry: NineCodexEntry in entries(tab):
 		if entry.id == entry_id:
 			return entry
+	return null
+
+
+## The codex page for one spell or skill (class signatures included), for menus outside Ask Nine.
+static func entry_for(ability: Resource) -> NineCodexEntry:
+	if ability is SpellData:
+		return _spell_entry(ability as SpellData, CharacterCreation.all_classes())
+	if ability is SkillData:
+		return _skill_entry(ability as SkillData)
 	return null
 
 
@@ -123,6 +134,13 @@ static func _skill_entry(skill: SkillData) -> NineCodexEntry:
 	var entry := NineCodexEntry.make(skill.skill_id, skill.skill_name, skill.description)
 	entry.icon = skill.icon if skill.icon != null else _texture(skill.icon_path)
 	entry.body = skill.description.strip_edges()
+	if Signatures.is_signature(skill):
+		var job: String = skill.assigned_classes[0]
+		_add(entry, "Learned by", "%s at level %d, automatically" % [job, Signatures.unlock_level(job, skill.skill_name)])
+		_add(entry, "Type", "Class signature, always on" if skill.skill_type == SkillData.SkillType.PASSIVE else "Class signature")
+		_add(entry, "Energy", str(skill.energy_cost))
+		_add(entry, "Target", _target_label(SkillData.TargetType.keys()[skill.target_type]))
+		return entry
 	_add(entry, "Learned by", _skill_learners(skill))
 	_add(entry, "Type", _words(SkillData.SkillType.keys()[skill.skill_type]))
 	_add(entry, "Energy", str(skill.energy_cost))

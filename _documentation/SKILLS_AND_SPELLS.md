@@ -120,6 +120,11 @@ Tunables: `LEVELS_PER_TIER`, `STARTER_SPELLS`, `STARTER_CLASS_SKILLS` at the top
 - **World pickups**: `Scenes/Objects/SpellBook.tscn` / `SkillCrystal.tscn` use `Scripts/Environment/ItemPickup.gd` (floats, spins, glows; search the tile in front of it to collect; vanishes and is saved per map). Drop instances anywhere — each gets a save id from its node name + grid cell (or set `object_id`). `ItemPickup` works with any `ItemData` (`item`, `quantity`, `pickup_message`, glow colour...).
 - **Boss rewards**: `BlobBossController` (Slime Lord, Beast King, BossChamber `DungeonBoss`), `BossEnemy` (FeroShaw drone) and `TentacleBossController` have **Boss Rewards → reward_spell_books / reward_skill_crystals** (default 1 + 1). They call `GameState.register_boss_rewards()` before the fight; `CombatManager` adds the items on victory (shown on the victory screen) and drops them if you lose / flee.
 
+### ALL SKILLS / ALL SPELLS menu
+`SkillsSpellsPopup` (character sheet toolbar) lists `AbilityCatalog.spells_for(cat)` / `skills_for(cat)`: LEARNED, CAN LEARN NOW, then LATER by level, each with its requirement. Abilities the class and breed can never use are left out; class signatures are included. The right side shows the Ask Nine page (`NineCodex.entry_for`) and a CAST / USE button that opens the same cast menu as a click on the sheet (`ABILITY_INFO`). When it can't be used the button says why.
+
+Using a skill follows the same class **or** breed rule as learning it (`AbilityRules.can_use`).
+
 ### Level-up points vs books
 Spell/skill **points** from levelling still only **rank up** abilities a character already knows (Level Up screen). Books and crystals are the only way to learn **new** ones.
 
