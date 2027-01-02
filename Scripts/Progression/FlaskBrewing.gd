@@ -48,6 +48,15 @@ static func needs_batch(cat: CatCharacter, bag: Inventory) -> bool:
 	return fits_hand or bag.get_items().size() < bag.max_slots
 
 
+## What the brewer makes now and what comes next, for the level-up screen.
+static func progress_text(cat: CatCharacter) -> String:
+	var text: String = "Already learned. Brews %s.\nEach rank: +%d flasks." % [flask_for_level(cat.level).item_name, FLASKS_PER_RANK]
+	for tier_level: int in TIERS:
+		if tier_level > cat.level:
+			return text + " Level %d: %s." % [tier_level, flask_for_level(tier_level).item_name]
+	return text
+
+
 ## Brews one batch. It goes into the throwing hand when that is empty or holds flasks (weaker ones
 ## move to the pack), otherwise into the pack. Returns the flask brewed, or null when nothing fits.
 static func brew(cat: CatCharacter, skill: SkillData, bag: Inventory) -> ItemData:

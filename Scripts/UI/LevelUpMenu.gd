@@ -436,6 +436,14 @@ func _add_ability_row(ability: Resource, is_skill: bool) -> void:
 	btn.toggled.connect(_on_ability_toggled.bind(ability_id, is_skill, btn))
 	abilities_list.add_child(btn)
 
+	if ability_id == FlaskBrewing.SKILL_ID:
+		var note: Label = Label.new()
+		note.text = FlaskBrewing.progress_text(_character)
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.add_theme_color_override("font_color", COLOR_MUTED)
+		note.add_theme_font_size_override("font_size", 13)
+		abilities_list.add_child(note)
+
 
 func _on_ability_toggled(pressed: bool, ability_id: String, is_skill: bool, btn: Button) -> void:
 	if not is_instance_valid(_character):

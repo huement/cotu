@@ -314,6 +314,8 @@ func _on_level_up() -> void:
 	for signature: String in signatures:
 		if signatures[signature][0] == level:
 			SignalBus.show_toast.emit("%s learned %s" % [name, signature], false)
+	if level > 1 and FlaskBrewing.TIERS.has(level) and has_skill(FlaskBrewing.SKILL_ID):
+		SignalBus.show_toast.emit("%s can now brew %s" % [name, FlaskBrewing.flask_for_level(level).item_name], false)
 	if not opened.is_empty() and is_instance_valid(SignalBus):
 		var names: PackedStringArray = []
 		for sp: SpellData in opened:

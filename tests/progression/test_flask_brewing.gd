@@ -148,3 +148,16 @@ func test_battle_menu_offers_only_the_brewer() -> void:
 	assert_eq(targets.size(), 1)
 	assert_eq((targets[0] as Combatant).slot_index, 1)
 	popup.free()
+
+
+func test_level_up_shows_current_and_next_flask() -> void:
+	watch_signals(SignalBus)
+	var cat := _maester(3)
+	cat.known_skills.append(_skill)
+	assert_string_contains(FlaskBrewing.progress_text(cat), "Level 4: Potent Flasks")
+	cat.level = 4
+	cat._on_level_up()
+	assert_signal_emitted_with_parameters(SignalBus, "show_toast", ["%s can now brew Potent Flasks" % cat.name, false])
+	assert_string_contains(FlaskBrewing.progress_text(cat), "Brews Potent Flasks")
+	cat.level = 18
+	assert_does_not_have(FlaskBrewing.progress_text(cat).split(" "), "Level")
