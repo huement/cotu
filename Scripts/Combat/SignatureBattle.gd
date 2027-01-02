@@ -129,6 +129,29 @@ func unavailable(c: Combatant, name: String, t: Combatant) -> String:
 	return ""
 
 
+## For the Auto Battler: false when using it on `t` now would be wasted (already active, nothing to heal).
+func worth_using(c: Combatant, name: String, t: Combatant) -> bool:
+	match name:
+		"Life Thread":
+			return t.current_hp < t.max_hp and not t.sig.has("thread")
+		"Absolution":
+			return not t.get_negative_status_names().is_empty()
+		"Refrain":
+			var patient: Combatant = CombatManager._find_combatant_by_id(last_patient)
+			return patient != null and patient.current_hp < patient.max_hp
+		"Intercede":
+			return not t.sig.has("cover")
+		"Counterpoint":
+			return not t.sig.has("counterpoint")
+		"Spotter":
+			return not t.sig.has("spot")
+		"Catalyst":
+			return not t.sig.has("catalyst")
+		"Mind Fog":
+			return not t.sig.has("fog") and not t.is_immune_to_status("DEBUFF_BLIND")
+	return unavailable(c, name, t).is_empty()
+
+
 func armed_option(c: Combatant, skill: SkillData) -> bool:
 	return c.sig.get("armed", "") == skill.skill_name.get_slice(" · ", 0) and c.sig.get("channel_spell") == skill.channel_spell
 

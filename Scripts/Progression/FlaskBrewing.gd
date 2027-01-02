@@ -37,6 +37,17 @@ static func batch_size(cat: CatCharacter, skill: SkillData) -> int:
 	return maxi(1, skill.effect_amount) + FLASKS_PER_RANK * (cat.get_ability_rank(SKILL_ID) - 1)
 
 
+## For the Auto Battler: no flasks left in hand or pack, and room for a new batch.
+static func needs_batch(cat: CatCharacter, bag: Inventory) -> bool:
+	if cat == null or bag == null or is_flask(cat.get_equipped_item("LEFT_HAND") as ItemData) or is_flask(cat.get_equipped_item(HAND) as ItemData):
+		return false
+	for stack: ItemData in bag.get_items():
+		if is_flask(stack):
+			return false
+	var fits_hand: bool = cat.get_equipped_item(HAND) == null and cat.can_equip_item(flask_for_level(cat.level))
+	return fits_hand or bag.get_items().size() < bag.max_slots
+
+
 ## Brews one batch. It goes into the throwing hand when that is empty or holds flasks (weaker ones
 ## move to the pack), otherwise into the pack. Returns the flask brewed, or null when nothing fits.
 static func brew(cat: CatCharacter, skill: SkillData, bag: Inventory) -> ItemData:

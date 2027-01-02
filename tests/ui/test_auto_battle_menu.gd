@@ -118,3 +118,21 @@ func test_save_round_trip() -> void:
 	GameState._restore_auto_battle(null)
 	assert_false(GameState.auto_battle_enabled, "a new game starts with Auto off")
 	assert_true(GameState.auto_battle_configs.is_empty())
+
+
+func test_skill_is_offered_to_everyone_as_primary() -> void:
+	_menu.open_menu()
+	for member: Variant in GameState.current_party.slots:
+		var cat: CatCharacter = member as CatCharacter
+		if cat == null:
+			continue
+		var config: Dictionary = AutoBattle.default_config()
+		var page: AutoBattleActionPage = AutoBattleActionPage.create(false)
+		add_child_autofree(page)
+		page.show_character(cat, config)
+		page._kind_row.set_options(page._kind_options(), AutoBattle.KIND_SKILL)
+		page._on_row_changed(page._kind_row)
+		var has_skill: bool = not AutoBattle.abilities_for(cat, AutoBattle.KIND_SKILL).is_empty()
+		assert_eq((config["primary"] as Dictionary)["kind"], AutoBattle.KIND_SKILL, cat.name)
+		assert_eq(AutoBattle.is_configured(config), has_skill, cat.name)
+		assert_eq(page._hint.text.contains("knows no skills"), not has_skill, cat.name)

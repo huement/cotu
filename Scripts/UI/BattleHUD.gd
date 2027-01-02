@@ -574,7 +574,7 @@ func _execute_auto_action(slot_index: int) -> bool:
 		return false
 	var combatants: Array[Combatant] = cm.get("combatants") as Array[Combatant]
 	var choice: Dictionary = AutoBattle.decide(combatants, actor, GameState.auto_battle_config(actor.ref),
-		bool(cm.get("is_hard_battle")), GameState.inventory, Callable(cm, "has_ability_ammo"))
+		bool(cm.get("is_hard_battle")), GameState.inventory, Callable(cm, "can_auto_use"))
 	if choice.is_empty():
 		return false
 	if choice.has("ability"):

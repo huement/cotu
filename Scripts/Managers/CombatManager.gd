@@ -1667,17 +1667,34 @@ func _has_flask_ammo(acting_char: Combatant, amount: int) -> bool:
 	return is_instance_valid(ammo_item) and ammo_item.quantity >= amount
 
 
-## False when the party member lacks the knives / flasks it throws, or the MP once signature costs are
-## added (a refused spell would reopen the turn and Auto would pick it again). Used by the Auto Battler.
-func has_ability_ammo(acting_char: Combatant, ability: Resource) -> bool:
-	match AbilityInfo.id(ability):
-		"sk_deadly_throw":
-			return is_instance_valid(_find_throw_blade_or_star(acting_char))
-		"sk_dual_flask":
-			return _has_flask_ammo(acting_char, 2)
+## Auto Battler check: could `ability` go on `target` right now, and would it do anything? Must be false
+## whenever the action would be refused: a refused action reopens the turn and Auto would pick it again.
+func can_auto_use(actor: Combatant, ability: Resource, target: Combatant) -> bool:
 	if ability is SpellData:
-		return signatures.spell_cost(acting_char, ability as SpellData, []) <= acting_char.current_mp
+		return signatures.spell_cost(actor, ability as SpellData, []) <= actor.current_mp
+	var skill_id: String = AbilityInfo.id(ability)
+	if skill_id.begins_with("sig_"):
+		var signature: String = AbilityInfo.display_name(ability)
+		if signature in ["Through Shot", "Pinning Shot"] and not _has_ranged_ammo(actor):
+			return false
+		return signatures.unavailable(actor, signature, target).is_empty() and signatures.worth_using(actor, signature, target)
+	match skill_id:
+		"sk_deadly_throw":
+			return is_instance_valid(_find_throw_blade_or_star(actor))
+		"sk_dual_flask":
+			return _has_flask_ammo(actor, 2)
+		FlaskBrewing.SKILL_ID:
+			return FlaskBrewing.needs_batch(actor.ref as CatCharacter, GameState.inventory)
 	return true
+
+
+## Arrows, flasks or other ammo in hand. Same pick as _consume_ranged_ammo, without using any.
+func _has_ranged_ammo(acting_char: Combatant) -> bool:
+	for hand: String in ["LEFT_HAND", "RIGHT_HAND"]:
+		var item: ItemData = acting_char.ref.call("get_equipped_item", hand) as ItemData
+		if _is_ammo_resource(item):
+			return item.quantity > 0
+	return false
 
 
 ## Spends `amount` flask ammo from either hand. Returns false when not enough.

@@ -7,6 +7,9 @@ extends RefCounted
 ## BattleHUD calls decide() when a turn is ready and sends the result like a normal button press.
 ## Tests: res://tests/combat/test_auto_battle.gd. Player-facing rules: _documentation/AUTO_BATTLER.md
 
+const Signatures = preload("res://Scripts/Progression/Signatures.gd")
+const SignatureBattle = preload("res://Scripts/Combat/SignatureBattle.gd")
+
 ## What an action does. NONE = not set up.
 const KIND_NONE: String = "NONE"
 const KIND_ATTACK: String = "ATTACK"
@@ -120,23 +123,33 @@ static func is_action_set(action: Dictionary) -> bool:
 
 
 ## Battle abilities of one kind this character can pick: known, allowed, and usable in combat.
+## Skills start with the class signatures, like the battle menu. Signatures that only prepare the next
+## attack or spell (SignatureBattle.ATTACH) are left out: they need a second choice in the same turn.
 static func abilities_for(cat: Resource, kind: String) -> Array[Resource]:
 	var result: Array[Resource] = []
 	if not is_instance_valid(cat):
 		return result
 	var list_name: String = "known_spells" if kind == KIND_SPELL else "known_skills"
 	var known: Array = cat.get(list_name) as Array if list_name in cat else []
+	if kind == KIND_SKILL:
+		for signature: Resource in Signatures.actions(cat):
+			if not AbilityInfo.display_name(signature).get_slice(" · ", 0) in SignatureBattle.ATTACH:
+				result.append(signature)
 	for entry: Variant in known:
 		var ability: Resource = entry as Resource
 		if not is_instance_valid(ability) or not AbilityInfo.is_allowed_for(ability, cat):
 			continue
-		if ability is SkillData and (ability as SkillData).skill_type != SkillData.SkillType.COMBAT:
-			continue
-		# Signatures need a choice or a setup from the player, so Auto can't play them.
-		if ability is SkillData and (ability as SkillData).skill_id.begins_with("sig_"):
+		if ability is SkillData and not _works_in_battle(ability as SkillData):
 			continue
 		result.append(ability)
 	return result
+
+
+## Brew Flasks is an inventory skill that also works in battle. Signatures never come from known_skills.
+static func _works_in_battle(skill: SkillData) -> bool:
+	if Signatures.is_signature(skill):
+		return false
+	return skill.skill_type == SkillData.SkillType.COMBAT or skill.skill_id == FlaskBrewing.SKILL_ID
 
 
 static func find_ability(cat: Resource, action: Dictionary) -> Resource:
@@ -194,14 +207,14 @@ static func _average_level(side: Array[Combatant]) -> float:
 # ==============================================================================
 ## What `actor` does this turn, or WAIT (empty) when it isn't set up.
 ## Result: { "action": StringName, "target": int } plus "ability" or "item" + "item_index".
-## `has_ammo` is asked (actor, ability) -> bool for skills that throw something.
+## `can_use` is asked (actor, ability, target) -> bool: ammo, flasks and signature rules (CombatManager.can_auto_use).
 static func decide(
 	combatants: Array[Combatant],
 	actor: Combatant,
 	config: Dictionary,
 	is_hard: bool,
 	inventory: Inventory,
-	has_ammo: Callable = Callable(),
+	can_use: Callable = Callable(),
 ) -> Dictionary:
 	if actor == null or not is_configured(config):
 		return WAIT
@@ -214,16 +227,16 @@ static func decide(
 	var secondary: Dictionary = config.get("secondary", {}) as Dictionary
 	var when: String = str(secondary.get("when", WHEN_INITIAL))
 	if is_action_set(secondary) and ((when == WHEN_INITIAL and actor.turns_taken == 0) or (when == WHEN_HARD and is_hard)):
-		var special: Dictionary = _decide_action(combatants, actor, secondary, has_ammo)
+		var special: Dictionary = _decide_action(combatants, actor, secondary, can_use)
 		if not special.is_empty():
 			return special
 
-	var main: Dictionary = _decide_action(combatants, actor, primary, has_ammo)
+	var main: Dictionary = _decide_action(combatants, actor, primary, can_use)
 	if not main.is_empty():
 		return main
 
 	if is_action_set(secondary) and when == WHEN_FALLBACK:
-		var backup: Dictionary = _decide_action(combatants, actor, secondary, has_ammo)
+		var backup: Dictionary = _decide_action(combatants, actor, secondary, can_use)
 		if not backup.is_empty():
 			return backup
 	return _attack(combatants)
@@ -309,8 +322,8 @@ static func _is_healing_item(item: ItemData, group: bool) -> bool:
 
 
 ## One configured action as a turn, or empty when it can't be used now: not enough MP above the
-## reserve, silenced, out of ammo, nobody to heal, or the buff is still running.
-static func _decide_action(combatants: Array[Combatant], actor: Combatant, action: Dictionary, has_ammo: Callable) -> Dictionary:
+## reserve, silenced, refused by `can_use`, nobody to heal, or the buff is still running.
+static func _decide_action(combatants: Array[Combatant], actor: Combatant, action: Dictionary, can_use: Callable) -> Dictionary:
 	var kind: String = str(action.get("kind", KIND_NONE))
 	if kind == KIND_ATTACK:
 		return _attack(combatants)
@@ -323,16 +336,14 @@ static func _decide_action(combatants: Array[Combatant], actor: Combatant, actio
 	var kept: int = ceili(float(actor.max_mp) * float(action.get("mp_reserve", 0)) / 100.0)
 	if cost > 0 and actor.current_mp - cost < kept:
 		return {}
-	if has_ammo.is_valid() and not bool(has_ammo.call(actor, ability)):
-		return {}
-	var target: Combatant = _pick_target(combatants, actor, ability, action)
+	var target: Combatant = _pick_target(combatants, actor, ability, action, can_use)
 	if target == null:
 		return {}
 	return { "action": StringName(kind), "target": target.slot_index, "ability": ability }
 
 
 ## Who the ability goes on (for group abilities: anyone who would gain from it). null = no point.
-static func _pick_target(combatants: Array[Combatant], actor: Combatant, ability: Resource, action: Dictionary) -> Combatant:
+static func _pick_target(combatants: Array[Combatant], actor: Combatant, ability: Resource, action: Dictionary, can_use: Callable) -> Combatant:
 	var candidates: Array[Combatant] = []
 	match _target_type(ability):
 		CombatTargeting.TargetType.SINGLE_ENEMY, CombatTargeting.TargetType.ALL_ENEMY:
@@ -344,7 +355,9 @@ static func _pick_target(combatants: Array[Combatant], actor: Combatant, ability
 		_:
 			candidates.append(actor)
 	for c: Combatant in candidates:
-		if _is_useful_on(c, ability, float(action.get("heal_below", 100))):
+		if not _is_useful_on(c, ability, float(action.get("heal_below", 100))):
+			continue
+		if not can_use.is_valid() or bool(can_use.call(actor, ability, c)):
 			return c
 	return null
 
@@ -352,8 +365,9 @@ static func _pick_target(combatants: Array[Combatant], actor: Combatant, ability
 ## The chosen ally, or everyone sorted by lowest HP %. The fallen are left out unless it revives.
 static func _allies_for(combatants: Array[Combatant], ability: Resource, target_key: String) -> Array[Combatant]:
 	var result: Array[Combatant] = []
+	var revives: bool = AbilityInfo.is_revive(ability) or AbilityInfo.id(ability) == "sig_nine_lives"
 	for c: Combatant in combatants:
-		if not c.is_player or (c.current_hp <= 0 and not AbilityInfo.is_revive(ability)):
+		if not c.is_player or (c.current_hp <= 0 and not revives):
 			continue
 		if target_key == TARGET_LOWEST or key_for(c.ref) == target_key:
 			result.append(c)

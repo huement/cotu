@@ -10,7 +10,7 @@ signal changed
 const WHEN_HINTS: Dictionary = {
 	AutoBattle.WHEN_INITIAL: "Used on this character's first turn of the battle.",
 	AutoBattle.WHEN_HARD: "Used every turn when enemies average 50% more HP than the party, or are 3+ levels higher.",
-	AutoBattle.WHEN_FALLBACK: "Used when the Primary action can't be: not enough MP, silenced, or nobody needs it.",
+	AutoBattle.WHEN_FALLBACK: "Used when the Primary action can't be: not enough MP, silenced, not ready, or nobody needs it.",
 }
 
 var _is_secondary: bool = false
@@ -89,7 +89,7 @@ func _on_row_changed(row: AutoBattleRow) -> void:
 func _refresh(animate: bool) -> void:
 	var action: Dictionary = _action()
 	var kind: String = str(action["kind"])
-	_kind_row.set_options(_kind_options(kind), kind)
+	_kind_row.set_options(_kind_options(), kind)
 
 	var uses_ability: bool = kind == AutoBattle.KIND_SKILL or kind == AutoBattle.KIND_SPELL
 	var abilities: Array[Resource] = AutoBattle.abilities_for(_cat, kind) if uses_ability else ([] as Array[Resource])
@@ -102,7 +102,7 @@ func _refresh(animate: bool) -> void:
 
 	var picks_ally: bool = AutoBattle.needs_ally_target(ability) if ability != null else false
 	if picks_ally:
-		_target_row.set_options(_target_options(), str(action["target"]))
+		_target_row.set_options(_target_options(ability), str(action["target"]))
 		action["target"] = _target_row.selected()
 	_target_row.set_shown(picks_ally, animate)
 
@@ -130,19 +130,25 @@ func _refresh_hint() -> void:
 			lines.append("Always keeps %d of %d MP unspent." % [ceili(float(_cat.max_energy * reserve) / 100.0), _cat.max_energy])
 		else:
 			lines.append("May use all of its MP. Without enough MP, it attacks.")
-	if not _is_secondary and str(action["kind"]) == AutoBattle.KIND_NONE:
+	var kind: String = str(action["kind"])
+	if str(action["ability_id"]) == FlaskBrewing.SKILL_ID:
+		lines.append("Brews only when no flasks are left. Otherwise it attacks.")
+	if kind in [AutoBattle.KIND_SKILL, AutoBattle.KIND_SPELL] and not AutoBattle.is_action_set(action) and is_instance_valid(_cat):
+		lines.append("%s knows no %s that Auto can use in battle yet. %s" % [
+			_cat.name, "skills" if kind == AutoBattle.KIND_SKILL else "magic",
+			"This is skipped." if _is_secondary else "Until you choose something else, this character waits for you on its turn."])
+	if not _is_secondary and kind == AutoBattle.KIND_NONE:
 		lines.append("Not set up: this character waits for you on its turn, even with Auto on.")
 	_hint.text = "\n".join(lines)
 
 
-## Skill / Magic are only offered when the character has something to use.
-func _kind_options(current: String) -> Array[Array]:
+## Skill and Magic are always listed; the hint explains when the character has nothing to use.
+func _kind_options() -> Array[Array]:
 	var options: Array[Array] = [["None" if _is_secondary else "Not set up", AutoBattle.KIND_NONE]]
 	if not _is_secondary:
 		options.append(["Attack", AutoBattle.KIND_ATTACK])
-	for entry: Array in [["Skill", AutoBattle.KIND_SKILL], ["Magic", AutoBattle.KIND_SPELL]]:
-		if current == str(entry[1]) or not AutoBattle.abilities_for(_cat, str(entry[1])).is_empty():
-			options.append(entry)
+	options.append(["Skill", AutoBattle.KIND_SKILL])
+	options.append(["Magic", AutoBattle.KIND_SPELL])
 	return options
 
 
@@ -153,11 +159,12 @@ func _ability_options(abilities: Array[Resource]) -> Array[Array]:
 	return options
 
 
-func _target_options() -> Array[Array]:
+## Intercede and Counterpoint only work on someone else.
+func _target_options(ability: Resource) -> Array[Array]:
 	var options: Array[Array] = [["Lowest HP", AutoBattle.TARGET_LOWEST]]
 	for member: Variant in GameState.current_party.slots:
 		var cat: CatCharacter = member as CatCharacter
-		if is_instance_valid(cat):
+		if is_instance_valid(cat) and not (cat == _cat and AbilityInfo.id(ability) in ["sig_intercede", "sig_counterpoint"]):
 			options.append([cat.name + (" (self)" if cat == _cat else ""), AutoBattle.key_for(cat)])
 	return options
 

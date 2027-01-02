@@ -34,6 +34,14 @@ stays visible, because it is the only way to switch Auto off by touch.
 An ability can't be used when: it would dip into the MP Reserve % (rounded up), the character is silenced, ammo is out,
 nobody is below the "Heal when HP is below" %, or the buff / debuff is still running on the target.
 
+**Skills on offer** (`AutoBattle.abilities_for`): known combat skills, class signatures, and Brew Flasks. "Skill" and "Magic"
+are always listed; a character with nothing usable gets a note and still counts as not set up. Left out: passives, and the
+signatures that only prepare the next attack or spell (`SignatureBattle.ATTACH`, e.g. Arc Flash), since those need a second
+choice in the same turn. A signature is skipped while its own rule isn't met (once per battle, front row, empty hands, needs
+Catalyst...) or it would be wasted (`SignatureBattle.worth_using`). Brew Flasks runs only when no flasks are left in hand or
+pack. `CombatManager.can_auto_use()` answers all of this. It must say no to anything the battle would refuse: a refused
+action reopens the turn, and Auto would pick it again forever.
+
 **Hard battle** = enemy average max HP at least 1.5× the party's, or average level 3+ higher. Decided once, at battle start.
 
 **Stop**: when a second party member falls in one battle, Auto switches itself off and stays off (later battles too) until

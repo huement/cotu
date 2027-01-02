@@ -167,7 +167,7 @@ func test_silence_and_forgotten_spells_fall_back_to_attack() -> void:
 func test_skills_without_ammo_are_skipped() -> void:
 	_learn("sp_a", 5, 0, SpellData.EffectType.DAMAGE)
 	_set_spell("primary", "sp_a")
-	var no_ammo: Callable = func(_c: Combatant, _a: Resource) -> bool: return false
+	var no_ammo: Callable = func(_c: Combatant, _a: Resource, _t: Combatant) -> bool: return false
 	assert_eq(AutoBattle.decide(_all, _hero, _config, false, _inventory, no_ammo)["action"], &"ATTACK")
 
 
@@ -280,17 +280,93 @@ func test_hard_battle_by_level() -> void:
 	assert_true(AutoBattle.is_hard_battle(_all))
 
 
-func test_signature_skills_are_not_offered_to_auto() -> void:
-	var normal: SkillData = SkillData.new()
-	normal.skill_id = "sk_test"
-	normal.skill_type = SkillData.SkillType.COMBAT
-	var signature: SkillData = SkillData.new()
-	signature.skill_id = "sig_test"
-	signature.skill_type = SkillData.SkillType.COMBAT
-	(_hero.ref as CatCharacter).known_skills.append(normal)
-	(_hero.ref as CatCharacter).known_skills.append(signature)
+# --- skills, signatures and brewing -------------------------------------------
+
+func _skill_ids(cat: CatCharacter) -> Array[String]:
 	var ids: Array[String] = []
-	for ability: Resource in AutoBattle.abilities_for(_hero.ref, AutoBattle.KIND_SKILL):
+	for ability: Resource in AutoBattle.abilities_for(cat, AutoBattle.KIND_SKILL):
 		ids.append(AbilityInfo.id(ability))
-	assert_has(ids, "sk_test")
-	assert_does_not_have(ids, "sig_test")
+	return ids
+
+
+## A real battle member of this class at level 12, in slot 0 of CombatManager's own battle.
+func _fighter(job: String) -> Combatant:
+	CombatManager._reset_battle_state()
+	var cat: CatCharacter = CatCharacter.new()
+	cat.name = job
+	cat.profession = load("res://Data/Classes/%s.tres" % job) as ProfessionData
+	cat.level = 12
+	if job != "Voidhand":
+		StarterKit.equip(cat)
+	var actor: Combatant = CombatManager._build_player_combatant(cat, 0)
+	actor.current_hp = actor.max_hp
+	actor.max_mp = 100
+	actor.current_mp = 100
+	CombatManager.combatants.assign([actor, _friend, _foes[0], _foes[1]])
+	return actor
+
+
+func _auto_skill(actor: Combatant, id: String) -> Dictionary:
+	_config["primary"] = AutoBattle.default_action()
+	(_config["primary"] as Dictionary)["kind"] = AutoBattle.KIND_SKILL
+	(_config["primary"] as Dictionary)["ability_id"] = id
+	return AutoBattle.decide(CombatManager.combatants, actor, _config, false, _inventory, CombatManager.can_auto_use)
+
+
+func test_skill_list_has_signatures_but_not_the_ones_that_only_prepare() -> void:
+	var spartan: CatCharacter = _fighter("Spartan").ref as CatCharacter
+	assert_has(_skill_ids(spartan), "sig_shield_drive")
+	assert_does_not_have(_skill_ids(spartan), "sig_hold_the_line", "passive")
+	assert_true(_skill_ids(_fighter("Archanist").ref as CatCharacter).is_empty(), "Arc Flash and Starfall only prepare a spell")
+	assert_does_not_have(_skill_ids(_fighter("Ronin").ref as CatCharacter), "sig_blade_channeling")
+	CombatManager._reset_battle_state()
+
+
+## The important one: a refused signature reopens the turn, and Auto would try it forever.
+func test_auto_never_picks_a_signature_the_battle_refuses() -> void:
+	for prof: ProfessionData in CharacterCreation.all_classes():
+		var actor: Combatant = _fighter(prof.profession_name)
+		for id: String in _skill_ids(actor.ref as CatCharacter):
+			for turn: int in 4:
+				_foes[0].current_hp = _foes[0].max_hp
+				_foes[1].current_hp = _foes[1].max_hp
+				_friend.current_hp = 0 if id == "sig_nine_lives" and turn == 0 else 5
+				actor.current_mp = 100
+				var choice: Dictionary = _auto_skill(actor, id)
+				if choice["action"] == &"ATTACK" or not id.begins_with("sig_"):
+					continue
+				assert_true(CombatManager.signatures.activate(actor, choice["ability"] as SkillData, int(choice["target"])), id)
+	CombatManager._reset_battle_state()
+
+
+func test_signatures_wait_until_they_are_useful() -> void:
+	var healer: Combatant = _fighter("Soulwright")
+	_friend.current_hp = _friend.max_hp
+	assert_eq(_auto_skill(healer, "sig_life_thread")["action"], &"ATTACK", "nobody is hurt")
+	assert_eq(_auto_skill(healer, "sig_nine_lives")["action"], &"ATTACK", "nobody fell")
+	_friend.current_hp = 0
+	assert_eq(_auto_skill(healer, "sig_nine_lives")["target"], 1)
+	var maester: Combatant = _fighter("Maester")
+	assert_eq(_auto_skill(maester, "sig_catalyst")["target"], _foes[0].slot_index)
+	_foes[0].sig["catalyst"] = true
+	assert_eq(_auto_skill(maester, "sig_catalyst")["target"], _foes[1].slot_index, "marks the other foe")
+	_foes[0].sig.clear()
+	_foes[1].sig["catalyst"] = true
+	assert_eq(_auto_skill(maester, "sig_chain_reaction")["target"], _foes[1].slot_index, "needs the mark")
+	CombatManager._reset_battle_state()
+
+
+func test_brewing_only_when_the_flasks_are_gone() -> void:
+	var bag: Inventory = GameState.inventory
+	GameState.inventory = _inventory
+	var maester: Combatant = _fighter("Maester")
+	var cat: CatCharacter = maester.ref as CatCharacter
+	cat.known_skills.append(AbilityLibrary.skill_by_id(FlaskBrewing.SKILL_ID))
+	cat.equip_item("RIGHT_HAND", FlaskBrewing.flask_for_level(1).duplicate() as ItemData)
+	assert_eq(_auto_skill(maester, FlaskBrewing.SKILL_ID)["action"], &"ATTACK", "flasks in hand")
+	cat.unequip_item("RIGHT_HAND")
+	assert_eq(_auto_skill(maester, FlaskBrewing.SKILL_ID)["action"], &"SKILL")
+	_inventory.add_item(FlaskBrewing.flask_for_level(1), 3)
+	assert_eq(_auto_skill(maester, FlaskBrewing.SKILL_ID)["action"], &"ATTACK", "flasks in the pack")
+	GameState.inventory = bag
+	CombatManager._reset_battle_state()
