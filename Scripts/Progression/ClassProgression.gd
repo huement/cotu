@@ -7,13 +7,14 @@ extends RefCounted
 ##
 ## Columns (header names, case-insensitive):
 ##   Name, Aliases (comma list), Difficulty, Difficulty Label,
-##   Base XP, XP Growth          -> XP to go from level L to L+1 = Base XP * L ^ XP Growth (70% of base at L1)
+##   Base XP, XP Growth          -> XP to go from level L to L+1 = Base XP * L ^ XP Growth, x EARLY_LEVEL_FACTORS for the first levels
 ##   Max Level,
-##   HP Per VIT, HP Per Level    -> max HP = VIT * HP Per VIT + (level - 1) * HP Per Level
+##   Base HP, HP Per VIT, HP Per Level -> max HP = Base HP + VIT * HP Per VIT + (level - 1) * HP Per Level (never below MIN_MAX_HP)
 ##   MP Per Level                -> max MP = INT + PIE + (level - 1) * MP Per Level
 ##   Stat / Skill / Spell Points Per Level, Spells Unlock At Level (0 = never),
 ##   Auto Stat Gains ("STR+1,VIT+1", applied every level),
-##   Milestone Every, Milestone Stat Points (extra stat points every N levels)
+##   Milestone Every, Milestone Stat Points (extra stat points every N levels),
+##   Speed Bonus (flat SPD the class always has, see CatCharacter.get_effective_stat)
 
 const CSV_PATH: String = "res://Data/Class_Progression.csv"
 
@@ -21,10 +22,10 @@ const CSV_PATH: String = "res://Data/Class_Progression.csv"
 const DEFAULTS: Dictionary = {
 	"name": "", "difficulty": 1, "difficulty_label": "Normal",
 	"base_xp": 450, "xp_growth": 1.5, "max_level": 50,
-	"hp_per_vit": 2, "hp_per_level": 0, "mp_per_level": 0,
+	"base_hp": 0, "hp_per_vit": 2, "hp_per_level": 0, "mp_per_level": 0,
 	"stat_points_per_level": 5, "skill_points_per_level": 2, "spell_points_per_level": 1,
 	"spells_unlock_at_level": 1, "auto_stat_gains": { "strength": 1, "vitality": 1 },
-	"milestone_every": 0, "milestone_stat_points": 0,
+	"milestone_every": 0, "milestone_stat_points": 0, "speed_bonus": 0,
 }
 
 const STAT_KEYS: Dictionary = {
@@ -56,14 +57,28 @@ static func all_classes() -> Array[Dictionary]:
 	return result
 
 
-const FIRST_LEVEL_FACTOR: float = 0.70
+## No character's max HP is ever below this.
+const MIN_MAX_HP: int = 25
+
+## Discount on the XP needed to leave each of the first levels (key = the level you are leaving).
+## Level 2 costs 35% less than the older 70% of base, level 3 35% less, level 4 25% less.
+const EARLY_LEVEL_FACTORS: Dictionary[int, float] = { 1: 0.455, 2: 0.65, 3: 0.75 }
 
 
 ## XP needed to go from `level` to `level + 1`.
 static func xp_to_next_level(row: Dictionary, level: int) -> int:
-	if level <= 1:
-		return roundi(float(row["base_xp"]) * FIRST_LEVEL_FACTOR)
-	return int(float(row["base_xp"]) * pow(float(level), float(row["xp_growth"])))
+	var from_level: int = maxi(1, level)
+	var full: int = int(float(row["base_xp"]) * pow(float(from_level), float(row["xp_growth"])))
+	return roundi(float(full) * EARLY_LEVEL_FACTORS.get(from_level, 1.0))
+
+
+## True when `required` is what an older version of the curve asked for to leave `level`, before the early
+## discounts. Saves from then keep every XP point they earned (CatCharacter.refresh_xp_curve).
+static func is_older_early_requirement(row: Dictionary, level: int, required: int) -> bool:
+	if not EARLY_LEVEL_FACTORS.has(level):
+		return false
+	var full: int = int(float(row["base_xp"]) * pow(float(level), float(row["xp_growth"])))
+	return required == full or (level == 1 and required == roundi(float(full) * 0.70))
 
 
 ## Points granted when reaching `new_level`: Vector3i(stat, skill, spell).
@@ -79,7 +94,8 @@ static func points_for_level(row: Dictionary, new_level: int) -> Vector3i:
 
 
 static func max_hp(row: Dictionary, vitality: int, level: int) -> int:
-	return vitality * int(row["hp_per_vit"]) + maxi(0, level - 1) * int(row["hp_per_level"])
+	var hp: int = int(row["base_hp"]) + vitality * int(row["hp_per_vit"]) + maxi(0, level - 1) * int(row["hp_per_level"])
+	return maxi(MIN_MAX_HP, hp)
 
 
 static func max_mp(row: Dictionary, intelligence: int, piety: int, level: int) -> int:
@@ -124,6 +140,7 @@ static func parse_csv_text(text: String) -> Dictionary:
 		row["base_xp"] = _int_cell(line, cols, "base xp", int(DEFAULTS["base_xp"]))
 		row["xp_growth"] = _float_cell(line, cols, "xp growth", float(DEFAULTS["xp_growth"]))
 		row["max_level"] = _int_cell(line, cols, "max level", int(DEFAULTS["max_level"]))
+		row["base_hp"] = _int_cell(line, cols, "base hp", 0)
 		row["hp_per_vit"] = _int_cell(line, cols, "hp per vit", int(DEFAULTS["hp_per_vit"]))
 		row["hp_per_level"] = _int_cell(line, cols, "hp per level", 0)
 		row["mp_per_level"] = _int_cell(line, cols, "mp per level", 0)
@@ -135,6 +152,7 @@ static func parse_csv_text(text: String) -> Dictionary:
 		row["auto_stat_gains"] = parse_stat_gains(gains_text) if not gains_text.is_empty() else {}
 		row["milestone_every"] = _int_cell(line, cols, "milestone every", 0)
 		row["milestone_stat_points"] = _int_cell(line, cols, "milestone stat points", 0)
+		row["speed_bonus"] = _int_cell(line, cols, "speed bonus", 0)
 		row["notes"] = _cell(line, cols, "notes", "")
 		table[name.to_lower()] = row
 		for alias: String in _cell(line, cols, "aliases", "").split(",", false):

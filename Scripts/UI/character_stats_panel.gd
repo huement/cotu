@@ -80,6 +80,8 @@ func _update_all_stats() -> void:
 	var base_vit: int = int(_current_cat.get("vitality")) if "vitality" in _current_cat else 10
 	var base_dex: int = int(_current_cat.get("dexterity")) if "dexterity" in _current_cat else 10
 	var base_spd: int = int(_current_cat.get("speed")) if "speed" in _current_cat else 10
+	if _current_cat is CatCharacter:
+		base_spd += (_current_cat as CatCharacter).get_class_speed_bonus()
 	var base_per: int = int(_current_cat.get("personality")) if "personality" in _current_cat else 10
 
 	# --- STAT Column (Base + Equipment Offset Visualization) ---

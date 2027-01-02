@@ -218,9 +218,19 @@ func _calculate_vitals() -> void:
 	var eff_int: int = get_effective_stat(&"intelligence")
 	var eff_pie: int = get_effective_stat(&"piety")
 	var base_hp: int = ClassProgression.max_hp(row, eff_vit, level)
-	stats.max_health = maxi(1, roundi(float(base_hp) * (1.0 + (bonus_max_hp_percent + equipment_bonus_max_hp_percent) / 100.0)))
+	stats.max_health = maxi(ClassProgression.MIN_MAX_HP, roundi(float(base_hp) * (1.0 + (bonus_max_hp_percent + equipment_bonus_max_hp_percent) / 100.0)))
 	var base_mp: int = ClassProgression.max_mp(row, eff_int, eff_pie, level)
 	max_energy = maxi(0, roundi(float(base_mp) * (1.0 + equipment_bonus_max_mp_percent / 100.0)))
+
+
+## Brings a loaded character up to the current HP rules and worn gear. A living character also
+## gains whatever its max HP grew by, so an old save isn't left looking wounded.
+func refresh_vitals() -> void:
+	var old_max: int = max_hp
+	var was_alive: bool = current_hp > 0
+	_recalculate_equipment_stats(false)
+	if was_alive:
+		current_hp = mini(max_hp, current_hp + maxi(0, max_hp - old_max))
 
 
 ## This character's row in Data/Class_Progression.csv (defaults when the class isn't listed).
@@ -285,8 +295,8 @@ func add_xp(amount: int) -> bool:
 func refresh_xp_curve() -> void:
 	var updated: int = get_required_xp_for_level(level)
 	if updated != max_xp and level < get_max_level():
-		# Keep earned points for saves from before the first-level discount.
-		if level == 1 and max_xp == int(get_class_progression()["base_xp"]):
+		# Keep earned points for saves from before the early-level discounts.
+		if ClassProgression.is_older_early_requirement(get_class_progression(), level, max_xp):
 			max_xp = updated
 			if current_xp >= updated:
 				var was_dead: bool = current_hp <= 0
@@ -734,7 +744,7 @@ func get_effective_stat(stat_name: StringName) -> int:
 		&"dexterity", &"dex":
 			base_val = dexterity
 		&"speed", &"spd":
-			base_val = speed
+			base_val = speed + get_class_speed_bonus()
 		&"personality", &"per":
 			base_val = personality
 
@@ -761,6 +771,11 @@ func get_total_equipment_evasion() -> int:
 
 func get_effective_strength() -> int:
 	return get_effective_stat(&"strength")
+
+
+## Flat SPD from the class sheet (Spartan: +3). Derived, so old saves have it too.
+func get_class_speed_bonus() -> int:
+	return int(get_class_progression()["speed_bonus"])
 
 
 func get_effective_speed() -> int:

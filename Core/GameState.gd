@@ -621,7 +621,21 @@ func begin_dev_session() -> void:
 	GameLogger.info(str("GameState: DEV START - test party loaded, saving to ", DEV_SAVE_PATH))
 
 
+## Regular heavy armour used to cost 1 SPD on every piece; now only the body piece does. Saves keep their own
+## copies of items, so correct those here.
+static func _lighten_old_armor(items: Array) -> void:
+	for entry: Variant in items:
+		var item: ItemData = entry as ItemData
+		if item == null or item.speed_bonus >= 0 or not item.item_id.begins_with("armor_"):
+			continue
+		for piece: String in ["head", "arms", "legs", "feet"]:
+			if item.item_id.ends_with("_regular_" + piece):
+				item.speed_bonus = 0
+
+
 func _sync_party_references() -> void:
+	if inventory != null:
+		_lighten_old_armor(inventory.get_items())
 	var party_slots: Array = current_party.get("slots") as Array if current_party else []
 	for slot in party_slots:
 		if is_instance_valid(slot):
@@ -632,6 +646,8 @@ func _sync_party_references() -> void:
 			if slot.has_method("populate_starting_spells"):
 				slot.populate_starting_spells()
 			if slot is CatCharacter:
+				_lighten_old_armor((slot as CatCharacter).equipment.values())
+				slot.refresh_vitals()
 				slot.refresh_xp_curve()
 			if slot.get("stats") == null and slot.has_method("initialize_stats"):
 				slot.initialize_stats()

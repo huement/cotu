@@ -20,25 +20,25 @@ Exploration pickups (skulls, masks, etc.) can also call `GameState.add_xp` / cha
 For a class row at current level `L` (the level you are leaving):
 
 ```
-Level 1 → 2 = round( Base XP × 0.70 )
-Level 2 onward = floor( Base XP × L ^ XP Growth )
+Level L → L+1 = floor( Base XP × L ^ XP Growth ) × early factor
+early factor  = 0.455 (to level 2), 0.65 (to level 3), 0.75 (to level 4), 1 after that
 ```
 
 - `L` is clamped to at least `1`.
 - `Base XP` and `XP Growth` come from that class's row in `Class_Progression.csv`.
-- All classes share exponent 1.40. Level 1 saves with the former full base requirement keep all earned XP. Meeting the new threshold grants level 2 on load with overflow carried forward. Other curve changes scale partial XP proportionally, rounded down. Earned levels and past stat allocations stay intact.
+- All classes share exponent 1.40. Level 1 to 3 saves made under an older, higher requirement keep all earned XP. Meeting the new threshold grants the level on load with overflow carried forward. Other curve changes scale partial XP proportionally, rounded down. Earned levels and past stat allocations stay intact.
 
 Implemented as `ClassProgression.xp_to_next_level(row, level)`. `CatCharacter.get_required_xp_for_level(level)` wraps that with the character's profession row.
 
 ### Current tiers
 
-| Tier | Classes | Base XP | Level 2 XP | Total to level 10 | Total to level 20 |
-|---|---|---:|---:|---:|---:|
-| Easy | Spartan, Shade | 360 | 252 | 33,138 | 186,945 |
-| Normal | Soulwright, Archanist | 396 | 277 | 36,453 | 205,642 |
-| Tricky | Warden, Echo, Maester, Psynic | 432 | 302 | 39,766 | 224,336 |
-| Hard | Amazon, Wizard, Crusader | 486 | 340 | 44,738 | 252,380 |
-| Expert | Ronin, Voidhand, Ghostblade | 540 | 378 | 49,708 | 280,420 |
+| Tier | Classes | Base XP | Level 2 XP | Level 3 XP | Level 4 XP | Total to level 10 | Total to level 20 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Easy | Spartan, Shade | 360 | 164 | 618 | 1,256 | 32,299 | 186,106 |
+| Normal | Soulwright, Archanist | 396 | 180 | 679 | 1,382 | 35,529 | 204,718 |
+| Tricky | Warden, Echo, Maester, Psynic | 432 | 197 | 741 | 1,508 | 38,759 | 223,329 |
+| Hard | Amazon, Wizard, Crusader | 486 | 221 | 833 | 1,697 | 43,605 | 251,247 |
+| Expert | Ronin, Voidhand, Ghostblade | 540 | 246 | 926 | 1,885 | 48,449 | 279,161 |
 
 Unknown / missing class names fall back to `ClassProgression.DEFAULTS` (Base XP **450**, Growth **1.5**).
 
@@ -46,7 +46,7 @@ Unknown / missing class names fall back to `ClassProgression.DEFAULTS` (Base XP 
 
 - Want slower early levels → raise **Base XP** (affects every step).
 - Want slower late levels relative to early → raise **XP Growth**.
-- Tune only the first step with ClassProgression.FIRST_LEVEL_FACTOR. Six living party members each receive 6 XP per Grove Slime and 8 per Grove Savage. The five standard Power Cell fights yield 52 or 60 XP per member.
+- Tune only the first levels with `ClassProgression.EARLY_LEVEL_FACTORS`. Six living party members each receive 6 XP per Grove Slime and 8 per Grove Savage. The five standard Power Cell fights yield 52 or 60 XP per member.
 
 ---
 
@@ -108,10 +108,14 @@ Each level queues one pending roll. When the Level Up UI resolves it, `apply_lev
 ## HP / MP from the sheet
 
 ```
-max HP = VIT × HP Per VIT + (level − 1) × HP Per Level
+max HP = Base HP + VIT × HP Per VIT + (level − 1) × HP Per Level
          (+ permanent % from lucky level-up dice)
 max MP = INT + PIE + (level − 1) × MP Per Level
 ```
+
+Nobody's max HP is ever below 25 (`ClassProgression.MIN_MAX_HP`). Base HP is 12 to 18 per class. Loading a save recalculates max HP (`CatCharacter.refresh_vitals`) and gives living characters the difference.
+
+`Speed Bonus` is a flat SPD the class always has (Spartan +3). It is added in `CatCharacter.get_effective_stat`, never stored in `speed`.
 
 (`ClassProgression.max_hp` / `max_mp`; warriors vs casters differ via `HP Per VIT` / `HP Per Level` / `MP Per Level`.)
 

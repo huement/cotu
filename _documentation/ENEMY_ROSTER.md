@@ -191,8 +191,8 @@ Not built yet.
 
 | Enemy | Level | HP | Speed | Attack | Battle ATK | Pack | Placed | Notes |
 |---|---|---|---|---|---|---|---|---|
-| Corrupted Knight | 4 | 229 | 12.0 | 61 | 85 | 1 | 1 | stat_multiplier x1.5, then boss x1.6. Two Corrupted Punk minions |
-| Corrupted Punk | 4 | 113 | 12.0 | 30 | 42 | 1 | 2 | Boss minion (x2), stat_multiplier x1.5 |
+| Corrupted Knight | 4 | 227 | 12.0 | 23 | 33 | 1 | 1 | stat_multiplier x1.5, boss x1.6, attack x0.4 (2027-01-02). One hit takes at most 50% of max HP, its charged party attack at most 35%. Two Corrupted Punk minions |
+| Corrupted Punk | 4 | 114 | 12.0 | 15 | 22 | 1 | 2 | Boss minion (x2), stat_multiplier x1.5, attack x0.5 |
 | Ghost | 3 | 120 | 15.0 | 18 | 22 | 1 | 2 | stat_multiplier x0.6 |
 | Corrupted | 2 | 44 | 10.0 | 10 | 12 | 2 | 2 | stat_multiplier x0.8 |
 | Scavenger Cyclops | 1 | 60 | 10.0 | 8 | 10 | 2 | 2 | `EnScavengerCyclops.tres` |
@@ -284,7 +284,7 @@ The sheet values (`Data/Enemies/*.tres`, compiled from `Data/Enemies.csv` where 
 
 - **Level doesn't track difficulty.** Corruptodon is level 5 with 52 HP / 9 attack, weaker than level-2 Corrupted (55 / 12). Scavenger Cyclops is level 1 but the main enemy in two dungeons. Level and stats were tuned separately.
 - **The Sea Monster boss (230 HP, battle ATK 28)** is weaker than the level-5 Pulsing Sac in Stone Trail (324 HP, ATK 62), and only a bit tougher than the 7 ordinary Pulsing Sacs there (180 HP).
-- **Dungeon bosses.** Fero Shaw is a Corrupted Knight (about 229 HP, battle attack 85) with two Corrupted Punks. Vero Wood is a Hazard Cleaner (about 210 HP, battle attack 76) with two Corrupted Punks. Minions use the pack multiplier only; the boss is scaled again.
+- **Dungeon bosses.** Fero Shaw is a Corrupted Knight (about 227 HP, battle attack 33, was 84 before 2027-01-02) with two Corrupted Punks. Vero Wood is a Hazard Cleaner (about 210 HP, battle attack 76) with two Corrupted Punks. Minions use the pack multiplier only; the boss is scaled again.
 - **`dungeon_map.tscn`** is a testbed. It is not linked from the world.
 
 ## Rework 2026-11-15: level drives difficulty

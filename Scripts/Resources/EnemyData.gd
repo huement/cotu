@@ -47,6 +47,10 @@ extends Resource
 @export var defense: int = 2
 @export var speed: float = 10.0
 @export var initiative_speed: int = 12
+## Most one hit can take from a party member, as a fraction of their max HP (0 = no cap). Set by BossEnemy.
+@export_storage var hit_cap: float = 0.0
+## The same for attacks that strike the whole party at once.
+@export_storage var party_hit_cap: float = 0.0
 
 @export_group("Combat Elements & Equipment")
 ## Takes weakness_multiplier (x1.5) damage from attacks of this type. MAGIC = all spells.

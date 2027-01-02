@@ -28,6 +28,14 @@ signal boss_defeated(boss: BossEnemy)
 @export_range(0, 4) var minion_count: int = 2
 ## Extra scale on the boss only, after `stat_multiplier`. Minions stay on `stat_multiplier`.
 @export_range(1.0, 3.0, 0.05) var boss_stat_multiplier: float = 1.0
+## Extra scale on the boss's attack and magic only, for a boss that should be tough but not deadly.
+@export_range(0.1, 2.0, 0.05) var boss_attack_multiplier: float = 1.0
+## The same for its minions.
+@export_range(0.1, 2.0, 0.05) var minion_attack_multiplier: float = 1.0
+## Most one boss hit can take from a party member, as a fraction of their max HP. 0 = no cap.
+@export_range(0.0, 1.0, 0.05) var boss_hit_cap: float = 0.0
+## The same for boss attacks that strike the whole party at once (its charged attack). 0 = no cap.
+@export_range(0.0, 1.0, 0.05) var boss_party_hit_cap: float = 0.0
 
 
 # ==============================================================================
@@ -136,8 +144,29 @@ func _apply_stat_multiplier() -> void:
 			scaled.xp_value = maxi(1, roundi(float(src.xp_value) * m))
 			scaled.gold_value = roundi(float(src.gold_value) * m)
 			enemy_group[boss_index] = scaled
+	_tune_attacks(boss_index)
 	if is_instance_valid(enemy_group[boss_index]):
 		_Formation.mark_boss(enemy_group[boss_index])
+
+
+## Attack-only scales and the boss's damage caps, on copies so the shared .tres stays untouched.
+func _tune_attacks(boss_index: int) -> void:
+	for i: int in enemy_group.size():
+		var src: EnemyData = enemy_group[i] as EnemyData
+		if src == null:
+			continue
+		var is_boss: bool = i == boss_index
+		var m: float = boss_attack_multiplier if is_boss else minion_attack_multiplier
+		var capped: bool = is_boss and (boss_hit_cap > 0.0 or boss_party_hit_cap > 0.0)
+		if is_equal_approx(m, 1.0) and not capped:
+			continue
+		var tuned: EnemyData = src.duplicate(false) as EnemyData
+		tuned.attack_damage = maxi(1, roundi(float(src.attack_damage) * m))
+		tuned.magic_power = roundi(float(src.magic_power) * m)
+		if is_boss:
+			tuned.hit_cap = boss_hit_cap
+			tuned.party_hit_cap = boss_party_hit_cap
+		enemy_group[i] = tuned
 
 
 func _boss_group_index() -> int:

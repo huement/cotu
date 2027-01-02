@@ -13,7 +13,6 @@ icon = ExtResource("1_7mjw1")
 item_type = 2
 equipment_slot = 3
 defense_bonus = 7
-speed_bonus = -1
 credit_value = 50
 effects = "+3 defense against MAGIC"
 effect_amount = 3.0

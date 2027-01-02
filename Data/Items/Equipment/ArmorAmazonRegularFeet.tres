@@ -13,7 +13,6 @@ icon = ExtResource("1_tj65t")
 item_type = 2
 equipment_slot = 4
 defense_bonus = 7
-speed_bonus = -1
 credit_value = 50
 effects = "+1 defense against RANGED"
 effect_amount = 1.0

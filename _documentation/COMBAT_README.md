@@ -137,7 +137,7 @@ Duration = the larger of the status's `duration` and the ability's duration.
 **Party member**
 - **Attack** = STR *(with "+STR" gear, same as the character sheet)* + equipped item `attack_bonus` (excluding non-ammo `LEFT_HAND` off-hand weapons, which strike separately if **2nd Strike** is unlocked; ranged ammo in `LEFT_HAND` still adds to ranged shots).
 - **Defense** = `player_base_defense` (2) + every equipped item's `defense_bonus` (HEAD, BODY, **ARMS**, LEGS, **FEET**, hands, accessories).
-- **Speed** = SPD *(with "+SPD" gear)* + every item's `speed_bonus`.
+- **Speed** = SPD *(with "+SPD" gear and the class's `Speed Bonus`, Spartan +3)* + every item's `speed_bonus`. Regular heavy armour costs 1 SPD on the body piece only.
 - **Accuracy** = `85 + floor((DEX + PER) / 2)` (modified by `accuracy` buffs/debuffs).
 - **Evasion** = `floor((DEX + SPD) / 4)` + every item's `evasion_bonus` (shields, parrying daggers).
 - **Two-Handed (`BOTH_HANDS`)**: occupies both hands (blocks `LEFT_HAND`), grants higher base ATK and **15% inherent armor pierce** (`CombatMath.TWO_HANDED_BASE_PIERCE`, stacks with explicit `Pierce` effects).
@@ -152,7 +152,7 @@ Duration = the larger of the status's `duration` and the ability's duration.
 
 **Enemy** (`EnemyData`)
 - **Attack** = `attack_damage` · **Defense** = `defense` · **Speed** = `speed` · **Accuracy** = `85 + floor(speed / 2)` · **Evasion** = `floor(speed / 2)`
-- **Level is the difficulty dial.** Sheet stats (`Data/Enemies.csv` → `.tres`) are **level-1** stats. At battle start `CombatMath.apply_enemy_level` grows them to `base_level` (in `CombatManager._build_enemy_combatant`): per level above 1, HP +20%, attack and `magic_power` +15%, defense +10%, speed / initiative +4%, mana +10%, XP / gold +30% (`CombatMath.ENEMY_*_GROWTH`). Blob bosses grow their own copies with the same rates and set `level_scaling_applied`, so nothing is scaled twice. A placed enemy can override its level (`level` on the WorldEnemy node, 0 = the sheet's).
+- **Level is the difficulty dial.** Sheet stats (`Data/Enemies.csv` → `.tres`) are **level-1** stats. At battle start `CombatMath.apply_enemy_level` grows them to `base_level` (in `CombatManager._build_enemy_combatant`): per level above 1, HP +20%, attack and `magic_power` +15%, defense +10%, speed / initiative +4%, mana +10%, XP / gold +30% (`CombatMath.ENEMY_*_GROWTH`). Blob bosses grow their own copies with the same rates and set `level_scaling_applied`, so nothing is scaled twice. **Boss attack tuning** (`BossEnemy` exports): `boss_attack_multiplier` / `minion_attack_multiplier` scale attack without touching HP, and `boss_hit_cap` / `boss_party_hit_cap` limit one hit to a fraction of the target's max HP (halved again by DEFEND, `CombatMath.cap_enemy_hit`). 0 = no cap. A placed enemy can override its level (`level` on the WorldEnemy node, 0 = the sheet's).
 - `weakness_element`: hits of that type do ×1.5 (MAGIC = every spell)
 - `magic_resist`: fraction of spell damage ignored (magic defense)
 - `attack_element`: its physical attack type (BLADE/BASH/RANGED)

@@ -332,6 +332,10 @@ static func _build_boss_enemy(boss_cfg: Dictionary, chamber: Node3D, room: Dunge
 	boss.set("level", int(boss_cfg.get("level", 0))) # 0 = the data's own level (boss and minions)
 	boss.set("boss_stat_multiplier", float(boss_cfg.get("boss_multiplier", 1.0))) # boss only, not minions
 	boss.set("boss_stat_multiplier", float(boss_cfg.get("boss_stat_multiplier", 1.0)))
+	boss.set("boss_attack_multiplier", float(boss_cfg.get("boss_attack_multiplier", 1.0)))
+	boss.set("minion_attack_multiplier", float(boss_cfg.get("minion_attack_multiplier", 1.0)))
+	boss.set("boss_hit_cap", float(boss_cfg.get("boss_hit_cap", 0.0)))
+	boss.set("boss_party_hit_cap", float(boss_cfg.get("boss_party_hit_cap", 0.0)))
 	boss.set("model_scale", Vector3.ONE)
 	boss.set("vertical_offset", ENEMY_VERTICAL_OFFSET)
 	boss.set("enemy_type", str(boss_cfg.get("type", "")))

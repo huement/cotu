@@ -425,6 +425,20 @@ static func physical_damage(
 			"", weapon_hit_element(attacker, attack_type))
 
 
+## Holds an enemy's hit on a party member to its `hit_cap` (`party_hit_cap` for attacks on everyone at once),
+## a fraction of the target's max HP. Guarding halves the cap too, so DEFEND always helps. No cap = unchanged.
+static func cap_enemy_hit(attacker: Combatant, target: Combatant, damage: int, hits_party: bool, guarding: bool) -> int:
+	if attacker == null or target == null or attacker.is_player or not target.is_player or not (attacker.ref is EnemyData):
+		return damage
+	var data: EnemyData = attacker.ref as EnemyData
+	var cap: float = data.party_hit_cap if hits_party else data.hit_cap
+	if cap <= 0.0:
+		return damage
+	if guarding:
+		cap *= ROW_GUARD_MULT
+	return mini(damage, maxi(1, roundi(float(target.max_hp) * cap)))
+
+
 ## Dual-wield off-hand strike damage: scales with DEX + off-hand weapon attack_bonus and off-hand pierce.
 static func offhand_physical_damage(
 	attacker: Combatant,

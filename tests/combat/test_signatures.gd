@@ -171,8 +171,8 @@ func test_xp_fraction_survives_curve_migration() -> void:
 	cat.current_xp = 325
 	cat.refresh_xp_curve()
 	cat.refresh_xp_curve()
-	assert_eq(cat.current_xp, 189)
-	assert_eq(cat.max_xp, 378)
+	assert_eq(cat.current_xp, 123)
+	assert_eq(cat.max_xp, 246)
 
 
 func test_real_spell_resolves_primed_splash() -> void:

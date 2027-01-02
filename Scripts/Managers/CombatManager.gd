@@ -735,6 +735,7 @@ func _execute_physical_attack(attacker: Combatant, target_index: int, serial: in
 				damage = maxi(1, roundi(float(damage) * CombatMath.PHYSICAL_CRIT_MULT))
 				_toast("CRITICAL HIT! %s struck %s!" % [attacker.name, target.name], not attacker.is_player)
 			damage = signatures.basic_hit(attacker, target, attack_type, damage)
+			damage = CombatMath.cap_enemy_hit(attacker, target, damage, false, _is_guarding(target))
 			var parried: bool = target.has_effect_type(&"PARRY") and not target.sig.has("counter")
 			if parried:
 				damage = maxi(1, roundi(float(damage) * 0.5))
@@ -1030,6 +1031,7 @@ func _execute_charged_assault(attacker: Combatant, serial: int) -> void:
 		if is_guarding:
 			_emit_shield_block(t)
 		var dmg: int = CombatMath.physical_damage(attacker, t, attacker.attack_type, is_guarding, weakness_multiplier, 1.55)
+		dmg = CombatMath.cap_enemy_hit(attacker, t, dmg, true, is_guarding)
 		if t.has_effect_type(&"PARRY") and not t.sig.has("counter"):
 			dmg = maxi(1, roundi(float(dmg) * 0.5))
 		GameLogger.combat("%s's Charged Assault struck %s for %d damage!" % [attacker.name, t.name, dmg])
@@ -1223,6 +1225,7 @@ func _execute_ability(caster: Combatant, ability: Resource, kind: StringName, ta
 						damage = roundi(damage * float(cast["scale"]))
 						if ability.element != ItemData.ElementalBase.NONE and t.sig.erase("catalyst"):
 							damage = roundi(damage * 1.25)
+					damage = CombatMath.cap_enemy_hit(caster, t, damage, targets.size() > 1, _is_guarding(t))
 					GameLogger.combat("%s used %s on %s for %d damage" % [caster.name, ability_name, t.name, damage])
 					_apply_damage_to_combatant(t, damage, caster, ability, kind == &"SPELL", "SPELL" if kind == &"SPELL" else caster.attack_type)
 					if ability is SpellData:

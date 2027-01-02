@@ -162,6 +162,10 @@ model_scale = Vector3(1, 1, 1)
 vertical_offset = -1.0
 stat_multiplier = 1.5
 boss_stat_multiplier = 1.6
+boss_attack_multiplier = 0.4
+minion_attack_multiplier = 0.5
+boss_hit_cap = 0.5
+boss_party_hit_cap = 0.35
 
 [node name="Corridors" type="Node3D" parent="."]
 
