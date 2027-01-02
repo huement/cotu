@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/alchemy_flask.png" id="1_ymyu4"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_j0upj"]
+
+[resource]
+script = ExtResource("2_j0upj")
+item_id = "weap_flask_plasma"
+item_name = "Plasma Flasks"
+description = "Alchemy flasks filled with live plasma. Brewed by a Maester of level 12."
+icon_path = "res://ui/icons/items/alchemy_flask.png"
+icon = ExtResource("1_ymyu4")
+item_type = 1
+equipment_slot = 6
+weapon_type = 3
+reach = "L"
+attack_bonus = 23
+credit_value = 80

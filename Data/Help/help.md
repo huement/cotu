@@ -47,7 +47,7 @@ Archanist — Abyssinian or Tabby. Repeat an element for stronger spells.
 ## Tricky • 20% more XP
 Warden — Bobtail or Bengal. Carry ammunition and slow the fastest threat.
 Echo — Bobtail or Liger. Speed up allies and repeat a recent heal.
-Maester — Abyssinian or Ocelot. Boost potions and set up elemental attacks.
+Maester — Abyssinian or Ocelot. Brew flasks to throw, boost potions and set up elemental attacks.
 Psynic — Sphynx or Abyssinian. Delay enemies before they act. Bosses resist control.
 
 ## Hard • 35% more XP

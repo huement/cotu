@@ -64,6 +64,7 @@ static func load_character(roster_id: String) -> CatCharacter:
 	# Pick up class portraits drawn after the character was made.
 	if cat.portrait_path.is_empty() or cat.portrait_path == CharacterCreation.FALLBACK_PORTRAIT:
 		cat.portrait_path = CharacterCreation.resolved_portrait_path(cat.profession as ProfessionData)
+	AbilityRules.grant_innate_skills(cat)
 	cat.refresh_xp_curve()
 	cat._calculate_vitals()
 	if cat.current_hp <= 0 or cat.current_hp > cat.max_hp:
@@ -178,6 +179,7 @@ static func starter_party() -> DungeonParty:
 			continue
 		var cat: CatCharacter = source.duplicate(true) as CatCharacter
 		cat.is_front_row = i < 3
+		AbilityRules.grant_innate_skills(cat)
 		cat.refresh_xp_curve()
 		cat._calculate_vitals()
 		cat.current_hp = cat.max_hp

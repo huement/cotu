@@ -424,6 +424,10 @@ func _get_valid_targets(ability_res: Resource) -> Array:
 		var is_player: bool = c.get("is_player") if "is_player" in c else false
 		var hp: int = c.get("current_hp") if "current_hp" in c else 0
 
+		if ability_res is SkillData and ability_res.skill_id == FlaskBrewing.SKILL_ID:
+			if is_player and c.slot_index == _active_slot_index:
+				valid_targets.append(c)
+			continue
 		if ability_res is SkillData and ability_res.skill_id.begins_with("sig_"):
 			if ability_res.target_type == SkillData.TargetType.SELF:
 				if is_player and c.slot_index == _active_slot_index:

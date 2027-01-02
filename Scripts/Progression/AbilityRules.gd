@@ -13,13 +13,17 @@ extends RefCounted
 ## SKILLS — learnable when the class is in assigned_classes OR the breed is in assigned_races
 ##   (a skill with neither list is open to everyone).
 ## STARTERS — STARTER_SPELLS cheapest tier-1 spells (if the book is open), the first class COMBAT skill,
-##   and every race skill. A class whose book opens later gets its starter spells on that level-up.
+##   every race skill, and the class's INNATE_SKILLS. A class whose book opens later gets its starter spells on that level-up.
 ## Everything else is learned from Spell Books / Skill Crystals (ItemData.effects "LearnSpell" / "LearnSkill").
 
 const LEVELS_PER_TIER: int = 3
 const MAX_TIER: int = 7
 const STARTER_SPELLS: int = 2
 const STARTER_CLASS_SKILLS: int = 1
+## Skills every member of a class always knows, on top of the starter pick. Older characters get them on load.
+const INNATE_SKILLS: Dictionary = {
+	"Maester": [FlaskBrewing.SKILL_ID],
+}
 
 ## Spellbook names used in ProfessionData.spellbook_type / Spells.csv -> SpellData.SpellbookType.
 const BOOK_NAMES: Dictionary = {
@@ -217,11 +221,12 @@ static func teach(cat: CatCharacter, ability: Resource) -> bool:
 	return true
 
 
-## Gives a NEW character its starting set (no-op once abilities_initialized is set).
+## Gives a NEW character its starting set. Once abilities_initialized is set it only adds missing innate skills.
 ## Older saves (everyone knew everything) are trimmed to the starter set, keeping anything the
 ## player already ranked up with level-up points.
 static func initialize_abilities(cat: CatCharacter) -> void:
 	if cat.abilities_initialized:
+		grant_innate_skills(cat)
 		return
 	var keep_spells: Array[Resource] = []
 	var keep_skills: Array[Resource] = []
@@ -237,7 +242,20 @@ static func initialize_abilities(cat: CatCharacter) -> void:
 		teach(cat, s)
 	for s: SkillData in starter_skills(cat, AbilityLibrary.all_skills()):
 		teach(cat, s)
+	grant_innate_skills(cat)
 	cat.abilities_initialized = true
+
+
+static func innate_skills(class_name_str: String) -> Array[SkillData]:
+	var result: Array[SkillData] = []
+	for id: String in INNATE_SKILLS.get(class_name_str, []):
+		result.append(AbilityLibrary.skill_by_id(id) as SkillData)
+	return result
+
+
+static func grant_innate_skills(cat: CatCharacter) -> void:
+	for s: SkillData in innate_skills(class_name_of(cat)):
+		teach(cat, s)
 
 
 ## On level-up: the level the class's spellbook opens, it gets its starter spells for free.

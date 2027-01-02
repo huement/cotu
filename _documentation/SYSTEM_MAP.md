@@ -109,6 +109,7 @@ Doc: `ITEMS_AND_LOOT.md`.
 |---|---|---|
 | Gold | Done | `GameState.party_gold`, `add_gold()` / `spend_gold()`, `SignalBus.party_gold_changed`, HUD gold label (`Scripts/hud.gd`) |
 | Gold + XP from battles | Done | `EnemyData.gold_value`, `CombatManager._collect_victory_rewards` |
+| Flask brewing (Maester attack potions) | Done | `Scripts/Progression/FlaskBrewing.gd`, skill `sk_flask_brew`. See [Throwing](THROWING.md). |
 | Crafting | Done | Ask Nine → Craft. `Data/recipes.csv` → `BuildRecipes.gd` → `Data/Recipes.tres`. `Scripts/Progression/Crafting.gd`, `Scenes/UI/Crafting.tscn`. |
 | Gem torches (coloured light, burn down) | Done | `PlayerTorchController.gd`, `Scenes/3D/HeldTorch.tscn`, `GameState` torch section, `torch_*` rows in `Data/Loot.csv`. See `ITEMS_AND_LOOT.md`. Tests: `tests/progression/test_gem_torches.gd` |
 | Enemy loot drops | Done | `EnemyData.loot_table` (`Scripts/Resources/loot_table.gd`, `loot_item.gd`), `Data/Loot.csv` → `LootCompiler`; `CombatManager._resolve_enemy_loot` / `_generate_fallback_loot` |

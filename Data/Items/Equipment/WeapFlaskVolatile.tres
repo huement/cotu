@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/alchemy_flask.png" id="1_k5vn0"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_w3esb"]
+
+[resource]
+script = ExtResource("2_w3esb")
+item_id = "weap_flask_volatile"
+item_name = "Volatile Flasks"
+description = "Unstable alchemy flasks brewed by a Maester of level 8."
+icon_path = "res://ui/icons/items/alchemy_flask.png"
+icon = ExtResource("1_k5vn0")
+item_type = 1
+equipment_slot = 6
+weapon_type = 3
+reach = "L"
+attack_bonus = 17
+credit_value = 80
