@@ -322,21 +322,11 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 					offhand_pierce += CombatMath.as_fraction(amount)
 				else:
 					pierce += CombatMath.as_fraction(amount)
-			"BURN":
+			"BURN", "FREEZE", "STUN":
 				if is_offhand_weapon:
-					offhand_on_hit.append({ "id": "eff_hp_burn_1", "chance": CombatMath.as_fraction(amount) })
+					offhand_on_hit.append(CombatMath.on_hit_proc(item))
 				else:
-					on_hit.append({ "id": "eff_hp_burn_1", "chance": CombatMath.as_fraction(amount) })
-			"FREEZE":
-				if is_offhand_weapon:
-					offhand_on_hit.append({ "id": "eff_freeze_1", "chance": CombatMath.as_fraction(amount) })
-				else:
-					on_hit.append({ "id": "eff_freeze_1", "chance": CombatMath.as_fraction(amount) })
-			"STUN":
-				if is_offhand_weapon:
-					offhand_on_hit.append({ "id": "eff_stun_1", "chance": CombatMath.as_fraction(amount) })
-				else:
-					on_hit.append({ "id": "eff_stun_1", "chance": CombatMath.as_fraction(amount) })
+					on_hit.append(CombatMath.on_hit_proc(item))
 
 	if is_two_handed:
 		pierce += CombatMath.TWO_HANDED_BASE_PIERCE
@@ -355,6 +345,7 @@ func _build_player_combatant(cat: Resource, slot: int) -> Combatant:
 	c.spell_amplify = amplify
 	c.pierce = clampf(pierce, 0.0, 1.0)
 	c.on_hit_statuses = on_hit
+	c.weapon_element = _flask_element(cat)
 	c.is_two_handed = is_two_handed
 	c.has_second_strike = _cat_has_second_strike(cat)
 	c.has_offhand_weapon = has_offhand_weapon and not is_two_handed
@@ -1510,7 +1501,7 @@ func _use_offensive_item(acting_char: Combatant, inv: Inventory, item_slot_idx: 
 
 ## Thrown items (ItemData.is_throwable): each target rolls to hit off the thrower's DEX vs the target's
 ## speed, then takes CombatMath.throw_damage (STR-scaled, ignores half the armour), maybe a DEX crit,
-## plus the item's granted_status_effects. Formulas + tuning: CombatMath "Throwing".
+## plus its Burn / Freeze / Stun chance and granted_status_effects. Formulas + tuning: CombatMath "Throwing".
 func _throw_item(acting_char: Combatant, item: ItemData, targets: Array[Combatant]) -> void:
 	var dex: int = _thrower_dexterity(acting_char)
 	var strength: int = _thrower_strength(acting_char)
@@ -1531,6 +1522,9 @@ func _throw_item(acting_char: Combatant, item: ItemData, targets: Array[Combatan
 			acting_char.name, item.item_name, t.name, dmg, " CRIT" if crit else "", strength, dex, roundi(hit_chance * 100.0)])
 		_apply_damage_to_combatant(t, dmg, acting_char, item, false, "RANGED")
 		if t.current_hp > 0:
+			var proc: Dictionary = CombatMath.on_hit_proc(item)
+			if not proc.is_empty() and randf() < float(proc["chance"]):
+				_apply_status(t, str(proc["id"]), acting_char)
 			for status_id: String in item.granted_status_effects:
 				_apply_status(t, status_id, acting_char)
 
@@ -1746,14 +1740,31 @@ func _reload_flasks(actor: Combatant) -> void:
 		_toast("%s takes %d x %s from the pack." % [actor.name, loaded.quantity, loaded.item_name], false)
 
 
+## Element of the flask in hand (ItemData.effect_element), NONE for plain flasks and every other weapon.
+func _flask_element(cat: Resource) -> int:
+	if not cat.has_method("get_equipped_item"):
+		return ItemData.EffectElement.NONE
+	for hand: String in ["LEFT_HAND", "RIGHT_HAND"]:
+		var item: ItemData = cat.call("get_equipped_item", hand) as ItemData
+		if FlaskBrewing.is_flask(item):
+			return item.effect_element
+	return ItemData.EffectElement.NONE
+
+
 ## Re-reads the main hand after it changed mid-battle (same rules as _build_player_combatant).
 func _refresh_hand_weapon(c: Combatant) -> void:
 	var weapon_atk: int = 0
+	c.on_hit_statuses.clear()
+	c.weapon_element = _flask_element(c.ref)
 	for entry: Dictionary in _get_equipped_items(c.ref):
 		var item: ItemData = entry["item"] as ItemData
 		var slot_name: String = entry["slot"]
 		if _is_hand_weapon(item, slot_name) and (slot_name != "LEFT_HAND" or CombatMath.is_ammo_item(item)):
 			weapon_atk += item.attack_bonus
+		var is_offhand: bool = slot_name == "LEFT_HAND" and _is_hand_weapon(item, slot_name) and not CombatMath.is_ammo_item(item)
+		var proc: Dictionary = CombatMath.on_hit_proc(item)
+		if not is_offhand and not proc.is_empty():
+			c.on_hit_statuses.append(proc)
 	c.strength += weapon_atk - c.weapon_attack
 	c.weapon_attack = weapon_atk
 	c.attack_type = str(c.ref.call("get_attack_type_string"))
@@ -1776,8 +1787,9 @@ func _calculate_physical_damage(attacker: Combatant, defender: Combatant, attack
 	if _is_guarding(defender):
 		GameLogger.combat("%s is guarding! (50%% damage)" % defender.name)
 		_emit_shield_block(defender)
-	if CombatMath.is_weak_to(defender, CombatMath.element_for_attack_type(attack_type)):
-		GameLogger.combat("%s is weak to %s!" % [defender.name, attack_type])
+	var element: int = CombatMath.weapon_hit_element(attacker, attack_type)
+	if CombatMath.is_weak_to(defender, element):
+		GameLogger.combat("%s is weak to %s!" % [defender.name, ItemData.EffectElement.keys()[element]])
 	return CombatMath.physical_damage(attacker, defender, attack_type, _is_guarding(defender), weakness_multiplier, power_multiplier)
 
 

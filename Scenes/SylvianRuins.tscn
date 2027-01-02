@@ -60,6 +60,7 @@
 [ext_resource type="Resource" path="res://Data/Items/Equipment/WeapArcaneStaff.tres" id="WeapArcaneStaff"]
 [ext_resource type="Resource" path="res://Data/Items/Equipment/WeapKatIronBroadsword.tres" id="WeapKatIronBroadsword"]
 [ext_resource type="Resource" path="res://Data/Items/Equipment/WeapThrowingKnife.tres" id="WeapThrowingKnife"]
+[ext_resource type="Resource" path="res://Data/Items/Equipment/WeapFlaskEmber.tres" id="WeapFlaskEmber"]
 [ext_resource type="Resource" path="res://Data/Items/Equipment/IronHeadArmor.tres" id="IronHeadArmor"]
 [ext_resource type="Resource" path="res://Data/Items/Equipment/IronBodyArmor.tres" id="IronBodyArmor"]
 [ext_resource type="Resource" path="res://Data/Items/Equipment/IronArmsArmor.tres" id="IronArmsArmor"]
@@ -172,6 +173,11 @@ stock = 4
 script = ExtResource("entry")
 item = ExtResource("WeapThrowingKnife")
 stock = 4
+
+[sub_resource type="Resource" id="slotWeapFlaskEmber"]
+script = ExtResource("entry")
+item = ExtResource("WeapFlaskEmber")
+stock = 12
 
 [sub_resource type="Resource" id="slotIronHeadArmor"]
 script = ExtResource("entry")
@@ -492,7 +498,7 @@ scale = Vector3(1.12, 1.12, 1.12)
 object_id = "sylvian_weapons"
 machine_name = "WEAPONS"
 greeting_text = "Market reserve  /  Gold accepted"
-stock_entries = Array[ExtResource("entry")]([SubResource("slotIronDagger"), SubResource("slotIronMace"), SubResource("slotWeapBasicBow"), SubResource("slotIronArrows"), SubResource("slotWeapArcaneStaff"), SubResource("slotWeapKatIronBroadsword"), SubResource("slotWeapThrowingKnife")])
+stock_entries = Array[ExtResource("entry")]([SubResource("slotIronDagger"), SubResource("slotIronMace"), SubResource("slotWeapBasicBow"), SubResource("slotIronArrows"), SubResource("slotWeapArcaneStaff"), SubResource("slotWeapKatIronBroadsword"), SubResource("slotWeapThrowingKnife"), SubResource("slotWeapFlaskEmber")])
 
 [node name="WeaponsTag" type="MeshInstance3D" parent="Signs"]
 position = Vector3(21, 2.66, -27)

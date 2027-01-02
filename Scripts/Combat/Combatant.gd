@@ -38,6 +38,9 @@ var spell_amplify: float = 1.0
 var pierce: float = 0.0
 ## [{ "id": status_id, "chance": 0..1 }] rolled on every weapon hit (equipment "Burn"/"Freeze"/"Stun")
 var on_hit_statuses: Array[Dictionary] = []
+## ItemData.EffectElement the main-hand weapon hits with instead of its attack type (elemental flasks).
+## NONE = use the attack type.
+var weapon_element: int = ItemData.EffectElement.NONE
 ## Enemy spellcasting
 var can_cast_spells: bool = false
 var spells: Array[Resource] = []

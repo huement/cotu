@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Texture2D" path="res://ui/icons/items/ember_flask.png" id="1_cg5io"]
+[ext_resource type="Script" path="res://Scripts/Resources/item_data.gd" id="2_ys1lc"]
+
+[resource]
+script = ExtResource("2_ys1lc")
+item_id = "weap_flask_ember"
+item_name = "Ember Flasks"
+description = "Liquid fire in glass. Deals elemental damage instead of physical, with a 35% chance to Burn. Equip them, or throw one from the pack."
+icon_path = "res://ui/icons/items/ember_flask.png"
+icon = ExtResource("1_cg5io")
+item_type = 1
+target_type = 2
+equipment_slot = 6
+weapon_type = 3
+reach = "L"
+attack_bonus = 12
+credit_value = 45
+effects = "Burn"
+effect_amount = 0.35
+effect_element = 1
+is_throwable = true

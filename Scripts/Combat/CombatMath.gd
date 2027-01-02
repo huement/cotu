@@ -83,6 +83,31 @@ static func element_for_attack_type(attack_type: String) -> int:
 			return ItemData.EffectElement.BASH
 
 
+## Element a main-hand weapon hit lands with: the weapon's own element (elemental flasks), else the attack type.
+static func weapon_hit_element(attacker: Combatant, attack_type: String) -> int:
+	if attacker != null and attack_type != "UNARMED" and attacker.weapon_element != ItemData.EffectElement.NONE:
+		return attacker.weapon_element
+	return element_for_attack_type(attack_type)
+
+
+## Status an item can put on whatever it hits (`effects` Burn / Freeze / Stun, chance = effect_amount):
+## { "id": status_id, "chance": 0..1 }, or {} when it has none.
+static func on_hit_proc(item: Resource) -> Dictionary:
+	if not is_instance_valid(item) or not ("effects" in item):
+		return {}
+	var status_id: String = ""
+	match str(item.get("effects")).strip_edges().to_upper():
+		"BURN":
+			status_id = "eff_hp_burn_1"
+		"FREEZE":
+			status_id = "eff_freeze_1"
+		"STUN":
+			status_id = "eff_stun_1"
+		_:
+			return {}
+	return { "id": status_id, "chance": as_fraction(float(item.get("effect_amount"))) }
+
+
 ## True when an equipped item is consumable ammo (arrows, bolts, alchemy flasks, etc.).
 ## Flasks are their own launcher: each throw uses one, and the last one leaves the hand empty.
 ## Do not key off quantity — weapons must never look like ammo just because they were mis-stacked.
@@ -359,6 +384,7 @@ static func physical_damage_from_attack(
 	weakness_multiplier: float,
 	power_multiplier: float = 1.0,
 	reach_override: String = "",
+	element_override: int = ItemData.EffectElement.NONE,
 ) -> int:
 	if attacker == null or defender == null:
 		return 1
@@ -373,7 +399,7 @@ static func physical_damage_from_attack(
 	if defender_guarding:
 		dmg *= ROW_GUARD_MULT
 
-	var element: int = element_for_attack_type(attack_type)
+	var element: int = element_override if element_override != ItemData.EffectElement.NONE else element_for_attack_type(attack_type)
 	if is_weak_to(defender, element):
 		dmg *= weakness_multiplier
 	dmg *= 1.0 - defender.get_resist(element)
@@ -395,7 +421,8 @@ static func physical_damage(
 	var is_unarmed: bool = attack_type == "UNARMED"
 	var atk: float = float(attacker.get_effective_attack(is_unarmed))
 	var pierce: float = 0.0 if is_unarmed else attacker.pierce
-	return physical_damage_from_attack(atk, pierce, attacker, defender, attack_type, defender_guarding, weakness_multiplier, power_multiplier)
+	return physical_damage_from_attack(atk, pierce, attacker, defender, attack_type, defender_guarding, weakness_multiplier, power_multiplier,
+			"", weapon_hit_element(attacker, attack_type))
 
 
 ## Dual-wield off-hand strike damage: scales with DEX + off-hand weapon attack_bonus and off-hand pierce.
@@ -454,7 +481,10 @@ static func spell_hits_weakness(target: Combatant, ability: Resource) -> bool:
 
 
 ## Element a physical skill hits with: its own `element`, or the caster's attack type when NONE.
+## Dual Flask throws the flasks in hand, so an elemental flask keeps its element.
 static func skill_element(caster: Combatant, ability: Resource) -> int:
+	if caster != null and caster.weapon_element != ItemData.EffectElement.NONE and AbilityInfo.id(ability) == "sk_dual_flask":
+		return caster.weapon_element
 	var element: int = int(ability.get("element")) if "element" in ability else 0
 	if element == ItemData.EffectElement.NONE:
 		element = element_for_attack_type(caster.attack_type)

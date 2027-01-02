@@ -78,12 +78,12 @@ reads **THROW**). Throwing stars, throwing knives, exploding potions... Set it i
   - damage = (power × 2 + STR) × (1 + STR × 0.05) − half the target's defence (min 1); weakness / resist
     from `effect_element` (RANGED when none)
   - crit chance = DEX × 1% (max 35%), crits do ×1.5
-  - plus any `granted_status_effects` on a hit
+  - plus the item's `effects` Burn / Freeze / Stun chance and any `granted_status_effects` on a hit
 - Example: Steel Shuriken (power 4) from a STR 14 thrower at a defence-6 enemy ≈ 34 damage
   (a STR-28 melee swing does ~23); hit chance still uses DEX.
 
 Throwable now: **Steel Shuriken** / **Holo-Shuriken** (Ghostblade kit — a new Ghostblade starts with 5 in the
-pack), **Throwing Knife** (seeded for Deadly Throw classes), and **Kunai**.
+pack), **Throwing Knife** (seeded for Deadly Throw classes), **Kunai**, and **Ember Flasks** (also a weapon, see `THROWING.md`).
 
 ## Crafting and guaranteed drops
 

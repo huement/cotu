@@ -100,6 +100,7 @@ weap_flask_potent,Potent Flasks,WEAPON,RIGHT_HAND,12,0,0,0,0,80,Stronger alchemy
 weap_flask_volatile,Volatile Flasks,WEAPON,RIGHT_HAND,17,0,0,0,0,80,Unstable alchemy flasks brewed by a Maester of level 8.,res://ui/icons/items/alchemy_flask.png,,,,,RANGED,FALSE,,,,,,0,L
 weap_flask_plasma,Plasma Flasks,WEAPON,RIGHT_HAND,23,0,0,0,0,80,Alchemy flasks filled with live plasma. Brewed by a Maester of level 12.,res://ui/icons/items/alchemy_flask.png,,,,,RANGED,FALSE,,,,,,0,L
 weap_flask_starfire,Starfire Flasks,WEAPON,RIGHT_HAND,30,0,0,0,0,80,Alchemy flasks that burn like a small sun. Brewed by a Maester of level 18.,res://ui/icons/items/alchemy_flask.png,,,,,RANGED,FALSE,,,,,,0,L
+weap_flask_ember,Ember Flasks,WEAPON,RIGHT_HAND,12,0,0,0,0,45,"Liquid fire in glass. Deals elemental damage instead of physical, with a 35% chance to Burn. Equip them, or throw one from the pack.",res://ui/icons/items/ember_flask.png,Burn,0.35,MAGIC,,RANGED,FALSE,,SINGLE_ENEMY,TRUE,,,0,L
 armor_echo_regular_head,Minstrel Head Armor,ARMOR,HEAD,0,4,0,0,0,50,Regular leather armor for the Echo class.,res://ui/icons/items/helmet.png,+2 defense against MAGIC,2,MAGIC,defense,,FALSE,,,,,,0,
 armor_echo_regular_body,Minstrel Body Armor,ARMOR,BODY,0,6,0,0,0,50,Regular leather armor for the Echo class.,res://ui/icons/items/armor.png,+1 defense against MAGIC,1,MAGIC,defense,,FALSE,,,,,,0,
 armor_echo_regular_arms,Minstrel Arms Armor,ARMOR,ARMS,0,4,0,0,0,50,Regular leather armor for the Echo class.,res://ui/icons/items/gauntlet.png,+5 defense against MAGIC,5,MAGIC,defense,,FALSE,,,,,,0,
